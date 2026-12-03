@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The chats of one team, in the sections Public channels, Private channels
-// and Direct messages. Tapping one opens its chat history (ChatPage).
+// and Direct messages, with unread counts. Tapping one marks it as viewed
+// and opens its chat history (ChatPage).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -12,6 +13,12 @@ Page {
 
     property string teamId
     property string teamName
+
+    function openChat(channelId, channelName, channelType) {
+        channelsModel.markViewed(channelId)
+        pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
+                       { channelId: channelId, channelName: channelName, channelType: channelType })
+    }
 
     allowedOrientations: Orientation.All
     Component.onCompleted: channelsModel.load(teamId)
@@ -47,8 +54,9 @@ Page {
             displayName: model.displayName
             type: model.type
             avatarUrl: model.avatarUrl
-            onClicked: pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
-                                      { channelId: model.channelId, channelName: model.displayName })
+            unreadCount: model.unreadCount
+            mentionCount: model.mentionCount
+            onClicked: page.openChat(model.channelId, model.displayName, model.type)
         }
 
         ViewPlaceholder {

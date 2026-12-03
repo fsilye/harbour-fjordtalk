@@ -70,12 +70,15 @@ void UserDirectory::store(const ApiResponse &response)
 {
     if (!response.ok())
         return;
-    for (const QJsonValue &value : response.json.array()) {
-        const QJsonObject json = value.toObject();
-        User user;
-        user.username = json.value(QStringLiteral("username")).toString();
-        user.pictureUpdate =
-            static_cast<qint64>(json.value(QStringLiteral("last_picture_update")).toDouble());
-        m_users.insert(json.value(QStringLiteral("id")).toString(), user);
-    }
+    for (const QJsonValue &value : response.json.array())
+        remember(value.toObject());
+}
+
+void UserDirectory::remember(const QJsonObject &json)
+{
+    User user;
+    user.username = json.value(QStringLiteral("username")).toString();
+    user.pictureUpdate =
+        static_cast<qint64>(json.value(QStringLiteral("last_picture_update")).toDouble());
+    m_users.insert(json.value(QStringLiteral("id")).toString(), user);
 }

@@ -86,6 +86,57 @@
     </message>
 </context>
 <context>
+    <name>ChannelInfoPage</name>
+    <message>
+        <source>Public channel</source>
+        <translation>Offentlig kanal</translation>
+    </message>
+    <message>
+        <source>Private channel</source>
+        <translation>Privat kanal</translation>
+    </message>
+    <message>
+        <source>Group message</source>
+        <translation>Gruppemelding</translation>
+    </message>
+    <message>
+        <source>Direct message</source>
+        <translation>Direktemelding</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>Brukernavn</translation>
+    </message>
+    <message>
+        <source>Full name</source>
+        <translation>Fullt navn</translation>
+    </message>
+    <message>
+        <source>Nickname</source>
+        <translation>Kallenavn</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Stilling</translation>
+    </message>
+    <message>
+        <source>Members</source>
+        <translation>Medlemmer</translation>
+    </message>
+    <message>
+        <source>Created</source>
+        <translation>Opprettet</translation>
+    </message>
+    <message>
+        <source>Purpose</source>
+        <translation>Formål</translation>
+    </message>
+    <message>
+        <source>Header</source>
+        <translation>Overskrift</translation>
+    </message>
+</context>
+<context>
     <name>ChannelsModel</name>
     <message>
         <source>Public channels</source>

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The latest messages of a channel or direct message, newest at the bottom,
-// with a Markdown composer below them.
+// with a Markdown composer below them. Swipe left for ChannelInfoPage.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -12,9 +12,20 @@ Page {
 
     property string channelId
     property string channelName
+    property string channelType
+
+    function attachInfoPage() {
+        pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
+                               { channelId: channelId, channelName: channelName,
+                                 channelType: channelType })
+    }
 
     allowedOrientations: Orientation.All
     Component.onCompleted: postsModel.load(channelId)
+    onStatusChanged: {
+        if (status === PageStatus.Active && !canNavigateForward)
+            attachInfoPage()
+    }
 
     PageHeader {
         id: header

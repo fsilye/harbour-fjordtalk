@@ -6,6 +6,7 @@
 #endif
 
 #include "auth/Session.h"
+#include "models/ChannelInfo.h"
 #include "models/ChannelsModel.h"
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
@@ -30,6 +31,7 @@ struct Backend
     TeamsModel *teams;
     ChannelsModel *channels;
     PostsModel *posts;
+    ChannelInfo *channelInfo;
     UserDirectory *users;
     UrlHandler *urls;
 };
@@ -44,6 +46,8 @@ void resetForUser(const Backend &backend)
     backend.channels->setUserId(userId);
     backend.posts->clear();
     backend.posts->setUserId(userId);
+    backend.channelInfo->clear();
+    backend.channelInfo->setUserId(userId);
 }
 
 // QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
@@ -68,6 +72,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("teamsModel"), backend.teams);
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
+    context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -90,8 +95,9 @@ int main(int argc, char *argv[])
     UserDirectory users(&api);
     ChannelsModel channels(&api, &users);
     PostsModel posts(&api, &users);
+    ChannelInfo channelInfo(&api, &users);
     UrlHandler urls;
-    const Backend backend{&session, &teams, &channels, &posts, &users, &urls};
+    const Backend backend{&session, &teams, &channels, &posts, &channelInfo, &users, &urls};
     connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());

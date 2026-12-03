@@ -19,6 +19,7 @@ struct ApiResponse;
 // grouped into the sections Public channels, Private channels and Direct
 // messages (the "section" role). Direct messages are named after the other
 // user and carry their profile picture ("avatarUrl", empty when none).
+// "unreadCount" and "mentionCount" come from the user's channel memberships.
 class ChannelsModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -33,6 +34,8 @@ public:
         TypeRole,
         SectionRole,
         AvatarUrlRole,
+        UnreadCountRole,
+        MentionCountRole,
     };
 
     static constexpr int MaxDirectMessages = 10;
@@ -50,6 +53,9 @@ public:
     void setUserId(const QString &userId);
 
     Q_INVOKABLE void load(const QString &teamId);
+    // Tells the server the user has viewed the channel and clears its
+    // unread count in the list.
+    Q_INVOKABLE void markViewed(const QString &channelId);
 
 public slots:
     void clear();
@@ -66,6 +72,8 @@ private:
     QStringList partnerIds(const QVector<Channel> &channels) const;
     void applyPartnerNames(QVector<Channel> &channels) const;
     QString sectionTitle(const Channel &channel) const;
+    int rowOf(const QString &channelId) const;
+    void clearUnread(int row);
     void finish(QVector<Channel> channels);
     void setChannels(QVector<Channel> channels);
     void setBusy(bool busy);

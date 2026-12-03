@@ -7,7 +7,7 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QSet>
+#include <QHash>
 
 #include <algorithm>
 
@@ -23,23 +23,39 @@ QString membersPath(const QString &teamId)
     return QStringLiteral("/api/v4/users/me/teams/%1/channels/members").arg(teamId);
 }
 
-QSet<QString> memberChannelIds(const QJsonArray &members)
+const QString ViewPath = QStringLiteral("/api/v4/channels/members/me/view");
+
+QHash<QString, QJsonObject> membersByChannel(const QJsonArray &members)
 {
-    QSet<QString> ids;
-    for (const QJsonValue &value : members)
-        ids.insert(value.toObject().value(QStringLiteral("channel_id")).toString());
-    return ids;
+    QHash<QString, QJsonObject> byChannel;
+    for (const QJsonValue &value : members) {
+        const QJsonObject member = value.toObject();
+        byChannel.insert(member.value(QStringLiteral("channel_id")).toString(), member);
+    }
+    return byChannel;
 }
 
 // Direct messages are always the user's own; other channels must be joined.
-QVector<Channel> joinedOnly(const QVector<Channel> &channels, const QSet<QString> &joined)
+// Kept channels get their unread counts from the membership.
+QVector<Channel> joinedOnly(const QVector<Channel> &channels,
+                            const QHash<QString, QJsonObject> &members)
 {
     QVector<Channel> kept;
-    for (const Channel &channel : channels) {
-        if (channel.isDirect() || joined.contains(channel.id))
+    for (Channel channel : channels) {
+        const auto member = members.constFind(channel.id);
+        if (member != members.constEnd())
+            channel.applyMembership(member.value());
+        if (channel.isDirect() || member != members.constEnd())
             kept.append(channel);
     }
     return kept;
+}
+
+QJsonObject viewBody(const QString &channelId)
+{
+    QJsonObject body;
+    body.insert(QStringLiteral("channel_id"), channelId);
+    return body;
 }
 
 // Expects the sort order of channelLessThan: direct messages last, newest first.
@@ -89,6 +105,8 @@ QVariant ChannelsModel::data(const QModelIndex &index, int role) const
     case TypeRole: return channel.type;
     case SectionRole: return sectionTitle(channel);
     case AvatarUrlRole: return m_users->avatarUrl(channel.partnerId(m_userId));
+    case UnreadCountRole: return channel.unreadCount;
+    case MentionCountRole: return channel.mentionCount;
     default: return QVariant();
     }
 }
@@ -101,6 +119,8 @@ QHash<int, QByteArray> ChannelsModel::roleNames() const
         {TypeRole, "type"},
         {SectionRole, "section"},
         {AvatarUrlRole, "avatarUrl"},
+        {UnreadCountRole, "unreadCount"},
+        {MentionCountRole, "mentionCount"},
     };
 }
 
@@ -128,6 +148,14 @@ void ChannelsModel::load(const QString &teamId)
     m_api->get(channelsPath(teamId), [this, request](const ApiResponse &response) {
         onChannelsReply(response, request);
     });
+}
+
+void ChannelsModel::markViewed(const QString &channelId)
+{
+    m_api->post(ViewPath, viewBody(channelId), [](const ApiResponse &) {});
+    const int row = rowOf(channelId);
+    if (row >= 0)
+        clearUnread(row);
 }
 
 void ChannelsModel::clear()
@@ -163,7 +191,7 @@ void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel>
         setErrorText(response.error.message);
         return;
     }
-    channels = joinedOnly(channels, memberChannelIds(response.json.array()));
+    channels = joinedOnly(channels, membersByChannel(response.json.array()));
     std::sort(channels.begin(), channels.end(), channelLessThan);
     limitDirect(channels, MaxDirectMessages);
     fetchPartnerNames(std::move(channels), request);
@@ -195,6 +223,23 @@ void ChannelsModel::applyPartnerNames(QVector<Channel> &channels) const
         if (!name.isEmpty())
             channel.displayName = name;
     }
+}
+
+int ChannelsModel::rowOf(const QString &channelId) const
+{
+    for (int row = 0; row < m_channels.size(); ++row) {
+        if (m_channels.at(row).id == channelId)
+            return row;
+    }
+    return -1;
+}
+
+void ChannelsModel::clearUnread(int row)
+{
+    m_channels[row].unreadCount = 0;
+    m_channels[row].mentionCount = 0;
+    const QModelIndex changed = index(row);
+    emit dataChanged(changed, changed, {UnreadCountRole, MentionCountRole});
 }
 
 QString ChannelsModel::sectionTitle(const Channel &channel) const

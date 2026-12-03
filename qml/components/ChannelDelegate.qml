@@ -4,7 +4,8 @@
 /*!
     ChannelDelegate - a list row for one channel or direct message: an icon
     for the kind of channel (or, for a direct message, the other user's
-    profile picture when they have uploaded one) and its name. Emits
+    profile picture when they have uploaded one), its name and - when there
+    are unread messages - the name in bold and a CountBadge. Emits
     ListItem's clicked() as usual. The icon and row height grow with the
     system text size.
 
@@ -12,6 +13,8 @@
         displayName (string) - the channel's name, or the other user's name.
         avatarUrl (url)      - profile picture shown instead of the icon;
                                empty for none.
+        unreadCount (int)    - unread messages; 0 for none.
+        mentionCount (int)   - unread mentions of the user; highlights the badge.
         type (string)        - Mattermost channel type: "O" public, "P" private,
                                "D" direct message, "G" group message.
 
@@ -20,6 +23,8 @@
             displayName: model.displayName
             type: model.type
             avatarUrl: model.avatarUrl
+            unreadCount: model.unreadCount
+            mentionCount: model.mentionCount
         }
 */
 import QtQuick 2.0
@@ -31,6 +36,8 @@ ListItem {
     property string displayName
     property string type
     property string avatarUrl
+    property int unreadCount
+    property int mentionCount
 
     readonly property var icons: ({
         "O": "image://theme/icon-m-chat",
@@ -72,11 +79,26 @@ ListItem {
 
         text: root.displayName
         truncationMode: TruncationMode.Fade
-        color: root.highlighted ? Theme.highlightColor : Theme.primaryColor
+        font.bold: root.unreadCount > 0
+        color: root.highlighted || root.unreadCount > 0 ? Theme.highlightColor
+                                                        : Theme.primaryColor
 
         anchors {
             left: icon.right
             leftMargin: Theme.paddingLarge
+            right: badge.left
+            rightMargin: Theme.paddingMedium
+            verticalCenter: parent.verticalCenter
+        }
+    }
+
+    CountBadge {
+        id: badge
+
+        count: root.unreadCount
+        emphasized: root.mentionCount > 0
+
+        anchors {
             right: parent.right
             rightMargin: Theme.horizontalPageMargin
             verticalCenter: parent.verticalCenter

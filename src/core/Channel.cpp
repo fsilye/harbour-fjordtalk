@@ -12,7 +12,7 @@ QString stringValue(const QJsonObject &object, const char *key)
     return object.value(QLatin1String(key)).toString();
 }
 
-qint64 timeValue(const QJsonObject &object, const char *key)
+qint64 numberValue(const QJsonObject &object, const char *key)
 {
     return static_cast<qint64>(object.value(QLatin1String(key)).toDouble());
 }
@@ -31,9 +31,19 @@ Channel Channel::fromJson(const QJsonObject &object)
     channel.name = stringValue(object, "name");
     channel.displayName = stringValue(object, "display_name");
     channel.type = stringValue(object, "type");
-    channel.lastPostAt = timeValue(object, "last_post_at");
-    channel.deleted = timeValue(object, "delete_at") != 0;
+    channel.lastPostAt = numberValue(object, "last_post_at");
+    channel.totalMessages = numberValue(object, "total_msg_count");
+    channel.deleted = numberValue(object, "delete_at") != 0;
     return channel;
+}
+
+// As in Mattermost: unread = the channel's message count minus the count
+// the user had seen when last viewing it.
+void Channel::applyMembership(const QJsonObject &member)
+{
+    const qint64 seen = numberValue(member, "msg_count");
+    unreadCount = int(qMax<qint64>(0, totalMessages - seen));
+    mentionCount = member.value(QStringLiteral("mention_count")).toInt();
 }
 
 Channel::Category Channel::category() const

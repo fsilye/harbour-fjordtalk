@@ -1,3 +1,13 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.7-1
+- The chat list shows which channels and direct messages have unread
+  messages: the name in bold and a badge with the number. The badge is
+  highlighted when someone mentioned you. Opening a chat marks it as
+  read, also on the server.
+- Swipe left in a chat to see information about it: for channels the
+  type, number of members, creation date, purpose and header; for direct
+  messages the other user's profile picture, username, full name,
+  nickname and position.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.6-1
 - Profile pictures: users who have uploaded a picture get a round
   thumbnail next to their name in the chat and in the direct messages

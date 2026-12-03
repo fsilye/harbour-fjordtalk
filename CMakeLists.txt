@@ -32,6 +32,7 @@ add_executable(harbour-fjordtalk
     src/network/UserDirectory.cpp
     src/auth/CredentialStore.cpp
     src/auth/Session.cpp
+    src/models/ChannelInfo.cpp
     src/models/ChannelsModel.cpp
     src/models/PostsModel.cpp
     src/models/TeamsModel.cpp

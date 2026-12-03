@@ -12,3 +12,4 @@ MarkdownToolbar 1.0 MarkdownToolbar.qml
 ChatComposer 1.0 ChatComposer.qml
 PostDelegate 1.0 PostDelegate.qml
 Avatar 1.0 Avatar.qml
+CountBadge 1.0 CountBadge.qml

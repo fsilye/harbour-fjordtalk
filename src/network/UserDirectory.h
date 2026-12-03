@@ -5,6 +5,7 @@
 #define FJORDTALK_USERDIRECTORY_H
 
 #include <QHash>
+#include <QJsonObject>
 #include <QObject>
 #include <QStringList>
 
@@ -32,6 +33,9 @@ public:
     // Fetches the ids not known yet, then calls done - also when the
     // request fails, in which case those users stay unknown.
     void resolve(const QStringList &userIds, std::function<void()> done);
+
+    // Adds or updates one user from a user object of the REST API.
+    void remember(const QJsonObject &user);
 
 public slots:
     void clear();

@@ -22,9 +22,16 @@ struct Channel
     QString displayName;
     QString type; // "O" public, "P" private, "D" direct, "G" group message
     qint64 lastPostAt = 0;
+    qint64 totalMessages = 0; // total_msg_count
+    int unreadCount = 0;      // messages the user has not seen
+    int mentionCount = 0;     // of which mention the user
     bool deleted = false;
 
     static Channel fromJson(const QJsonObject &object);
+
+    // Takes the unread and mention counts from the user's channel member
+    // record (/users/me/teams/{id}/channels/members).
+    void applyMembership(const QJsonObject &member);
 
     Category category() const;
     bool isDirect() const;
