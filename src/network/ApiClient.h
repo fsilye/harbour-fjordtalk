@@ -6,6 +6,7 @@
 
 #include "core/ApiError.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
@@ -45,8 +46,10 @@ public:
     // Paths start at the server root, e.g. "/api/v4/users/me".
     void get(const QString &path, Handler handler);
     void post(const QString &path, const QJsonObject &body, Handler handler);
+    void post(const QString &path, const QJsonArray &body, Handler handler);
 
 private:
+    void postJson(const QString &path, const QJsonDocument &body, Handler handler);
     QNetworkRequest buildRequest(const QString &path) const;
     void track(QNetworkReply *reply, Handler handler);
 

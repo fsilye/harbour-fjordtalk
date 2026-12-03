@@ -6,6 +6,7 @@
 #endif
 
 #include "auth/Session.h"
+#include "models/ChannelsModel.h"
 #include "models/TeamsModel.h"
 #include "network/ApiClient.h"
 #include "platform/UrlHandler.h"
@@ -19,11 +20,33 @@
 
 namespace {
 
-void exposeToQml(QQmlContext *context, Session *session, TeamsModel *teams, UrlHandler *urls)
+struct Backend
 {
-    context->setContextProperty(QStringLiteral("session"), session);
-    context->setContextProperty(QStringLiteral("teamsModel"), teams);
-    context->setContextProperty(QStringLiteral("urlHandler"), urls);
+    Session *session;
+    TeamsModel *teams;
+    ChannelsModel *channels;
+    UrlHandler *urls;
+};
+
+// A new login (or a logout) starts the lists afresh.
+void connectBackend(const Backend &backend)
+{
+    Session *session = backend.session;
+    ChannelsModel *channels = backend.channels;
+    QObject::connect(session, &Session::loggedInChanged, backend.teams, &TeamsModel::clear);
+    QObject::connect(session, &Session::loggedInChanged, channels, [session, channels]() {
+        channels->clear();
+        channels->setUserId(session->userId());
+    });
+    QObject::connect(backend.urls, &UrlHandler::urlReceived, session, &Session::completeSso);
+}
+
+void exposeToQml(QQmlContext *context, const Backend &backend)
+{
+    context->setContextProperty(QStringLiteral("session"), backend.session);
+    context->setContextProperty(QStringLiteral("teamsModel"), backend.teams);
+    context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
+    context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
 }
@@ -40,12 +63,13 @@ int main(int argc, char *argv[])
     ApiClient api;
     Session session(&api);
     TeamsModel teams(&api);
+    ChannelsModel channels(&api);
     UrlHandler urls;
-    QObject::connect(&session, &Session::loggedInChanged, &teams, &TeamsModel::clear);
-    QObject::connect(&urls, &UrlHandler::urlReceived, &session, &Session::completeSso);
+    const Backend backend{&session, &teams, &channels, &urls};
+    connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());
-    exposeToQml(view->rootContext(), &session, &teams, &urls);
+    exposeToQml(view->rootContext(), backend);
     view->setSource(SailfishApp::pathToMainQml());
     view->show();
     urls.registerOnSessionBus();

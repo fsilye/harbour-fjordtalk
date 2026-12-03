@@ -17,6 +17,7 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 add_executable(harbour-fjordtalk
     src/main.cpp
     src/core/ApiError.cpp
+    src/core/Channel.cpp
     src/core/LoginOptions.cpp
     src/core/Pkce.cpp
     src/core/ServerUrl.cpp
@@ -24,6 +25,7 @@ add_executable(harbour-fjordtalk
     src/network/ApiClient.cpp
     src/auth/CredentialStore.cpp
     src/auth/Session.cpp
+    src/models/ChannelsModel.cpp
     src/models/TeamsModel.cpp
     src/platform/UrlHandler.cpp
 )

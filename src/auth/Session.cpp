@@ -94,15 +94,7 @@ QVariantList Session::ssoProviders() const
 
 bool Session::ssoInBrowser() const
 {
-    return m_ssoInBrowser;
-}
-
-void Session::setSsoInBrowser(bool inBrowser)
-{
-    if (m_ssoInBrowser == inBrowser)
-        return;
-    m_ssoInBrowser = inBrowser;
-    emit ssoInBrowserChanged();
+    return m_options.ssoInExternalBrowser;
 }
 
 bool Session::busy() const
@@ -123,6 +115,11 @@ bool Session::loggedIn() const
 QString Session::userName() const
 {
     return stringValue(m_user, "username");
+}
+
+QString Session::userId() const
+{
+    return stringValue(m_user, "id");
 }
 
 void Session::restore()
@@ -182,7 +179,6 @@ void Session::applyServerInfo(const QJsonObject &config, const QJsonObject &lice
     m_siteName = stringValue(config, "SiteName");
     m_serverReady = true;
     m_credentials.saveServer(serverUrl());
-    setSsoInBrowser(m_options.ssoInExternalBrowser);
     setBusy(false);
     emit serverChanged();
 }

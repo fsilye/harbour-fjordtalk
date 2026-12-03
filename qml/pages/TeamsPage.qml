@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// The teams the user belongs to. Opening a team comes in a later version.
+// The teams the user belongs to. Tapping a team opens its chats.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -45,6 +45,8 @@ Page {
         delegate: TeamDelegate {
             displayName: model.displayName
             description: model.description
+            onClicked: pageStack.push(Qt.resolvedUrl("ChannelsPage.qml"),
+                                      { teamId: model.teamId, teamName: model.displayName })
         }
 
         ViewPlaceholder {

@@ -30,9 +30,9 @@ class Session : public QObject
     Q_PROPERTY(bool hasLoginForm READ hasLoginForm NOTIFY serverChanged)
     Q_PROPERTY(QString loginHint READ loginHint NOTIFY serverChanged)
     Q_PROPERTY(QVariantList ssoProviders READ ssoProviders NOTIFY serverChanged)
-    // SSO in the system web browser instead of inside the app. The server's
-    // MobileExternalBrowser setting picks the default; the user may change it.
-    Q_PROPERTY(bool ssoInBrowser READ ssoInBrowser WRITE setSsoInBrowser NOTIFY ssoInBrowserChanged)
+    // SSO in the system web browser instead of inside the app, as the
+    // server's MobileExternalBrowser setting says.
+    Q_PROPERTY(bool ssoInBrowser READ ssoInBrowser NOTIFY serverChanged)
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
     Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY loggedInChanged)
@@ -48,11 +48,11 @@ public:
     QString loginHint() const;
     QVariantList ssoProviders() const;
     bool ssoInBrowser() const;
-    void setSsoInBrowser(bool inBrowser);
     bool busy() const;
     QString errorText() const;
     bool loggedIn() const;
     QString userName() const;
+    QString userId() const;
 
     // Resumes the saved session, or reconnects to the last server.
     Q_INVOKABLE void restore();
@@ -71,7 +71,6 @@ public slots:
 
 signals:
     void serverChanged();
-    void ssoInBrowserChanged();
     void busyChanged();
     void errorTextChanged();
     void loggedInChanged();
@@ -102,7 +101,6 @@ private:
     bool m_serverReady = false;
     bool m_busy = false;
     bool m_loggedIn = false;
-    bool m_ssoInBrowser = false;
 };
 
 #endif // FJORDTALK_SESSION_H

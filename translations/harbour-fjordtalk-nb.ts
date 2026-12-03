@@ -84,6 +84,40 @@
     </message>
 </context>
 <context>
+    <name>ChannelsModel</name>
+    <message>
+        <source>Public channels</source>
+        <translation>Offentlige kanaler</translation>
+    </message>
+    <message>
+        <source>Private channels</source>
+        <translation>Private kanaler</translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation>Direktemeldinger</translation>
+    </message>
+</context>
+<context>
+    <name>ChannelsPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Could not load chats</source>
+        <translation>Kunne ikke laste samtaler</translation>
+    </message>
+    <message>
+        <source>No chats</source>
+        <translation>Ingen samtaler</translation>
+    </message>
+    <message>
+        <source>You have not joined any channels in this team yet.</source>
+        <translation>Du har ikke blitt med i noen kanaler i dette teamet ennå.</translation>
+    </message>
+</context>
+<context>
     <name>CoverPage</name>
     <message>
         <source>Not logged in</source>
@@ -111,14 +145,6 @@
     <message>
         <source>Log in with %1</source>
         <translation>Logg inn med %1</translation>
-    </message>
-    <message>
-        <source>Use the web browser</source>
-        <translation>Bruk nettleseren</translation>
-    </message>
-    <message>
-        <source>Single sign-on opens in the Sailfish OS browser instead of inside FjordTalk. Your server chooses the default.</source>
-        <translation>Enkel pålogging åpnes i nettleseren i Sailfish OS i stedet for inne i FjordTalk. Serveren din bestemmer standardvalget.</translation>
     </message>
 </context>
 <context>

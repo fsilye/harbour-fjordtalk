@@ -137,15 +137,6 @@ Page {
                 }
             }
 
-            TextSwitch {
-                text: qsTr("Use the web browser")
-                description: qsTr("Single sign-on opens in the Sailfish OS browser instead of inside FjordTalk. Your server chooses the default.")
-                checked: session.ssoInBrowser
-                automaticCheck: false
-                visible: session.serverReady && session.ssoProviders.length > 0
-                onClicked: session.ssoInBrowser = !session.ssoInBrowser
-            }
-
             ErrorLabel {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin

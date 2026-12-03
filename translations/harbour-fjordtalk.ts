@@ -84,6 +84,40 @@
     </message>
 </context>
 <context>
+    <name>ChannelsModel</name>
+    <message>
+        <source>Public channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Private channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChannelsPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load chats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No chats</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You have not joined any channels in this team yet.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>CoverPage</name>
     <message>
         <source>Not logged in</source>
@@ -110,14 +144,6 @@
     </message>
     <message>
         <source>Log in with %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Use the web browser</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Single sign-on opens in the Sailfish OS browser instead of inside FjordTalk. Your server chooses the default.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

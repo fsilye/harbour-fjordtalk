@@ -4,3 +4,4 @@ OrSeparator 1.0 OrSeparator.qml
 TeamDelegate 1.0 TeamDelegate.qml
 TeamIcon 1.0 TeamIcon.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
+ChannelDelegate 1.0 ChannelDelegate.qml
