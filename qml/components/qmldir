@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: Apache-2.0
+
 singleton FontScale 1.0 FontScale.qml
 ErrorLabel 1.0 ErrorLabel.qml
 OrSeparator 1.0 OrSeparator.qml

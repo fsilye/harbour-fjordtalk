@@ -13,6 +13,12 @@ This document defines architectural boundaries, coding conventions, and workflow
 - **Versioning:** new features bump the minor version (0.1 → 0.2), fixes add a patch level (0.2 → 0.2.1). Every version updates `Version:` in `rpm/harbour-fjordtalk.spec` and adds an entry at the top of `rpm/harbour-fjordtalk.changes`.
 - **Translations:** English source strings with `qsTr()`/`tr()`; every new string also goes into `translations/harbour-fjordtalk.ts` and `translations/harbour-fjordtalk-nb.ts` (Norwegian Bokmål).
 
+### License (Apache-2.0 only)
+
+- All FjordTalk code is written under the Apache License 2.0. Every new file that can hold a comment (C++, QML, Python, CMake, YAML, spec, .desktop, qmldir, .ts, SVG) starts with `Copyright (c) 2026 Frank Paul Silye` and `SPDX-License-Identifier: Apache-2.0`.
+- Never copy code from harbour-mattermost, ChatMatters or anything derived from them, nor from sources under another license (GPL, LGPL, MIT, unlicensed snippets). Mattermost Mobile (Apache-2.0) may be followed; name the source file it follows in the header, as `Session.h` does, and keep `NOTICE` up to date.
+- Use only system theme icons (`image://theme/...`) or artwork made for FjordTalk; do not bundle third-party images, fonts or emoji sets.
+
 ### Directory layout
 
 | Path | Contents |

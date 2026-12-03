@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Frank Paul Silye
+# SPDX-License-Identifier: Apache-2.0
+
 cmake_minimum_required(VERSION 3.5)
 project(harbour-fjordtalk CXX)
 

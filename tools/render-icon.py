@@ -65,6 +65,7 @@ def svg():
     )
     x0, y0, x1, y1 = BUBBLE_BOX
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {CANVAS} {CANVAS}">
+<!-- FjordTalk app icon. Copyright (c) 2026 Frank Paul Silye. SPDX-License-Identifier: Apache-2.0 -->
 <defs>
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
 <stop offset="0" stop-color="{hexcol(SKY_TOP)}"/><stop offset="0.62" stop-color="{hexcol(SKY_BOTTOM)}"/>

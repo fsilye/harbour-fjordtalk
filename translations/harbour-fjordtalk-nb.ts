@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
+<!-- Copyright (c) 2026 Frank Paul Silye -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
 <TS version="2.1" language="nb">
 <context>
     <name>AboutPage</name>
