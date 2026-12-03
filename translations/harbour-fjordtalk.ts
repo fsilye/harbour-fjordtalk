@@ -139,6 +139,10 @@
 <context>
     <name>ChannelsModel</name>
     <message>
+        <source>Unreads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Public channels</source>
         <translation type="unfinished"></translation>
     </message>

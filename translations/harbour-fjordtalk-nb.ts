@@ -139,6 +139,10 @@
 <context>
     <name>ChannelsModel</name>
     <message>
+        <source>Unreads</source>
+        <translation>Uleste</translation>
+    </message>
+    <message>
         <source>Public channels</source>
         <translation>Offentlige kanaler</translation>
     </message>

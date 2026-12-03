@@ -48,6 +48,8 @@ void Channel::applyMembership(const QJsonObject &member)
 
 Channel::Category Channel::category() const
 {
+    if (unreadCount > 0)
+        return UnreadCategory;
     if (isDirect())
         return DirectCategory;
     return type == QLatin1String("P") ? PrivateCategory : PublicCategory;
@@ -73,7 +75,9 @@ bool channelLessThan(const Channel &a, const Channel &b)
 {
     if (a.category() != b.category())
         return a.category() < b.category();
-    if (a.isDirect() && a.lastPostAt != b.lastPostAt)
+    const bool byRecency = a.category() == Channel::UnreadCategory
+                           || a.category() == Channel::DirectCategory;
+    if (byRecency && a.lastPostAt != b.lastPostAt)
         return a.lastPostAt > b.lastPostAt;
     return byName(a, b);
 }

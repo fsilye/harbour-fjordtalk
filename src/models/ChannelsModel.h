@@ -15,9 +15,9 @@ class UserDirectory;
 struct ApiResponse;
 
 // The channels of one team the logged-in user is a member of, plus their
-// most recent direct and group messages (at most MaxDirectMessages),
-// grouped into the sections Public channels, Private channels and Direct
-// messages (the "section" role). Direct messages are named after the other
+// direct and group messages, grouped into the sections Unreads (everything
+// with unread messages), Public channels, Private channels and Direct
+// messages (the "section" role; at most MaxDirectMessages, most recent). Direct messages are named after the other
 // user and carry their profile picture ("avatarUrl", empty when none).
 // "unreadCount" and "mentionCount" come from the user's channel memberships.
 class ChannelsModel : public QAbstractListModel
@@ -56,6 +56,9 @@ public:
     // Tells the server the user has viewed the channel and clears its
     // unread count in the list.
     Q_INVOKABLE void markViewed(const QString &channelId);
+    // Moves viewed chats out of Unreads. Call it when the list is shown
+    // again, not while a row is being tapped (it resets the model).
+    Q_INVOKABLE void reorder();
 
 public slots:
     void clear();

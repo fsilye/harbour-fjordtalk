@@ -14,8 +14,9 @@
 
 struct Channel
 {
-    // The list sections, in the order they are shown.
-    enum Category { PublicCategory, PrivateCategory, DirectCategory };
+    // The list sections, in the order they are shown. Channels and direct
+    // messages with unread messages are all in UnreadCategory.
+    enum Category { UnreadCategory, PublicCategory, PrivateCategory, DirectCategory };
 
     QString id;
     QString name;
@@ -40,7 +41,8 @@ struct Channel
     QString partnerId(const QString &ownUserId) const;
 };
 
-// Section order first; channels by name, direct messages most recent first.
+// Section order first; unreads and direct messages most recent first,
+// channels by name.
 bool channelLessThan(const Channel &a, const Channel &b);
 
 #endif // FJORDTALK_CHANNEL_H

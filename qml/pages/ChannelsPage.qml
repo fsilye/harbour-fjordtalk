@@ -1,9 +1,9 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// The chats of one team, in the sections Public channels, Private channels
-// and Direct messages, with unread counts. Tapping one marks it as viewed
-// and opens its chat history (ChatPage).
+// The chats of one team, in the sections Unreads, Public channels, Private
+// channels and Direct messages, with unread counts. Tapping one marks it as
+// viewed and opens its chat history (ChatPage).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -22,6 +22,11 @@ Page {
 
     allowedOrientations: Orientation.All
     Component.onCompleted: channelsModel.load(teamId)
+    // Back from a chat: it is read now, so it leaves Unreads.
+    onStatusChanged: {
+        if (status === PageStatus.Active)
+            channelsModel.reorder()
+    }
 
     SilicaListView {
         id: listView

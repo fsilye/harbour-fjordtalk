@@ -5,13 +5,13 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.1.7)
+## Features (0.1.8)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
 - Single sign-on (OAuth 2.0 / SAML): GitLab, Google, Entra ID (Office 365), OpenID Connect and SAML, using the same PKCE code exchange as Mattermost Mobile. The buttons, and whether SSO opens in the Sailfish OS web browser or inside the app, come from the server's settings.
 - Follows the system text size (Normal, Large, Huge, Gigantic).
-- After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Public channels, Private channels and Direct messages, with the number of unread messages.
+- After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Unreads, Public channels, Private channels and Direct messages, with the number of unread messages.
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
 - Tap a chat to read its latest messages (with Markdown formatting) and write new ones in a Markdown editor with formatting buttons, preview and Send.

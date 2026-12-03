@@ -58,11 +58,13 @@ QJsonObject viewBody(const QString &channelId)
     return body;
 }
 
-// Expects the sort order of channelLessThan: direct messages last, newest first.
+// Keeps the newest `max` read direct messages; unread ones are in Unreads
+// and always kept. Expects the sort order of channelLessThan.
 void limitDirect(QVector<Channel> &channels, int max)
 {
-    const auto firstDirect = std::find_if(channels.begin(), channels.end(),
-                                          [](const Channel &c) { return c.isDirect(); });
+    const auto firstDirect = std::find_if(channels.begin(), channels.end(), [](const Channel &c) {
+        return c.category() == Channel::DirectCategory;
+    });
     const int keep = int(firstDirect - channels.begin()) + max;
     if (channels.size() > keep)
         channels.resize(keep);
@@ -158,6 +160,17 @@ void ChannelsModel::markViewed(const QString &channelId)
         clearUnread(row);
 }
 
+void ChannelsModel::reorder()
+{
+    if (std::is_sorted(m_channels.cbegin(), m_channels.cend(), channelLessThan))
+        return;
+    beginResetModel();
+    std::sort(m_channels.begin(), m_channels.end(), channelLessThan);
+    limitDirect(m_channels, MaxDirectMessages);
+    endResetModel();
+    emit countChanged();
+}
+
 void ChannelsModel::clear()
 {
     ++m_request;
@@ -245,6 +258,7 @@ void ChannelsModel::clearUnread(int row)
 QString ChannelsModel::sectionTitle(const Channel &channel) const
 {
     switch (channel.category()) {
+    case Channel::UnreadCategory: return tr("Unreads");
     case Channel::PublicCategory: return tr("Public channels");
     case Channel::PrivateCategory: return tr("Private channels");
     case Channel::DirectCategory: return tr("Direct messages");

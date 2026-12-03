@@ -54,11 +54,11 @@ This document defines architectural boundaries, coding conventions, and workflow
 
 ### Chat list
 
-`GET /api/v4/users/me/teams/{team_id}/channels` returns the team's channels plus the user's direct (`D`) and group (`G`) messages; deleted channels are dropped, and public/private channels are kept only when `GET /api/v4/users/me/teams/{team_id}/channels/members` lists them (the user is a member). Only the `ChannelsModel::MaxDirectMessages` (10) most recent direct/group messages are kept, before partner names are fetched. Sections, in order: Public channels (`O`), Private channels (`P`), Direct messages (`D` and `G`). Channels sort by name, direct messages by `last_post_at`, newest first. A direct channel is named `<user id>__<user id>`; the partner's username comes from `UserDirectory`. `ChannelsModel` and `PostsModel` need the own user id (`Session::userId`, set from `main.cpp` on login, where `UserDirectory` is also cleared).
+`GET /api/v4/users/me/teams/{team_id}/channels` returns the team's channels plus the user's direct (`D`) and group (`G`) messages; deleted channels are dropped, and public/private channels are kept only when `GET /api/v4/users/me/teams/{team_id}/channels/members` lists them (the user is a member). Of the read direct/group messages only the `ChannelsModel::MaxDirectMessages` (10) most recent are kept, before partner names are fetched; unread ones are always kept. Sections, in order: Unreads (anything with unread messages), Public channels (`O`), Private channels (`P`), Direct messages (`D` and `G`). Channels sort by name, direct messages by `last_post_at`, newest first. A direct channel is named `<user id>__<user id>`; the partner's username comes from `UserDirectory`. `ChannelsModel` and `PostsModel` need the own user id (`Session::userId`, set from `main.cpp` on login, where `UserDirectory` is also cleared).
 
 ### Unread counts
 
-Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMembership`); mentions = member `mention_count`. Opening a chat calls `channelsModel.markViewed(id)`: `POST /api/v4/channels/members/me/view` and the count is cleared in the list.
+Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMembership`); mentions = member `mention_count`. Opening a chat calls `channelsModel.markViewed(id)`: `POST /api/v4/channels/members/me/view` and the count is cleared in the list. Everything with unread messages is in the first section, Unreads (`Channel::UnreadCategory`, most recent first); `MaxDirectMessages` limits only the read direct messages. `ChannelsPage` calls `channelsModel.reorder()` when it becomes active again, which moves read chats back to their sections - never reset the model from a delegate's own click handler.
 
 ### Channel info page
 

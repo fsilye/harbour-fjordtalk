@@ -1,3 +1,10 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.8-1
+- New section Unreads at the top of the chat list: all channels and
+  direct messages with unread messages, the most recent first. When you
+  have read a chat it moves back to its own section on returning to the
+  list. The limit of 10 direct messages applies only to read ones, so no
+  unread direct message is hidden.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.7-1
 - The chat list shows which channels and direct messages have unread
   messages: the name in bold and a badge with the number. The badge is
