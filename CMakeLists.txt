@@ -29,7 +29,7 @@ add_executable(harbour-fjordtalk
 )
 target_include_directories(harbour-fjordtalk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
-    $<BUILD_INTERFACE:${SAILFISH_INCLUDE_DIRS}>
+    ${SAILFISH_INCLUDE_DIRS}
 )
 target_compile_definitions(harbour-fjordtalk PRIVATE
     APP_VERSION="${APP_VERSION}"
