@@ -27,6 +27,11 @@ Page {
             busy: teamsModel.busy
 
             MenuItem {
+                text: qsTr("About")
+                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+            }
+
+            MenuItem {
                 text: qsTr("Log out")
                 onClicked: Remorse.popupAction(page, qsTr("Logging out"), function() { session.logout() })
             }

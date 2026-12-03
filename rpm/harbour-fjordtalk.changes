@@ -1,3 +1,9 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.2-1
+- About page, opened from the top of the pulley menu on the Teams page:
+  version, the server and user you are logged in as, license, and links to
+  the source code and issue tracker.
+- Fix the build: the sailfishapp include path was wrong in CMakeLists.txt.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.1-1
 - SSO login in the Sailfish OS web browser. The server's MobileExternalBrowser
   setting decides whether SSO opens in the browser or inside the app, as in

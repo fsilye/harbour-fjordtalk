@@ -41,12 +41,8 @@ Page {
                 title: qsTr("Log in with %1").arg(page.providerLabel)
             }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
+            ParagraphLabel {
                 text: qsTr("Complete the login in the web browser. FjordTalk continues by itself when you are done.")
-                wrapMode: Text.Wrap
-                color: Theme.highlightColor
             }
 
             BusyIndicator {
@@ -73,11 +69,8 @@ Page {
                 text: qsTr("Browser did not return?")
             }
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
+            ParagraphLabel {
                 text: qsTr("Copy the address the browser could not open (it starts with mmauth://) and tap Paste login link.")
-                wrapMode: Text.Wrap
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
             }

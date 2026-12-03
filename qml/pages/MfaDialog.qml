@@ -5,6 +5,7 @@
 // authentication, then repeats the login with it.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import "../components"
 
 Dialog {
     id: dialog
@@ -24,20 +25,13 @@ Dialog {
             acceptText: qsTr("Verify")
         }
 
-        Label {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * Theme.horizontalPageMargin
+        ParagraphLabel {
             text: qsTr("Multi-factor authentication")
-            wrapMode: Text.Wrap
-            color: Theme.highlightColor
             font.pixelSize: Theme.fontSizeLarge
         }
 
-        Label {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * Theme.horizontalPageMargin
+        ParagraphLabel {
             text: qsTr("To complete the sign in process, please enter the code from your mobile device's authenticator app.")
-            wrapMode: Text.Wrap
             color: Theme.secondaryHighlightColor
         }
 

@@ -2,6 +2,61 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="nb">
 <context>
+    <name>AboutPage</name>
+    <message>
+        <source>About</source>
+        <translation>Om</translation>
+    </message>
+    <message>
+        <source>Version %1</source>
+        <translation>Versjon %1</translation>
+    </message>
+    <message>
+        <source>A Mattermost client for Sailfish OS, based on the official Mattermost Mobile app.</source>
+        <translation>En Mattermost-klient for Sailfish OS, basert på den offisielle Mattermost Mobile-appen.</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Server</source>
+        <translation>Server</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>Bruker</translation>
+    </message>
+    <message>
+        <source>License</source>
+        <translation>Lisens</translation>
+    </message>
+    <message>
+        <source>FjordTalk is free software under the Apache License 2.0, the same license as Mattermost Mobile (Copyright © 2015-present Mattermost, Inc.).</source>
+        <translation>FjordTalk er fri programvare under Apache License 2.0, samme lisens som Mattermost Mobile (Copyright © 2015-present Mattermost, Inc.).</translation>
+    </message>
+    <message>
+        <source>Mattermost is a trademark of Mattermost, Inc. FjordTalk is an independent project and is not affiliated with or endorsed by Mattermost, Inc.</source>
+        <translation>Mattermost er et varemerke som tilhører Mattermost, Inc. FjordTalk er et uavhengig prosjekt og er ikke tilknyttet eller godkjent av Mattermost, Inc.</translation>
+    </message>
+    <message>
+        <source>Development</source>
+        <translation>Utvikling</translation>
+    </message>
+    <message>
+        <source>Made by Frank Paul Silye, developed with Claude (AI).</source>
+        <translation>Laget av Frank Paul Silye, utviklet med Claude (KI).</translation>
+    </message>
+    <message>
+        <source>Source code</source>
+        <translation>Kildekode</translation>
+    </message>
+    <message>
+        <source>Report a problem</source>
+        <translation>Rapporter et problem</translation>
+    </message>
+</context>
+<context>
     <name>BrowserLoginPage</name>
     <message>
         <source>Log in with %1</source>
@@ -157,6 +212,10 @@
     <message>
         <source>You are not a member of any team yet.</source>
         <translation>Du er ikke medlem av noe team ennå.</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Om</translation>
     </message>
 </context>
 </TS>
