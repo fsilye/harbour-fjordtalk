@@ -16,6 +16,11 @@ struct ApiResponse;
 // The latest messages of one channel, newest first (row 0) - show it in a
 // ListView with verticalLayoutDirection: ListView.BottomToTop. send() posts
 // a new message and adds it at the bottom.
+//
+// For chat bubbles, consecutive messages by the same user on the same day,
+// at most GroupGapMinutes apart, form a group: "groupStart" is its oldest
+// message (shows the name), "groupEnd" its newest (shows the picture).
+// "dayStart" marks the first message of a day (shows a date separator).
 class PostsModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -33,7 +38,12 @@ public:
         OwnRole,
         SystemRole,
         AvatarUrlRole,
+        DayStartRole,
+        GroupStartRole,
+        GroupEndRole,
     };
+
+    static constexpr int GroupGapMinutes = 10;
 
     PostsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
 
@@ -68,6 +78,9 @@ private:
     void onSendReply(const ApiResponse &response, int request);
     void addNewest(const Post &post);
     QString author(const Post &post) const;
+    // Row + 1 is the older neighbour, row - 1 the newer one.
+    bool sameGroup(int row, int otherRow) const;
+    bool dayStart(int row) const;
     void setPosts(QVector<Post> posts);
     void setBusy(bool busy);
     void setSending(bool sending);

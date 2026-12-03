@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.1.8)
+## Features (0.2)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -14,6 +14,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Unreads, Public channels, Private channels and Direct messages, with the number of unread messages.
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
+- Messages are shown as chat bubbles that follow the ambience (dark or light), grouped by person and day.
 - Tap a chat to read its latest messages (with Markdown formatting) and write new ones in a Markdown editor with formatting buttons, preview and Send.
 - The session is remembered between app starts. The pulley menu on the Teams page has About, Log out and Refresh.
 

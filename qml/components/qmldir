@@ -13,3 +13,5 @@ ChatComposer 1.0 ChatComposer.qml
 PostDelegate 1.0 PostDelegate.qml
 Avatar 1.0 Avatar.qml
 CountBadge 1.0 CountBadge.qml
+DaySeparator 1.0 DaySeparator.qml
+ChatBubble 1.0 ChatBubble.qml

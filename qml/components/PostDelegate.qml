@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    PostDelegate - one chat message: the author (with their profile picture
-    when they have uploaded one), the time it was sent and
-    the message text (StyledText, links open in the web browser). The
-    user's own messages have the author in the highlight color; system
-    messages ("joined the channel") are shown in italics.
+    PostDelegate - one chat message as a ChatBubble: the user's own messages
+    on the right in the highlight color, others on the left. In a group of
+    messages by the same person, the name is shown in the first bubble and
+    the profile picture (when uploaded) next to the last. A DaySeparator
+    comes before the first message of a day. System messages ("joined the
+    channel") are centred italic text without a bubble. Links open in the
+    web browser.
 
     Properties:
         author (string)     - username of the writer.
@@ -15,6 +17,9 @@
         createdAt (date)    - when it was sent.
         own (bool)          - written by the logged-in user.
         system (bool)       - a system message.
+        dayStart (bool)     - first message of its day.
+        groupStart (bool)   - first (oldest) message of a group.
+        groupEnd (bool)     - last (newest) message of a group.
 
     Example:
         delegate: PostDelegate {
@@ -22,6 +27,8 @@
             avatarUrl: model.avatarUrl
             html: model.html
             createdAt: model.createdAt
+            groupStart: model.groupStart
+            groupEnd: model.groupEnd
         }
 */
 import QtQuick 2.0
@@ -36,64 +43,72 @@ ListItem {
     property var createdAt
     property bool own
     property bool system
+    property bool dayStart
+    property bool groupStart: true
+    property bool groupEnd: true
 
-    contentHeight: column.height + 2 * Theme.paddingSmall
+    readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
+
+    contentHeight: column.height
 
     Column {
         id: column
 
-        x: Theme.horizontalPageMargin
-        y: Theme.paddingSmall
-        width: parent.width - 2 * Theme.horizontalPageMargin
+        width: parent.width
+
+        DaySeparator {
+            width: parent.width
+            date: root.createdAt
+            visible: root.dayStart
+        }
 
         Item {
             width: parent.width
-            height: Math.max(avatar.height, authorLabel.height, timeLabel.height)
-
-            Avatar {
-                id: avatar
-
-                anchors.left: parent.left
-                anchors.verticalCenter: parent.verticalCenter
-                source: root.avatarUrl
-                size: Theme.iconSizeSmall * FontScale.factor
-            }
+            height: systemLabel.height + 2 * Theme.paddingSmall
+            visible: root.system
 
             Label {
-                id: authorLabel
+                id: systemLabel
 
-                anchors.left: avatar.right
-                anchors.leftMargin: avatar.ready ? Theme.paddingSmall : 0
-                anchors.verticalCenter: parent.verticalCenter
-                anchors.right: timeLabel.left
-                anchors.rightMargin: Theme.paddingMedium
-                text: root.author
-                truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeSmall
-                font.bold: true
-                color: root.own ? Theme.highlightColor : Theme.secondaryHighlightColor
-            }
-
-            Label {
-                id: timeLabel
-
-                anchors.right: parent.right
-                anchors.baseline: authorLabel.baseline
-                text: Qt.formatDateTime(root.createdAt, Qt.DefaultLocaleShortDate)
+                x: Theme.horizontalPageMargin
+                y: Theme.paddingSmall
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: root.html
+                textFormat: Text.StyledText
+                wrapMode: Text.Wrap
+                horizontalAlignment: Text.AlignHCenter
                 font.pixelSize: Theme.fontSizeExtraSmall
+                font.italic: true
                 color: Theme.secondaryColor
             }
         }
 
-        Label {
+        Item {
             width: parent.width
-            text: root.html
-            textFormat: Text.StyledText
-            wrapMode: Text.Wrap
-            linkColor: Theme.highlightColor
-            font.italic: root.system
-            color: root.system ? Theme.secondaryColor : Theme.primaryColor
-            onLinkActivated: Qt.openUrlExternally(link)
+            height: bubble.height + (root.groupEnd ? Theme.paddingLarge : Theme.paddingSmall)
+            visible: !root.system
+
+            Avatar {
+                anchors.left: parent.left
+                anchors.leftMargin: Theme.horizontalPageMargin
+                anchors.bottom: bubble.bottom
+                source: root.groupEnd && !root.own ? root.avatarUrl : ""
+                size: root.avatarSize
+            }
+
+            ChatBubble {
+                id: bubble
+
+                x: root.own ? parent.width - width - Theme.horizontalPageMargin
+                            : Theme.horizontalPageMargin + root.avatarSize + Theme.paddingMedium
+                maxWidth: parent.width * 0.8 - root.avatarSize
+                author: root.author
+                showAuthor: root.groupStart && !root.own
+                html: root.html
+                timeText: Qt.formatTime(root.createdAt, Qt.DefaultLocaleShortDate)
+                own: root.own
+                onLinkActivated: Qt.openUrlExternally(link)
+            }
         }
     }
 }

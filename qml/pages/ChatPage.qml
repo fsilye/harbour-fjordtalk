@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The latest messages of a channel or direct message, newest at the bottom,
-// with a Markdown composer below them. Swipe left for ChannelInfoPage.
+// as chat bubbles (PostDelegate), with a Markdown composer below them.
+// Swipe left for ChannelInfoPage.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -63,6 +64,9 @@ Page {
             createdAt: model.createdAt
             own: model.own
             system: model.system
+            dayStart: model.dayStart
+            groupStart: model.groupStart
+            groupEnd: model.groupEnd
         }
 
         ViewPlaceholder {
@@ -80,6 +84,23 @@ Page {
         anchors.centerIn: listView
         size: BusyIndicatorSize.Large
         running: postsModel.busy && listView.count === 0
+    }
+
+    // Sets the composer off from the messages, in dark and light ambiences.
+    Rectangle {
+        anchors {
+            top: composer.top
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        color: Theme.rgba(Theme.highlightDimmerColor, 0.6)
+
+        Rectangle {
+            width: parent.width
+            height: 1
+            color: Theme.rgba(Theme.primaryColor, 0.2)
+        }
     }
 
     Column {

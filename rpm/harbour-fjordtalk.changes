@@ -1,3 +1,12 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.2-1
+- Chat bubbles: your own messages on the right in the ambience's
+  highlight color, others on the left. Messages in a row from the same
+  person form a group, with the name in the first bubble and the profile
+  picture next to the last. Each bubble shows the time; a separator
+  (Today, Yesterday or the date) starts each day. System messages are
+  centred without a bubble. Follows dark and light ambiences.
+- The message composer has its own background below the messages.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.8-1
 - New section Unreads at the top of the chat list: all channels and
   direct messages with unread messages, the most recent first. When you

@@ -55,6 +55,9 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case OwnRole: return post.userId == m_userId;
     case SystemRole: return post.system;
     case AvatarUrlRole: return m_users->avatarUrl(post.userId);
+    case DayStartRole: return dayStart(index.row());
+    case GroupStartRole: return !sameGroup(index.row(), index.row() + 1);
+    case GroupEndRole: return !sameGroup(index.row(), index.row() - 1);
     default: return QVariant();
     }
 }
@@ -69,6 +72,9 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {OwnRole, "own"},
         {SystemRole, "system"},
         {AvatarUrlRole, "avatarUrl"},
+        {DayStartRole, "dayStart"},
+        {GroupStartRole, "groupStart"},
+        {GroupEndRole, "groupEnd"},
     };
 }
 
@@ -170,6 +176,27 @@ void PostsModel::addNewest(const Post &post)
     m_posts.prepend(post);
     endInsertRows();
     emit countChanged();
+    // The previous newest message may no longer end its group.
+    if (m_posts.size() > 1)
+        emit dataChanged(index(1), index(1), {GroupEndRole});
+}
+
+bool PostsModel::sameGroup(int row, int otherRow) const
+{
+    if (otherRow < 0 || otherRow >= m_posts.size())
+        return false;
+    const Post &a = m_posts.at(row);
+    const Post &b = m_posts.at(otherRow);
+    const qint64 gap = qAbs(a.createdAt.secsTo(b.createdAt));
+    return !a.system && !b.system && a.userId == b.userId
+        && a.createdAt.date() == b.createdAt.date() && gap <= GroupGapMinutes * 60;
+}
+
+bool PostsModel::dayStart(int row) const
+{
+    const int older = row + 1;
+    return older >= m_posts.size()
+        || m_posts.at(older).createdAt.date() != m_posts.at(row).createdAt.date();
 }
 
 QString PostsModel::author(const Post &post) const
