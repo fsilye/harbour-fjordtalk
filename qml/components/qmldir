@@ -11,3 +11,4 @@ ChannelDelegate 1.0 ChannelDelegate.qml
 MarkdownToolbar 1.0 MarkdownToolbar.qml
 ChatComposer 1.0 ChatComposer.qml
 PostDelegate 1.0 PostDelegate.qml
+Avatar 1.0 Avatar.qml

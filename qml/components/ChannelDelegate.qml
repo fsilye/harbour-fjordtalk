@@ -3,11 +3,15 @@
 
 /*!
     ChannelDelegate - a list row for one channel or direct message: an icon
-    for the kind of channel and its name. Emits ListItem's clicked() as
-    usual. The icon and row height grow with the system text size.
+    for the kind of channel (or, for a direct message, the other user's
+    profile picture when they have uploaded one) and its name. Emits
+    ListItem's clicked() as usual. The icon and row height grow with the
+    system text size.
 
     Properties:
         displayName (string) - the channel's name, or the other user's name.
+        avatarUrl (url)      - profile picture shown instead of the icon;
+                               empty for none.
         type (string)        - Mattermost channel type: "O" public, "P" private,
                                "D" direct message, "G" group message.
 
@@ -15,6 +19,7 @@
         delegate: ChannelDelegate {
             displayName: model.displayName
             type: model.type
+            avatarUrl: model.avatarUrl
         }
 */
 import QtQuick 2.0
@@ -25,6 +30,7 @@ ListItem {
 
     property string displayName
     property string type
+    property string avatarUrl
 
     readonly property var icons: ({
         "O": "image://theme/icon-m-chat",
@@ -44,12 +50,21 @@ ListItem {
         sourceSize.height: height
         source: root.icons[root.type] || root.icons["O"]
         highlighted: root.highlighted
+        visible: !avatar.ready
 
         anchors {
             left: parent.left
             leftMargin: Theme.horizontalPageMargin
             verticalCenter: parent.verticalCenter
         }
+    }
+
+    Avatar {
+        id: avatar
+
+        anchors.centerIn: icon
+        source: root.avatarUrl
+        size: icon.width
     }
 
     Label {

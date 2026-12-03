@@ -54,6 +54,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case CreatedAtRole: return post.createdAt;
     case OwnRole: return post.userId == m_userId;
     case SystemRole: return post.system;
+    case AvatarUrlRole: return m_users->avatarUrl(post.userId);
     default: return QVariant();
     }
 }
@@ -67,6 +68,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {CreatedAtRole, "createdAt"},
         {OwnRole, "own"},
         {SystemRole, "system"},
+        {AvatarUrlRole, "avatarUrl"},
     };
 }
 

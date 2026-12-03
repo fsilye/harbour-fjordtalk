@@ -13,8 +13,9 @@
 class ApiClient;
 struct ApiResponse;
 
-// Usernames by user id, fetched in bulk with POST /api/v4/users/ids and
-// kept until clear() (on login and logout). Shared by the models.
+// Usernames and profile pictures by user id, fetched in bulk with
+// POST /api/v4/users/ids and kept until clear() (on login and logout).
+// Shared by the models.
 class UserDirectory : public QObject
 {
     Q_OBJECT
@@ -24,6 +25,9 @@ public:
 
     // Empty when the user is not known (yet).
     QString username(const QString &userId) const;
+    // The address of the user's profile picture, or empty when the user has
+    // not uploaded one (the server would send a generated default).
+    QString avatarUrl(const QString &userId) const;
 
     // Fetches the ids not known yet, then calls done - also when the
     // request fails, in which case those users stay unknown.
@@ -36,8 +40,14 @@ private:
     QStringList unknown(const QStringList &userIds) const;
     void store(const ApiResponse &response);
 
+    struct User
+    {
+        QString username;
+        qint64 pictureUpdate = 0; // last_picture_update; > 0 = uploaded
+    };
+
     ApiClient *m_api;
-    QHash<QString, QString> m_usernames;
+    QHash<QString, User> m_users;
 };
 
 #endif // FJORDTALK_USERDIRECTORY_H

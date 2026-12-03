@@ -47,6 +47,7 @@ Page {
 
         delegate: PostDelegate {
             author: model.author
+            avatarUrl: model.avatarUrl
             html: model.html
             createdAt: model.createdAt
             own: model.own

@@ -7,6 +7,7 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QSet>
 
 #include <algorithm>
 
@@ -15,6 +16,40 @@ namespace {
 QString channelsPath(const QString &teamId)
 {
     return QStringLiteral("/api/v4/users/me/teams/%1/channels").arg(teamId);
+}
+
+QString membersPath(const QString &teamId)
+{
+    return QStringLiteral("/api/v4/users/me/teams/%1/channels/members").arg(teamId);
+}
+
+QSet<QString> memberChannelIds(const QJsonArray &members)
+{
+    QSet<QString> ids;
+    for (const QJsonValue &value : members)
+        ids.insert(value.toObject().value(QStringLiteral("channel_id")).toString());
+    return ids;
+}
+
+// Direct messages are always the user's own; other channels must be joined.
+QVector<Channel> joinedOnly(const QVector<Channel> &channels, const QSet<QString> &joined)
+{
+    QVector<Channel> kept;
+    for (const Channel &channel : channels) {
+        if (channel.isDirect() || joined.contains(channel.id))
+            kept.append(channel);
+    }
+    return kept;
+}
+
+// Expects the sort order of channelLessThan: direct messages last, newest first.
+void limitDirect(QVector<Channel> &channels, int max)
+{
+    const auto firstDirect = std::find_if(channels.begin(), channels.end(),
+                                          [](const Channel &c) { return c.isDirect(); });
+    const int keep = int(firstDirect - channels.begin()) + max;
+    if (channels.size() > keep)
+        channels.resize(keep);
 }
 
 QVector<Channel> channelsFromJson(const QJsonArray &array)
@@ -53,6 +88,7 @@ QVariant ChannelsModel::data(const QModelIndex &index, int role) const
     case DisplayNameRole: return channel.displayName;
     case TypeRole: return channel.type;
     case SectionRole: return sectionTitle(channel);
+    case AvatarUrlRole: return m_users->avatarUrl(channel.partnerId(m_userId));
     default: return QVariant();
     }
 }
@@ -64,6 +100,7 @@ QHash<int, QByteArray> ChannelsModel::roleNames() const
         {DisplayNameRole, "displayName"},
         {TypeRole, "type"},
         {SectionRole, "section"},
+        {AvatarUrlRole, "avatarUrl"},
     };
 }
 
@@ -85,6 +122,7 @@ void ChannelsModel::setUserId(const QString &userId)
 void ChannelsModel::load(const QString &teamId)
 {
     clear();
+    m_teamId = teamId;
     setBusy(true);
     const int request = ++m_request;
     m_api->get(channelsPath(teamId), [this, request](const ApiResponse &response) {
@@ -109,7 +147,26 @@ void ChannelsModel::onChannelsReply(const ApiResponse &response, int request)
         setErrorText(response.error.message);
         return;
     }
-    fetchPartnerNames(channelsFromJson(response.json.array()), request);
+    const QVector<Channel> channels = channelsFromJson(response.json.array());
+    m_api->get(membersPath(m_teamId), [this, channels, request](const ApiResponse &members) {
+        onMembersReply(members, channels, request);
+    });
+}
+
+void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel> channels,
+                                   int request)
+{
+    if (request != m_request)
+        return;
+    if (!response.ok()) {
+        setBusy(false);
+        setErrorText(response.error.message);
+        return;
+    }
+    channels = joinedOnly(channels, memberChannelIds(response.json.array()));
+    std::sort(channels.begin(), channels.end(), channelLessThan);
+    limitDirect(channels, MaxDirectMessages);
+    fetchPartnerNames(std::move(channels), request);
 }
 
 // Without the user names the direct messages keep their server names.

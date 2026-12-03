@@ -46,6 +46,7 @@ Page {
         delegate: ChannelDelegate {
             displayName: model.displayName
             type: model.type
+            avatarUrl: model.avatarUrl
             onClicked: pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
                                       { channelId: model.channelId, channelName: model.displayName })
         }

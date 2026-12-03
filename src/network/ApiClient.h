@@ -41,12 +41,17 @@ public:
 
     QUrl server() const;
     void setServer(const QUrl &server);
+    QString token() const;
     void setToken(const QString &token);
 
     // Paths start at the server root, e.g. "/api/v4/users/me".
     void get(const QString &path, Handler handler);
     void post(const QString &path, const QJsonObject &body, Handler handler);
     void post(const QString &path, const QJsonArray &body, Handler handler);
+
+signals:
+    // The server or the token changed (see AuthorizedNetworkFactory).
+    void credentialsChanged();
 
 private:
     void postJson(const QString &path, const QJsonDocument &body, Handler handler);

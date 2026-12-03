@@ -15,9 +15,10 @@ class UserDirectory;
 struct ApiResponse;
 
 // The channels of one team the logged-in user is a member of, plus their
-// direct and group messages, grouped into the sections Public channels,
-// Private channels and Direct messages (the "section" role). Direct
-// messages are named after the other user.
+// most recent direct and group messages (at most MaxDirectMessages),
+// grouped into the sections Public channels, Private channels and Direct
+// messages (the "section" role). Direct messages are named after the other
+// user and carry their profile picture ("avatarUrl", empty when none).
 class ChannelsModel : public QAbstractListModel
 {
     Q_OBJECT
@@ -26,7 +27,15 @@ class ChannelsModel : public QAbstractListModel
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
-    enum Roles { IdRole = Qt::UserRole + 1, DisplayNameRole, TypeRole, SectionRole };
+    enum Roles {
+        IdRole = Qt::UserRole + 1,
+        DisplayNameRole,
+        TypeRole,
+        SectionRole,
+        AvatarUrlRole,
+    };
+
+    static constexpr int MaxDirectMessages = 10;
 
     ChannelsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
 
@@ -52,6 +61,7 @@ signals:
 
 private:
     void onChannelsReply(const ApiResponse &response, int request);
+    void onMembersReply(const ApiResponse &response, QVector<Channel> channels, int request);
     void fetchPartnerNames(QVector<Channel> channels, int request);
     QStringList partnerIds(const QVector<Channel> &channels) const;
     void applyPartnerNames(QVector<Channel> &channels) const;
@@ -64,6 +74,7 @@ private:
     ApiClient *m_api;
     UserDirectory *m_users;
     QVector<Channel> m_channels;
+    QString m_teamId;
     QString m_userId;
     QString m_errorText;
     int m_request = 0; // replies to an older load() are ignored

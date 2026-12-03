@@ -10,11 +10,13 @@
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
 #include "network/ApiClient.h"
+#include "network/AuthorizedNetworkFactory.h"
 #include "network/UserDirectory.h"
 #include "platform/UrlHandler.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
+#include <QQmlEngine>
 #include <QQuickView>
 #include <QScopedPointer>
 
@@ -42,6 +44,14 @@ void resetForUser(const Backend &backend)
     backend.channels->setUserId(userId);
     backend.posts->clear();
     backend.posts->setUserId(userId);
+}
+
+// QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
+void shareCredentials(ApiClient *api, AuthorizedNetworkFactory *factory)
+{
+    QObject::connect(api, &ApiClient::credentialsChanged, api, [api, factory]() {
+        factory->setCredentials(api->server(), api->token());
+    });
 }
 
 void connectBackend(const Backend &backend)
@@ -73,6 +83,8 @@ int main(int argc, char *argv[])
     app->setApplicationVersion(QStringLiteral(APP_VERSION));
 
     ApiClient api;
+    AuthorizedNetworkFactory networkFactory; // must outlive the view's engine
+    shareCredentials(&api, &networkFactory);
     Session session(&api);
     TeamsModel teams(&api);
     UserDirectory users(&api);
@@ -83,6 +95,7 @@ int main(int argc, char *argv[])
     connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());
+    view->engine()->setNetworkAccessManagerFactory(&networkFactory);
     exposeToQml(view->rootContext(), backend);
     view->setSource(SailfishApp::pathToMainQml());
     view->show();

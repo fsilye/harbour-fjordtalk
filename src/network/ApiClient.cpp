@@ -48,11 +48,18 @@ QUrl ApiClient::server() const
 void ApiClient::setServer(const QUrl &server)
 {
     m_server = server;
+    emit credentialsChanged();
+}
+
+QString ApiClient::token() const
+{
+    return m_token;
 }
 
 void ApiClient::setToken(const QString &token)
 {
     m_token = token;
+    emit credentialsChanged();
 }
 
 void ApiClient::get(const QString &path, Handler handler)

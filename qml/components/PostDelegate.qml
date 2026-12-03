@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    PostDelegate - one chat message: the author, the time it was sent and
+    PostDelegate - one chat message: the author (with their profile picture
+    when they have uploaded one), the time it was sent and
     the message text (StyledText, links open in the web browser). The
     user's own messages have the author in the highlight color; system
     messages ("joined the channel") are shown in italics.
 
     Properties:
         author (string)     - username of the writer.
+        avatarUrl (url)     - the writer's profile picture; empty for none.
         html (string)       - the message as Qt StyledText.
         createdAt (date)    - when it was sent.
         own (bool)          - written by the logged-in user.
@@ -17,6 +19,7 @@
     Example:
         delegate: PostDelegate {
             author: model.author
+            avatarUrl: model.avatarUrl
             html: model.html
             createdAt: model.createdAt
         }
@@ -28,6 +31,7 @@ ListItem {
     id: root
 
     property string author
+    property string avatarUrl
     property string html
     property var createdAt
     property bool own
@@ -44,12 +48,23 @@ ListItem {
 
         Item {
             width: parent.width
-            height: Math.max(authorLabel.height, timeLabel.height)
+            height: Math.max(avatar.height, authorLabel.height, timeLabel.height)
+
+            Avatar {
+                id: avatar
+
+                anchors.left: parent.left
+                anchors.verticalCenter: parent.verticalCenter
+                source: root.avatarUrl
+                size: Theme.iconSizeSmall * FontScale.factor
+            }
 
             Label {
                 id: authorLabel
 
-                anchors.left: parent.left
+                anchors.left: avatar.right
+                anchors.leftMargin: avatar.ready ? Theme.paddingSmall : 0
+                anchors.verticalCenter: parent.verticalCenter
                 anchors.right: timeLabel.left
                 anchors.rightMargin: Theme.paddingMedium
                 text: root.author

@@ -1,3 +1,11 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.6-1
+- Profile pictures: users who have uploaded a picture get a round
+  thumbnail next to their name in the chat and in the direct messages
+  of the chat list. Pictures are loaded with the session token, sent
+  only to the user's own server.
+- The chat list shows only the channels you are a member of.
+- Direct messages are limited to the 10 most recent.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.5-1
 - License review: every file of FjordTalk carries the Apache License 2.0
   (SPDX) header, including build and packaging files, translations and

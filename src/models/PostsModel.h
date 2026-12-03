@@ -32,6 +32,7 @@ public:
         CreatedAtRole,
         OwnRole,
         SystemRole,
+        AvatarUrlRole,
     };
 
     PostsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
