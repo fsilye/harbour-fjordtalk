@@ -1,0 +1,61 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+// The teams the user belongs to. Opening a team comes in a later version.
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import "../components"
+
+Page {
+    id: page
+
+    allowedOrientations: Orientation.All
+    Component.onCompleted: teamsModel.reload()
+
+    SilicaListView {
+        id: listView
+
+        anchors.fill: parent
+        model: teamsModel
+
+        header: PageHeader {
+            title: qsTr("Teams")
+            description: session.siteName
+        }
+
+        PullDownMenu {
+            busy: teamsModel.busy
+
+            MenuItem {
+                text: qsTr("Log out")
+                onClicked: Remorse.popupAction(page, qsTr("Logging out"), function() { session.logout() })
+            }
+
+            MenuItem {
+                text: qsTr("Refresh")
+                onClicked: teamsModel.reload()
+            }
+        }
+
+        delegate: TeamDelegate {
+            displayName: model.displayName
+            description: model.description
+        }
+
+        ViewPlaceholder {
+            enabled: listView.count === 0 && !teamsModel.busy
+            text: teamsModel.errorText.length > 0 ? qsTr("Could not load teams")
+                                                  : qsTr("No teams")
+            hintText: teamsModel.errorText.length > 0 ? teamsModel.errorText
+                                                      : qsTr("You are not a member of any team yet.")
+        }
+
+        VerticalScrollDecorator {}
+    }
+
+    BusyIndicator {
+        anchors.centerIn: parent
+        size: BusyIndicatorSize.Large
+        running: teamsModel.busy && listView.count === 0
+    }
+}

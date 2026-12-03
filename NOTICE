@@ -1,0 +1,19 @@
+FjordTalk
+Copyright (c) 2026 Frank Paul Silye
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+FjordTalk is based on Mattermost Mobile
+(https://github.com/mattermost/mattermost-mobile),
+Copyright (c) 2015-present Mattermost, Inc., licensed under the Apache
+License, Version 2.0. FjordTalk is written in C++/QML; the login flow,
+multi-factor authentication, SSO code exchange (PKCE) and the rules for which
+login options to show follow the corresponding Mattermost Mobile code. Files
+that follow a specific Mattermost Mobile source file name it in their header.
+
+FjordTalk contains no code from harbour-mattermost
+(https://gitlab.com/sashikknox/harbour-mattermost) or from projects derived
+from it.
+
+Mattermost is a trademark of Mattermost, Inc. FjordTalk is an independent
+project and is not affiliated with or endorsed by Mattermost, Inc.

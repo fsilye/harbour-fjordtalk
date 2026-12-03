@@ -1,0 +1,5 @@
+singleton FontScale 1.0 FontScale.qml
+ErrorLabel 1.0 ErrorLabel.qml
+OrSeparator 1.0 OrSeparator.qml
+TeamDelegate 1.0 TeamDelegate.qml
+TeamIcon 1.0 TeamIcon.qml

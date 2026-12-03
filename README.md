@@ -4,3 +4,32 @@ A Sailfish OS client for Mattermost servers.
 This project aims to make a client based on the source code for Mattermost Mobile. It is not based on [harbour-mattermost](https://gitlab.com/sashikknox/harbour-mattermost), as it was released under a not compatible license.
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
+
+## Features (0.1.1)
+
+- Log in with email/username and password, as the server allows (including AD/LDAP).
+- Multi-factor authentication: the app asks for the authenticator code when the server requires it.
+- Single sign-on (OAuth 2.0 / SAML): GitLab, Google, Entra ID (Office 365), OpenID Connect and SAML, using the same PKCE code exchange as Mattermost Mobile. The buttons, and whether SSO opens in the Sailfish OS web browser or inside the app, come from the server's settings; a switch lets you choose the browser yourself.
+- Follows the system text size (Normal, Large, Huge, Gigantic).
+- After logging in: a list of all teams you belong to.
+- The session is remembered between app starts. Log out from the pulley menu on the Teams page.
+
+## Building
+
+FjordTalk uses CMake and the [Sailfish SDK](https://docs.sailfishos.org/Tools/Sailfish_SDK/):
+
+```bash
+sfdk config --push target SailfishOS-latest-aarch64   # or -armv7hl
+sfdk build
+sfdk deploy --sdk
+```
+
+GitHub Actions builds RPMs for armv7hl and aarch64 on every push (`.github/workflows/build.yml`).
+
+The app icon is drawn by `tools/render-icon.py` (needs Python 3 with Pillow), which writes `icons/` and `qml/images/logo.png`.
+
+## License
+
+FjordTalk is licensed under the [Apache License 2.0](LICENSE), the same license as [Mattermost Mobile](https://github.com/mattermost/mattermost-mobile), on which it is based. See [NOTICE](NOTICE).
+
+Mattermost is a trademark of Mattermost, Inc. FjordTalk is an independent project and is not affiliated with or endorsed by Mattermost, Inc.

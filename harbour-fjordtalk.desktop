@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=harbour-fjordtalk
+Exec=harbour-fjordtalk
+Name=FjordTalk
+Comment=Mattermost client for Sailfish OS
+MimeType=x-scheme-handler/mmauth;
+X-Maemo-Service=io.github.fsilye.harbour-fjordtalk
+X-Maemo-Object-Path=/
+X-Maemo-Method=io.github.fsilye.fjordtalk.openUrl
+
+[X-Sailjail]
+Permissions=Internet;WebView
+OrganizationName=io.github.fsilye
+ApplicationName=harbour-fjordtalk
+ExecDBus=harbour-fjordtalk

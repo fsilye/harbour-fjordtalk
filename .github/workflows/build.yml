@@ -1,0 +1,35 @@
+name: Build SailfishOS RPM
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        arch: [armv7hl, aarch64]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build RPM
+        uses: coderus/github-sfos-build@sfos5
+        with:
+          release: "5.2.0.15"
+          arch: ${{ matrix.arch }}
+
+      - name: Upload RPM artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm-${{ matrix.arch }}
+          path: RPMS/*.rpm
+
+      - name: Attach RPM to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: RPMS/*.rpm

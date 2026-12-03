@@ -1,0 +1,32 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+#include "UrlHandler.h"
+
+#include <QDBusConnection>
+
+namespace {
+
+// Sailjail lets the app own <OrganizationName>.<ApplicationName>.
+const QString ServiceName = QStringLiteral("io.github.fsilye.harbour-fjordtalk");
+const QString ObjectPath = QStringLiteral("/");
+
+} // namespace
+
+UrlHandler::UrlHandler(QObject *parent)
+    : QObject(parent)
+{
+}
+
+bool UrlHandler::registerOnSessionBus()
+{
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    return bus.registerObject(ObjectPath, this, QDBusConnection::ExportScriptableSlots)
+           && bus.registerService(ServiceName);
+}
+
+void UrlHandler::openUrl(const QStringList &urls)
+{
+    for (const QString &url : urls)
+        emit urlReceived(url);
+}

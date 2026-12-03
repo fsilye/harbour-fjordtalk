@@ -1,0 +1,69 @@
+cmake_minimum_required(VERSION 3.5)
+project(harbour-fjordtalk CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_INCLUDE_CURRENT_DIR ON)
+
+# Passed by the RPM spec (-DAPP_VERSION=%{version}).
+set(APP_VERSION "dev" CACHE STRING "Application version shown in the app")
+
+find_package(Qt5 COMPONENTS Core DBus Network Qml Gui Quick LinguistTools REQUIRED)
+
+include(FindPkgConfig)
+pkg_search_module(SAILFISH sailfishapp REQUIRED)
+
+add_executable(harbour-fjordtalk
+    src/main.cpp
+    src/core/ApiError.cpp
+    src/core/LoginOptions.cpp
+    src/core/Pkce.cpp
+    src/core/ServerUrl.cpp
+    src/core/Sso.cpp
+    src/network/ApiClient.cpp
+    src/auth/CredentialStore.cpp
+    src/auth/Session.cpp
+    src/models/TeamsModel.cpp
+    src/platform/UrlHandler.cpp
+)
+target_include_directories(harbour-fjordtalk PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+    $<BUILD_INTERFACE:${SAILFISH_INCLUDE_DIRS}>
+)
+target_compile_definitions(harbour-fjordtalk PRIVATE
+    APP_VERSION="${APP_VERSION}"
+    QT_NO_CAST_FROM_ASCII
+    $<$<OR:$<CONFIG:Debug>,$<CONFIG:RelWithDebInfo>>:QT_QML_DEBUG>
+)
+target_link_libraries(harbour-fjordtalk
+    Qt5::Quick
+    Qt5::Network
+    Qt5::DBus
+    ${SAILFISH_LDFLAGS}
+)
+
+# Translations: translations/harbour-fjordtalk-<lang>.ts -> .qm
+file(GLOB TsFiles "translations/*.ts")
+qt5_add_translation(QmFiles ${TsFiles})
+add_custom_target(translations ALL DEPENDS ${QmFiles})
+
+install(TARGETS harbour-fjordtalk RUNTIME DESTINATION bin)
+install(DIRECTORY qml DESTINATION share/harbour-fjordtalk)
+install(FILES ${QmFiles} DESTINATION share/harbour-fjordtalk/translations)
+install(FILES LICENSE NOTICE DESTINATION share/harbour-fjordtalk)
+install(FILES harbour-fjordtalk.desktop DESTINATION share/applications)
+foreach(size 86x86 108x108 128x128 172x172)
+    install(FILES icons/${size}/harbour-fjordtalk.png
+            DESTINATION share/icons/hicolor/${size}/apps)
+endforeach()
+
+# Lists non-compiled files in Qt Creator.
+file(GLOB_RECURSE QmlFiles "qml/*.qml" "qml/*/qmldir")
+add_custom_target(distfiles
+    SOURCES
+        harbour-fjordtalk.desktop
+        rpm/harbour-fjordtalk.spec
+        rpm/harbour-fjordtalk.changes
+        ${QmlFiles}
+        ${TsFiles})

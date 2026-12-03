@@ -1,0 +1,18 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.1-1
+- SSO login in the Sailfish OS web browser. The server's MobileExternalBrowser
+  setting decides whether SSO opens in the browser or inside the app, as in
+  Mattermost Mobile; a switch on the login page overrides it.
+- The browser returns the login to FjordTalk through mmauth://callback
+  (x-scheme-handler over D-Bus). If it cannot, paste the address instead.
+- An SSO login survives the app being restarted while in the browser.
+- Fix: declare the WebView permission needed for SSO inside the app.
+- Follows the system text size (Normal, Large, Huge, Gigantic): team icons
+  and rows grow with the text, the logo is hidden at Huge and Gigantic, and
+  buttons are wider.
+
+* Thu Dec 03 2026 Frank Paul Silye 0.1-1
+- First version: log in with username/email and password, multi-factor
+  authentication (MFA) and SSO (GitLab, Google, Entra ID, OpenID Connect,
+  SAML) with the PKCE code exchange used by Mattermost Mobile.
+- List the teams you belong to after logging in.
+- The session is remembered between app starts; log out from the pulley menu.

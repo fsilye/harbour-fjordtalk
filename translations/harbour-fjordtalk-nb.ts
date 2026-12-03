@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="nb">
+<context>
+    <name>BrowserLoginPage</name>
+    <message>
+        <source>Log in with %1</source>
+        <translation>Logg inn med %1</translation>
+    </message>
+    <message>
+        <source>Complete the login in the web browser. FjordTalk continues by itself when you are done.</source>
+        <translation>Fullfør innloggingen i nettleseren. FjordTalk fortsetter av seg selv når du er ferdig.</translation>
+    </message>
+    <message>
+        <source>Open browser again</source>
+        <translation>Åpne nettleseren igjen</translation>
+    </message>
+    <message>
+        <source>Browser did not return?</source>
+        <translation>Kom du ikke tilbake fra nettleseren?</translation>
+    </message>
+    <message>
+        <source>Copy the address the browser could not open (it starts with mmauth://) and tap Paste login link.</source>
+        <translation>Kopier adressen nettleseren ikke kunne åpne (den begynner med mmauth://), og trykk på Lim inn innloggingslenke.</translation>
+    </message>
+    <message>
+        <source>Paste login link</source>
+        <translation>Lim inn innloggingslenke</translation>
+    </message>
+</context>
+<context>
+    <name>CoverPage</name>
+    <message>
+        <source>Not logged in</source>
+        <translation>Ikke logget inn</translation>
+    </message>
+</context>
+<context>
+    <name>LoginPage</name>
+    <message>
+        <source>Log in</source>
+        <translation>Logg inn</translation>
+    </message>
+    <message>
+        <source>Server URL</source>
+        <translation>Serveradresse</translation>
+    </message>
+    <message>
+        <source>Connect</source>
+        <translation>Koble til</translation>
+    </message>
+    <message>
+        <source>or</source>
+        <translation>eller</translation>
+    </message>
+    <message>
+        <source>Log in with %1</source>
+        <translation>Logg inn med %1</translation>
+    </message>
+    <message>
+        <source>Use the web browser</source>
+        <translation>Bruk nettleseren</translation>
+    </message>
+    <message>
+        <source>Single sign-on opens in the Sailfish OS browser instead of inside FjordTalk. Your server chooses the default.</source>
+        <translation>Enkel pålogging åpnes i nettleseren i Sailfish OS i stedet for inne i FjordTalk. Serveren din bestemmer standardvalget.</translation>
+    </message>
+</context>
+<context>
+    <name>MfaDialog</name>
+    <message>
+        <source>Verify</source>
+        <translation>Bekreft</translation>
+    </message>
+    <message>
+        <source>Multi-factor authentication</source>
+        <translation>Flerfaktorautentisering</translation>
+    </message>
+    <message>
+        <source>To complete the sign in process, please enter the code from your mobile device's authenticator app.</source>
+        <translation>Skriv inn koden fra autentiseringsappen på mobilen for å fullføre innloggingen.</translation>
+    </message>
+    <message>
+        <source>MFA code</source>
+        <translation>MFA-kode</translation>
+    </message>
+</context>
+<context>
+    <name>Session</name>
+    <message>
+        <source>Email</source>
+        <translation>E-post</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>Brukernavn</translation>
+    </message>
+    <message>
+        <source>AD/LDAP Username</source>
+        <translation>AD/LDAP-brukernavn</translation>
+    </message>
+    <message>
+        <source>%1 or %2</source>
+        <translation>%1 eller %2</translation>
+    </message>
+    <message>
+        <source>Please enter a valid server URL.</source>
+        <translation>Skriv inn en gyldig serveradresse.</translation>
+    </message>
+    <message>
+        <source>Cannot connect to the server: %1</source>
+        <translation>Får ikke kontakt med serveren: %1</translation>
+    </message>
+    <message>
+        <source>This does not look like a Mattermost server.</source>
+        <translation>Dette ser ikke ut som en Mattermost-server.</translation>
+    </message>
+    <message>
+        <source>Login failed: the reply came from a different server.</source>
+        <translation>Innloggingen mislyktes: svaret kom fra en annen server.</translation>
+    </message>
+    <message>
+        <source>Your login attempt failed. Please try again.</source>
+        <translation>Innloggingen mislyktes. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>Something went wrong. Please try again.</source>
+        <translation>Noe gikk galt. Prøv igjen.</translation>
+    </message>
+</context>
+<context>
+    <name>TeamsPage</name>
+    <message>
+        <source>Teams</source>
+        <translation>Team</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Logg ut</translation>
+    </message>
+    <message>
+        <source>Logging out</source>
+        <translation>Logger ut</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Could not load teams</source>
+        <translation>Kunne ikke laste inn team</translation>
+    </message>
+    <message>
+        <source>No teams</source>
+        <translation>Ingen team</translation>
+    </message>
+    <message>
+        <source>You are not a member of any team yet.</source>
+        <translation>Du er ikke medlem av noe team ennå.</translation>
+    </message>
+</context>
+</TS>
