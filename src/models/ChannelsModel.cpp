@@ -3,15 +3,14 @@
 
 #include "ChannelsModel.h"
 #include "network/ApiClient.h"
+#include "network/UserDirectory.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
-#include <QStringList>
 
 #include <algorithm>
 
 namespace {
-
-const QString UsersByIdsPath = QStringLiteral("/api/v4/users/ids");
 
 QString channelsPath(const QString &teamId)
 {
@@ -30,22 +29,12 @@ QVector<Channel> channelsFromJson(const QJsonArray &array)
     return channels;
 }
 
-QHash<QString, QString> usernamesFromJson(const QJsonArray &array)
-{
-    QHash<QString, QString> names;
-    for (const QJsonValue &value : array) {
-        const QJsonObject user = value.toObject();
-        names.insert(user.value(QStringLiteral("id")).toString(),
-                     user.value(QStringLiteral("username")).toString());
-    }
-    return names;
-}
-
 } // namespace
 
-ChannelsModel::ChannelsModel(ApiClient *api, QObject *parent)
+ChannelsModel::ChannelsModel(ApiClient *api, UserDirectory *users, QObject *parent)
     : QAbstractListModel(parent)
     , m_api(api)
+    , m_users(users)
 {
 }
 
@@ -123,44 +112,29 @@ void ChannelsModel::onChannelsReply(const ApiResponse &response, int request)
     fetchPartnerNames(channelsFromJson(response.json.array()), request);
 }
 
+// Without the user names the direct messages keep their server names.
 void ChannelsModel::fetchPartnerNames(QVector<Channel> channels, int request)
 {
-    const QJsonArray ids = partnerIds(channels);
-    if (ids.isEmpty()) {
+    m_users->resolve(partnerIds(channels), [this, channels, request]() mutable {
+        if (request != m_request)
+            return;
+        applyPartnerNames(channels);
         finish(std::move(channels));
-        return;
-    }
-    m_api->post(UsersByIdsPath, ids, [this, channels, request](const ApiResponse &response) {
-        onUsersReply(response, channels, request);
     });
 }
 
-// Without the user names the direct messages keep their server names.
-void ChannelsModel::onUsersReply(const ApiResponse &response, QVector<Channel> channels,
-                                 int request)
-{
-    if (request != m_request)
-        return;
-    if (response.ok())
-        applyPartnerNames(channels, usernamesFromJson(response.json.array()));
-    finish(std::move(channels));
-}
-
-QJsonArray ChannelsModel::partnerIds(const QVector<Channel> &channels) const
+QStringList ChannelsModel::partnerIds(const QVector<Channel> &channels) const
 {
     QStringList ids;
     for (const Channel &channel : channels)
         ids.append(channel.partnerId(m_userId));
-    ids.removeAll(QString());
-    ids.removeDuplicates();
-    return QJsonArray::fromStringList(ids);
+    return ids;
 }
 
-void ChannelsModel::applyPartnerNames(QVector<Channel> &channels,
-                                      const QHash<QString, QString> &names) const
+void ChannelsModel::applyPartnerNames(QVector<Channel> &channels) const
 {
     for (Channel &channel : channels) {
-        const QString name = names.value(channel.partnerId(m_userId));
+        const QString name = m_users->username(channel.partnerId(m_userId));
         if (!name.isEmpty())
             channel.displayName = name;
     }

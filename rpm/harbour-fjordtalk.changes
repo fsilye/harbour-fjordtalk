@@ -1,3 +1,12 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.4-1
+- Tap a channel or direct message to open its chat history: the latest
+  60 messages, newest at the bottom, with author and time. Messages are
+  shown with Markdown formatting (bold, italic, strikethrough, code,
+  links, quotes, lists, headings); links open in the web browser.
+- Write messages in a Markdown editor at the bottom of the chat, with
+  buttons for bold, italic, strikethrough, code, link, quote and list,
+  a preview, and a Send button.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.3-1
 - Tap a team to see its chats, grouped into Public channels, Private
   channels and Direct messages. Channels are sorted by name, direct and

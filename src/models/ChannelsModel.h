@@ -7,11 +7,11 @@
 #include "core/Channel.h"
 
 #include <QAbstractListModel>
-#include <QHash>
-#include <QJsonArray>
+#include <QStringList>
 #include <QVector>
 
 class ApiClient;
+class UserDirectory;
 struct ApiResponse;
 
 // The channels of one team the logged-in user is a member of, plus their
@@ -28,7 +28,7 @@ class ChannelsModel : public QAbstractListModel
 public:
     enum Roles { IdRole = Qt::UserRole + 1, DisplayNameRole, TypeRole, SectionRole };
 
-    explicit ChannelsModel(ApiClient *api, QObject *parent = nullptr);
+    ChannelsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -53,9 +53,8 @@ signals:
 private:
     void onChannelsReply(const ApiResponse &response, int request);
     void fetchPartnerNames(QVector<Channel> channels, int request);
-    void onUsersReply(const ApiResponse &response, QVector<Channel> channels, int request);
-    QJsonArray partnerIds(const QVector<Channel> &channels) const;
-    void applyPartnerNames(QVector<Channel> &channels, const QHash<QString, QString> &names) const;
+    QStringList partnerIds(const QVector<Channel> &channels) const;
+    void applyPartnerNames(QVector<Channel> &channels) const;
     QString sectionTitle(const Channel &channel) const;
     void finish(QVector<Channel> channels);
     void setChannels(QVector<Channel> channels);
@@ -63,6 +62,7 @@ private:
     void setErrorText(const QString &text);
 
     ApiClient *m_api;
+    UserDirectory *m_users;
     QVector<Channel> m_channels;
     QString m_userId;
     QString m_errorText;

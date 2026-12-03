@@ -118,6 +118,48 @@
     </message>
 </context>
 <context>
+    <name>ChatComposer</name>
+    <message>
+        <source>Write a message</source>
+        <translation>Skriv en melding</translation>
+    </message>
+    <message>
+        <source>Markdown: **bold**, _italic_, `code`</source>
+        <translation>Markdown: **fet**, _kursiv_, `kode`</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Rediger</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Forhåndsvis</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Send</translation>
+    </message>
+</context>
+<context>
+    <name>ChatPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Could not load messages</source>
+        <translation>Kunne ikke laste meldinger</translation>
+    </message>
+    <message>
+        <source>No messages yet</source>
+        <translation>Ingen meldinger ennå</translation>
+    </message>
+    <message>
+        <source>Write the first message below.</source>
+        <translation>Skriv den første meldingen nedenfor.</translation>
+    </message>
+</context>
+<context>
     <name>CoverPage</name>
     <message>
         <source>Not logged in</source>
@@ -164,6 +206,17 @@
     <message>
         <source>MFA code</source>
         <translation>MFA-kode</translation>
+    </message>
+</context>
+<context>
+    <name>PostsModel</name>
+    <message>
+        <source>Could not send the message: %1</source>
+        <translation>Kunne ikke sende meldingen: %1</translation>
+    </message>
+    <message>
+        <source>Unknown user</source>
+        <translation>Ukjent bruker</translation>
     </message>
 </context>
 <context>

@@ -7,8 +7,10 @@
 
 #include "auth/Session.h"
 #include "models/ChannelsModel.h"
+#include "models/PostsModel.h"
 #include "models/TeamsModel.h"
 #include "network/ApiClient.h"
+#include "network/UserDirectory.h"
 #include "platform/UrlHandler.h"
 
 #include <QGuiApplication>
@@ -25,20 +27,29 @@ struct Backend
     Session *session;
     TeamsModel *teams;
     ChannelsModel *channels;
+    PostsModel *posts;
+    UserDirectory *users;
     UrlHandler *urls;
 };
 
-// A new login (or a logout) starts the lists afresh.
+// A new login (or a logout) starts everything afresh for the new user.
+void resetForUser(const Backend &backend)
+{
+    const QString userId = backend.session->userId();
+    backend.users->clear();
+    backend.teams->clear();
+    backend.channels->clear();
+    backend.channels->setUserId(userId);
+    backend.posts->clear();
+    backend.posts->setUserId(userId);
+}
+
 void connectBackend(const Backend &backend)
 {
-    Session *session = backend.session;
-    ChannelsModel *channels = backend.channels;
-    QObject::connect(session, &Session::loggedInChanged, backend.teams, &TeamsModel::clear);
-    QObject::connect(session, &Session::loggedInChanged, channels, [session, channels]() {
-        channels->clear();
-        channels->setUserId(session->userId());
-    });
-    QObject::connect(backend.urls, &UrlHandler::urlReceived, session, &Session::completeSso);
+    QObject::connect(backend.session, &Session::loggedInChanged, backend.session,
+                     [backend]() { resetForUser(backend); });
+    QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
+                     &Session::completeSso);
 }
 
 void exposeToQml(QQmlContext *context, const Backend &backend)
@@ -46,6 +57,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("session"), backend.session);
     context->setContextProperty(QStringLiteral("teamsModel"), backend.teams);
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
+    context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -63,9 +75,11 @@ int main(int argc, char *argv[])
     ApiClient api;
     Session session(&api);
     TeamsModel teams(&api);
-    ChannelsModel channels(&api);
+    UserDirectory users(&api);
+    ChannelsModel channels(&api, &users);
+    PostsModel posts(&api, &users);
     UrlHandler urls;
-    const Backend backend{&session, &teams, &channels, &urls};
+    const Backend backend{&session, &teams, &channels, &posts, &users, &urls};
     connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());

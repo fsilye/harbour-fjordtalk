@@ -19,13 +19,17 @@ add_executable(harbour-fjordtalk
     src/core/ApiError.cpp
     src/core/Channel.cpp
     src/core/LoginOptions.cpp
+    src/core/Markdown.cpp
     src/core/Pkce.cpp
+    src/core/Post.cpp
     src/core/ServerUrl.cpp
     src/core/Sso.cpp
     src/network/ApiClient.cpp
+    src/network/UserDirectory.cpp
     src/auth/CredentialStore.cpp
     src/auth/Session.cpp
     src/models/ChannelsModel.cpp
+    src/models/PostsModel.cpp
     src/models/TeamsModel.cpp
     src/platform/UrlHandler.cpp
 )

@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The chats of one team, in the sections Public channels, Private channels
-// and Direct messages. Opening a chat comes in a later version.
+// and Direct messages. Tapping one opens its chat history (ChatPage).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -46,6 +46,8 @@ Page {
         delegate: ChannelDelegate {
             displayName: model.displayName
             type: model.type
+            onClicked: pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
+                                      { channelId: model.channelId, channelName: model.displayName })
         }
 
         ViewPlaceholder {

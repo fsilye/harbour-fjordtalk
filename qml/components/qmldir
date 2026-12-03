@@ -5,3 +5,6 @@ TeamDelegate 1.0 TeamDelegate.qml
 TeamIcon 1.0 TeamIcon.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 ChannelDelegate 1.0 ChannelDelegate.qml
+MarkdownToolbar 1.0 MarkdownToolbar.qml
+ChatComposer 1.0 ChatComposer.qml
+PostDelegate 1.0 PostDelegate.qml
