@@ -1,3 +1,9 @@
+* Thu Dec 03 2026 Frank Paul Silye 0.1.5-1
+- License review: every file of FjordTalk carries the Apache License 2.0
+  (SPDX) header, including build and packaging files, translations and
+  the app icon. NOTICE states that all of FjordTalk is original
+  Apache-2.0 work.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.1.4-1
 - Tap a channel or direct message to open its chat history: the latest
   60 messages, newest at the bottom, with author and time. Messages are
