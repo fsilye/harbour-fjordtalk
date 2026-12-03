@@ -10,11 +10,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      # Build every architecture even if another one fails.
+      fail-fast: false
       matrix:
         arch: [armv7hl, aarch64]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Build RPM
         uses: coderus/github-sfos-build@sfos5
