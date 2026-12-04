@@ -1,3 +1,11 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.6.3-1
+- Fix: with the rich text editor turned on, the formatting buttons still
+  did not show. Whether the editor is rich is now a setting of its own
+  that the buttons follow directly, instead of being read back from the
+  text box. The buttons (heading, bold, italic, link, bulleted and
+  numbered list) sit in a row right above the text box and shrink to fit
+  narrow screens.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.6.2-1
 - Fix: the button row of the rich text editor did not appear. The push-up
   menu that switches the editor was hard to open, because the text box

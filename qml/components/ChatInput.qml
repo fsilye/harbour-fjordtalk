@@ -4,10 +4,10 @@
 /*!
     ChatInput - where a chat message is written: a text box three lines
     high (it scrolls beyond that) with a send button on its right. In rich
-    mode (setRich(true)) it is a what-you-see-is-what-you-get editor with
-    buttons for H (heading 1, 2, 3), B, I, link, bulleted list and
-    numbered list, in a row on top of the text inside the box; the message
-    is then sent as Markdown. In simple mode the text is sent as typed.
+    mode (setRich(true)) it is a what-you-see-is-what-you-get editor, and
+    a row of buttons sits right above the text box: H (heading 1, 2, 3),
+    B, I, link, bulleted list and numbered list. The message is then sent
+    as Markdown. In simple mode the text is sent as typed.
 
     Properties:
         rich (bool, read-only)  - the rich text editor is on.
@@ -22,8 +22,8 @@
         linkRequested()            - the link button; answer with insertLink().
 
     Functions:
-        setRich(on)          - switches editors, keeping the text (rich ->
-                               simple turns the formatting into Markdown).
+        setRich(on)           - switches editors, keeping the text (rich ->
+                                simple turns the formatting into Markdown).
         insertLink(url, text) - at the cursor.
         clear()
 
@@ -41,24 +41,35 @@ import FjordTalk 1.0
 Column {
     id: root
 
-    readonly property bool rich: editor.textFormat === TextEdit.RichText
+    // Set by setRich() only. The button row follows this flag directly, so
+    // it shows even if the formatting helper cannot do its part.
+    readonly property bool rich: editorState.rich
     property bool busy
     property bool hasAttachments
     property bool attachmentsBusy
     property string placeholderText: qsTr("Write a message")
 
-    readonly property bool hasText: editor.length > 0 && editor.getText(0, editor.length).trim().length > 0
+    readonly property bool hasText: editor.length > 0
+                                    && editor.getText(0, editor.length).trim().length > 0
     readonly property bool canSend: !busy && !attachmentsBusy && (hasText || hasAttachments)
-    property int linkPosition
 
     signal sendRequested(string text)
     signal linkRequested()
 
+    function plainText() {
+        return editor.getText(0, editor.length)
+    }
+
+    function markdown() {
+        var text = helper.toMarkdown()
+        return text.length > 0 || !hasText ? text : plainText()
+    }
+
     function setRich(on) {
-        if (on === rich)
+        if (on === editorState.rich)
             return
-        var content = on ? editor.text : helper.toMarkdown()
-        editor.textFormat = on ? TextEdit.RichText : TextEdit.PlainText
+        var content = on ? editor.text : markdown()
+        editorState.rich = on
         if (on)
             helper.setPlainText(content)
         else
@@ -66,18 +77,18 @@ Column {
     }
 
     function insertLink(url, text) {
-        helper.insertLink(linkPosition, linkPosition, url, text)
+        helper.insertLink(editorState.linkPosition, editorState.linkPosition, url, text)
         editor.forceActiveFocus()
     }
 
     function requestLink() {
-        linkPosition = editor.cursorPosition
+        editorState.linkPosition = editor.cursorPosition
         linkRequested()
     }
 
     function send() {
         if (canSend)
-            sendRequested(rich ? helper.toMarkdown() : editor.text)
+            sendRequested(rich ? markdown() : editor.text)
     }
 
     function clear() {
@@ -86,15 +97,80 @@ Column {
 
     spacing: Theme.paddingSmall
 
+    QtObject {
+        id: editorState
+
+        property bool rich
+        property int linkPosition
+    }
+
     RichTextHelper {
         id: helper
 
-        document: root.rich ? editor.textDocument : null
+        document: editorState.rich ? editor.textDocument : null
         cursorPosition: editor.cursorPosition
         selectionStart: editor.selectionStart
         selectionEnd: editor.selectionEnd
         baseFontSize: editor.font.pixelSize
         linkColor: Theme.highlightColor
+    }
+
+    // The formatting buttons, one after the other right above the text box;
+    // they shrink to fit a narrow screen.
+    Row {
+        id: toolbar
+
+        readonly property real buttonSize: Math.min(Theme.itemSizeSmall * Math.min(FontScale.factor, 1.3),
+                                                    width / 6)
+
+        x: Theme.horizontalPageMargin - Theme.paddingSmall
+        width: parent.width - 2 * x
+        height: editorState.rich ? buttonSize : 0
+        visible: editorState.rich
+
+        FormatButton {
+            width: toolbar.buttonSize
+            text: helper.heading > 0 ? "H" + helper.heading : "H"
+            bold: true
+            checked: helper.heading > 0
+            onClicked: helper.nextHeading()
+        }
+
+        FormatButton {
+            width: toolbar.buttonSize
+            text: "B"
+            bold: true
+            checked: helper.bold
+            onClicked: helper.toggleBold()
+        }
+
+        FormatButton {
+            width: toolbar.buttonSize
+            text: "I"
+            italic: true
+            checked: helper.italic
+            onClicked: helper.toggleItalic()
+        }
+
+        FormatButton {
+            width: toolbar.buttonSize
+            iconName: "link"
+            onClicked: root.requestLink()
+        }
+
+        FormatButton {
+            width: toolbar.buttonSize
+            iconName: "list-bullet"
+            checked: helper.bulletList
+            onClicked: helper.toggleBulletList()
+        }
+
+        FormatButton {
+            width: toolbar.buttonSize
+            iconName: "list-number"
+            checked: helper.numberedList
+            onClicked: helper.toggleNumberedList()
+        }
     }
 
     Item {
@@ -108,7 +184,7 @@ Column {
             anchors.leftMargin: Theme.horizontalPageMargin
             anchors.right: sendButton.left
             anchors.rightMargin: Theme.paddingMedium
-            height: toolbar.height + divider.height + 3 * probe.height + 2 * Theme.paddingMedium
+            height: 3 * probe.height + 2 * Theme.paddingMedium
             radius: Theme.paddingMedium
             color: Theme.rgba(Theme.primaryColor, 0.08)
             border.width: editor.activeFocus ? 2 : 0
@@ -122,73 +198,6 @@ Column {
                 visible: false
             }
 
-            // The formatting buttons, one after the other on top of the text
-            // (rich mode); they scroll sideways if the box is narrow.
-            Flickable {
-                id: toolbar
-
-                width: parent.width
-                height: root.rich ? toolbarRow.height : 0
-                contentWidth: toolbarRow.x + toolbarRow.width
-                flickableDirection: Flickable.HorizontalFlick
-                interactive: contentWidth > width
-                clip: true
-                visible: root.rich
-
-                Row {
-                    id: toolbarRow
-
-                    x: Theme.paddingSmall
-
-                    FormatButton {
-                        text: helper.heading > 0 ? "H" + helper.heading : "H"
-                        bold: true
-                        checked: helper.heading > 0
-                        onClicked: helper.nextHeading()
-                    }
-
-                    FormatButton {
-                        text: "B"
-                        bold: true
-                        checked: helper.bold
-                        onClicked: helper.toggleBold()
-                    }
-
-                    FormatButton {
-                        text: "I"
-                        italic: true
-                        checked: helper.italic
-                        onClicked: helper.toggleItalic()
-                    }
-
-                    FormatButton {
-                        iconName: "link"
-                        onClicked: root.requestLink()
-                    }
-
-                    FormatButton {
-                        iconName: "list-bullet"
-                        checked: helper.bulletList
-                        onClicked: helper.toggleBulletList()
-                    }
-
-                    FormatButton {
-                        iconName: "list-number"
-                        checked: helper.numberedList
-                        onClicked: helper.toggleNumberedList()
-                    }
-                }
-            }
-
-            Rectangle {
-                id: divider
-
-                anchors.top: toolbar.bottom
-                width: parent.width
-                height: root.rich ? 1 : 0
-                color: Theme.rgba(Theme.primaryColor, 0.2)
-            }
-
             Flickable {
                 id: flick
 
@@ -199,10 +208,7 @@ Column {
                         contentY = r.y + r.height - height
                 }
 
-                anchors.top: divider.bottom
-                anchors.left: parent.left
-                anchors.right: parent.right
-                anchors.bottom: parent.bottom
+                anchors.fill: parent
                 anchors.margins: Theme.paddingMedium
                 contentWidth: width
                 contentHeight: editor.paintedHeight
@@ -217,7 +223,7 @@ Column {
 
                     width: flick.width
                     wrapMode: TextEdit.Wrap
-                    textFormat: TextEdit.PlainText
+                    textFormat: editorState.rich ? TextEdit.RichText : TextEdit.PlainText
                     font.pixelSize: Theme.fontSizeMedium
                     font.family: Theme.fontFamily
                     color: Theme.primaryColor
@@ -229,7 +235,7 @@ Column {
 
             Label {
                 x: Theme.paddingMedium
-                y: divider.y + divider.height + Theme.paddingMedium
+                y: Theme.paddingMedium
                 text: root.placeholderText
                 font: editor.font
                 color: Theme.secondaryColor
