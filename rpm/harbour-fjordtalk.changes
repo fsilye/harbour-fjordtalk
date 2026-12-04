@@ -1,3 +1,14 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3-1
+- New server and team icons in the Sailfish OS line-icon style; they
+  follow the ambience like the system icons.
+- Redesigned login and Add server page: the app icon large with a soft
+  glow, "Connect to a Mattermost server", the address field with the
+  server icon, a wide Connect button and, when adding a server, a note
+  that you stay logged in to your other servers.
+- Servers page: the number of servers you are logged in to, the current
+  server marked with a highlight strip and accent bar, and a hint at the
+  bottom. The Teams page hints that Servers is a swipe back away.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.2.1-1
 - Fix: the server and the login were not remembered between app starts.
   Settings are now saved in the app's own config folder, the only place

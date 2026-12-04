@@ -5,7 +5,6 @@ singleton FontScale 1.0 FontScale.qml
 ErrorLabel 1.0 ErrorLabel.qml
 OrSeparator 1.0 OrSeparator.qml
 TeamDelegate 1.0 TeamDelegate.qml
-TeamIcon 1.0 TeamIcon.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 ChannelDelegate 1.0 ChannelDelegate.qml
 MarkdownToolbar 1.0 MarkdownToolbar.qml
@@ -16,3 +15,6 @@ CountBadge 1.0 CountBadge.qml
 DaySeparator 1.0 DaySeparator.qml
 ChatBubble 1.0 ChatBubble.qml
 ServerDelegate 1.0 ServerDelegate.qml
+LineIcon 1.0 LineIcon.qml
+Glow 1.0 Glow.qml
+PageHint 1.0 PageHint.qml

@@ -19,6 +19,7 @@ Page {
                                      && passwordField.text.length > 0
     // Keeps the form in view when the system text size is Huge or Gigantic.
     readonly property bool showBranding: FontScale.category < FontScale.huge
+    readonly property real logoSize: Math.min(page.width * 0.32, Theme.itemSizeHuge * 2)
 
     function logIn() {
         if (canLogIn)
@@ -57,44 +58,95 @@ Page {
                 description: session.siteName
             }
 
-            Image {
-                width: Theme.itemSizeHuge
-                height: width
-                anchors.horizontalCenter: parent.horizontalCenter
-                source: "../images/logo.png"
-                sourceSize.width: width
-                sourceSize.height: height
-                visible: page.showBranding
-            }
-
-            Label {
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: "FjordTalk"
-                color: Theme.highlightColor
-                font.pixelSize: Theme.fontSizeExtraLarge
-                visible: page.showBranding
-            }
-
-            TextField {
-                id: serverField
-
+            Item {
                 width: parent.width
-                text: session.serverUrl
-                label: qsTr("Server URL")
-                placeholderText: "https://mattermost.example.com"
-                inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
-                                  | Qt.ImhNoPredictiveText
-                EnterKey.enabled: text.length > 0 && !session.busy
-                EnterKey.iconSource: "image://theme/icon-m-enter-accept"
-                EnterKey.onClicked: session.connectToServer(text)
+                height: page.logoSize + Theme.paddingLarge
+                visible: page.showBranding
+
+                Glow {
+                    anchors.centerIn: logo
+                    width: logo.width * 1.9
+                    height: width
+                }
+
+                Image {
+                    id: logo
+
+                    width: page.logoSize
+                    height: width
+                    anchors.centerIn: parent
+                    source: "../images/logo.png"
+                    sourceSize.width: width
+                    sourceSize.height: height
+                }
+            }
+
+            Column {
+                width: parent.width
+                visible: page.showBranding
+
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: "FjordTalk"
+                    color: Theme.primaryColor
+                    font.pixelSize: Theme.fontSizeHuge
+                    font.bold: true
+                }
+
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("Connect to a Mattermost server")
+                    color: Theme.secondaryHighlightColor
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: serverField.height
+
+                LineIcon {
+                    id: serverIcon
+
+                    name: "server"
+                    size: Theme.iconSizeSmallPlus * FontScale.factor
+                    highlighted: serverField.activeFocus
+                    anchors.left: parent.left
+                    anchors.leftMargin: Theme.horizontalPageMargin
+                    y: Theme.paddingSmall
+                }
+
+                TextField {
+                    id: serverField
+
+                    anchors.left: serverIcon.right
+                    anchors.right: parent.right
+                    textLeftMargin: Theme.paddingMedium
+                    text: session.serverUrl
+                    label: qsTr("Server address")
+                    placeholderText: "https://mattermost.example.com"
+                    inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
+                                      | Qt.ImhNoPredictiveText
+                    EnterKey.enabled: text.length > 0 && !session.busy
+                    EnterKey.iconSource: "image://theme/icon-m-enter-accept"
+                    EnterKey.onClicked: session.connectToServer(text)
+                }
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
+                preferredWidth: Theme.buttonWidthLarge
                 text: qsTr("Connect")
                 enabled: serverField.text.length > 0 && !session.busy
                 visible: !session.serverReady
                 onClicked: session.connectToServer(serverField.text)
+            }
+
+            ParagraphLabel {
+                horizontalAlignment: Text.AlignHCenter
+                text: qsTr("You stay logged in to the servers you already have.")
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryColor
+                visible: page.adding && session.loggedIn && !session.serverReady
             }
 
             Column {

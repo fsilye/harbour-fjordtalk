@@ -17,7 +17,7 @@
         normal, large, huge, gigantic (int) - the category values, in order.
 
     Example:
-        TeamIcon { size: Theme.iconSizeMedium * FontScale.factor }
+        LineIcon { name: "team"; size: Theme.iconSizeMedium * FontScale.factor }
         Image { visible: FontScale.category < FontScale.huge }
 */
 pragma Singleton

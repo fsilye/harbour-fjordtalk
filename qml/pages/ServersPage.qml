@@ -20,6 +20,7 @@ Page {
 
         header: PageHeader {
             title: qsTr("Servers")
+            description: qsTr("%1 logged in").arg(accounts.loggedInCount)
         }
 
         PullDownMenu {
@@ -61,5 +62,9 @@ Page {
         }
 
         VerticalScrollDecorator {}
+    }
+
+    PageHint {
+        text: qsTr("Tap a server to chat there")
     }
 }

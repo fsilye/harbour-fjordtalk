@@ -71,4 +71,9 @@ Page {
         size: BusyIndicatorSize.Large
         running: teamsModel.busy && listView.count === 0
     }
+
+    PageHint {
+        text: qsTr("Swipe back to Servers")
+        visible: accounts.loggedInCount > 1 && listView.count < 6
+    }
 }

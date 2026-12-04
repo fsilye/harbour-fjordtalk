@@ -241,10 +241,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Server URL</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Connect</source>
         <translation type="unfinished"></translation>
     </message>
@@ -270,6 +266,18 @@
     </message>
     <message>
         <source>Removing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connect to a Mattermost server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You stay logged in to the servers you already have.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -323,6 +331,14 @@
     </message>
     <message>
         <source>Logging out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 logged in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap a server to chat there</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -409,6 +425,10 @@
     </message>
     <message>
         <source>Logging out of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Swipe back to Servers</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

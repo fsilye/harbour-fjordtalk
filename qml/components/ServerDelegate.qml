@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    ServerDelegate - a list row for one Mattermost server: an icon with the
-    initials of its name, the name, the address and the username. The
-    current server ("active") has its name in the highlight color. Emits
-    ListItem's clicked() and supports ListItem's menu as usual.
+    ServerDelegate - a list row for one Mattermost server: the server icon
+    (LineIcon), the name, and the username and address. The current server
+    ("active") is marked with a highlight strip, an accent bar on the left
+    and highlight-colored name and icon. Emits ListItem's clicked() and
+    supports ListItem's menu as usual.
 
     Properties:
         displayName (string) - the server's site name.
@@ -33,11 +34,24 @@ ListItem {
 
     contentHeight: Math.max(Theme.itemSizeMedium, texts.height + 2 * Theme.paddingMedium)
 
-    TeamIcon {
+    Rectangle {
+        anchors.fill: parent
+        color: Theme.rgba(Theme.highlightBackgroundColor, 0.15)
+        visible: root.active
+
+        Rectangle {
+            width: Theme.paddingSmall
+            height: parent.height
+            color: Theme.highlightColor
+        }
+    }
+
+    LineIcon {
         id: icon
 
+        name: "server"
         size: Theme.iconSizeMedium * FontScale.factor
-        displayName: root.displayName
+        highlighted: root.highlighted || root.active
 
         anchors {
             left: parent.left

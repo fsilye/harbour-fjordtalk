@@ -241,10 +241,6 @@
         <translation>Logg inn</translation>
     </message>
     <message>
-        <source>Server URL</source>
-        <translation>Serveradresse</translation>
-    </message>
-    <message>
         <source>Connect</source>
         <translation>Koble til</translation>
     </message>
@@ -271,6 +267,18 @@
     <message>
         <source>Removing</source>
         <translation>Fjerner</translation>
+    </message>
+    <message>
+        <source>Connect to a Mattermost server</source>
+        <translation>Koble til en Mattermost-server</translation>
+    </message>
+    <message>
+        <source>Server address</source>
+        <translation>Serveradresse</translation>
+    </message>
+    <message>
+        <source>You stay logged in to the servers you already have.</source>
+        <translation>Du forblir logget inn på serverne du allerede har.</translation>
     </message>
 </context>
 <context>
@@ -324,6 +332,14 @@
     <message>
         <source>Logging out</source>
         <translation>Logger ut</translation>
+    </message>
+    <message>
+        <source>%1 logged in</source>
+        <translation>%1 innlogget</translation>
+    </message>
+    <message>
+        <source>Tap a server to chat there</source>
+        <translation>Trykk på en server for å chatte der</translation>
     </message>
 </context>
 <context>
@@ -410,6 +426,10 @@
     <message>
         <source>Logging out of %1</source>
         <translation>Logger ut av %1</translation>
+    </message>
+    <message>
+        <source>Swipe back to Servers</source>
+        <translation>Sveip tilbake til Servere</translation>
     </message>
 </context>
 </TS>

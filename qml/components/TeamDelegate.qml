@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    TeamDelegate - a list row for one team: its icon, display name and
-    (when set) description. Emits ListItem's clicked() as usual. The icon and
-    row height grow with the system text size (see FontScale).
+    TeamDelegate - a list row for one team: the team icon (LineIcon), the
+    display name and (when set) the description. Emits ListItem's clicked()
+    as usual. The icon and row height grow with the system text size (see
+    FontScale).
 
     Properties:
         displayName (string) - the team's display name.
@@ -28,11 +29,12 @@ ListItem {
 
     contentHeight: Math.max(Theme.itemSizeMedium, texts.height + 2 * Theme.paddingMedium)
 
-    TeamIcon {
+    LineIcon {
         id: icon
 
+        name: "team"
         size: Theme.iconSizeMedium * FontScale.factor
-        displayName: root.displayName
+        highlighted: root.highlighted
 
         anchors {
             left: parent.left
