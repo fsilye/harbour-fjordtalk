@@ -93,6 +93,13 @@
     </message>
 </context>
 <context>
+    <name>CameraLauncher</name>
+    <message>
+        <source>Could not open %1.</source>
+        <translation>Kunne ikke åpne %1.</translation>
+    </message>
+</context>
+<context>
     <name>ChannelInfoPage</name>
     <message>
         <source>Public channel</source>
@@ -223,12 +230,16 @@
         <translation>Skriv den første meldingen nedenfor.</translation>
     </message>
     <message>
-        <source>Send media file</source>
-        <translation>Send mediefil</translation>
-    </message>
-    <message>
         <source>Sending files...</source>
         <translation>Sender filer …</translation>
+    </message>
+    <message>
+        <source>Take a photo or video</source>
+        <translation>Ta bilde eller video</translation>
+    </message>
+    <message>
+        <source>Send media or file</source>
+        <translation>Send media eller fil</translation>
     </message>
 </context>
 <context>

@@ -4,7 +4,8 @@
 // The latest messages of a channel or direct message, newest at the bottom,
 // as chat bubbles (PostDelegate), with a Markdown composer below them.
 // Swipe left for ChannelInfoPage. Push up at the newest message for the
-// menu with "Send media file" (the system picker for pictures and videos).
+// menu: "Send media or file" (the system picker) and "Take a photo or video"
+// (ProCam when installed, else the Sailfish OS camera; see CameraLauncher).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -16,6 +17,7 @@ Page {
     property string channelId
     property string channelName
     property string channelType
+    property string cameraError
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -70,7 +72,15 @@ Page {
             busy: postsModel.uploading
 
             MenuItem {
-                text: qsTr("Send media file")
+                text: qsTr("Take a photo or video")
+                onClicked: {
+                    page.cameraError = ""
+                    cameraLauncher.openCamera()
+                }
+            }
+
+            MenuItem {
+                text: qsTr("Send media or file")
                 enabled: !postsModel.uploading
                 onClicked: pageStack.push(mediaPicker)
             }
@@ -155,7 +165,8 @@ Page {
         ErrorLabel {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * Theme.horizontalPageMargin
-            text: listView.count > 0 ? postsModel.errorText : ""
+            text: page.cameraError.length > 0 ? page.cameraError
+                                              : listView.count > 0 ? postsModel.errorText : ""
         }
 
         ChatComposer {
@@ -169,6 +180,11 @@ Page {
     }
 
     Connections {
+        target: cameraLauncher
+        onFailed: page.cameraError = message
+    }
+
+    Connections {
         target: postsModel
         onSent: chatComposer.clear()
     }
@@ -179,7 +195,7 @@ Page {
         id: mediaPicker
 
         MultiContentPickerDialog {
-            title: qsTr("Send media file")
+            title: qsTr("Send media or file")
             onAccepted: page.sendSelected(selectedContent)
         }
     }

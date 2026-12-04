@@ -85,7 +85,8 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 
 ### Media files
 
-- ChatPage's `PushUpMenu` → "Send media file" → `MultiContentPickerDialog` (Sailfish.Pickers) → `postsModel.sendFiles(urls)`.
+- ChatPage's `PushUpMenu` → "Send media or file" → `MultiContentPickerDialog` (Sailfish.Pickers) → `postsModel.sendFiles(urls)`.
+- "Take a photo or video" → `CameraLauncher::openCamera` (`cameraLauncher`): ProCam if `/usr/share/applications/procam.desktop` exists (D-Bus `com.procam.camera`, `/`, `com.procam.camera.ui.showViewfinder`), else the Sailfish OS camera (`com.jolla.camera`). Sailjail's Base policy may refuse calling another app's D-Bus service; then the camera's `.desktop` file is opened with `QDesktopServices::openUrl` (the file opener, allowed for every app). Not verified on a device yet.
 - `ApiClient::uploadFile` sends one file as multipart to `POST /api/v4/files` (with `channel_id`, 10-minute timeout). It sets its own boundary of letters and digits: Qt's default one has '/' and '=', which Mattermost's Go parser rejects in an unquoted Content-Type header; `PostsModel` uploads one at a time and posts the `file_ids` in posts of at most `MaxFilesPerPost` (10).
 - Received files come from `metadata.files` (or `file_ids`); the `files` role gives `thumbnail`/`preview` addresses (`/api/v4/files/{id}/thumbnail`), loaded through `AuthorizedNetworkFactory`; `PostAttachment` shows them.
 

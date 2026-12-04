@@ -1,3 +1,9 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.5.2-1
+- The chat's push-up menu: "Send media or file" (was "Send media file")
+  and the new "Take a photo or video", which opens ProCam when it is
+  installed and otherwise the Sailfish OS camera. Send the new photo or
+  video afterwards with "Send media or file".
+
 * Fri Dec 04 2026 Frank Paul Silye 0.5.1-1
 - Fix: sending media files failed with "Unable to upload file(s). Error
   reading or parsing request data." The upload's multipart boundary

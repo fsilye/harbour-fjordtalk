@@ -16,6 +16,7 @@
 #include "network/AuthorizedNetworkFactory.h"
 #include "network/UserDirectory.h"
 #include "platform/AppSettings.h"
+#include "platform/CameraLauncher.h"
 #include "platform/UrlHandler.h"
 
 #include <QGuiApplication>
@@ -40,6 +41,7 @@ struct Backend
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
     AppSettings *settings;
+    CameraLauncher *camera;
     UrlHandler *urls;
 };
 
@@ -98,6 +100,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
+    context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -124,9 +127,10 @@ int main(int argc, char *argv[])
     ChannelInfo channelInfo(&api, &users);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     AppSettings settings;
+    CameraLauncher camera;
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts,
-                          &channelInfo, &users, &unifiedUnreads, &settings, &urls};
+                          &channelInfo, &users, &unifiedUnreads, &settings, &camera, &urls};
     connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());

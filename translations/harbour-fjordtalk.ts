@@ -93,6 +93,13 @@
     </message>
 </context>
 <context>
+    <name>CameraLauncher</name>
+    <message>
+        <source>Could not open %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ChannelInfoPage</name>
     <message>
         <source>Public channel</source>
@@ -223,11 +230,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Send media file</source>
+        <source>Sending files...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sending files...</source>
+        <source>Take a photo or video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send media or file</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
