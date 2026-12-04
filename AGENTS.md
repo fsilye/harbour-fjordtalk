@@ -86,7 +86,7 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 ### Media files
 
 - ChatPage's `PushUpMenu` → "Send media file" → `MultiContentPickerDialog` (Sailfish.Pickers) → `postsModel.sendFiles(urls)`.
-- `ApiClient::uploadFile` sends one file as multipart to `POST /api/v4/files` (with `channel_id`, 10-minute timeout); `PostsModel` uploads one at a time and posts the `file_ids` in posts of at most `MaxFilesPerPost` (10).
+- `ApiClient::uploadFile` sends one file as multipart to `POST /api/v4/files` (with `channel_id`, 10-minute timeout). It sets its own boundary of letters and digits: Qt's default one has '/' and '=', which Mattermost's Go parser rejects in an unquoted Content-Type header; `PostsModel` uploads one at a time and posts the `file_ids` in posts of at most `MaxFilesPerPost` (10).
 - Received files come from `metadata.files` (or `file_ids`); the `files` role gives `thumbnail`/`preview` addresses (`/api/v4/files/{id}/thumbnail`), loaded through `AuthorizedNetworkFactory`; `PostAttachment` shows them.
 
 ### Profile pictures

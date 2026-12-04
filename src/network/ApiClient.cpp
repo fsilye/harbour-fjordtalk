@@ -13,6 +13,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QTimer>
+#include <QUuid>
 
 namespace {
 
@@ -40,6 +41,15 @@ QHttpPart filePart(QFile *file)
                    QMimeDatabase().mimeTypeForFile(info).name());
     part.setBodyDevice(file);
     return part;
+}
+
+// Qt's own boundary contains base64 characters such as '/' and '=', which
+// must be quoted in the Content-Type header; Mattermost (Go) rejects it
+// unquoted ("Error reading or parsing request data"). Letters and digits
+// need no quoting anywhere.
+QByteArray safeBoundary()
+{
+    return QByteArray("FjordTalkBoundary") + QUuid::createUuid().toRfc4122().toHex();
 }
 
 ApiResponse failure(const QString &message)
@@ -128,6 +138,7 @@ void ApiClient::uploadFile(const QString &channelId, const QString &filePath, Ha
         return;
     }
     auto *form = new QHttpMultiPart(QHttpMultiPart::FormDataType);
+    form->setBoundary(safeBoundary());
     form->append(textPart(QStringLiteral("channel_id"), channelId));
     form->append(filePart(file));
     file->setParent(form);
