@@ -13,6 +13,7 @@
         displayName (string) - the channel's name, or the other user's name.
         avatarUrl (url)      - profile picture shown instead of the icon;
                                empty for none.
+        subtitle (string)    - optional second line, e.g. server and team.
         unreadCount (int)    - unread messages; 0 for none.
         mentionCount (int)   - unread mentions of the user; highlights the badge.
         type (string)        - Mattermost channel type: "O" public, "P" private,
@@ -36,6 +37,7 @@ ListItem {
     property string displayName
     property string type
     property string avatarUrl
+    property string subtitle
     property int unreadCount
     property int mentionCount
 
@@ -46,7 +48,7 @@ ListItem {
         "G": "image://theme/icon-m-users"
     })
 
-    contentHeight: Math.max(Theme.itemSizeSmall, label.height + 2 * Theme.paddingMedium)
+    contentHeight: Math.max(Theme.itemSizeSmall, texts.height + 2 * Theme.paddingMedium)
 
     HighlightImage {
         id: icon
@@ -74,14 +76,8 @@ ListItem {
         size: icon.width
     }
 
-    Label {
-        id: label
-
-        text: root.displayName
-        truncationMode: TruncationMode.Fade
-        font.bold: root.unreadCount > 0
-        color: root.highlighted || root.unreadCount > 0 ? Theme.highlightColor
-                                                        : Theme.primaryColor
+    Column {
+        id: texts
 
         anchors {
             left: icon.right
@@ -89,6 +85,24 @@ ListItem {
             right: badge.left
             rightMargin: Theme.paddingMedium
             verticalCenter: parent.verticalCenter
+        }
+
+        Label {
+            width: parent.width
+            text: root.displayName
+            truncationMode: TruncationMode.Fade
+            font.bold: root.unreadCount > 0
+            color: root.highlighted || root.unreadCount > 0 ? Theme.highlightColor
+                                                            : Theme.primaryColor
+        }
+
+        Label {
+            width: parent.width
+            text: root.subtitle
+            truncationMode: TruncationMode.Fade
+            font.pixelSize: Theme.fontSizeExtraSmall
+            color: root.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
+            visible: text.length > 0
         }
     }
 

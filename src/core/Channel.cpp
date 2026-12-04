@@ -3,6 +3,7 @@
 
 #include "Channel.h"
 
+#include <QHash>
 #include <QStringList>
 
 namespace {
@@ -20,6 +21,16 @@ qint64 numberValue(const QJsonObject &object, const char *key)
 bool byName(const Channel &a, const Channel &b)
 {
     return QString::localeAwareCompare(a.displayName.toLower(), b.displayName.toLower()) < 0;
+}
+
+QHash<QString, QJsonObject> membersByChannel(const QJsonArray &members)
+{
+    QHash<QString, QJsonObject> byChannel;
+    for (const QJsonValue &value : members) {
+        const QJsonObject member = value.toObject();
+        byChannel.insert(member.value(QStringLiteral("channel_id")).toString(), member);
+    }
+    return byChannel;
 }
 
 } // namespace
@@ -46,10 +57,39 @@ void Channel::applyMembership(const QJsonObject &member)
     mentionCount = member.value(QStringLiteral("mention_count")).toInt();
 }
 
+QVector<Channel> Channel::listFromJson(const QJsonArray &array)
+{
+    QVector<Channel> channels;
+    channels.reserve(array.size());
+    for (const QJsonValue &value : array) {
+        const Channel channel = fromJson(value.toObject());
+        if (!channel.deleted)
+            channels.append(channel);
+    }
+    return channels;
+}
+
+QVector<Channel> Channel::joinedOnly(const QVector<Channel> &channels, const QJsonArray &members)
+{
+    const QHash<QString, QJsonObject> byChannel = membersByChannel(members);
+    QVector<Channel> kept;
+    for (Channel channel : channels) {
+        const auto member = byChannel.constFind(channel.id);
+        if (member != byChannel.constEnd())
+            channel.applyMembership(member.value());
+        if (channel.isDirect() || member != byChannel.constEnd())
+            kept.append(channel);
+    }
+    return kept;
+}
+
 Channel::Category Channel::category() const
 {
-    if (unreadCount > 0)
-        return UnreadCategory;
+    return unreadCount > 0 ? UnreadCategory : kind();
+}
+
+Channel::Category Channel::kind() const
+{
     if (isDirect())
         return DirectCategory;
     return type == QLatin1String("P") ? PrivateCategory : PublicCategory;

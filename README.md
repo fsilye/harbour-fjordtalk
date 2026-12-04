@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.3.8)
+## Features (0.4)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -16,6 +16,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Profile pictures next to the names of users who have uploaded one.
 - Messages are shown as chat bubbles that follow the ambience (dark or light), grouped by person and day.
 - Tap a chat to read its latest messages (with Markdown formatting) and write new ones in a Markdown editor with formatting buttons, preview and Send.
+- Unified Unreads (turn on in Settings): the unread chats of all your servers on one page, by public channels, private channels and direct messages.
 - Several Mattermost servers at once: add one from the pulley menu, pick between them on the Servers page to the left of Teams. Saved servers make logging in again quick.
 - The session is remembered between app starts. The pulley menu on the Teams page has About, Log out and Refresh.
 

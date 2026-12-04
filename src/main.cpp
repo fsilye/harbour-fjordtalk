@@ -11,9 +11,11 @@
 #include "models/ChannelsModel.h"
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
+#include "models/UnifiedUnreadsModel.h"
 #include "network/ApiClient.h"
 #include "network/AuthorizedNetworkFactory.h"
 #include "network/UserDirectory.h"
+#include "platform/AppSettings.h"
 #include "platform/UrlHandler.h"
 
 #include <QGuiApplication>
@@ -36,6 +38,8 @@ struct Backend
     PostsModel *posts;
     ChannelInfo *channelInfo;
     UserDirectory *users;
+    UnifiedUnreadsModel *unifiedUnreads;
+    AppSettings *settings;
     UrlHandler *urls;
 };
 
@@ -92,6 +96,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
+    context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
+    context->setContextProperty(QStringLiteral("settings"), backend.settings);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -116,9 +122,11 @@ int main(int argc, char *argv[])
     ChannelsModel channels(&api, &users);
     PostsModel posts(&api, &users);
     ChannelInfo channelInfo(&api, &users);
+    UnifiedUnreadsModel unifiedUnreads(&accounts);
+    AppSettings settings;
     UrlHandler urls;
-    const Backend backend{&accounts, &session, &teams, &channels,
-                          &posts, &channelInfo, &users, &urls};
+    const Backend backend{&accounts, &session, &teams, &channels, &posts,
+                          &channelInfo, &users, &unifiedUnreads, &settings, &urls};
     connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());

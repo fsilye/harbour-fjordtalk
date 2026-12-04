@@ -4,6 +4,7 @@
 #include "AccountsModel.h"
 
 #include <algorithm>
+#include <iterator>
 
 AccountsModel::AccountsModel(QObject *parent)
     : QAbstractListModel(parent)
@@ -49,6 +50,14 @@ int AccountsModel::loggedInCount() const
 {
     return int(std::count_if(m_accounts.cbegin(), m_accounts.cend(),
                              [](const Account &account) { return account.loggedIn(); }));
+}
+
+QList<Account> AccountsModel::loggedInAccounts() const
+{
+    QList<Account> loggedIn;
+    std::copy_if(m_accounts.cbegin(), m_accounts.cend(), std::back_inserter(loggedIn),
+                 [](const Account &account) { return account.loggedIn(); });
+    return loggedIn;
 }
 
 Account AccountsModel::find(const QString &id) const
@@ -101,6 +110,7 @@ void AccountsModel::setActive(const QString &id)
     m_activeId = id;
     m_store.saveActiveId(id);
     rowsChanged(0, m_accounts.size() - 1);
+    emit activeChanged();
 }
 
 void AccountsModel::forgetToken(const QString &id)

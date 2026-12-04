@@ -7,7 +7,6 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QHash>
 
 #include <algorithm>
 
@@ -24,32 +23,6 @@ QString membersPath(const QString &teamId)
 }
 
 const QString ViewPath = QStringLiteral("/api/v4/channels/members/me/view");
-
-QHash<QString, QJsonObject> membersByChannel(const QJsonArray &members)
-{
-    QHash<QString, QJsonObject> byChannel;
-    for (const QJsonValue &value : members) {
-        const QJsonObject member = value.toObject();
-        byChannel.insert(member.value(QStringLiteral("channel_id")).toString(), member);
-    }
-    return byChannel;
-}
-
-// Direct messages are always the user's own; other channels must be joined.
-// Kept channels get their unread counts from the membership.
-QVector<Channel> joinedOnly(const QVector<Channel> &channels,
-                            const QHash<QString, QJsonObject> &members)
-{
-    QVector<Channel> kept;
-    for (Channel channel : channels) {
-        const auto member = members.constFind(channel.id);
-        if (member != members.constEnd())
-            channel.applyMembership(member.value());
-        if (channel.isDirect() || member != members.constEnd())
-            kept.append(channel);
-    }
-    return kept;
-}
 
 QJsonObject viewBody(const QString &channelId)
 {
@@ -68,18 +41,6 @@ void limitDirect(QVector<Channel> &channels, int max)
     const int keep = int(firstDirect - channels.begin()) + max;
     if (channels.size() > keep)
         channels.resize(keep);
-}
-
-QVector<Channel> channelsFromJson(const QJsonArray &array)
-{
-    QVector<Channel> channels;
-    channels.reserve(array.size());
-    for (const QJsonValue &value : array) {
-        const Channel channel = Channel::fromJson(value.toObject());
-        if (!channel.deleted)
-            channels.append(channel);
-    }
-    return channels;
 }
 
 } // namespace
@@ -188,7 +149,7 @@ void ChannelsModel::onChannelsReply(const ApiResponse &response, int request)
         setErrorText(response.error.message);
         return;
     }
-    const QVector<Channel> channels = channelsFromJson(response.json.array());
+    const QVector<Channel> channels = Channel::listFromJson(response.json.array());
     m_api->get(membersPath(m_teamId), [this, channels, request](const ApiResponse &members) {
         onMembersReply(members, channels, request);
     });
@@ -204,7 +165,7 @@ void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel>
         setErrorText(response.error.message);
         return;
     }
-    channels = joinedOnly(channels, membersByChannel(response.json.array()));
+    channels = Channel::joinedOnly(channels, response.json.array());
     std::sort(channels.begin(), channels.end(), channelLessThan);
     limitDirect(channels, MaxDirectMessages);
     fetchPartnerNames(std::move(channels), request);

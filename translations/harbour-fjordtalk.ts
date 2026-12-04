@@ -341,6 +341,10 @@
         <source>Tap a server to chat there</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Session</name>
@@ -390,6 +394,25 @@
     </message>
 </context>
 <context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unreads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Activate Unified Unreads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the unread messages of all your servers on one page, sorted into public channels, private channels and direct messages. Swipe back from Teams to reach it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>TeamsPage</name>
     <message>
         <source>Teams</source>
@@ -429,6 +452,52 @@
     </message>
     <message>
         <source>Swipe back to Servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UnifiedUnreadsModel</name>
+    <message>
+        <source>Private channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Public channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>UnifiedUnreadsPage</name>
+    <message>
+        <source>Unreads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No unread messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You are all caught up on all your servers.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

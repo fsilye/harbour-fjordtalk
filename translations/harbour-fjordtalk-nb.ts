@@ -341,6 +341,10 @@
         <source>Tap a server to chat there</source>
         <translation>Trykk på en server for å chatte der</translation>
     </message>
+    <message>
+        <source>Settings</source>
+        <translation>Innstillinger</translation>
+    </message>
 </context>
 <context>
     <name>Session</name>
@@ -390,6 +394,25 @@
     </message>
 </context>
 <context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Innstillinger</translation>
+    </message>
+    <message>
+        <source>Unreads</source>
+        <translation>Uleste</translation>
+    </message>
+    <message>
+        <source>Activate Unified Unreads</source>
+        <translation>Slå på samlet Uleste</translation>
+    </message>
+    <message>
+        <source>Show the unread messages of all your servers on one page, sorted into public channels, private channels and direct messages. Swipe back from Teams to reach it.</source>
+        <translation>Vis de uleste meldingene fra alle serverne dine på én side, sortert i offentlige kanaler, private kanaler og direktemeldinger. Sveip tilbake fra Teams for å komme dit.</translation>
+    </message>
+</context>
+<context>
     <name>TeamsPage</name>
     <message>
         <source>Teams</source>
@@ -430,6 +453,52 @@
     <message>
         <source>Swipe back to Servers</source>
         <translation>Sveip tilbake til Servere</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Innstillinger</translation>
+    </message>
+</context>
+<context>
+    <name>UnifiedUnreadsModel</name>
+    <message>
+        <source>Private channels</source>
+        <translation>Private kanaler</translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation>Direktemeldinger</translation>
+    </message>
+    <message>
+        <source>Public channels</source>
+        <translation>Offentlige kanaler</translation>
+    </message>
+</context>
+<context>
+    <name>UnifiedUnreadsPage</name>
+    <message>
+        <source>Unreads</source>
+        <translation>Uleste</translation>
+    </message>
+    <message>
+        <source>All servers</source>
+        <translation>Alle servere</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Innstillinger</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>No unread messages</source>
+        <translation>Ingen uleste meldinger</translation>
+    </message>
+    <message>
+        <source>You are all caught up on all your servers.</source>
+        <translation>Du har lest alt på alle serverne dine.</translation>
     </message>
 </context>
 </TS>

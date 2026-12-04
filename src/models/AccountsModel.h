@@ -19,6 +19,7 @@ class AccountsModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(int count READ rowCount NOTIFY countsChanged)
     Q_PROPERTY(int loggedInCount READ loggedInCount NOTIFY countsChanged)
+    Q_PROPERTY(QString activeId READ activeId NOTIFY activeChanged)
 
 public:
     enum Roles {
@@ -37,6 +38,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     int loggedInCount() const;
+    QList<Account> loggedInAccounts() const;
     Account find(const QString &id) const;
     Account forServer(const QString &server) const;
     // The first logged-in account other than exceptId, or an invalid one.
@@ -51,6 +53,7 @@ public:
 
 signals:
     void countsChanged();
+    void activeChanged();
 
 private:
     int rowOf(const QString &id) const;

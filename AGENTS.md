@@ -26,8 +26,8 @@ This document defines architectural boundaries, coding conventions, and workflow
 | `src/core/` | Pure helpers with no QObject state: `ServerUrl` (address normalising), `Pkce` (SSO code challenge), `Sso` (login URLs, callback parsing), `LoginOptions` (which login methods a server offers), `Channel` (channel JSON, sections and sort order), `Post` (message JSON), `Markdown` (message Markdown → Qt StyledText), `ApiError` |
 | `src/network/` | `ApiClient` – the only place that talks HTTP to the Mattermost REST API (v4); `UserDirectory` – shared cache of usernames and profile picture addresses by user id (`POST /api/v4/users/ids`); `AuthorizedNetworkFactory` – the QML engine's network access, adds the session token to requests for the user's server only |
 | `src/auth/` | `Session` (login flow and the active account, exposed to QML as `session`), `Account`, `AccountStore` (accounts, tokens and the SSO challenge in `settings.conf`) |
-| `src/models/` | List models for QML: `AccountsModel` (`accounts`, plus the filtered views `loggedInServers` and `savedServers` made in `main.cpp`), `TeamsModel` (`teamsModel`), `ChannelsModel` (`channelsModel`; one team at a time, filled by `load(teamId)`), `PostsModel` (`postsModel`; one channel at a time, `load(channelId)`, `send(markdown)`, `render(markdown)`), `ChannelInfo` (`channelInfo`; details for `ChannelInfoPage` as a `details` map) |
-| `src/platform/` | Sailfish OS integration: `UrlHandler` (`urlHandler`) receives `mmauth://` URLs from the system over D-Bus |
+| `src/models/` | List models for QML: `AccountsModel` (`accounts`, plus the filtered views `loggedInServers` and `savedServers` made in `main.cpp`), `TeamsModel` (`teamsModel`), `ChannelsModel` (`channelsModel`; one team at a time, filled by `load(teamId)`), `PostsModel` (`postsModel`; one channel at a time, `load(channelId)`, `send(markdown)`, `render(markdown)`), `ChannelInfo` (`channelInfo`; details for `ChannelInfoPage` as a `details` map), `UnifiedUnreadsModel` (`unifiedUnreads`) |
+| `src/platform/` | Sailfish OS integration: `UrlHandler` (`urlHandler`) receives `mmauth://` URLs from the system over D-Bus; `AppSettings` (`settings`) holds the Settings page choices |
 | `qml/components/` | The component library: reusable, backend-free Silica controls (`ErrorLabel`, `OrSeparator`, `ParagraphLabel`, `LineIcon`, `Glow`, `PageHint`, `ServerAddressField`, `PillButton`, `AppBrand`, `HeroIcon`, `ServerDelegate`, `TeamDelegate`, `ChannelDelegate`, `PostDelegate`, `ChatBubble`, `DaySeparator`, `Avatar`, `CountBadge`, `MarkdownToolbar`, `ChatComposer`) and the `FontScale` singleton. Every component is listed in `qml/components/qmldir` |
 | `qml/pages/` | Pages and dialogs; these may use `session` and models |
 | `qml/cover/` | Cover page |
@@ -67,6 +67,12 @@ This document defines architectural boundaries, coding conventions, and workflow
 ### Drawn-to-design elements
 
 The login / Add server page follows `07-1-add-server` (Pictures/Mockups). The app logo there and the large server / team icons above the lists on ServersPage and TeamsPage are all `HeroIcon` (256 × 256 × `Theme.pixelRatio`, 128 × `Theme.pixelRatio` below the page top, in a `Glow`), placed in the list header so they scroll away. Only the app logo has the glow; the server and team icons use `glow: false`. Its elements are FjordTalk components (`AppBrand`, `ServerAddressField`, `PillButton`, `LineIcon`) built from plain QtQuick items and small shaders, not Silica `TextField`/`Button`/`HighlightImage` styling, whose look and properties vary between Sailfish OS versions. They take every color from `Theme`, so they follow the ambience; check light ambiences with `Theme.colorScheme === Theme.DarkOnLight`.
+
+### Unified Unreads and Settings
+
+- `AppSettings::unifiedUnreads` (saved in `settings.conf`) puts `UnifiedUnreadsPage` first in the page stack: Unified Unreads → Servers (several servers) → Teams (`homePages()` in `harbour-fjordtalk.qml`). Changing it rebuilds the stack and reopens Settings.
+- `UnifiedUnreadsModel` asks every logged-in account with an `ApiClient` of its own (never the shared one): `/users/me/teams`, then per team its channels and `/channels/members` (`Channel::joinedOnly` gives the unread counts), then `/users/ids` for direct-message names. Direct messages appear in every team and are listed once. Sections use `Channel::kind()` (public, private, direct - ignoring unread). It reloads whenever its page becomes active.
+- Tapping a chat calls `requestOpen`, which defers to the next event-loop turn and emits `openRequested`; `app.openChat` switches account if needed (rebuilding the stack), marks the channel viewed and pushes `ChatPage`. Never rebuild the stack inside a delegate's own click handler.
 
 ### Unread counts
 

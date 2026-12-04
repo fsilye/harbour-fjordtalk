@@ -37,6 +37,8 @@ add_executable(harbour-fjordtalk
     src/models/ChannelsModel.cpp
     src/models/PostsModel.cpp
     src/models/TeamsModel.cpp
+    src/models/UnifiedUnreadsModel.cpp
+    src/platform/AppSettings.cpp
     src/platform/UrlHandler.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE

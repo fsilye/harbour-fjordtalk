@@ -9,7 +9,9 @@
 #ifndef FJORDTALK_CHANNEL_H
 #define FJORDTALK_CHANNEL_H
 
+#include <QJsonArray>
 #include <QJsonObject>
+#include <QVector>
 #include <QString>
 
 struct Channel
@@ -29,12 +31,21 @@ struct Channel
     bool deleted = false;
 
     static Channel fromJson(const QJsonObject &object);
+    // A channel list from the REST API, without deleted channels.
+    static QVector<Channel> listFromJson(const QJsonArray &array);
+    // The channels the user's channel members list (/users/me/teams/{id}/
+    // channels/members) includes, with their unread counts; direct and
+    // group messages are always the user's own and always kept.
+    static QVector<Channel> joinedOnly(const QVector<Channel> &channels,
+                                       const QJsonArray &members);
 
     // Takes the unread and mention counts from the user's channel member
     // record (/users/me/teams/{id}/channels/members).
     void applyMembership(const QJsonObject &member);
 
     Category category() const;
+    // The section ignoring unread messages: public, private or direct.
+    Category kind() const;
     bool isDirect() const;
     // For a direct message: the other user's id (the user's own id for a
     // conversation with oneself). Empty for other channels.

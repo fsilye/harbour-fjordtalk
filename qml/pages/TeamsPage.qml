@@ -47,6 +47,11 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Settings")
+                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+            }
+
+            MenuItem {
                 text: qsTr("Add server")
                 onClicked: pageStack.push(Qt.resolvedUrl("LoginPage.qml"), { adding: true })
             }
