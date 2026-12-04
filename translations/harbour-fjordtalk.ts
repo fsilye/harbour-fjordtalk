@@ -241,6 +241,14 @@
         <source>Send media or file</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Sending the photo or video</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sending %1 photos or videos</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>

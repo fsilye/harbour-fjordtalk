@@ -1,3 +1,11 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.5.3-1
+- Photos and videos taken with "Take a photo or video" are sent to the
+  chat by themselves: when you come back to FjordTalk, everything the
+  camera saved since it was opened (ProCam or the Sailfish OS camera
+  folders) is uploaded, after a short remorse timer to cancel. FjordTalk
+  waits until each file is fully written, and stops waiting when you
+  leave the chat or after 15 minutes.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.5.2-1
 - The chat's push-up menu: "Send media or file" (was "Send media file")
   and the new "Take a photo or video", which opens ProCam when it is

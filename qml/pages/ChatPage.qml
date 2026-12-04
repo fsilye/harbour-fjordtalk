@@ -6,6 +6,8 @@
 // Swipe left for ChannelInfoPage. Push up at the newest message for the
 // menu: "Send media or file" (the system picker) and "Take a photo or video"
 // (ProCam when installed, else the Sailfish OS camera; see CameraLauncher).
+// What the camera saved is sent to this chat on returning, after a
+// remorse timer that lets the user cancel.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -32,8 +34,15 @@ Page {
         postsModel.sendFiles(files)
     }
 
+    function sendCaptures(files) {
+        var text = files.length === 1 ? qsTr("Sending the photo or video")
+                                       : qsTr("Sending %1 photos or videos").arg(files.length)
+        Remorse.popupAction(page, text, function() { postsModel.sendFiles(files) })
+    }
+
     allowedOrientations: Orientation.All
     Component.onCompleted: postsModel.load(channelId)
+    Component.onDestruction: cameraLauncher.stopWaiting()
     onStatusChanged: {
         if (status === PageStatus.Active && !canNavigateForward)
             attachInfoPage()
@@ -182,6 +191,7 @@ Page {
     Connections {
         target: cameraLauncher
         onFailed: page.cameraError = message
+        onCapturesFound: page.sendCaptures(files)
     }
 
     Connections {

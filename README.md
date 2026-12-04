@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.5.2)
+## Features (0.5.3)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -14,7 +14,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Unreads, Public channels, Private channels and Direct messages, with the number of unread messages.
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
-- Send pictures, videos and files from the push-up menu in a chat (Sailfish OS' own picker), or take a photo or video first (ProCam when installed, else the Sailfish OS camera); pictures show as thumbnails.
+- Send pictures, videos and files from the push-up menu in a chat (Sailfish OS' own picker), or take a photo or video, which is then sent by itself (ProCam when installed, else the Sailfish OS camera); pictures show as thumbnails.
 - Messages are shown as chat bubbles that follow the ambience (dark or light), grouped by person and day.
 - Tap a chat to read its latest messages (with Markdown formatting) and write new ones in a Markdown editor with formatting buttons, preview and Send.
 - Unified Unreads (turn on in Settings): the unread chats of all your servers on one page, by public channels, private channels and direct messages.

@@ -241,6 +241,14 @@
         <source>Send media or file</source>
         <translation>Send media eller fil</translation>
     </message>
+    <message>
+        <source>Sending the photo or video</source>
+        <translation>Sender bildet eller videoen</translation>
+    </message>
+    <message>
+        <source>Sending %1 photos or videos</source>
+        <translation>Sender %1 bilder eller videoer</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
