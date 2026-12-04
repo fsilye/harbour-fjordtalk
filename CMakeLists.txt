@@ -33,6 +33,7 @@ add_executable(harbour-fjordtalk
     src/auth/AccountStore.cpp
     src/auth/Session.cpp
     src/models/AccountsModel.cpp
+    src/models/AttachmentQueue.cpp
     src/models/ChannelInfo.cpp
     src/models/ChannelsModel.cpp
     src/models/PostsModel.cpp

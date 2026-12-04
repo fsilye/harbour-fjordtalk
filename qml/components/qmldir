@@ -23,3 +23,4 @@ PillButton 1.0 PillButton.qml
 AppBrand 1.0 AppBrand.qml
 HeroIcon 1.0 HeroIcon.qml
 PostAttachment 1.0 PostAttachment.qml
+AttachmentStrip 1.0 AttachmentStrip.qml

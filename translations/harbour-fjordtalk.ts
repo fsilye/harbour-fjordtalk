@@ -66,6 +66,17 @@
     </message>
 </context>
 <context>
+    <name>AttachmentQueue</name>
+    <message>
+        <source>At most %1 files can go with one message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not upload %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BrowserLoginPage</name>
     <message>
         <source>Log in with %1</source>
@@ -230,23 +241,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sending files...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Take a photo or video</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Send media or file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Sending the photo or video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Sending %1 photos or videos</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -357,10 +356,6 @@
     </message>
     <message>
         <source>Unknown user</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Could not send the file: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

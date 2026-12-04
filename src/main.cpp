@@ -7,6 +7,7 @@
 
 #include "auth/Session.h"
 #include "models/AccountsModel.h"
+#include "models/AttachmentQueue.h"
 #include "models/ChannelInfo.h"
 #include "models/ChannelsModel.h"
 #include "models/PostsModel.h"
@@ -37,6 +38,7 @@ struct Backend
     TeamsModel *teams;
     ChannelsModel *channels;
     PostsModel *posts;
+    AttachmentQueue *attachments;
     ChannelInfo *channelInfo;
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
@@ -55,6 +57,7 @@ void resetForUser(const Backend &backend)
     backend.channels->setUserId(userId);
     backend.posts->clear();
     backend.posts->setUserId(userId);
+    backend.attachments->clear();
     backend.channelInfo->clear();
     backend.channelInfo->setUserId(userId);
 }
@@ -97,6 +100,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("teamsModel"), backend.teams);
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
+    context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
@@ -124,12 +128,13 @@ int main(int argc, char *argv[])
     UserDirectory users(&api);
     ChannelsModel channels(&api, &users);
     PostsModel posts(&api, &users);
+    AttachmentQueue attachments(&api);
     ChannelInfo channelInfo(&api, &users);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     AppSettings settings;
     CameraLauncher camera;
     UrlHandler urls;
-    const Backend backend{&accounts, &session, &teams, &channels, &posts,
+    const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
                           &channelInfo, &users, &unifiedUnreads, &settings, &camera, &urls};
     connectBackend(backend);
 

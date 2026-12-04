@@ -11,6 +11,9 @@
         previewHtml (string) - the message as StyledText, shown in preview
                                mode; bind it to a Markdown renderer.
         busy (bool)          - a message is being sent; disables sending.
+        hasAttachments (bool) - files are ready to go along; the message
+                               may then be sent without text.
+        attachmentsBusy (bool) - files are still uploading; disables sending.
         previewing (bool)    - showing the preview instead of the editor.
 
     Signals:
@@ -35,9 +38,12 @@ Column {
     property alias text: editor.text
     property string previewHtml
     property bool busy
+    property bool hasAttachments
+    property bool attachmentsBusy
     property bool previewing
 
-    readonly property bool canSend: !busy && text.trim().length > 0
+    readonly property bool canSend: !busy && !attachmentsBusy
+                                    && (text.trim().length > 0 || hasAttachments)
 
     signal sendRequested(string text)
 

@@ -26,8 +26,6 @@ class PostsModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(bool sending READ sending NOTIFY sendingChanged)
-    // Files from sendFiles() are being uploaded.
-    Q_PROPERTY(bool uploading READ uploading NOTIFY uploadingChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
@@ -47,8 +45,6 @@ public:
     };
 
     static constexpr int GroupGapMinutes = 10;
-    // Mattermost attaches at most 10 files to one post.
-    static constexpr int MaxFilesPerPost = 10;
 
     PostsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
 
@@ -58,17 +54,15 @@ public:
 
     bool busy() const;
     bool sending() const;
-    bool uploading() const;
     QString errorText() const;
 
     // Whose messages are "own" (shown highlighted).
     void setUserId(const QString &userId);
 
     Q_INVOKABLE void load(const QString &channelId);
-    Q_INVOKABLE void send(const QString &message);
-    // Uploads the files (local paths or file:// URLs) and posts them, in
-    // posts of up to MaxFilesPerPost files.
-    Q_INVOKABLE void sendFiles(const QStringList &files);
+    // Posts the message with the already uploaded files (see
+    // AttachmentQueue); either may be empty, not both.
+    Q_INVOKABLE void send(const QString &message, const QStringList &fileIds = QStringList());
     // The message as it will be shown: Markdown turned into StyledText.
     Q_INVOKABLE QString render(const QString &markdown) const;
 
@@ -78,7 +72,6 @@ public slots:
 signals:
     void busyChanged();
     void sendingChanged();
-    void uploadingChanged();
     void errorTextChanged();
     void countChanged();
     void sent();
@@ -86,11 +79,8 @@ signals:
 private:
     void onPostsReply(const ApiResponse &response, int request);
     void onSendReply(const ApiResponse &response, int request);
-    void uploadNext(QStringList remaining, QStringList fileIds, int request);
-    void postFiles(const QStringList &fileIds, int request);
     void showNewPost(const ApiResponse &response, int request);
     QVariantList filesFor(const Post &post) const;
-    void setUploading(bool uploading);
     void addNewest(const Post &post);
     QString author(const Post &post) const;
     // Row + 1 is the older neighbour, row - 1 the newer one.
@@ -110,7 +100,6 @@ private:
     int m_request = 0; // replies for an earlier channel are ignored
     bool m_busy = false;
     bool m_sending = false;
-    bool m_uploading = false;
 };
 
 #endif // FJORDTALK_POSTSMODEL_H

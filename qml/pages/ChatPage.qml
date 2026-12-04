@@ -6,8 +6,9 @@
 // Swipe left for ChannelInfoPage. Push up at the newest message for the
 // menu: "Send media or file" (the system picker) and "Take a photo or video"
 // (ProCam when installed, else the Sailfish OS camera; see CameraLauncher).
-// What the camera saved is sent to this chat on returning, after a
-// remorse timer that lets the user cancel.
+// Picked files and what the camera saved are uploaded at once but only
+// shown as thumbnails above the composer (AttachmentQueue); they go out
+// with the text when the user presses Send.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -19,7 +20,7 @@ Page {
     property string channelId
     property string channelName
     property string channelType
-    property string cameraError
+    property string notice // camera or upload problems
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -27,21 +28,18 @@ Page {
                                  channelType: channelType })
     }
 
-    function sendSelected(content) {
+    function attachSelected(content) {
         var files = []
         for (var i = 0; i < content.count; ++i)
             files.push(content.get(i).url.toString())
-        postsModel.sendFiles(files)
-    }
-
-    function sendCaptures(files) {
-        var text = files.length === 1 ? qsTr("Sending the photo or video")
-                                       : qsTr("Sending %1 photos or videos").arg(files.length)
-        Remorse.popupAction(page, text, function() { postsModel.sendFiles(files) })
+        attachments.add(files)
     }
 
     allowedOrientations: Orientation.All
-    Component.onCompleted: postsModel.load(channelId)
+    Component.onCompleted: {
+        postsModel.load(channelId)
+        attachments.reset(channelId)
+    }
     Component.onDestruction: cameraLauncher.stopWaiting()
     onStatusChanged: {
         if (status === PageStatus.Active && !canNavigateForward)
@@ -78,19 +76,19 @@ Page {
         }
 
         PushUpMenu {
-            busy: postsModel.uploading
+            busy: attachments.uploading
 
             MenuItem {
                 text: qsTr("Take a photo or video")
                 onClicked: {
-                    page.cameraError = ""
+                    page.notice = ""
                     cameraLauncher.openCamera()
                 }
             }
 
             MenuItem {
                 text: qsTr("Send media or file")
-                enabled: !postsModel.uploading
+                enabled: attachments.count < 10
                 onClicked: pageStack.push(mediaPicker)
             }
         }
@@ -151,30 +149,17 @@ Page {
             bottom: parent.bottom
         }
 
-        Row {
-            x: Theme.horizontalPageMargin
-            height: visible ? implicitHeight + Theme.paddingSmall : 0
-            spacing: Theme.paddingMedium
-            visible: postsModel.uploading
-
-            BusyIndicator {
-                anchors.verticalCenter: parent.verticalCenter
-                size: BusyIndicatorSize.ExtraSmall
-                running: parent.visible
-            }
-
-            Label {
-                anchors.verticalCenter: parent.verticalCenter
-                text: qsTr("Sending files...")
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.secondaryHighlightColor
-            }
+        AttachmentStrip {
+            width: parent.width
+            model: attachments
+            visible: attachments.count > 0
+            onRemoveRequested: attachments.remove(key)
         }
 
         ErrorLabel {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * Theme.horizontalPageMargin
-            text: page.cameraError.length > 0 ? page.cameraError
+            text: page.notice.length > 0 ? page.notice
                                               : listView.count > 0 ? postsModel.errorText : ""
         }
 
@@ -183,20 +168,31 @@ Page {
 
             width: parent.width
             busy: postsModel.sending
+            hasAttachments: attachments.ready
+            attachmentsBusy: attachments.uploading
             previewHtml: previewing ? postsModel.render(text) : ""
-            onSendRequested: postsModel.send(text)
+            onSendRequested: postsModel.send(text, attachments.fileIds())
         }
     }
 
     Connections {
+        target: attachments
+        onFailed: page.notice = message
+    }
+
+    Connections {
         target: cameraLauncher
-        onFailed: page.cameraError = message
-        onCapturesFound: page.sendCaptures(files)
+        onFailed: page.notice = message
+        onCapturesFound: attachments.add(files)
     }
 
     Connections {
         target: postsModel
-        onSent: chatComposer.clear()
+        onSent: {
+            chatComposer.clear()
+            attachments.clear()
+            page.notice = ""
+        }
     }
 
     // Sailfish OS' own picker: browse pictures and videos (and other
@@ -206,7 +202,7 @@ Page {
 
         MultiContentPickerDialog {
             title: qsTr("Send media or file")
-            onAccepted: page.sendSelected(selectedContent)
+            onAccepted: page.attachSelected(selectedContent)
         }
     }
 }

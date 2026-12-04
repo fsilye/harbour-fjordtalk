@@ -66,6 +66,17 @@
     </message>
 </context>
 <context>
+    <name>AttachmentQueue</name>
+    <message>
+        <source>At most %1 files can go with one message.</source>
+        <translation>Høyst %1 filer kan sendes med én melding.</translation>
+    </message>
+    <message>
+        <source>Could not upload %1: %2</source>
+        <translation>Kunne ikke laste opp %1: %2</translation>
+    </message>
+</context>
+<context>
     <name>BrowserLoginPage</name>
     <message>
         <source>Log in with %1</source>
@@ -230,24 +241,12 @@
         <translation>Skriv den første meldingen nedenfor.</translation>
     </message>
     <message>
-        <source>Sending files...</source>
-        <translation>Sender filer …</translation>
-    </message>
-    <message>
         <source>Take a photo or video</source>
         <translation>Ta bilde eller video</translation>
     </message>
     <message>
         <source>Send media or file</source>
         <translation>Send media eller fil</translation>
-    </message>
-    <message>
-        <source>Sending the photo or video</source>
-        <translation>Sender bildet eller videoen</translation>
-    </message>
-    <message>
-        <source>Sending %1 photos or videos</source>
-        <translation>Sender %1 bilder eller videoer</translation>
     </message>
 </context>
 <context>
@@ -358,10 +357,6 @@
     <message>
         <source>Unknown user</source>
         <translation>Ukjent bruker</translation>
-    </message>
-    <message>
-        <source>Could not send the file: %1</source>
-        <translation>Kunne ikke sende fila: %1</translation>
     </message>
 </context>
 <context>

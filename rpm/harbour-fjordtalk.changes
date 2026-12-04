@@ -1,3 +1,11 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.5.4-1
+- Photos, videos and files are no longer sent by themselves. Picked with
+  "Send media or file" or taken with "Take a photo or video", they are
+  uploaded and shown as small thumbnails above the composer. Write a
+  text if you like and press Send: the text and the files go out as one
+  message. Remove a file with its x; a busy indicator shows while it
+  uploads. At most 10 files per message.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.5.3-1
 - Photos and videos taken with "Take a photo or video" are sent to the
   chat by themselves: when you come back to FjordTalk, everything the
