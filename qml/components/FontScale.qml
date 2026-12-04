@@ -8,7 +8,8 @@
     Silica's Theme.fontSize* values follow that setting, while the
     Theme.fontSize*Base values do not, so their ratio is the scale factor.
     Use it to grow fixed-size things (icons, row heights) along with the text
-    and to drop decoration when the text is very large.
+    and to adjust layout when the text is very large. The category is only an
+    estimate: never hide content with it.
 
     Properties (all read-only):
         factor (real)   - 1.0 at Normal; larger for bigger text.
@@ -18,7 +19,7 @@
 
     Example:
         LineIcon { name: "team"; size: Theme.iconSizeMedium * FontScale.factor }
-        Image { visible: FontScale.category < FontScale.huge }
+        Label { wrapMode: FontScale.category >= FontScale.huge ? Text.Wrap : Text.NoWrap }
 */
 pragma Singleton
 import QtQuick 2.0

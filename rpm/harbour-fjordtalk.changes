@@ -1,3 +1,9 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.6-1
+- Fix: the logo, name and subtitle were missing on the Add server / login
+  page. They were hidden whenever FjordTalk judged the system text size
+  to be Huge or Gigantic, and that estimate could be wrong; they are now
+  always shown (the page scrolls when the text is large).
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.5-1
 - The logo on the Add server / login page and its distance from the top
   follow the screen's density (Theme.pixelRatio), like the rest of the

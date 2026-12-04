@@ -39,7 +39,7 @@ This document defines architectural boundaries, coding conventions, and workflow
 
 - Always use `Theme.fontSize*` for text; it follows the user's system text size. Never use the `…Base` sizes except via `FontScale`.
 - Anything sized next to text (icons, avatars, row heights) must grow with it: multiply by `FontScale.factor`, or size rows from their text (`Math.max(Theme.itemSize…, texts.height + 2 * Theme.paddingMedium)`).
-- Use `FontScale.category` (`normal`, `large`, `huge`, `gigantic`) to drop decoration at large sizes, e.g. the login logo is hidden from `huge` up.
+- `FontScale.category` (`normal`, `large`, `huge`, `gigantic`) is an estimate - never hide content or branding with it (the login logo vanished on a real phone that way). Prefer scrolling pages.
 - Wrap or truncate labels (`wrapMode` / `truncationMode`); give buttons a `preferredWidth`.
 
 ### Sailjail

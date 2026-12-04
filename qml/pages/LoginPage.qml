@@ -17,8 +17,6 @@ Page {
 
     readonly property bool canLogIn: !session.busy && loginField.text.length > 0
                                      && passwordField.text.length > 0
-    // Keeps the form in view when the system text size is Huge or Gigantic.
-    readonly property bool showBranding: FontScale.category < FontScale.huge
     readonly property real buttonWidth: Math.min(page.width, page.height) * 0.6
 
     function logIn() {
@@ -74,7 +72,6 @@ Page {
                 logoSize: 256 * Theme.pixelRatio
                 logoTop: Math.max(0, 128 * Theme.pixelRatio - header.height - column.spacing)
                 subtitle: qsTr("Connect to a Mattermost server")
-                visible: page.showBranding
             }
 
             ServerAddressField {
