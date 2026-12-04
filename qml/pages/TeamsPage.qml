@@ -20,7 +20,7 @@ Page {
 
         header: PageHeader {
             title: qsTr("Teams")
-            description: session.siteName
+            description: session.accountSiteName
         }
 
         PullDownMenu {
@@ -32,8 +32,14 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Add server")
+                onClicked: pageStack.push(Qt.resolvedUrl("LoginPage.qml"), { adding: true })
+            }
+
+            MenuItem {
                 text: qsTr("Log out")
-                onClicked: Remorse.popupAction(page, qsTr("Logging out"), function() { session.logout() })
+                onClicked: Remorse.popupAction(page, qsTr("Logging out of %1").arg(session.accountSiteName),
+                                               function() { session.logout() })
             }
 
             MenuItem {

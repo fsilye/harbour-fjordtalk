@@ -30,8 +30,9 @@ add_executable(harbour-fjordtalk
     src/network/ApiClient.cpp
     src/network/AuthorizedNetworkFactory.cpp
     src/network/UserDirectory.cpp
-    src/auth/CredentialStore.cpp
+    src/auth/AccountStore.cpp
     src/auth/Session.cpp
+    src/models/AccountsModel.cpp
     src/models/ChannelInfo.cpp
     src/models/ChannelsModel.cpp
     src/models/PostsModel.cpp

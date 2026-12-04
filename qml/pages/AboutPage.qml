@@ -64,7 +64,7 @@ Page {
 
             DetailItem {
                 label: qsTr("Server")
-                value: session.serverUrl
+                value: session.accountServer
                 visible: session.loggedIn
             }
 

@@ -1,3 +1,15 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.2.1-1
+- Fix: the server and the login were not remembered between app starts.
+  Settings are now saved in the app's own config folder, the only place
+  Sailjail lets FjordTalk write.
+- Saved servers: every server you have logged in to is remembered, with
+  the name you logged in with. Servers you are logged out of are listed
+  on the login page for a quick login (long press to remove one).
+- Several servers at once: "Add server" in the pulley menu of the Teams
+  page. You stay logged in to all of them. With more than one server, a
+  Servers page lies to the left of the Teams page: swipe back to pick the
+  server to chat on. Log out of one server from its long-press menu.
+
 * Thu Dec 03 2026 Frank Paul Silye 0.2-1
 - Chat bubbles: your own messages on the right in the ambience's
   highlight color, others on the left. Messages in a row from the same

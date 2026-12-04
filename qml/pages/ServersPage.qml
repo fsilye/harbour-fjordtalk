@@ -1,0 +1,65 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+// The servers the user is logged in to, when there are several. It lies to
+// the left of the Teams page: swipe back from Teams to pick another server.
+import QtQuick 2.0
+import Sailfish.Silica 1.0
+import "../components"
+
+Page {
+    id: page
+
+    allowedOrientations: Orientation.All
+
+    SilicaListView {
+        id: listView
+
+        anchors.fill: parent
+        model: loggedInServers
+
+        header: PageHeader {
+            title: qsTr("Servers")
+        }
+
+        PullDownMenu {
+            MenuItem {
+                text: qsTr("About")
+                onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+            }
+
+            MenuItem {
+                text: qsTr("Add server")
+                onClicked: pageStack.push(Qt.resolvedUrl("LoginPage.qml"), { adding: true })
+            }
+        }
+
+        delegate: ServerDelegate {
+            id: delegate
+
+            displayName: model.displayName
+            server: model.server
+            username: model.username
+            active: model.active
+
+            function logOut() {
+                var accountId = model.accountId
+                remorseAction(qsTr("Logging out"), function() { session.logoutAccount(accountId) })
+            }
+
+            menu: Component {
+                ContextMenu {
+                    MenuItem {
+                        text: qsTr("Log out")
+                        onClicked: delegate.logOut()
+                    }
+                }
+            }
+            // The server in use only needs its Teams page again.
+            onClicked: model.active ? pageStack.push(Qt.resolvedUrl("TeamsPage.qml"))
+                                    : session.switchTo(model.accountId)
+        }
+
+        VerticalScrollDecorator {}
+    }
+}

@@ -6,6 +6,7 @@
 #endif
 
 #include "auth/Session.h"
+#include "models/AccountsModel.h"
 #include "models/ChannelInfo.h"
 #include "models/ChannelsModel.h"
 #include "models/PostsModel.h"
@@ -20,6 +21,7 @@
 #include <QQmlEngine>
 #include <QQuickView>
 #include <QScopedPointer>
+#include <QSortFilterProxyModel>
 
 #include <sailfishapp.h>
 
@@ -27,6 +29,7 @@ namespace {
 
 struct Backend
 {
+    AccountsModel *accounts;
     Session *session;
     TeamsModel *teams;
     ChannelsModel *channels;
@@ -60,14 +63,30 @@ void shareCredentials(ApiClient *api, AuthorizedNetworkFactory *factory)
 
 void connectBackend(const Backend &backend)
 {
-    QObject::connect(backend.session, &Session::loggedInChanged, backend.session,
+    QObject::connect(backend.session, &Session::accountChanged, backend.session,
                      [backend]() { resetForUser(backend); });
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
 }
 
+// The accounts with loggedIn == loggedIn, for one of the server lists.
+QSortFilterProxyModel *accountsFilter(AccountsModel *accounts, bool loggedIn)
+{
+    auto *filter = new QSortFilterProxyModel(accounts);
+    filter->setSourceModel(accounts);
+    filter->setFilterRole(AccountsModel::LoggedInRole);
+    filter->setFilterFixedString(loggedIn ? QStringLiteral("true") : QStringLiteral("false"));
+    filter->setDynamicSortFilter(true);
+    return filter;
+}
+
 void exposeToQml(QQmlContext *context, const Backend &backend)
 {
+    context->setContextProperty(QStringLiteral("accounts"), backend.accounts);
+    context->setContextProperty(QStringLiteral("loggedInServers"),
+                                accountsFilter(backend.accounts, true));
+    context->setContextProperty(QStringLiteral("savedServers"),
+                                accountsFilter(backend.accounts, false));
     context->setContextProperty(QStringLiteral("session"), backend.session);
     context->setContextProperty(QStringLiteral("teamsModel"), backend.teams);
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
@@ -90,14 +109,16 @@ int main(int argc, char *argv[])
     ApiClient api;
     AuthorizedNetworkFactory networkFactory; // must outlive the view's engine
     shareCredentials(&api, &networkFactory);
-    Session session(&api);
+    AccountsModel accounts;
+    Session session(&api, &accounts);
     TeamsModel teams(&api);
     UserDirectory users(&api);
     ChannelsModel channels(&api, &users);
     PostsModel posts(&api, &users);
     ChannelInfo channelInfo(&api, &users);
     UrlHandler urls;
-    const Backend backend{&session, &teams, &channels, &posts, &channelInfo, &users, &urls};
+    const Backend backend{&accounts, &session, &teams, &channels,
+                          &posts, &channelInfo, &users, &urls};
     connectBackend(backend);
 
     QScopedPointer<QQuickView> view(SailfishApp::createView());

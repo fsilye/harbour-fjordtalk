@@ -256,6 +256,22 @@
         <source>Log in with %1</source>
         <translation>Logg inn med %1</translation>
     </message>
+    <message>
+        <source>Add server</source>
+        <translation>Legg til server</translation>
+    </message>
+    <message>
+        <source>Saved servers</source>
+        <translation>Lagrede servere</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>Removing</source>
+        <translation>Fjerner</translation>
+    </message>
 </context>
 <context>
     <name>MfaDialog</name>
@@ -285,6 +301,29 @@
     <message>
         <source>Unknown user</source>
         <translation>Ukjent bruker</translation>
+    </message>
+</context>
+<context>
+    <name>ServersPage</name>
+    <message>
+        <source>Servers</source>
+        <translation>Servere</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Om</translation>
+    </message>
+    <message>
+        <source>Add server</source>
+        <translation>Legg til server</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Logg ut</translation>
+    </message>
+    <message>
+        <source>Logging out</source>
+        <translation>Logger ut</translation>
     </message>
 </context>
 <context>
@@ -329,6 +368,10 @@
         <source>Something went wrong. Please try again.</source>
         <translation>Noe gikk galt. Prøv igjen.</translation>
     </message>
+    <message>
+        <source>You have been logged out of %1. Please log in again.</source>
+        <translation>Du er blitt logget ut av %1. Logg inn på nytt.</translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -339,10 +382,6 @@
     <message>
         <source>Log out</source>
         <translation>Logg ut</translation>
-    </message>
-    <message>
-        <source>Logging out</source>
-        <translation>Logger ut</translation>
     </message>
     <message>
         <source>Refresh</source>
@@ -363,6 +402,14 @@
     <message>
         <source>About</source>
         <translation>Om</translation>
+    </message>
+    <message>
+        <source>Add server</source>
+        <translation>Legg til server</translation>
+    </message>
+    <message>
+        <source>Logging out of %1</source>
+        <translation>Logger ut av %1</translation>
     </message>
 </context>
 </TS>

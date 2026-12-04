@@ -36,7 +36,7 @@ Page {
 
         header: PageHeader {
             title: page.teamName
-            description: session.siteName
+            description: session.accountSiteName
         }
 
         PullDownMenu {

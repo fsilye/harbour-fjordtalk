@@ -3,9 +3,11 @@
 
 #include "Session.h"
 #include "core/ServerUrl.h"
+#include "models/AccountsModel.h"
 #include "network/ApiClient.h"
 
 #include <QStringList>
+#include <QUuid>
 
 namespace {
 
@@ -42,17 +44,33 @@ QJsonObject codeExchangeBody(const QString &loginCode, const PkceChallenge &pkce
     return body;
 }
 
+// What is known about the user before /users/me has answered.
+QJsonObject userStub(const Account &account)
+{
+    QJsonObject user;
+    user.insert(QStringLiteral("id"), account.userId);
+    user.insert(QStringLiteral("username"), account.username);
+    return user;
+}
+
+QString newAccountId()
+{
+    return QUuid::createUuid().toString().mid(1, 36); // without braces
+}
+
 } // namespace
 
-Session::Session(ApiClient *api, QObject *parent)
+Session::Session(ApiClient *api, AccountsModel *accounts, QObject *parent)
     : QObject(parent)
     , m_api(api)
+    , m_loginApi(new ApiClient(this))
+    , m_accounts(accounts)
 {
 }
 
 QString Session::serverUrl() const
 {
-    return m_api->server().toString();
+    return m_loginApi->server().toString();
 }
 
 QString Session::siteName() const
@@ -85,6 +103,11 @@ QString Session::loginHint() const
         return fields.value(0);
     const QString last = fields.takeLast();
     return tr("%1 or %2").arg(fields.join(QStringLiteral(", ")), last);
+}
+
+QString Session::lastLoginId() const
+{
+    return m_accounts->forServer(serverUrl()).loginId;
 }
 
 QVariantList Session::ssoProviders() const
@@ -122,18 +145,26 @@ QString Session::userId() const
     return stringValue(m_user, "id");
 }
 
+QString Session::accountServer() const
+{
+    return m_accounts->find(m_accountId).server;
+}
+
+QString Session::accountSiteName() const
+{
+    return m_accounts->find(m_accountId).displayName();
+}
+
 void Session::restore()
 {
-    const QUrl server = ServerUrl::normalize(m_credentials.server());
-    if (!server.isValid())
-        return;
-    m_api->setServer(server);
-    emit serverChanged();
-    const QString token = m_credentials.token();
-    if (token.isEmpty())
-        fetchConfig();
-    else
-        startSession(token);
+    const Account active = m_accounts->find(m_accounts->activeId());
+    const Account other = m_accounts->firstLoggedIn();
+    if (active.loggedIn())
+        switchTo(active.id);
+    else if (other.isValid())
+        switchTo(other.id);
+    else if (active.isValid())
+        connectToServer(active.server);
 }
 
 void Session::connectToServer(const QString &address)
@@ -144,17 +175,28 @@ void Session::connectToServer(const QString &address)
         return;
     }
     m_serverReady = false;
-    m_api->setServer(server);
-    m_api->setToken(QString());
+    m_loginApi->setServer(server);
+    m_loginApi->setToken(QString());
     emit serverChanged();
     fetchConfig();
+}
+
+void Session::beginAddServer()
+{
+    m_loginApi->setServer(QUrl());
+    m_loginApi->setToken(QString());
+    m_serverReady = false;
+    m_options = LoginOptions();
+    m_siteName.clear();
+    setErrorText(QString());
+    emit serverChanged();
 }
 
 void Session::fetchConfig()
 {
     setBusy(true);
     setErrorText(QString());
-    m_api->get(ConfigPath, [this](const ApiResponse &response) { onConfigReply(response); });
+    m_loginApi->get(ConfigPath, [this](const ApiResponse &response) { onConfigReply(response); });
 }
 
 void Session::onConfigReply(const ApiResponse &response)
@@ -168,7 +210,7 @@ void Session::onConfigReply(const ApiResponse &response)
         fail(tr("This does not look like a Mattermost server."));
         return;
     }
-    m_api->get(LicensePath, [this, config](const ApiResponse &license) {
+    m_loginApi->get(LicensePath, [this, config](const ApiResponse &license) {
         applyServerInfo(config, license.ok() ? license.json.object() : QJsonObject());
     });
 }
@@ -178,7 +220,6 @@ void Session::applyServerInfo(const QJsonObject &config, const QJsonObject &lice
     m_options = LoginOptions::fromServer(config, license);
     m_siteName = stringValue(config, "SiteName");
     m_serverReady = true;
-    m_credentials.saveServer(serverUrl());
     setBusy(false);
     emit serverChanged();
 }
@@ -189,18 +230,18 @@ void Session::login(const QString &loginId, const QString &password, const QStri
         return;
     setBusy(true);
     setErrorText(QString());
+    m_pendingLoginId = loginId.trimmed();
     const bool mfaSupplied = !mfaToken.isEmpty();
-    m_api->post(LoginPath, loginBody(loginId.trimmed(), password, mfaToken),
-                [this, mfaSupplied](const ApiResponse &response) {
-                    onLoginReply(response, mfaSupplied);
-                });
+    m_loginApi->post(LoginPath, loginBody(m_pendingLoginId, password, mfaToken),
+                     [this, mfaSupplied](const ApiResponse &response) {
+                         onLoginReply(response, mfaSupplied);
+                     });
 }
 
 void Session::onLoginReply(const ApiResponse &response, bool mfaSupplied)
 {
     if (response.ok() && !response.token.isEmpty()) {
-        m_user = response.json.object();
-        finishLogin(QString::fromUtf8(response.token));
+        finishLogin(QString::fromUtf8(response.token), response.json.object());
         return;
     }
     if (response.error.isMfaRequired() && !mfaSupplied) {
@@ -216,8 +257,8 @@ QString Session::ssoLoginUrl(const QString &provider)
     if (!m_serverReady || !Sso::isKnownProvider(provider))
         return QString();
     m_pkce = Pkce::create();
-    m_credentials.saveSsoChallenge(m_pkce);
-    return Sso::loginUrl(m_api->server(), provider, m_pkce).toString(QUrl::FullyEncoded);
+    m_store.saveSsoChallenge(m_pkce, serverUrl());
+    return Sso::loginUrl(m_loginApi->server(), provider, m_pkce).toString(QUrl::FullyEncoded);
 }
 
 bool Session::isSsoCallback(const QString &url) const
@@ -227,16 +268,20 @@ bool Session::isSsoCallback(const QString &url) const
 
 void Session::completeSso(const QString &url)
 {
-    if (!isSsoCallback(url) || m_loggedIn)
+    if (!isSsoCallback(url) || m_busy)
         return;
     const SsoCallback callback = Sso::parseCallback(QUrl(url));
+    const QString ssoServer = m_store.ssoServer();
+    if (!ssoServer.isEmpty()) // the server the SSO login was started for
+        m_loginApi->setServer(ServerUrl::normalize(ssoServer));
+    m_pendingLoginId.clear();
     setErrorText(QString());
     if (!callback.server.isEmpty() && !ServerUrl::sameServer(callback.server, serverUrl()))
         fail(tr("Login failed: the reply came from a different server."));
     else if (!callback.loginCode.isEmpty())
         exchangeLoginCode(callback.loginCode);
     else if (!callback.token.isEmpty())
-        startSession(callback.token);
+        verifyLogin(callback.token);
     else
         fail(tr("Your login attempt failed. Please try again."));
 }
@@ -245,7 +290,7 @@ void Session::completeSso(const QString &url)
 // while the user was logging in in the web browser.
 PkceChallenge Session::pendingChallenge() const
 {
-    return m_pkce.verifier.isEmpty() ? m_credentials.ssoChallenge() : m_pkce;
+    return m_pkce.verifier.isEmpty() ? m_store.ssoChallenge() : m_pkce;
 }
 
 void Session::exchangeLoginCode(const QString &loginCode)
@@ -253,55 +298,160 @@ void Session::exchangeLoginCode(const QString &loginCode)
     setBusy(true);
     const PkceChallenge challenge = pendingChallenge();
     m_pkce = PkceChallenge();
-    m_credentials.forgetSsoChallenge();
-    m_api->post(CodeExchangePath, codeExchangeBody(loginCode, challenge),
-                [this](const ApiResponse &response) {
-                    const QString token = stringValue(response.json.object(), "token");
-                    if (response.ok() && !token.isEmpty())
-                        startSession(token);
-                    else
-                        fail(response.error.message);
-                });
+    m_store.forgetSsoChallenge();
+    m_loginApi->post(CodeExchangePath, codeExchangeBody(loginCode, challenge),
+                     [this](const ApiResponse &response) {
+                         const QString token = stringValue(response.json.object(), "token");
+                         if (response.ok() && !token.isEmpty())
+                             verifyLogin(token);
+                         else
+                             fail(response.error.message);
+                     });
 }
 
-void Session::startSession(const QString &token)
+// After SSO: load the user the token belongs to.
+void Session::verifyLogin(const QString &token)
 {
     setBusy(true);
-    m_api->setToken(token);
-    m_api->get(CurrentUserPath, [this, token](const ApiResponse &response) {
-        onCurrentUser(response, token);
+    m_loginApi->setToken(token);
+    m_loginApi->get(CurrentUserPath, [this, token](const ApiResponse &response) {
+        if (response.ok()) {
+            finishLogin(token, response.json.object());
+            return;
+        }
+        m_loginApi->setToken(QString());
+        fail(response.error.message);
     });
 }
 
-void Session::onCurrentUser(const ApiResponse &response, const QString &token)
+// Saves the account for the login server (one per server) and chats on it.
+void Session::finishLogin(const QString &token, const QJsonObject &user)
 {
-    if (response.ok()) {
-        m_user = response.json.object();
-        finishLogin(token);
-        return;
+    Account account = m_accounts->forServer(serverUrl());
+    if (!account.isValid()) {
+        account.id = newAccountId();
+        account.server = serverUrl();
     }
-    m_api->setToken(QString());
-    if (response.status == HttpUnauthorized)
-        m_credentials.forgetToken();
-    fail(response.error.message);
-    fetchConfig();
+    if (!m_siteName.isEmpty())
+        account.siteName = m_siteName;
+    account.username = stringValue(user, "username");
+    account.userId = stringValue(user, "id");
+    if (!m_pendingLoginId.isEmpty())
+        account.loginId = m_pendingLoginId;
+    account.token = token;
+    m_accounts->upsert(account);
+    m_loginApi->setToken(QString());
+    setBusy(false);
+    activate(account.id, user);
 }
 
-void Session::finishLogin(const QString &token)
+void Session::switchTo(const QString &accountId)
 {
-    m_api->setToken(token);
-    m_credentials.saveToken(token);
-    setBusy(false);
+    const Account account = m_accounts->find(accountId);
+    if (!account.isValid())
+        return;
+    if (!account.loggedIn()) {
+        connectToServer(account.server);
+        return;
+    }
+    activate(accountId, userStub(account));
+    verifyActive();
+}
+
+void Session::activate(const QString &accountId, const QJsonObject &user)
+{
+    const Account account = m_accounts->find(accountId);
+    m_api->setServer(QUrl(account.server));
+    m_api->setToken(account.token);
+    m_accountId = accountId;
+    m_user = user;
+    m_accounts->setActive(accountId);
+    setErrorText(QString());
     setLoggedIn(true);
+    emit accountChanged();
+}
+
+// A saved token may have expired or been revoked on the server.
+void Session::verifyActive()
+{
+    const QString accountId = m_accountId;
+    m_api->get(CurrentUserPath, [this, accountId](const ApiResponse &response) {
+        onActiveVerified(response, accountId);
+    });
+}
+
+void Session::onActiveVerified(const ApiResponse &response, const QString &accountId)
+{
+    if (accountId != m_accountId)
+        return;
+    if (response.status == HttpUnauthorized) {
+        expire(accountId);
+        return;
+    }
+    if (!response.ok())
+        return; // offline: keep the account, the lists show the error
+    m_user = response.json.object();
+    Account account = m_accounts->find(accountId);
+    account.username = stringValue(m_user, "username");
+    account.userId = stringValue(m_user, "id");
+    m_accounts->upsert(account);
+}
+
+void Session::expire(const QString &accountId)
+{
+    const Account account = m_accounts->find(accountId);
+    m_accounts->forgetToken(accountId);
+    leaveAccount();
+    if (!m_loggedIn)
+        connectToServer(account.server);
+    setErrorText(tr("You have been logged out of %1. Please log in again.")
+                     .arg(account.displayName()));
+}
+
+// Moves on to another logged-in account, or to the login page.
+void Session::leaveAccount()
+{
+    m_user = QJsonObject();
+    m_accountId.clear();
+    m_api->setToken(QString());
+    const Account other = m_accounts->firstLoggedIn();
+    if (other.isValid()) {
+        switchTo(other.id);
+        return;
+    }
+    setLoggedIn(false);
+    emit accountChanged();
 }
 
 void Session::logout()
 {
-    m_api->post(LogoutPath, QJsonObject(), [](const ApiResponse &) {});
-    m_api->setToken(QString());
-    m_credentials.forgetToken();
-    m_user = QJsonObject();
-    setLoggedIn(false);
+    logoutAccount(m_accountId);
+}
+
+void Session::logoutAccount(const QString &accountId)
+{
+    const Account account = m_accounts->find(accountId);
+    if (!account.loggedIn())
+        return;
+    sendLogout(accountId);
+    m_accounts->forgetToken(accountId);
+    if (accountId != m_accountId)
+        return; // the server lists follow AccountsModel by themselves
+    leaveAccount();
+    if (!m_loggedIn)
+        connectToServer(account.server); // ready to log in again
+}
+
+// Ends the session on the server too, with a client of its own because the
+// account may not be the active one.
+void Session::sendLogout(const QString &accountId)
+{
+    const Account account = m_accounts->find(accountId);
+    auto *client = new ApiClient(this);
+    client->setServer(QUrl(account.server));
+    client->setToken(account.token);
+    client->post(LogoutPath, QJsonObject(),
+                 [client](const ApiResponse &) { client->deleteLater(); });
 }
 
 void Session::fail(const QString &message)

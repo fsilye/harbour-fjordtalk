@@ -256,6 +256,22 @@
         <source>Log in with %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Add server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removing</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MfaDialog</name>
@@ -284,6 +300,29 @@
     </message>
     <message>
         <source>Unknown user</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ServersPage</name>
+    <message>
+        <source>Servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logging out</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -329,6 +368,10 @@
         <source>Something went wrong. Please try again.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>You have been logged out of %1. Please log in again.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -338,10 +381,6 @@
     </message>
     <message>
         <source>Log out</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Logging out</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -362,6 +401,14 @@
     </message>
     <message>
         <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add server</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logging out of %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

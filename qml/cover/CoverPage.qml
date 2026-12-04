@@ -29,7 +29,7 @@ CoverBackground {
         Label {
             width: parent.width
             horizontalAlignment: Text.AlignHCenter
-            text: session.loggedIn ? session.siteName : qsTr("Not logged in")
+            text: session.loggedIn ? session.accountSiteName : qsTr("Not logged in")
             truncationMode: TruncationMode.Fade
             color: Theme.secondaryColor
             font.pixelSize: Theme.fontSizeSmall

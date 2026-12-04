@@ -9,7 +9,7 @@
 #ifndef FJORDTALK_SESSION_H
 #define FJORDTALK_SESSION_H
 
-#include "CredentialStore.h"
+#include "AccountStore.h"
 #include "core/LoginOptions.h"
 #include "core/Pkce.h"
 #include "core/Sso.h"
@@ -18,9 +18,19 @@
 #include <QObject>
 #include <QVariantList>
 
+class AccountsModel;
 class ApiClient;
 struct ApiResponse;
 
+// Two jobs:
+// - The login flow for one server (serverUrl ... ssoInBrowser, login(),
+//   SSO). It runs on its own ApiClient, so the account in use keeps working
+//   while another server is being added.
+// - The active account: the server the app chats on. Its server and token
+//   are set on the shared ApiClient that all models use. Several accounts
+//   can be logged in at once; switchTo() changes the active one at once and
+//   checks the token in the background. accountChanged() is emitted
+//   whenever the active account changes (login, switch, logout).
 class Session : public QObject
 {
     Q_OBJECT
@@ -29,6 +39,8 @@ class Session : public QObject
     Q_PROPERTY(bool serverReady READ serverReady NOTIFY serverChanged)
     Q_PROPERTY(bool hasLoginForm READ hasLoginForm NOTIFY serverChanged)
     Q_PROPERTY(QString loginHint READ loginHint NOTIFY serverChanged)
+    // What the user typed to log in to this server last time.
+    Q_PROPERTY(QString lastLoginId READ lastLoginId NOTIFY serverChanged)
     Q_PROPERTY(QVariantList ssoProviders READ ssoProviders NOTIFY serverChanged)
     // SSO in the system web browser instead of inside the app, as the
     // server's MobileExternalBrowser setting says.
@@ -36,16 +48,19 @@ class Session : public QObject
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
     Q_PROPERTY(bool loggedIn READ loggedIn NOTIFY loggedInChanged)
-    Q_PROPERTY(QString userName READ userName NOTIFY loggedInChanged)
+    Q_PROPERTY(QString userName READ userName NOTIFY accountChanged)
+    Q_PROPERTY(QString accountServer READ accountServer NOTIFY accountChanged)
+    Q_PROPERTY(QString accountSiteName READ accountSiteName NOTIFY accountChanged)
 
 public:
-    explicit Session(ApiClient *api, QObject *parent = nullptr);
+    Session(ApiClient *api, AccountsModel *accounts, QObject *parent = nullptr);
 
     QString serverUrl() const;
     QString siteName() const;
     bool serverReady() const;
     bool hasLoginForm() const;
     QString loginHint() const;
+    QString lastLoginId() const;
     QVariantList ssoProviders() const;
     bool ssoInBrowser() const;
     bool busy() const;
@@ -53,16 +68,24 @@ public:
     bool loggedIn() const;
     QString userName() const;
     QString userId() const;
+    QString accountServer() const;
+    QString accountSiteName() const;
 
-    // Resumes the saved session, or reconnects to the last server.
+    // At start: the last active account, another logged-in one, or the
+    // login page for the last saved server.
     Q_INVOKABLE void restore();
     Q_INVOKABLE void connectToServer(const QString &address);
+    // Starts the login flow for a new server, from an empty address.
+    Q_INVOKABLE void beginAddServer();
     Q_INVOKABLE void login(const QString &loginId, const QString &password,
                            const QString &mfaToken = QString());
     // Starts an SSO attempt and returns the page to open in the web view.
     Q_INVOKABLE QString ssoLoginUrl(const QString &provider);
     Q_INVOKABLE bool isSsoCallback(const QString &url) const;
+    // Chat on this account; a saved but logged-out one opens its login.
+    Q_INVOKABLE void switchTo(const QString &accountId);
     Q_INVOKABLE void logout();
+    Q_INVOKABLE void logoutAccount(const QString &accountId);
 
 public slots:
     // Finishes SSO from an mmauth://callback URL - from the in-app web view,
@@ -74,6 +97,7 @@ signals:
     void busyChanged();
     void errorTextChanged();
     void loggedInChanged();
+    void accountChanged();
     void mfaRequired();
 
 private:
@@ -83,20 +107,29 @@ private:
     void onLoginReply(const ApiResponse &response, bool mfaSupplied);
     void exchangeLoginCode(const QString &loginCode);
     PkceChallenge pendingChallenge() const;
-    void startSession(const QString &token);
-    void onCurrentUser(const ApiResponse &response, const QString &token);
-    void finishLogin(const QString &token);
+    void verifyLogin(const QString &token);
+    void finishLogin(const QString &token, const QJsonObject &user);
+    void activate(const QString &accountId, const QJsonObject &user);
+    void verifyActive();
+    void onActiveVerified(const ApiResponse &response, const QString &accountId);
+    void expire(const QString &accountId);
+    void leaveAccount();
+    void sendLogout(const QString &accountId);
     void fail(const QString &message);
     void setBusy(bool busy);
     void setErrorText(const QString &text);
     void setLoggedIn(bool loggedIn);
 
-    ApiClient *m_api;
-    CredentialStore m_credentials;
+    ApiClient *m_api;      // the active account; shared with the models
+    ApiClient *m_loginApi; // the login flow
+    AccountsModel *m_accounts;
+    AccountStore m_store;  // the SSO challenge
     LoginOptions m_options;
     PkceChallenge m_pkce;
     QJsonObject m_user;
+    QString m_accountId;
     QString m_siteName;
+    QString m_pendingLoginId;
     QString m_errorText;
     bool m_serverReady = false;
     bool m_busy = false;
