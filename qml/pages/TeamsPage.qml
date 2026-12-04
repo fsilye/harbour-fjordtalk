@@ -28,10 +28,12 @@ Page {
                 description: session.accountSiteName
             }
 
-            // As the logo on the Add server page: 256 x 256, 128 below the top.
+            // As the logo on the Add server page: 256 x 256, 128 below the
+            // top, but without the glow.
             HeroIcon {
                 width: parent.width
                 name: "team"
+                glow: false
                 iconTop: Math.max(0, 128 * Theme.pixelRatio - header.height)
             }
         }

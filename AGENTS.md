@@ -66,7 +66,7 @@ This document defines architectural boundaries, coding conventions, and workflow
 
 ### Drawn-to-design elements
 
-The login / Add server page follows `07-1-add-server` (Pictures/Mockups). The app logo there and the large server / team icons above the lists on ServersPage and TeamsPage are all `HeroIcon` (256 × 256 × `Theme.pixelRatio`, 128 × `Theme.pixelRatio` below the page top, in a `Glow`), placed in the list header so they scroll away. Its elements are FjordTalk components (`AppBrand`, `ServerAddressField`, `PillButton`, `LineIcon`) built from plain QtQuick items and small shaders, not Silica `TextField`/`Button`/`HighlightImage` styling, whose look and properties vary between Sailfish OS versions. They take every color from `Theme`, so they follow the ambience; check light ambiences with `Theme.colorScheme === Theme.DarkOnLight`.
+The login / Add server page follows `07-1-add-server` (Pictures/Mockups). The app logo there and the large server / team icons above the lists on ServersPage and TeamsPage are all `HeroIcon` (256 × 256 × `Theme.pixelRatio`, 128 × `Theme.pixelRatio` below the page top, in a `Glow`), placed in the list header so they scroll away. Only the app logo has the glow; the server and team icons use `glow: false`. Its elements are FjordTalk components (`AppBrand`, `ServerAddressField`, `PillButton`, `LineIcon`) built from plain QtQuick items and small shaders, not Silica `TextField`/`Button`/`HighlightImage` styling, whose look and properties vary between Sailfish OS versions. They take every color from `Theme`, so they follow the ambience; check light ambiences with `Theme.colorScheme === Theme.DarkOnLight`.
 
 ### Unread counts
 

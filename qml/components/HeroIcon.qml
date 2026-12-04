@@ -13,6 +13,7 @@
                            the app logo.
         iconSize (real)  - width and height; defaults to 256 scaled pixels.
         iconTop (real)   - space above the icon; defaults to 0.
+        glow (bool)      - the soft light behind it; defaults to true.
 
     Example:
         HeroIcon { width: parent.width; name: "server" }
@@ -26,6 +27,7 @@ Item {
     property string name
     property real iconSize: 256 * Theme.pixelRatio
     property real iconTop
+    property bool glow: true
 
     readonly property bool lightAmbience: Theme.colorScheme === Theme.DarkOnLight
 
@@ -37,6 +39,7 @@ Item {
         height: width
         color: root.lightAmbience ? "white" : Theme.highlightColor
         strength: root.lightAmbience ? 0.8 : 0.5
+        visible: root.glow
     }
 
     Item {

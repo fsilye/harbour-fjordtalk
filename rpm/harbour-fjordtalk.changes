@@ -1,3 +1,7 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.8-1
+- The large server and team icons on the Servers and Teams pages have no
+  glow; only the app logo on the Add server page keeps it.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.7-1
 - The Servers page shows the server icon, and the Teams page the team
   icon, large above the list, in the same way as the logo on the Add
