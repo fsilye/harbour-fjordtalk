@@ -1,3 +1,8 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.5-1
+- The logo on the Add server / login page and its distance from the top
+  follow the screen's density (Theme.pixelRatio), like the rest of the
+  Sailfish OS interface, instead of fixed screen pixels.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.4-1
 - Add server / login page: the app icon is the page's logo, 256 x 256 px,
   centred, 128 px below the top of the page, in its soft glow. The small

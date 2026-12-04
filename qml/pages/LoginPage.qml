@@ -66,12 +66,13 @@ Page {
                 description: session.siteName
             }
 
-            // The app icon as the logo: 256 x 256 px, centred, 128 px below
-            // the top of the page.
+            // The app icon as the logo: 256 x 256, centred, 128 below the top
+            // of the page - in Silica's scaled pixels, so it follows the
+            // screen's density like the rest of the UI.
             AppBrand {
                 width: parent.width
-                logoSize: 256
-                logoTop: Math.max(0, 128 - header.height - column.spacing)
+                logoSize: 256 * Theme.pixelRatio
+                logoTop: Math.max(0, 128 * Theme.pixelRatio - header.height - column.spacing)
                 subtitle: qsTr("Connect to a Mattermost server")
                 visible: page.showBranding
             }
