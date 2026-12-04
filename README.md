@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.4)
+## Features (0.4.1)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.

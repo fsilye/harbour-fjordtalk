@@ -400,15 +400,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Unreads</source>
+        <source>Unified Unreads</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Activate Unified Unreads</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Show the unread messages of all your servers on one page, sorted into public channels, private channels and direct messages. Swipe back from Teams to reach it.</source>
+        <source>One page with the unread messages of all your servers, sorted into public channels, private channels and direct messages. It is placed to the left of Teams: swipe back to reach it.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

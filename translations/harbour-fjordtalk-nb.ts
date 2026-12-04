@@ -400,16 +400,12 @@
         <translation>Innstillinger</translation>
     </message>
     <message>
-        <source>Unreads</source>
-        <translation>Uleste</translation>
+        <source>Unified Unreads</source>
+        <translation>Samlet Uleste</translation>
     </message>
     <message>
-        <source>Activate Unified Unreads</source>
-        <translation>Slå på samlet Uleste</translation>
-    </message>
-    <message>
-        <source>Show the unread messages of all your servers on one page, sorted into public channels, private channels and direct messages. Swipe back from Teams to reach it.</source>
-        <translation>Vis de uleste meldingene fra alle serverne dine på én side, sortert i offentlige kanaler, private kanaler og direktemeldinger. Sveip tilbake fra Teams for å komme dit.</translation>
+        <source>One page with the unread messages of all your servers, sorted into public channels, private channels and direct messages. It is placed to the left of Teams: swipe back to reach it.</source>
+        <translation>Én side med de uleste meldingene fra alle serverne dine, sortert i offentlige kanaler, private kanaler og direktemeldinger. Den ligger til venstre for Teams: sveip tilbake for å komme dit.</translation>
     </message>
 </context>
 <context>

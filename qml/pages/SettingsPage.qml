@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The user's settings (AppSettings, "settings"), opened from the pulley
-// menus. Changes take effect at once.
+// menu of the Teams page. A change that adds or removes a page (Unified
+// Unreads) takes effect when the user leaves this page.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -10,6 +11,7 @@ import "../components"
 Page {
     id: page
 
+    objectName: "settingsPage" // harbour-fjordtalk.qml waits for it to close
     allowedOrientations: Orientation.All
 
     SilicaFlickable {
@@ -26,12 +28,12 @@ Page {
             }
 
             SectionHeader {
-                text: qsTr("Unreads")
+                text: qsTr("Unified Unreads")
             }
 
             TextSwitch {
-                text: qsTr("Activate Unified Unreads")
-                description: qsTr("Show the unread messages of all your servers on one page, sorted into public channels, private channels and direct messages. Swipe back from Teams to reach it.")
+                text: qsTr("Unified Unreads")
+                description: qsTr("One page with the unread messages of all your servers, sorted into public channels, private channels and direct messages. It is placed to the left of Teams: swipe back to reach it.")
                 checked: settings.unifiedUnreads
                 automaticCheck: false
                 onClicked: settings.unifiedUnreads = !settings.unifiedUnreads

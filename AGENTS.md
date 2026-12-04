@@ -70,9 +70,10 @@ The login / Add server page follows `07-1-add-server` (Pictures/Mockups). The ap
 
 ### Unified Unreads and Settings
 
-- `AppSettings::unifiedUnreads` (saved in `settings.conf`) puts `UnifiedUnreadsPage` first in the page stack: Unified Unreads → Servers (several servers) → Teams (`homePages()` in `harbour-fjordtalk.qml`). Changing it rebuilds the stack and reopens Settings.
+- `AppSettings::unifiedUnreads` (saved in `settings.conf`, switched on SettingsPage under the heading Unified Unreads) puts `UnifiedUnreadsPage` first in the page stack: Unified Unreads → Servers (several servers) → Teams (`homePages()` in `harbour-fjordtalk.qml`). The stack is rebuilt when the user leaves Settings (`homeOutdated`, `pageStack.busy`).
 - `UnifiedUnreadsModel` asks every logged-in account with an `ApiClient` of its own (never the shared one): `/users/me/teams`, then per team its channels and `/channels/members` (`Channel::joinedOnly` gives the unread counts), then `/users/ids` for direct-message names. Direct messages appear in every team and are listed once. Sections use `Channel::kind()` (public, private, direct - ignoring unread). It reloads whenever its page becomes active.
-- Tapping a chat calls `requestOpen`, which defers to the next event-loop turn and emits `openRequested`; `app.openChat` switches account if needed (rebuilding the stack), marks the channel viewed and pushes `ChatPage`. Never rebuild the stack inside a delegate's own click handler.
+- Tapping a chat calls `requestOpen`, which defers to the next event-loop turn and emits `openRequested`; `app.openChat` pushes `ChatPage` at once on the active server, or remembers it (`pendingChat`), switches account and pushes it after the rebuild.
+- The page stack is only rebuilt from `homeTimer` (interval 0), never directly in a signal handler: the signals come from taps, and destroying the tapped page inside its own handler breaks the app.
 
 ### Unread counts
 
