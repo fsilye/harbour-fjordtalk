@@ -19,3 +19,5 @@ LineIcon 1.0 LineIcon.qml
 Glow 1.0 Glow.qml
 PageHint 1.0 PageHint.qml
 ServerAddressField 1.0 ServerAddressField.qml
+PillButton 1.0 PillButton.qml
+AppBrand 1.0 AppBrand.qml

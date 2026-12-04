@@ -1,3 +1,15 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.2-1
+- Add server / login page drawn to the design (07-1-add-server): the app
+  icon in a wide soft glow, "FjordTalk" in bold with the subtitle under
+  it, an address field with the server icon, a faded "https://", a
+  highlight line and its label, and rounded pill buttons for Connect,
+  Log in and single sign-on.
+- The page's own elements no longer depend on Silica's text field and
+  button styles, which differ between Sailfish OS versions; every color
+  still comes from the ambience (the glow is white in light ambiences).
+- The server and team icons are tinted by FjordTalk itself, so they show
+  on every Sailfish OS version.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.1-1
 - Add server page as in the mockup: the address field shows a faded
   "https://" in front, so you type only the server name; the server icon

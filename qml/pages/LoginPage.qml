@@ -19,11 +19,17 @@ Page {
                                      && passwordField.text.length > 0
     // Keeps the form in view when the system text size is Huge or Gigantic.
     readonly property bool showBranding: FontScale.category < FontScale.huge
-    readonly property real logoSize: Math.min(page.width * 0.32, Theme.itemSizeHuge * 2)
+    readonly property real logoSize: Math.min(page.width, page.height) * 0.3
+    readonly property real buttonWidth: Math.min(page.width, page.height) * 0.6
 
     function logIn() {
         if (canLogIn)
             session.login(loginField.text, passwordField.text)
+    }
+
+    function connect() {
+        if (serverField.address.length > 0 && !session.busy)
+            session.connectToServer(serverField.address)
     }
 
     function useServer(address) {
@@ -52,54 +58,18 @@ Page {
             id: column
 
             width: parent.width
-            spacing: Theme.paddingMedium
+            spacing: Theme.paddingLarge
 
             PageHeader {
                 title: page.adding ? qsTr("Add server") : qsTr("Log in")
                 description: session.siteName
             }
 
-            Item {
+            AppBrand {
                 width: parent.width
-                height: page.logoSize + Theme.paddingLarge
+                logoSize: page.logoSize
+                subtitle: qsTr("Connect to a Mattermost server")
                 visible: page.showBranding
-
-                Glow {
-                    anchors.centerIn: logo
-                    width: logo.width * 1.9
-                    height: width
-                }
-
-                Image {
-                    id: logo
-
-                    width: page.logoSize
-                    height: width
-                    anchors.centerIn: parent
-                    source: "../images/logo.png"
-                    sourceSize.width: width
-                    sourceSize.height: height
-                }
-            }
-
-            Column {
-                width: parent.width
-                visible: page.showBranding
-
-                Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: "FjordTalk"
-                    color: Theme.primaryColor
-                    font.pixelSize: Theme.fontSizeExtraLarge
-                    font.bold: true
-                }
-
-                Label {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Connect to a Mattermost server")
-                    color: Theme.secondaryHighlightColor
-                    font.pixelSize: Theme.fontSizeSmall
-                }
             }
 
             ServerAddressField {
@@ -107,23 +77,22 @@ Page {
 
                 width: parent.width
                 label: qsTr("Server address")
-                acceptEnabled: !session.busy
-                onAccepted: session.connectToServer(address)
+                onAccepted: page.connect()
             }
 
-            Button {
+            PillButton {
                 anchors.horizontalCenter: parent.horizontalCenter
-                preferredWidth: Theme.buttonWidthLarge
+                width: page.buttonWidth
                 text: qsTr("Connect")
                 enabled: serverField.address.length > 0 && !session.busy
                 visible: !session.serverReady
-                onClicked: session.connectToServer(serverField.address)
+                onClicked: page.connect()
             }
 
             ParagraphLabel {
                 horizontalAlignment: Text.AlignHCenter
                 text: qsTr("You stay logged in to the servers you already have.")
-                font.pixelSize: Theme.fontSizeExtraSmall
+                font.pixelSize: Theme.fontSizeSmall
                 color: Theme.secondaryColor
                 visible: page.adding && session.loggedIn && !session.serverReady
             }
@@ -132,6 +101,7 @@ Page {
                 id: loginForm
 
                 width: parent.width
+                spacing: Theme.paddingMedium
                 visible: session.serverReady && session.hasLoginForm
 
                 TextField {
@@ -155,9 +125,9 @@ Page {
                     EnterKey.onClicked: page.logIn()
                 }
 
-                Button {
+                PillButton {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    preferredWidth: Theme.buttonWidthMedium
+                    width: page.buttonWidth
                     text: qsTr("Log in")
                     enabled: page.canLogIn
                     onClicked: page.logIn()
@@ -173,9 +143,9 @@ Page {
             Repeater {
                 model: session.serverReady ? session.ssoProviders : []
 
-                Button {
+                PillButton {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    preferredWidth: Theme.buttonWidthLarge
+                    width: page.buttonWidth
                     text: qsTr("Log in with %1").arg(modelData.label)
                     enabled: !session.busy
                     onClicked: page.startSso(modelData)
