@@ -14,10 +14,11 @@ Usage: python3 tools/render-glyphs.py   (run from the repository root)
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 PNG_SIZE = 512
+DIGIT_FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 SUPERSAMPLE = 4
 
 # ("rrect", x0, y0, x1, y1, radius, stroke)  rounded rectangle outline
@@ -25,6 +26,8 @@ SUPERSAMPLE = 4
 # ("dot", cx, cy, r)                         filled circle
 # ("ring", cx, cy, r, stroke)                circle outline
 # ("arc", cx, cy, r, start, end, stroke)     degrees, 0 = 3 o'clock, clockwise
+# ("poly", [(x, y), ...], stroke)            closed outline, round joins
+# ("num", x, y, size, "1")                   a bold digit, x/y its top left
 GLYPHS = {
     # Two stacked server units, each with a status light and a slot.
     "server": [
@@ -36,6 +39,26 @@ GLYPHS = {
         ("ring", 32, 22, 8, 4), ("arc", 32, 54, 16, 180, 360, 4),
         ("ring", 14, 28, 5.5, 3.5), ("arc", 14, 53, 11, 195, 290, 3.5),
         ("ring", 50, 28, 5.5, 3.5), ("arc", 50, 53, 11, 250, 345, 3.5),
+    ],
+    # A paper plane, pointing up and to the right: send.
+    "send": [
+        ("poly", [(6, 30), (58, 8), (40, 56), (29, 37)], 4), ("line", 29, 37, 58, 8, 4),
+    ],
+    # Two chain links: a web link.
+    "link": [
+        ("rrect", 4, 22, 36, 42, 10, 4), ("rrect", 28, 22, 60, 42, 10, 4),
+    ],
+    # A list with bullets.
+    "list-bullet": [
+        ("dot", 11, 16, 4), ("line", 24, 16, 58, 16, 4),
+        ("dot", 11, 32, 4), ("line", 24, 32, 58, 32, 4),
+        ("dot", 11, 48, 4), ("line", 24, 48, 58, 48, 4),
+    ],
+    # A numbered list.
+    "list-number": [
+        ("num", 4, 7, 15, "1"), ("line", 24, 16, 58, 16, 4),
+        ("num", 4, 23, 15, "2"), ("line", 24, 32, 58, 32, 4),
+        ("num", 4, 39, 15, "3"), ("line", 24, 48, 58, 48, 4),
     ],
 }
 
@@ -58,6 +81,13 @@ def svg_shape(shape):
         return f'<circle cx="{v[0]}" cy="{v[1]}" r="{v[2]}" fill="#fff"/>'
     if kind == "ring":
         return f'<circle cx="{v[0]}" cy="{v[1]}" r="{v[2]}" {STROKE} stroke-width="{v[3]}"/>'
+    if kind == "poly":
+        points = " ".join(f"{x},{y}" for x, y in v[0])
+        return f'<polygon points="{points}" {STROKE} stroke-width="{v[1]}"/>'
+    if kind == "num":
+        x, y, size, digit = v
+        return (f'<text x="{x}" y="{y + size}" font-family="sans-serif" font-weight="bold" '
+                f'font-size="{size}" fill="#fff">{digit}</text>')
     cx, cy, r, a0, a1, w = v
     (x0, y0), (x1, y1) = arc_point(cx, cy, r, a0), arc_point(cx, cy, r, a1)
     large = 1 if (a1 - a0) % 360 > 180 else 0
@@ -97,6 +127,13 @@ def draw(d, shape, k):
         d.ellipse(((cx - r) * k, (cy - r) * k, (cx + r) * k, (cy + r) * k), fill=255)
     elif kind == "ring":
         d.ellipse(outline_box(v[0], v[1], v[2], v[3], k), outline=255, width=round(v[3] * k))
+    elif kind == "poly":
+        points, w = v
+        for (x0, y0), (x1, y1) in zip(points, points[1:] + points[:1]):
+            round_line(d, x0, y0, x1, y1, w, k)
+    elif kind == "num":
+        x, y, size, digit = v
+        d.text((x * k, y * k), digit, fill=255, font=ImageFont.truetype(DIGIT_FONT, round(size * k)))
     else:
         cx, cy, r, a0, a1, w = v
         d.arc(outline_box(cx, cy, r, w, k), a0, a1, fill=255, width=round(w * k))

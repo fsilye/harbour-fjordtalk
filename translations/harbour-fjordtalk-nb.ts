@@ -200,26 +200,10 @@
     </message>
 </context>
 <context>
-    <name>ChatComposer</name>
+    <name>ChatInput</name>
     <message>
         <source>Write a message</source>
         <translation>Skriv en melding</translation>
-    </message>
-    <message>
-        <source>Markdown: **bold**, _italic_, `code`</source>
-        <translation>Markdown: **fet**, _kursiv_, `kode`</translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation>Rediger</translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation>Forhåndsvis</translation>
-    </message>
-    <message>
-        <source>Send</source>
-        <translation>Send</translation>
     </message>
 </context>
 <context>
@@ -248,6 +232,14 @@
         <source>Send media or file</source>
         <translation>Send media eller fil</translation>
     </message>
+    <message>
+        <source>Simple text editor</source>
+        <translation>Enkel teksteditor</translation>
+    </message>
+    <message>
+        <source>Rich text editor</source>
+        <translation>Rik teksteditor</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -265,6 +257,25 @@
     <message>
         <source>Yesterday</source>
         <translation>I går</translation>
+    </message>
+</context>
+<context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Insert</source>
+        <translation>Sett inn</translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation>Lenke</translation>
+    </message>
+    <message>
+        <source>Web address</source>
+        <translation>Nettadresse</translation>
+    </message>
+    <message>
+        <source>Text to show (optional)</source>
+        <translation>Tekst som vises (valgfritt)</translation>
     </message>
 </context>
 <context>

@@ -200,25 +200,9 @@
     </message>
 </context>
 <context>
-    <name>ChatComposer</name>
+    <name>ChatInput</name>
     <message>
         <source>Write a message</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Markdown: **bold**, _italic_, `code`</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Edit</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Preview</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Send</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -248,6 +232,14 @@
         <source>Send media or file</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Simple text editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rich text editor</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -264,6 +256,25 @@
     </message>
     <message>
         <source>Yesterday</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LinkDialog</name>
+    <message>
+        <source>Insert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Link</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Web address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Text to show (optional)</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

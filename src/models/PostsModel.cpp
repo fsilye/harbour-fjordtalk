@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "PostsModel.h"
-#include "core/Markdown.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
@@ -126,11 +125,6 @@ void PostsModel::send(const QString &message, const QStringList &fileIds)
     const int request = m_request;
     m_api->post(CreatePostPath, body,
                 [this, request](const ApiResponse &response) { onSendReply(response, request); });
-}
-
-QString PostsModel::render(const QString &markdown) const
-{
-    return Markdown::toStyledText(markdown);
 }
 
 void PostsModel::clear()

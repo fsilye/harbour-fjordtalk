@@ -1,3 +1,16 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.6-1
+- New message input in the chat: a simple text box three lines high
+  (it scrolls beyond that) with a send button on its right.
+- Rich text editor, turned on and off in the push-up menu: the same box
+  and send button, now what-you-see-is-what-you-get, with buttons for
+  headings (H1, H2, H3), bold, italic, links, bulleted and numbered
+  lists. Bold and italic apply to what you type next, as in a word
+  processor. The message is sent as Markdown, so it looks the same in
+  every Mattermost app.
+- The push-up menu now sits below the text box, at the very bottom of the
+  screen: push up on the input area to open it.
+- The old Markdown toolbar and preview are gone.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.5.4-1
 - Photos, videos and files are no longer sent by themselves. Picked with
   "Send media or file" or taken with "Take a photo or video", they are

@@ -63,8 +63,6 @@ public:
     // Posts the message with the already uploaded files (see
     // AttachmentQueue); either may be empty, not both.
     Q_INVOKABLE void send(const QString &message, const QStringList &fileIds = QStringList());
-    // The message as it will be shown: Markdown turned into StyledText.
-    Q_INVOKABLE QString render(const QString &markdown) const;
 
 public slots:
     void clear();

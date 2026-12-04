@@ -6,6 +6,7 @@
 #endif
 
 #include "auth/Session.h"
+#include "core/RichTextHelper.h"
 #include "models/AccountsModel.h"
 #include "models/AttachmentQueue.h"
 #include "models/ChannelInfo.h"
@@ -23,6 +24,7 @@
 #include <QGuiApplication>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <qqml.h>
 #include <QQuickView>
 #include <QScopedPointer>
 #include <QSortFilterProxyModel>
@@ -138,6 +140,7 @@ int main(int argc, char *argv[])
                           &channelInfo, &users, &unifiedUnreads, &settings, &camera, &urls};
     connectBackend(backend);
 
+    qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->engine()->setNetworkAccessManagerFactory(&networkFactory);
     exposeToQml(view->rootContext(), backend);

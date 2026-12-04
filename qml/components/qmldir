@@ -7,8 +7,6 @@ OrSeparator 1.0 OrSeparator.qml
 TeamDelegate 1.0 TeamDelegate.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 ChannelDelegate 1.0 ChannelDelegate.qml
-MarkdownToolbar 1.0 MarkdownToolbar.qml
-ChatComposer 1.0 ChatComposer.qml
 PostDelegate 1.0 PostDelegate.qml
 Avatar 1.0 Avatar.qml
 CountBadge 1.0 CountBadge.qml
@@ -24,3 +22,5 @@ AppBrand 1.0 AppBrand.qml
 HeroIcon 1.0 HeroIcon.qml
 PostAttachment 1.0 PostAttachment.qml
 AttachmentStrip 1.0 AttachmentStrip.qml
+FormatButton 1.0 FormatButton.qml
+ChatInput 1.0 ChatInput.qml

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- FjordTalk list-number icon. Copyright (c) 2026 Frank Paul Silye. SPDX-License-Identifier: Apache-2.0 -->
+  <text x="4" y="22" font-family="sans-serif" font-weight="bold" font-size="15" fill="#fff">1</text>
+  <line x1="24" y1="16" x2="58" y2="16" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <text x="4" y="38" font-family="sans-serif" font-weight="bold" font-size="15" fill="#fff">2</text>
+  <line x1="24" y1="32" x2="58" y2="32" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <text x="4" y="54" font-family="sans-serif" font-weight="bold" font-size="15" fill="#fff">3</text>
+  <line x1="24" y1="48" x2="58" y2="48" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+</svg>

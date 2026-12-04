@@ -2,13 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The latest messages of a channel or direct message, newest at the bottom,
-// as chat bubbles (PostDelegate), with a Markdown composer below them.
-// Swipe left for ChannelInfoPage. Push up at the newest message for the
-// menu: "Send media or file" (the system picker) and "Take a photo or video"
-// (ProCam when installed, else the Sailfish OS camera; see CameraLauncher).
-// Picked files and what the camera saved are uploaded at once but only
-// shown as thumbnails above the composer (AttachmentQueue); they go out
-// with the text when the user presses Send.
+// as chat bubbles (PostDelegate). Below them the message input (ChatInput):
+// a three-line text box with a send button, or the rich text editor. Swipe
+// left for ChannelInfoPage. Push up on the input area for the menu at the
+// very bottom of the screen: the rich text editor on/off, "Take a photo or
+// video" (ProCam or the Sailfish OS camera; CameraLauncher) and "Send media
+// or file" (the system picker). Files are uploaded at once but wait as
+// thumbnails above the input (AttachmentQueue) and go out with the text on
+// Send.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -35,6 +36,11 @@ Page {
         attachments.add(files)
     }
 
+    function askForLink() {
+        var dialog = pageStack.push(Qt.resolvedUrl("LinkDialog.qml"))
+        dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })
+    }
+
     allowedOrientations: Orientation.All
     Component.onCompleted: {
         postsModel.load(channelId)
@@ -59,7 +65,7 @@ Page {
             top: header.bottom
             left: parent.left
             right: parent.right
-            bottom: composer.top
+            bottom: inputArea.top
         }
         clip: true
         model: postsModel
@@ -72,24 +78,6 @@ Page {
             MenuItem {
                 text: qsTr("Refresh")
                 onClicked: postsModel.load(page.channelId)
-            }
-        }
-
-        PushUpMenu {
-            busy: attachments.uploading
-
-            MenuItem {
-                text: qsTr("Take a photo or video")
-                onClicked: {
-                    page.notice = ""
-                    cameraLauncher.openCamera()
-                }
-            }
-
-            MenuItem {
-                text: qsTr("Send media or file")
-                enabled: attachments.count < 10
-                onClicked: pageStack.push(mediaPicker)
             }
         }
 
@@ -123,55 +111,93 @@ Page {
         running: postsModel.busy && listView.count === 0
     }
 
-    // Sets the composer off from the messages, in dark and light ambiences.
-    Rectangle {
+    // The input area. Pushing it up opens the menu below it, at the very
+    // bottom of the screen.
+    SilicaFlickable {
+        id: inputArea
+
         anchors {
-            top: composer.top
             left: parent.left
             right: parent.right
             bottom: parent.bottom
         }
-        color: Theme.rgba(Theme.highlightDimmerColor, 0.6)
+        height: inputColumn.height
+        contentHeight: height
 
         Rectangle {
-            width: parent.width
-            height: 1
-            color: Theme.rgba(Theme.primaryColor, 0.2)
-        }
-    }
+            anchors.fill: parent
+            color: Theme.rgba(Theme.highlightDimmerColor, 0.6)
 
-    Column {
-        id: composer
-
-        anchors {
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
+            Rectangle {
+                width: parent.width
+                height: 1
+                color: Theme.rgba(Theme.primaryColor, 0.2)
+            }
         }
 
-        AttachmentStrip {
-            width: parent.width
-            model: attachments
-            visible: attachments.count > 0
-            onRemoveRequested: attachments.remove(key)
-        }
-
-        ErrorLabel {
-            x: Theme.horizontalPageMargin
-            width: parent.width - 2 * Theme.horizontalPageMargin
-            text: page.notice.length > 0 ? page.notice
-                                              : listView.count > 0 ? postsModel.errorText : ""
-        }
-
-        ChatComposer {
-            id: chatComposer
+        Column {
+            id: inputColumn
 
             width: parent.width
-            busy: postsModel.sending
-            hasAttachments: attachments.ready
-            attachmentsBusy: attachments.uploading
-            previewHtml: previewing ? postsModel.render(text) : ""
-            onSendRequested: postsModel.send(text, attachments.fileIds())
+            spacing: Theme.paddingSmall
+
+            Item {
+                width: parent.width
+                height: Theme.paddingSmall
+            }
+
+            AttachmentStrip {
+                width: parent.width
+                model: attachments
+                visible: attachments.count > 0
+                onRemoveRequested: attachments.remove(key)
+            }
+
+            ErrorLabel {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: page.notice.length > 0 ? page.notice
+                                             : listView.count > 0 ? postsModel.errorText : ""
+            }
+
+            ChatInput {
+                id: chatInput
+
+                width: parent.width
+                busy: postsModel.sending
+                hasAttachments: attachments.ready
+                attachmentsBusy: attachments.uploading
+                onSendRequested: postsModel.send(text, attachments.fileIds())
+                onLinkRequested: page.askForLink()
+            }
+
+            Item {
+                width: parent.width
+                height: Theme.paddingSmall
+            }
+        }
+
+        PushUpMenu {
+            busy: attachments.uploading
+
+            MenuItem {
+                text: chatInput.rich ? qsTr("Simple text editor") : qsTr("Rich text editor")
+                onClicked: chatInput.setRich(!chatInput.rich)
+            }
+
+            MenuItem {
+                text: qsTr("Take a photo or video")
+                onClicked: {
+                    page.notice = ""
+                    cameraLauncher.openCamera()
+                }
+            }
+
+            MenuItem {
+                text: qsTr("Send media or file")
+                enabled: attachments.count < 10
+                onClicked: pageStack.push(mediaPicker)
+            }
         }
     }
 
@@ -189,7 +215,7 @@ Page {
     Connections {
         target: postsModel
         onSent: {
-            chatComposer.clear()
+            chatInput.clear()
             attachments.clear()
             page.notice = ""
         }
