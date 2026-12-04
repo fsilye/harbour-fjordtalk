@@ -1,3 +1,11 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.6.2-1
+- Fix: the button row of the rich text editor did not appear. The push-up
+  menu that switches the editor was hard to open, because the text box
+  took every drag; the box now only scrolls when its text is longer than
+  three lines, so dragging up on the input area opens the menu.
+- The choice of editor is remembered for all chats and across restarts,
+  and can also be switched in Settings, under "Writing messages".
+
 * Sat Dec 05 2026 Frank Paul Silye 0.6.1-1
 - Rich text editor: the buttons for heading, bold, italic, link and lists
   now sit one after the other on top of the text, inside the text box,

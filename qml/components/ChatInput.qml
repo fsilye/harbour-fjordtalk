@@ -131,6 +131,7 @@ Column {
                 height: root.rich ? toolbarRow.height : 0
                 contentWidth: toolbarRow.x + toolbarRow.width
                 flickableDirection: Flickable.HorizontalFlick
+                interactive: contentWidth > width
                 clip: true
                 visible: root.rich
 
@@ -207,6 +208,9 @@ Column {
                 contentHeight: editor.paintedHeight
                 clip: true
                 flickableDirection: Flickable.VerticalFlick
+                // Only when there is more to see: else a drag on the box goes
+                // to the page, which opens the push-up menu.
+                interactive: contentHeight > height
 
                 TextEdit {
                     id: editor

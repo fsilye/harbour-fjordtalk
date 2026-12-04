@@ -45,6 +45,7 @@ Page {
     Component.onCompleted: {
         postsModel.load(channelId)
         attachments.reset(channelId)
+        chatInput.setRich(settings.richTextEditor)
     }
     Component.onDestruction: cameraLauncher.stopWaiting()
     onStatusChanged: {
@@ -181,8 +182,8 @@ Page {
             busy: attachments.uploading
 
             MenuItem {
-                text: chatInput.rich ? qsTr("Simple text editor") : qsTr("Rich text editor")
-                onClicked: chatInput.setRich(!chatInput.rich)
+                text: settings.richTextEditor ? qsTr("Simple text editor") : qsTr("Rich text editor")
+                onClicked: settings.richTextEditor = !settings.richTextEditor
             }
 
             MenuItem {
@@ -204,6 +205,11 @@ Page {
     Connections {
         target: attachments
         onFailed: page.notice = message
+    }
+
+    Connections {
+        target: settings
+        onRichTextEditorChanged: chatInput.setRich(settings.richTextEditor)
     }
 
     Connections {

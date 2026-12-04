@@ -38,6 +38,18 @@ Page {
                 automaticCheck: false
                 onClicked: settings.unifiedUnreads = !settings.unifiedUnreads
             }
+
+            SectionHeader {
+                text: qsTr("Writing messages")
+            }
+
+            TextSwitch {
+                text: qsTr("Rich text editor")
+                description: qsTr("Format messages as you write them: headings, bold, italic, links and lists, with buttons on top of the text box. Can also be switched in the menu below the text box in a chat.")
+                checked: settings.richTextEditor
+                automaticCheck: false
+                onClicked: settings.richTextEditor = !settings.richTextEditor
+            }
         }
 
         VerticalScrollDecorator {}

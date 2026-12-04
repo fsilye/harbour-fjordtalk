@@ -466,6 +466,18 @@
         <source>One page with the unread messages of all your servers, sorted into public channels, private channels and direct messages. It is placed to the left of Teams: swipe back to reach it.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Writing messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rich text editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Format messages as you write them: headings, bold, italic, links and lists, with buttons on top of the text box. Can also be switched in the menu below the text box in a chat.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>

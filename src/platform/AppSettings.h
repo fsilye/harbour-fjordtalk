@@ -15,18 +15,25 @@ class AppSettings : public QObject
     // first page, to the left of Servers and Teams.
     Q_PROPERTY(bool unifiedUnreads READ unifiedUnreads WRITE setUnifiedUnreads
                NOTIFY unifiedUnreadsChanged)
+    // Write chat messages in the rich text editor (in every chat).
+    Q_PROPERTY(bool richTextEditor READ richTextEditor WRITE setRichTextEditor
+               NOTIFY richTextEditorChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
 
     bool unifiedUnreads() const;
     void setUnifiedUnreads(bool enabled);
+    bool richTextEditor() const;
+    void setRichTextEditor(bool enabled);
 
 signals:
     void unifiedUnreadsChanged();
+    void richTextEditorChanged();
 
 private:
     bool m_unifiedUnreads = false;
+    bool m_richTextEditor = false;
 };
 
 #endif // FJORDTALK_APPSETTINGS_H
