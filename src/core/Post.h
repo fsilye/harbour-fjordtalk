@@ -13,6 +13,18 @@
 #include <QStringList>
 #include <QVector>
 
+// A file attached to a post (metadata.files, or only its id from file_ids
+// on servers that send no metadata).
+struct PostFile
+{
+    QString id;
+    QString name;
+    QString mimeType;
+
+    bool isImage() const { return mimeType.startsWith(QLatin1String("image/")); }
+    bool isVideo() const { return mimeType.startsWith(QLatin1String("video/")); }
+};
+
 struct Post
 {
     QString id;
@@ -22,6 +34,7 @@ struct Post
     QDateTime createdAt;
     bool system = false; // "user joined the channel" and the like
     bool deleted = false;
+    QVector<PostFile> files;
 
     static Post fromJson(const QJsonObject &object);
     // A post list ({order, posts}) as posts, newest first, without deleted ones.

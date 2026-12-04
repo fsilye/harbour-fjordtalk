@@ -18,6 +18,30 @@ qint64 timeValue(const QJsonObject &object, const char *key)
     return static_cast<qint64>(object.value(QLatin1String(key)).toDouble());
 }
 
+PostFile fileFromJson(const QJsonObject &object)
+{
+    PostFile file;
+    file.id = stringValue(object, "id");
+    file.name = stringValue(object, "name");
+    file.mimeType = stringValue(object, "mime_type");
+    return file;
+}
+
+// metadata.files when the server sends them, else just the file_ids.
+QVector<PostFile> filesFromJson(const QJsonObject &post)
+{
+    QVector<PostFile> files;
+    const QJsonArray infos = post.value(QStringLiteral("metadata")).toObject()
+                                 .value(QStringLiteral("files")).toArray();
+    for (const QJsonValue &info : infos)
+        files.append(fileFromJson(info.toObject()));
+    if (!files.isEmpty())
+        return files;
+    for (const QJsonValue &id : post.value(QStringLiteral("file_ids")).toArray())
+        files.append(PostFile{id.toString(), QString(), QString()});
+    return files;
+}
+
 } // namespace
 
 Post Post::fromJson(const QJsonObject &object)
@@ -30,6 +54,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.createdAt = QDateTime::fromMSecsSinceEpoch(timeValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
     post.deleted = timeValue(object, "delete_at") != 0;
+    post.files = filesFromJson(object);
     return post;
 }
 

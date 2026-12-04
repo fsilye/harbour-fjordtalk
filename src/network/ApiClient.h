@@ -48,6 +48,9 @@ public:
     void get(const QString &path, Handler handler);
     void post(const QString &path, const QJsonObject &body, Handler handler);
     void post(const QString &path, const QJsonArray &body, Handler handler);
+    // Uploads one file to a channel (POST /api/v4/files, multipart). The
+    // reply's file_infos[0].id is used to attach it to a post.
+    void uploadFile(const QString &channelId, const QString &filePath, Handler handler);
 
 signals:
     // The server or the token changed (see AuthorizedNetworkFactory).
@@ -56,7 +59,7 @@ signals:
 private:
     void postJson(const QString &path, const QJsonDocument &body, Handler handler);
     QNetworkRequest buildRequest(const QString &path) const;
-    void track(QNetworkReply *reply, Handler handler);
+    void track(QNetworkReply *reply, Handler handler, int timeoutMs);
 
     QNetworkAccessManager *m_network;
     QUrl m_server;

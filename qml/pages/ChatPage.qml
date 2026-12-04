@@ -3,9 +3,11 @@
 
 // The latest messages of a channel or direct message, newest at the bottom,
 // as chat bubbles (PostDelegate), with a Markdown composer below them.
-// Swipe left for ChannelInfoPage.
+// Swipe left for ChannelInfoPage. Push up at the newest message for the
+// menu with "Send media file" (the system picker for pictures and videos).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Sailfish.Pickers 1.0
 import "../components"
 
 Page {
@@ -19,6 +21,13 @@ Page {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
                                { channelId: channelId, channelName: channelName,
                                  channelType: channelType })
+    }
+
+    function sendSelected(content) {
+        var files = []
+        for (var i = 0; i < content.count; ++i)
+            files.push(content.get(i).url.toString())
+        postsModel.sendFiles(files)
     }
 
     allowedOrientations: Orientation.All
@@ -57,10 +66,21 @@ Page {
             }
         }
 
+        PushUpMenu {
+            busy: postsModel.uploading
+
+            MenuItem {
+                text: qsTr("Send media file")
+                enabled: !postsModel.uploading
+                onClicked: pageStack.push(mediaPicker)
+            }
+        }
+
         delegate: PostDelegate {
             author: model.author
             avatarUrl: model.avatarUrl
             html: model.html
+            files: model.files
             createdAt: model.createdAt
             own: model.own
             system: model.system
@@ -112,6 +132,26 @@ Page {
             bottom: parent.bottom
         }
 
+        Row {
+            x: Theme.horizontalPageMargin
+            height: visible ? implicitHeight + Theme.paddingSmall : 0
+            spacing: Theme.paddingMedium
+            visible: postsModel.uploading
+
+            BusyIndicator {
+                anchors.verticalCenter: parent.verticalCenter
+                size: BusyIndicatorSize.ExtraSmall
+                running: parent.visible
+            }
+
+            Label {
+                anchors.verticalCenter: parent.verticalCenter
+                text: qsTr("Sending files...")
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.secondaryHighlightColor
+            }
+        }
+
         ErrorLabel {
             x: Theme.horizontalPageMargin
             width: parent.width - 2 * Theme.horizontalPageMargin
@@ -131,5 +171,16 @@ Page {
     Connections {
         target: postsModel
         onSent: chatComposer.clear()
+    }
+
+    // Sailfish OS' own picker: browse pictures and videos (and other
+    // content) and pick one or more.
+    Component {
+        id: mediaPicker
+
+        MultiContentPickerDialog {
+            title: qsTr("Send media file")
+            onAccepted: page.sendSelected(selectedContent)
+        }
     }
 }

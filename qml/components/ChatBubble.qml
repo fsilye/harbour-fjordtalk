@@ -12,6 +12,7 @@
         author (string)    - shown on top when showAuthor is true.
         showAuthor (bool)  - show the author (first message of a group).
         html (string)      - the message as Qt StyledText.
+        files (var)        - attached files (PostAttachment), shown above the text.
         timeText (string)  - e.g. "08:31".
         own (bool)         - written by the user: highlight color.
         maxWidth (real)    - the widest the bubble may get.
@@ -35,6 +36,7 @@ Rectangle {
     property string author
     property bool showAuthor
     property string html
+    property var files: []
     property string timeText
     property bool own
     property real maxWidth: Theme.itemSizeHuge * 3
@@ -44,7 +46,7 @@ Rectangle {
 
     signal linkActivated(string link)
 
-    width: Math.max(message.width, timeLabel.width,
+    width: Math.max(message.visible ? message.width : 0, timeLabel.width, attachments.width,
                     authorLabel.visible ? authorLabel.width : 0) + 2 * padding
     height: content.height + 2 * padding
     radius: Theme.paddingLarge
@@ -70,6 +72,21 @@ Rectangle {
             visible: root.showAuthor
         }
 
+        Column {
+            id: attachments
+
+            spacing: Theme.paddingSmall
+
+            Repeater {
+                model: root.files
+
+                PostAttachment {
+                    file: modelData
+                    maxWidth: root.textMaxWidth
+                }
+            }
+        }
+
         Label {
             id: message
 
@@ -79,6 +96,7 @@ Rectangle {
             wrapMode: Text.Wrap
             linkColor: Theme.highlightColor
             color: Theme.primaryColor
+            visible: text.length > 0
             onLinkActivated: root.linkActivated(link)
         }
 

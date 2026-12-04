@@ -59,6 +59,13 @@
     </message>
 </context>
 <context>
+    <name>ApiClient</name>
+    <message>
+        <source>Cannot read %1</source>
+        <translation>Kan ikke lese %1</translation>
+    </message>
+</context>
+<context>
     <name>BrowserLoginPage</name>
     <message>
         <source>Log in with %1</source>
@@ -215,6 +222,14 @@
         <source>Write the first message below.</source>
         <translation>Skriv den første meldingen nedenfor.</translation>
     </message>
+    <message>
+        <source>Send media file</source>
+        <translation>Send mediefil</translation>
+    </message>
+    <message>
+        <source>Sending files...</source>
+        <translation>Sender filer …</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -301,6 +316,21 @@
     </message>
 </context>
 <context>
+    <name>PostAttachment</name>
+    <message>
+        <source>Video: %1</source>
+        <translation>Video: %1</translation>
+    </message>
+    <message>
+        <source>File: %1</source>
+        <translation>Fil: %1</translation>
+    </message>
+    <message>
+        <source>attachment</source>
+        <translation>vedlegg</translation>
+    </message>
+</context>
+<context>
     <name>PostsModel</name>
     <message>
         <source>Could not send the message: %1</source>
@@ -309,6 +339,10 @@
     <message>
         <source>Unknown user</source>
         <translation>Ukjent bruker</translation>
+    </message>
+    <message>
+        <source>Could not send the file: %1</source>
+        <translation>Kunne ikke sende fila: %1</translation>
     </message>
 </context>
 <context>

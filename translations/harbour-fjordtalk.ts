@@ -59,6 +59,13 @@
     </message>
 </context>
 <context>
+    <name>ApiClient</name>
+    <message>
+        <source>Cannot read %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>BrowserLoginPage</name>
     <message>
         <source>Log in with %1</source>
@@ -215,6 +222,14 @@
         <source>Write the first message below.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Send media file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sending files...</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -301,6 +316,21 @@
     </message>
 </context>
 <context>
+    <name>PostAttachment</name>
+    <message>
+        <source>Video: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>attachment</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>PostsModel</name>
     <message>
         <source>Could not send the message: %1</source>
@@ -308,6 +338,10 @@
     </message>
     <message>
         <source>Unknown user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not send the file: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -14,6 +14,7 @@
         author (string)     - username of the writer.
         avatarUrl (url)     - the writer's profile picture; empty for none.
         html (string)       - the message as Qt StyledText.
+        files (var)         - attached files (PostsModel's "files" role).
         createdAt (date)    - when it was sent.
         own (bool)          - written by the logged-in user.
         system (bool)       - a system message.
@@ -40,6 +41,7 @@ ListItem {
     property string author
     property string avatarUrl
     property string html
+    property var files: []
     property var createdAt
     property bool own
     property bool system
@@ -105,6 +107,7 @@ ListItem {
                 author: root.author
                 showAuthor: root.groupStart && !root.own
                 html: root.html
+                files: root.files
                 timeText: Qt.formatTime(root.createdAt, Qt.DefaultLocaleShortDate)
                 own: root.own
                 onLinkActivated: Qt.openUrlExternally(link)

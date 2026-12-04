@@ -6,7 +6,10 @@
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
+#include <QJsonArray>
 #include <QJsonObject>
+#include <QUrl>
+#include <QVariantMap>
 
 namespace {
 
@@ -58,6 +61,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case DayStartRole: return dayStart(index.row());
     case GroupStartRole: return !sameGroup(index.row(), index.row() + 1);
     case GroupEndRole: return !sameGroup(index.row(), index.row() - 1);
+    case FilesRole: return filesFor(post);
     default: return QVariant();
     }
 }
@@ -75,6 +79,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {DayStartRole, "dayStart"},
         {GroupStartRole, "groupStart"},
         {GroupEndRole, "groupEnd"},
+        {FilesRole, "files"},
     };
 }
 
@@ -86,6 +91,11 @@ bool PostsModel::busy() const
 bool PostsModel::sending() const
 {
     return m_sending;
+}
+
+bool PostsModel::uploading() const
+{
+    return m_uploading;
 }
 
 QString PostsModel::errorText() const
@@ -131,6 +141,7 @@ void PostsModel::clear()
     m_channelId.clear();
     setBusy(false);
     setSending(false);
+    setUploading(false);
     setPosts(QVector<Post>());
     setErrorText(QString());
 }
@@ -163,11 +174,97 @@ void PostsModel::onSendReply(const ApiResponse &response, int request)
         return;
     }
     emit sent();
+    showNewPost(response, request);
+}
+
+void PostsModel::showNewPost(const ApiResponse &response, int request)
+{
     const Post post = Post::fromJson(response.json.object());
     m_users->resolve(QStringList(post.userId), [this, post, request]() {
         if (request == m_request)
             addNewest(post);
     });
+}
+
+void PostsModel::sendFiles(const QStringList &files)
+{
+    if (m_uploading || m_channelId.isEmpty() || files.isEmpty())
+        return;
+    setUploading(true);
+    setErrorText(QString());
+    uploadNext(files, QStringList(), m_request);
+}
+
+// One file at a time; every MaxFilesPerPost files, and at the end, the
+// uploaded files are posted.
+void PostsModel::uploadNext(QStringList remaining, QStringList fileIds, int request)
+{
+    if (fileIds.size() == MaxFilesPerPost || (remaining.isEmpty() && !fileIds.isEmpty())) {
+        postFiles(fileIds, request);
+        fileIds.clear();
+    }
+    if (remaining.isEmpty()) {
+        setUploading(false);
+        return;
+    }
+    const QString file = remaining.takeFirst();
+    const QString path = QUrl(file).isLocalFile() ? QUrl(file).toLocalFile() : file;
+    m_api->uploadFile(m_channelId, path, [=](const ApiResponse &response) mutable {
+        if (request != m_request)
+            return;
+        if (!response.ok()) {
+            setUploading(false);
+            setErrorText(tr("Could not send the file: %1").arg(response.error.message));
+            return;
+        }
+        const QJsonArray infos =
+            response.json.object().value(QStringLiteral("file_infos")).toArray();
+        if (!infos.isEmpty())
+            fileIds.append(infos.at(0).toObject().value(QStringLiteral("id")).toString());
+        uploadNext(remaining, fileIds, request);
+    });
+}
+
+void PostsModel::postFiles(const QStringList &fileIds, int request)
+{
+    QJsonObject body = postBody(m_channelId, QString());
+    body.insert(QStringLiteral("file_ids"), QJsonArray::fromStringList(fileIds));
+    m_api->post(CreatePostPath, body, [this, request](const ApiResponse &response) {
+        if (request != m_request)
+            return;
+        if (response.ok())
+            showNewPost(response, request);
+        else
+            setErrorText(tr("Could not send the file: %1").arg(response.error.message));
+    });
+}
+
+// For QML: id, name, image / video, and the thumbnail and preview addresses
+// (loaded with the session token, see AuthorizedNetworkFactory).
+QVariantList PostsModel::filesFor(const Post &post) const
+{
+    const QString base = m_api->server().toString(QUrl::FullyEncoded)
+                         + QStringLiteral("/api/v4/files/");
+    QVariantList files;
+    for (const PostFile &file : post.files) {
+        QVariantMap map;
+        map.insert(QStringLiteral("id"), file.id);
+        map.insert(QStringLiteral("name"), file.name);
+        map.insert(QStringLiteral("image"), file.isImage() || file.mimeType.isEmpty());
+        map.insert(QStringLiteral("video"), file.isVideo());
+        map.insert(QStringLiteral("thumbnail"), base + file.id + QStringLiteral("/thumbnail"));
+        map.insert(QStringLiteral("preview"), base + file.id + QStringLiteral("/preview"));
+        files.append(map);
+    }
+    return files;
+}
+
+void PostsModel::setUploading(bool uploading)
+{
+    if (m_uploading == uploading)
+        return;
+    m_uploading = uploading;
+    emit uploadingChanged();
 }
 
 void PostsModel::addNewest(const Post &post)

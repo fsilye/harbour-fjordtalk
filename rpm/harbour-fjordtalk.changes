@@ -1,3 +1,14 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.5-1
+- Send media files: push up at the newest message in a chat for the menu
+  with "Send media file". It opens Sailfish OS' own picker, where you
+  browse your pictures and videos and pick one or more. They are
+  uploaded and sent to the chat (at most 10 files per message, as in
+  Mattermost); a note above the composer shows the upload.
+- Pictures in chat messages are shown as thumbnails in the bubbles;
+  videos and other files by name.
+- New permissions: Pictures, Videos and MediaIndexing, so the picker can
+  show and read your media.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.4.1-1
 - Fix: turning Unified Unreads on or off in Settings rebuilt the pages
   while the switch was being tapped, which could break the app. The

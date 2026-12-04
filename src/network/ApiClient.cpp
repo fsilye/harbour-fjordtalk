@@ -5,6 +5,10 @@
 #include "core/ServerUrl.h"
 
 #include <QCoreApplication>
+#include <QFile>
+#include <QFileInfo>
+#include <QHttpMultiPart>
+#include <QMimeDatabase>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -13,6 +17,38 @@
 namespace {
 
 const int RequestTimeoutMs = 30000;
+const int UploadTimeoutMs = 10 * 60 * 1000;
+const QString FilesPath = QStringLiteral("/api/v4/files");
+
+QHttpPart textPart(const QString &name, const QString &value)
+{
+    QHttpPart part;
+    part.setHeader(QNetworkRequest::ContentDispositionHeader,
+                   QStringLiteral("form-data; name=\"%1\"").arg(name));
+    part.setBody(value.toUtf8());
+    return part;
+}
+
+QHttpPart filePart(QFile *file)
+{
+    const QFileInfo info(*file);
+    QHttpPart part;
+    part.setHeader(QNetworkRequest::ContentDispositionHeader,
+                   QStringLiteral("form-data; name=\"files\"; filename=\"%1\"")
+                       .arg(info.fileName()));
+    part.setHeader(QNetworkRequest::ContentTypeHeader,
+                   QMimeDatabase().mimeTypeForFile(info).name());
+    part.setBodyDevice(file);
+    return part;
+}
+
+ApiResponse failure(const QString &message)
+{
+    ApiResponse response;
+    response.error.failed = true;
+    response.error.message = message;
+    return response;
+}
 
 QByteArray userAgent()
 {
@@ -64,7 +100,7 @@ void ApiClient::setToken(const QString &token)
 
 void ApiClient::get(const QString &path, Handler handler)
 {
-    track(m_network->get(buildRequest(path)), std::move(handler));
+    track(m_network->get(buildRequest(path)), std::move(handler), RequestTimeoutMs);
 }
 
 void ApiClient::post(const QString &path, const QJsonObject &body, Handler handler)
@@ -80,7 +116,27 @@ void ApiClient::post(const QString &path, const QJsonArray &body, Handler handle
 void ApiClient::postJson(const QString &path, const QJsonDocument &body, Handler handler)
 {
     const QByteArray payload = body.toJson(QJsonDocument::Compact);
-    track(m_network->post(buildRequest(path), payload), std::move(handler));
+    track(m_network->post(buildRequest(path), payload), std::move(handler), RequestTimeoutMs);
+}
+
+void ApiClient::uploadFile(const QString &channelId, const QString &filePath, Handler handler)
+{
+    auto *file = new QFile(filePath);
+    if (!file->open(QIODevice::ReadOnly)) {
+        delete file;
+        handler(failure(tr("Cannot read %1").arg(QFileInfo(filePath).fileName())));
+        return;
+    }
+    auto *form = new QHttpMultiPart(QHttpMultiPart::FormDataType);
+    form->append(textPart(QStringLiteral("channel_id"), channelId));
+    form->append(filePart(file));
+    file->setParent(form);
+    QNetworkRequest request = buildRequest(FilesPath);
+    request.setHeader(QNetworkRequest::ContentTypeHeader,
+                      QByteArray("multipart/form-data; boundary=") + form->boundary());
+    QNetworkReply *reply = m_network->post(request, form);
+    form->setParent(reply);
+    track(reply, std::move(handler), UploadTimeoutMs);
 }
 
 QNetworkRequest ApiClient::buildRequest(const QString &path) const
@@ -95,9 +151,9 @@ QNetworkRequest ApiClient::buildRequest(const QString &path) const
     return request;
 }
 
-void ApiClient::track(QNetworkReply *reply, Handler handler)
+void ApiClient::track(QNetworkReply *reply, Handler handler, int timeoutMs)
 {
-    QTimer::singleShot(RequestTimeoutMs, reply, &QNetworkReply::abort);
+    QTimer::singleShot(timeoutMs, reply, &QNetworkReply::abort);
     connect(reply, &QNetworkReply::finished, this, [reply, handler]() {
         reply->deleteLater();
         handler(toResponse(reply));

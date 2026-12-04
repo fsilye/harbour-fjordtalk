@@ -14,7 +14,7 @@ X-Maemo-Object-Path=/
 X-Maemo-Method=io.github.fsilye.fjordtalk.openUrl
 
 [X-Sailjail]
-Permissions=Internet;WebView
+Permissions=Internet;WebView;Pictures;Videos;MediaIndexing
 OrganizationName=io.github.fsilye
 ApplicationName=harbour-fjordtalk
 ExecDBus=harbour-fjordtalk

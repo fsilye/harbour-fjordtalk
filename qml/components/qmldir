@@ -22,3 +22,4 @@ ServerAddressField 1.0 ServerAddressField.qml
 PillButton 1.0 PillButton.qml
 AppBrand 1.0 AppBrand.qml
 HeroIcon 1.0 HeroIcon.qml
+PostAttachment 1.0 PostAttachment.qml
