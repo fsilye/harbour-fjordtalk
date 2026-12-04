@@ -1,3 +1,12 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.6.4-1
+- Fix: the rich text editor's buttons lay on top of each other at the
+  left (and earlier did not show at all). The components that size
+  themselves to the system text size could not see FontScale - a QML
+  singleton must be imported explicitly even from its own folder - so
+  the buttons got no width. This also fixes the size of the icons in the
+  team, server and chat lists, the profile pictures in the chat and the
+  attachment thumbnails, which fell back to defaults.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.6.3-1
 - Fix: with the rich text editor turned on, the formatting buttons still
   did not show. Whether the editor is rich is now a setting of its own

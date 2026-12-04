@@ -38,6 +38,7 @@ This document defines architectural boundaries, coding conventions, and workflow
 ### Text size (Normal, Large, Huge, Gigantic)
 
 - Always use `Theme.fontSize*` for text; it follows the user's system text size. Never use the `…Base` sizes except via `FontScale`.
+- A component in `qml/components/` that uses `FontScale` must have `import "."`: QML singletons are not visible through the implicit import of a component's own folder, and `FontScale.factor` is then undefined (sizes silently become 0).
 - Anything sized next to text (icons, avatars, row heights) must grow with it: multiply by `FontScale.factor`, or size rows from their text (`Math.max(Theme.itemSize…, texts.height + 2 * Theme.paddingMedium)`).
 - `FontScale.category` (`normal`, `large`, `huge`, `gigantic`) is an estimate - never hide content or branding with it (the login logo vanished on a real phone that way). Prefer scrolling pages.
 - Wrap or truncate labels (`wrapMode` / `truncationMode`); give buttons a `preferredWidth`.
