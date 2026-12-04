@@ -1,3 +1,7 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.3-1
+- The app icon is shown as the app logo at the top of the Add server and
+  login page, at the left of the page title.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.2-1
 - Add server / login page drawn to the design (07-1-add-server): the app
   icon in a wide soft glow, "FjordTalk" in bold with the subtitle under

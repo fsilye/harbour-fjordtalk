@@ -60,7 +60,7 @@ Page {
             width: parent.width
             spacing: Theme.paddingLarge
 
-            PageHeader {
+            LogoHeader {
                 title: page.adding ? qsTr("Add server") : qsTr("Log in")
                 description: session.siteName
             }

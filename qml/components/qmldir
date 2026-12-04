@@ -21,3 +21,4 @@ PageHint 1.0 PageHint.qml
 ServerAddressField 1.0 ServerAddressField.qml
 PillButton 1.0 PillButton.qml
 AppBrand 1.0 AppBrand.qml
+LogoHeader 1.0 LogoHeader.qml
