@@ -10,6 +10,7 @@
     Properties:
         subtitle (string)  - the line under the name.
         logoSize (real)    - width and height of the logo.
+        logoTop (real)     - space above the logo; defaults to 0.
 
     Example:
         AppBrand {
@@ -26,12 +27,13 @@ Column {
 
     property string subtitle
     property real logoSize: Theme.itemSizeHuge * 2
+    property real logoTop
 
     readonly property bool lightAmbience: Theme.colorScheme === Theme.DarkOnLight
 
     Item {
         width: parent.width
-        height: root.logoSize + 2 * Theme.paddingLarge
+        height: root.logoTop + root.logoSize + Theme.paddingLarge
 
         Glow {
             anchors.centerIn: logo
@@ -44,7 +46,8 @@ Column {
         Image {
             id: logo
 
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: root.logoTop
             width: root.logoSize
             height: width
             source: "../images/logo.png"

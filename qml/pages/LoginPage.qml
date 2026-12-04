@@ -19,7 +19,6 @@ Page {
                                      && passwordField.text.length > 0
     // Keeps the form in view when the system text size is Huge or Gigantic.
     readonly property bool showBranding: FontScale.category < FontScale.huge
-    readonly property real logoSize: Math.min(page.width, page.height) * 0.3
     readonly property real buttonWidth: Math.min(page.width, page.height) * 0.6
 
     function logIn() {
@@ -60,14 +59,19 @@ Page {
             width: parent.width
             spacing: Theme.paddingLarge
 
-            LogoHeader {
+            PageHeader {
+                id: header
+
                 title: page.adding ? qsTr("Add server") : qsTr("Log in")
                 description: session.siteName
             }
 
+            // The app icon as the logo: 256 x 256 px, centred, 128 px below
+            // the top of the page.
             AppBrand {
                 width: parent.width
-                logoSize: page.logoSize
+                logoSize: 256
+                logoTop: Math.max(0, 128 - header.height - column.spacing)
                 subtitle: qsTr("Connect to a Mattermost server")
                 visible: page.showBranding
             }

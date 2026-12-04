@@ -1,3 +1,8 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.4-1
+- Add server / login page: the app icon is the page's logo, 256 x 256 px,
+  centred, 128 px below the top of the page, in its soft glow. The small
+  icon in the page header is gone, so the icon is shown once.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.3-1
 - The app icon is shown as the app logo at the top of the Add server and
   login page, at the left of the page title.
