@@ -1,3 +1,11 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.7-1
+- The Servers page shows the server icon, and the Teams page the team
+  icon, large above the list, in the same way as the logo on the Add
+  server page: 256 x 256, centred, 128 below the top, in a soft glow,
+  sized to the screen and colored by the ambience. They scroll away with
+  long lists.
+- The line icons are drawn at 512 px so they stay sharp at that size.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3.6-1
 - Fix: the logo, name and subtitle were missing on the Add server / login
   page. They were hidden whenever FjordTalk judged the system text size

@@ -18,9 +18,22 @@ Page {
         anchors.fill: parent
         model: loggedInServers
 
-        header: PageHeader {
-            title: qsTr("Servers")
-            description: qsTr("%1 logged in").arg(accounts.loggedInCount)
+        header: Column {
+            width: listView.width
+
+            PageHeader {
+                id: header
+
+                title: qsTr("Servers")
+                description: qsTr("%1 logged in").arg(accounts.loggedInCount)
+            }
+
+            // As the logo on the Add server page: 256 x 256, 128 below the top.
+            HeroIcon {
+                width: parent.width
+                name: "server"
+                iconTop: Math.max(0, 128 * Theme.pixelRatio - header.height)
+            }
         }
 
         PullDownMenu {

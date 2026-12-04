@@ -2,10 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    AppBrand - the FjordTalk logo with a soft glow behind it, the name in
-    large bold letters and a subtitle, centred. The glow takes the
-    ambience's highlight color in dark ambiences and is white in light
-    ones, so it lights up the logo on both.
+    AppBrand - the FjordTalk logo in a soft glow (HeroIcon), the name in
+    large bold letters and a subtitle, centred.
 
     Properties:
         subtitle (string)  - the line under the name.
@@ -29,32 +27,10 @@ Column {
     property real logoSize: Theme.itemSizeHuge * 2
     property real logoTop
 
-    readonly property bool lightAmbience: Theme.colorScheme === Theme.DarkOnLight
-
-    Item {
+    HeroIcon {
         width: parent.width
-        height: root.logoTop + root.logoSize + Theme.paddingLarge
-
-        Glow {
-            anchors.centerIn: logo
-            width: logo.width * 2.4
-            height: width
-            color: root.lightAmbience ? "white" : Theme.highlightColor
-            strength: root.lightAmbience ? 0.8 : 0.5
-        }
-
-        Image {
-            id: logo
-
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: root.logoTop
-            width: root.logoSize
-            height: width
-            source: "../images/logo.png"
-            sourceSize.width: width
-            sourceSize.height: height
-            smooth: true
-        }
+        iconSize: root.logoSize
+        iconTop: root.logoTop
     }
 
     Item {

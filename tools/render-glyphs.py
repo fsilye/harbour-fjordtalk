@@ -5,7 +5,7 @@
 
 Each icon is described once on a 64x64 grid like the system's icon-m-*
 icons: rounded outlines about 4 units thick. The script writes a white PNG
-(qml/images/icon-<name>.png, 256 px, tinted in QML by LineIcon) and the
+(qml/images/icon-<name>.png, 512 px, tinted in QML by LineIcon) and the
 matching SVG (icons/glyphs/icon-<name>.svg). Only Pillow is required.
 
 Usage: python3 tools/render-glyphs.py   (run from the repository root)
@@ -17,7 +17,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-PNG_SIZE = 256
+PNG_SIZE = 512
 SUPERSAMPLE = 4
 
 # ("rrect", x0, y0, x1, y1, radius, stroke)  rounded rectangle outline

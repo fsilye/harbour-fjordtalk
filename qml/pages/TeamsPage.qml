@@ -18,9 +18,22 @@ Page {
         anchors.fill: parent
         model: teamsModel
 
-        header: PageHeader {
-            title: qsTr("Teams")
-            description: session.accountSiteName
+        header: Column {
+            width: listView.width
+
+            PageHeader {
+                id: header
+
+                title: qsTr("Teams")
+                description: session.accountSiteName
+            }
+
+            // As the logo on the Add server page: 256 x 256, 128 below the top.
+            HeroIcon {
+                width: parent.width
+                name: "team"
+                iconTop: Math.max(0, 128 * Theme.pixelRatio - header.height)
+            }
         }
 
         PullDownMenu {
@@ -74,6 +87,6 @@ Page {
 
     PageHint {
         text: qsTr("Swipe back to Servers")
-        visible: accounts.loggedInCount > 1 && listView.count < 6
+        visible: accounts.loggedInCount > 1 && listView.count < 3
     }
 }
