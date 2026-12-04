@@ -85,7 +85,7 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 
 ### Message input
 
-- `ChatInput`: a three-line text box (plain QtQuick `TextEdit` in a `Flickable`, so its height and scrolling are under our control) with a send button. `setRich(true)` switches the `TextEdit` to `TextEdit.RichText` and shows the toolbar (`FormatButton`s: H, B, I, link, bulleted / numbered list). It imports QtQuick 2.6 for `TextEdit.textDocument`, `length` and `getText` (revisioned properties).
+- `ChatInput`: a three-line text box (plain QtQuick `TextEdit` in a `Flickable`, so its height and scrolling are under our control) with a send button. `setRich(true)` switches the `TextEdit` to `TextEdit.RichText` and shows the toolbar inside the top of the box, above a thin divider (`FormatButton`s in a row: H, B, I, link, bulleted / numbered list; the row scrolls sideways when narrow). It imports QtQuick 2.6 for `TextEdit.textDocument`, `length` and `getText` (revisioned properties).
 - `RichTextHelper` (C++, QML type `FjordTalk 1.0 RichTextHelper`) works on the editor's `QTextDocument`: bold / italic on the selection, or as the typing format for new text (applied in `contentsChange`); headings 1-3 as a block property plus larger bold text; lists with `QTextList`; links as anchors. `toMarkdown()` turns the document into Mattermost Markdown (`#`, `**`, `_`, `[text](url)`, `- `, `1. `). Switching rich → simple keeps the formatting as Markdown text.
 - ChatPage: the input area is its own `SilicaFlickable` at the bottom with the `PushUpMenu` (rich text editor on/off, Take a photo or video, Send media or file), so the menu opens below the text box at the very bottom of the screen.
 

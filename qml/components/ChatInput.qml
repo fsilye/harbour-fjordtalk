@@ -4,10 +4,10 @@
 /*!
     ChatInput - where a chat message is written: a text box three lines
     high (it scrolls beyond that) with a send button on its right. In rich
-    mode (setRich(true)) it is a what-you-see-is-what-you-get editor with a
-    toolbar above it: H (heading 1, 2, 3), B, I, link, bulleted list and
-    numbered list; the message is then sent as Markdown. In simple mode the
-    text is sent as typed.
+    mode (setRich(true)) it is a what-you-see-is-what-you-get editor with
+    buttons for H (heading 1, 2, 3), B, I, link, bulleted list and
+    numbered list, in a row on top of the text inside the box; the message
+    is then sent as Markdown. In simple mode the text is sent as typed.
 
     Properties:
         rich (bool, read-only)  - the rich text editor is on.
@@ -97,49 +97,6 @@ Column {
         linkColor: Theme.highlightColor
     }
 
-    Row {
-        x: Theme.horizontalPageMargin - Theme.paddingSmall
-        visible: root.rich
-
-        FormatButton {
-            text: helper.heading > 0 ? "H" + helper.heading : "H"
-            bold: true
-            checked: helper.heading > 0
-            onClicked: helper.nextHeading()
-        }
-
-        FormatButton {
-            text: "B"
-            bold: true
-            checked: helper.bold
-            onClicked: helper.toggleBold()
-        }
-
-        FormatButton {
-            text: "I"
-            italic: true
-            checked: helper.italic
-            onClicked: helper.toggleItalic()
-        }
-
-        FormatButton {
-            iconName: "link"
-            onClicked: root.requestLink()
-        }
-
-        FormatButton {
-            iconName: "list-bullet"
-            checked: helper.bulletList
-            onClicked: helper.toggleBulletList()
-        }
-
-        FormatButton {
-            iconName: "list-number"
-            checked: helper.numberedList
-            onClicked: helper.toggleNumberedList()
-        }
-    }
-
     Item {
         width: parent.width
         height: box.height
@@ -151,7 +108,7 @@ Column {
             anchors.leftMargin: Theme.horizontalPageMargin
             anchors.right: sendButton.left
             anchors.rightMargin: Theme.paddingMedium
-            height: 3 * probe.height + 2 * Theme.paddingMedium
+            height: toolbar.height + divider.height + 3 * probe.height + 2 * Theme.paddingMedium
             radius: Theme.paddingMedium
             color: Theme.rgba(Theme.primaryColor, 0.08)
             border.width: editor.activeFocus ? 2 : 0
@@ -165,6 +122,72 @@ Column {
                 visible: false
             }
 
+            // The formatting buttons, one after the other on top of the text
+            // (rich mode); they scroll sideways if the box is narrow.
+            Flickable {
+                id: toolbar
+
+                width: parent.width
+                height: root.rich ? toolbarRow.height : 0
+                contentWidth: toolbarRow.x + toolbarRow.width
+                flickableDirection: Flickable.HorizontalFlick
+                clip: true
+                visible: root.rich
+
+                Row {
+                    id: toolbarRow
+
+                    x: Theme.paddingSmall
+
+                    FormatButton {
+                        text: helper.heading > 0 ? "H" + helper.heading : "H"
+                        bold: true
+                        checked: helper.heading > 0
+                        onClicked: helper.nextHeading()
+                    }
+
+                    FormatButton {
+                        text: "B"
+                        bold: true
+                        checked: helper.bold
+                        onClicked: helper.toggleBold()
+                    }
+
+                    FormatButton {
+                        text: "I"
+                        italic: true
+                        checked: helper.italic
+                        onClicked: helper.toggleItalic()
+                    }
+
+                    FormatButton {
+                        iconName: "link"
+                        onClicked: root.requestLink()
+                    }
+
+                    FormatButton {
+                        iconName: "list-bullet"
+                        checked: helper.bulletList
+                        onClicked: helper.toggleBulletList()
+                    }
+
+                    FormatButton {
+                        iconName: "list-number"
+                        checked: helper.numberedList
+                        onClicked: helper.toggleNumberedList()
+                    }
+                }
+            }
+
+            Rectangle {
+                id: divider
+
+                anchors.top: toolbar.bottom
+                width: parent.width
+                height: root.rich ? 1 : 0
+                color: Theme.rgba(Theme.primaryColor, 0.2)
+            }
+
             Flickable {
                 id: flick
 
@@ -175,7 +198,10 @@ Column {
                         contentY = r.y + r.height - height
                 }
 
-                anchors.fill: parent
+                anchors.top: divider.bottom
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.bottom: parent.bottom
                 anchors.margins: Theme.paddingMedium
                 contentWidth: width
                 contentHeight: editor.paintedHeight
@@ -199,7 +225,7 @@ Column {
 
             Label {
                 x: Theme.paddingMedium
-                y: Theme.paddingMedium
+                y: divider.y + divider.height + Theme.paddingMedium
                 text: root.placeholderText
                 font: editor.font
                 color: Theme.secondaryColor

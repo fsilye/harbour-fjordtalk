@@ -1,3 +1,9 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.6.1-1
+- Rich text editor: the buttons for heading, bold, italic, link and lists
+  now sit one after the other on top of the text, inside the text box,
+  separated from the text by a thin line. If the box is narrow, the row
+  scrolls sideways.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.6-1
 - New message input in the chat: a simple text box three lines high
   (it scrolls beyond that) with a send button on its right.
