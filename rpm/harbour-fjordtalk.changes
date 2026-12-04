@@ -1,3 +1,10 @@
+* Fri Dec 04 2026 Frank Paul Silye 0.3.1-1
+- Add server page as in the mockup: the address field shows a faded
+  "https://" in front, so you type only the server name; the server icon
+  lights up while you type. Title and subtitle sizes match the design.
+- Everything on the page takes its colors from the ambience, so it looks
+  right in dark and light ambiences alike.
+
 * Fri Dec 04 2026 Frank Paul Silye 0.3-1
 - New server and team icons in the Sailfish OS line-icon style; they
   follow the ambience like the system icons.

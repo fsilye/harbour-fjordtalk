@@ -27,7 +27,7 @@ Page {
     }
 
     function useServer(address) {
-        serverField.text = address
+        serverField.setAddress(address)
         session.connectToServer(address)
     }
 
@@ -41,6 +41,7 @@ Page {
     Component.onCompleted: {
         if (adding)
             session.beginAddServer()
+        serverField.setAddress(session.serverUrl)
     }
 
     SilicaFlickable {
@@ -89,7 +90,7 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: "FjordTalk"
                     color: Theme.primaryColor
-                    font.pixelSize: Theme.fontSizeHuge
+                    font.pixelSize: Theme.fontSizeExtraLarge
                     font.bold: true
                 }
 
@@ -97,48 +98,26 @@ Page {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: qsTr("Connect to a Mattermost server")
                     color: Theme.secondaryHighlightColor
+                    font.pixelSize: Theme.fontSizeSmall
                 }
             }
 
-            Item {
+            ServerAddressField {
+                id: serverField
+
                 width: parent.width
-                height: serverField.height
-
-                LineIcon {
-                    id: serverIcon
-
-                    name: "server"
-                    size: Theme.iconSizeSmallPlus * FontScale.factor
-                    highlighted: serverField.activeFocus
-                    anchors.left: parent.left
-                    anchors.leftMargin: Theme.horizontalPageMargin
-                    y: Theme.paddingSmall
-                }
-
-                TextField {
-                    id: serverField
-
-                    anchors.left: serverIcon.right
-                    anchors.right: parent.right
-                    textLeftMargin: Theme.paddingMedium
-                    text: session.serverUrl
-                    label: qsTr("Server address")
-                    placeholderText: "https://mattermost.example.com"
-                    inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
-                                      | Qt.ImhNoPredictiveText
-                    EnterKey.enabled: text.length > 0 && !session.busy
-                    EnterKey.iconSource: "image://theme/icon-m-enter-accept"
-                    EnterKey.onClicked: session.connectToServer(text)
-                }
+                label: qsTr("Server address")
+                acceptEnabled: !session.busy
+                onAccepted: session.connectToServer(address)
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 preferredWidth: Theme.buttonWidthLarge
                 text: qsTr("Connect")
-                enabled: serverField.text.length > 0 && !session.busy
+                enabled: serverField.address.length > 0 && !session.busy
                 visible: !session.serverReady
-                onClicked: session.connectToServer(serverField.text)
+                onClicked: session.connectToServer(serverField.address)
             }
 
             ParagraphLabel {
@@ -253,6 +232,12 @@ Page {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
         running: session.busy
+    }
+
+    // A saved server was picked, or the session moved to another server.
+    Connections {
+        target: session
+        onServerChanged: serverField.setAddress(session.serverUrl)
     }
 
     Connections {
