@@ -40,7 +40,6 @@ public:
     static constexpr int MaxBackoffSeconds = 60;
 
     explicit ServerSync(const Account &account, QObject *parent = nullptr);
-    ~ServerSync() override;
 
     const Account &account() const;
     bool connected() const;
@@ -53,8 +52,6 @@ public:
     void start();
     // The channel on screen: its new posts do not count as unread.
     void setViewingChannel(const QString &channelId);
-    // Tells the others the user is typing in the channel (or thread).
-    void sendTyping(const QString &channelId, const QString &parentId);
 
 signals:
     void stateChanged();
@@ -87,7 +84,6 @@ private:
     QHash<QString, int> m_newMentions;
     QString m_viewing;
     int m_backoffSeconds = 1;
-    int m_seq = 0; // numbers the actions sent over the socket
     int m_countGeneration = 0;
     int m_pendingCounts = 0;
     bool m_connected = false;

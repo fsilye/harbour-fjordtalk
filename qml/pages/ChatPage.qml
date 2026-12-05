@@ -31,7 +31,6 @@ Page {
     property var replyTarget: null
     // The message whose menu is open: { postId, rootId, author, snippet }.
     property var menuTarget: null
-    property real lastTypingSent: 0
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -78,16 +77,6 @@ Page {
     function askForLink() {
         var dialog = pageStack.push(Qt.resolvedUrl("LinkDialog.qml"))
         dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })
-    }
-
-    // Tells the others the user is typing, at most every 3 seconds.
-    function reportTyping() {
-        var now = Date.now()
-        if (now - lastTypingSent < 3000)
-            return
-        lastTypingSent = now
-        syncService.sendTyping(accounts.activeId, channelId,
-                               replyTarget ? replyTarget.rootId : "")
     }
 
     function markReadIfVisible() {
@@ -219,18 +208,6 @@ Page {
                 height: Theme.paddingSmall
             }
 
-            // "kari is typing..." (live).
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: postsModel.typingText
-                truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeExtraSmall
-                font.italic: true
-                color: Theme.secondaryHighlightColor
-                visible: text.length > 0
-            }
-
             AttachmentStrip {
                 width: parent.width
                 model: attachments
@@ -304,7 +281,6 @@ Page {
                                                  page.replyTarget ? page.replyTarget.rootId : "")
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
-                onTyped: page.reportTyping()
             }
 
             Item {

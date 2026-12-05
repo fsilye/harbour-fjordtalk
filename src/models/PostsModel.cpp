@@ -41,8 +41,6 @@ PostsModel::PostsModel(ApiClient *api, UserDirectory *users, QObject *parent)
     , m_api(api)
     , m_users(users)
 {
-    m_typingTimer.setInterval(1000);
-    connect(&m_typingTimer, &QTimer::timeout, this, &PostsModel::expireTyping);
 }
 
 int PostsModel::rowCount(const QModelIndex &parent) const
@@ -165,9 +163,6 @@ void PostsModel::toggleReaction(const QString &postId, const QString &emojiName)
 void PostsModel::clear()
 {
     ++m_request;
-    m_typing.clear();
-    m_typingTimer.stop();
-    emit typingChanged();
     m_channelId.clear();
     setBusy(false);
     setSending(false);
@@ -240,7 +235,6 @@ void PostsModel::applyPosted(const QJsonObject &json)
     const Post post = Post::fromJson(json);
     if (post.channelId != m_channelId || rowOfPost(post.id) >= 0)
         return;
-    stopTyping(post.userId);
     const int request = m_request;
     m_users->resolve(QStringList(post.userId), [this, post, request]() {
         if (request != m_request || rowOfPost(post.id) >= 0)
@@ -249,60 +243,6 @@ void PostsModel::applyPosted(const QJsonObject &json)
         if (post.userId != m_userId)
             emit received(post.channelId);
     });
-}
-
-void PostsModel::applyTyping(const QString &channelId, const QString &userId)
-{
-    if (channelId != m_channelId || userId == m_userId || userId.isEmpty())
-        return;
-    const bool known = m_typing.contains(userId);
-    m_typing.insert(userId, QDateTime::currentMSecsSinceEpoch() + TypingSeconds * 1000);
-    m_typingTimer.start();
-    if (known)
-        return;
-    m_users->resolve(QStringList(userId), [this]() { emit typingChanged(); });
-}
-
-QString PostsModel::typingText() const
-{
-    QStringList names;
-    for (auto it = m_typing.constBegin(); it != m_typing.constEnd(); ++it) {
-        const QString name = m_users->username(it.key());
-        if (!name.isEmpty())
-            names.append(name);
-    }
-    names.sort();
-    if (names.isEmpty())
-        return QString();
-    if (names.size() == 1)
-        return tr("%1 is typing...").arg(names.first());
-    if (names.size() == 2)
-        return tr("%1 and %2 are typing...").arg(names.at(0), names.at(1));
-    return tr("Several people are typing...");
-}
-
-void PostsModel::stopTyping(const QString &userId)
-{
-    if (m_typing.remove(userId) > 0)
-        emit typingChanged();
-}
-
-void PostsModel::expireTyping()
-{
-    const qint64 now = QDateTime::currentMSecsSinceEpoch();
-    bool changed = false;
-    for (auto it = m_typing.begin(); it != m_typing.end();) {
-        if (it.value() <= now) {
-            it = m_typing.erase(it);
-            changed = true;
-        } else {
-            ++it;
-        }
-    }
-    if (m_typing.isEmpty())
-        m_typingTimer.stop();
-    if (changed)
-        emit typingChanged();
 }
 
 void PostsModel::applyEdited(const QJsonObject &json)

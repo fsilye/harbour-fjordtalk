@@ -20,7 +20,6 @@ class WebSocketClient : public QObject
 
 public:
     explicit WebSocketClient(QObject *parent = nullptr);
-    ~WebSocketClient() override;
 
     // ws:// or wss:// URL; authorization is the Authorization header value.
     void open(const QUrl &url, const QByteArray &authorization);
@@ -58,8 +57,6 @@ private:
     QByteArray m_fragments;
     bool m_handshakeDone = false;
     bool m_open = false;
-    bool m_failing = false; // closed() is on its way
-    int m_attempt = 0;      // a failure of an earlier open() is ignored
 };
 
 #endif // FJORDTALK_WEBSOCKETCLIENT_H

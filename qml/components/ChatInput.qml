@@ -21,7 +21,6 @@
         sendRequested(string text) - text is Markdown in rich mode.
         linkRequested()            - the link button; answer with insertLink().
         emojiRequested()           - the emoji button; answer with insertText().
-        typed()                    - the user changed the text (for "is typing").
 
     Functions:
         setRich(on)           - switches editors, keeping the text (rich ->
@@ -60,7 +59,6 @@ Column {
     signal sendRequested(string text)
     signal linkRequested()
     signal emojiRequested()
-    signal typed()
 
     function plainText() {
         return editor.getText(0, editor.length)
@@ -256,10 +254,6 @@ Column {
                     selectionColor: Theme.rgba(Theme.highlightColor, 0.4)
                     selectedTextColor: Theme.highlightColor
                     onCursorRectangleChanged: flick.ensureVisible(cursorRectangle)
-                    onTextChanged: {
-                        if (activeFocus && length > 0)
-                            root.typed()
-                    }
                 }
             }
 

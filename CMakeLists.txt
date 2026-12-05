@@ -25,7 +25,6 @@ add_executable(harbour-fjordtalk
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
     src/core/Pkce.cpp
-    src/core/RandomBytes.cpp
     src/core/RichTextHelper.cpp
     src/core/Post.cpp
     src/core/ServerUrl.cpp

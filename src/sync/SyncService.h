@@ -51,9 +51,6 @@ public:
 
     // The chat on screen (none: empty ids): its new posts are not unread.
     Q_INVOKABLE void setViewing(const QString &accountId, const QString &channelId);
-    // The user is typing in this chat (parentId: the thread, or empty).
-    Q_INVOKABLE void sendTyping(const QString &accountId, const QString &channelId,
-                                const QString &parentId);
 
 public slots:
     // Starts and stops connections to match the logged-in accounts.

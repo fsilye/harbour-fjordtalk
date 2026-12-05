@@ -33,7 +33,6 @@
 #include <QQuickView>
 #include <QScopedPointer>
 #include <QSortFilterProxyModel>
-#include <QTimer>
 
 #include <sailfishapp.h>
 
@@ -84,9 +83,6 @@ void routeEvent(const Backend &backend, const QString &type, const QJsonObject &
         backend.posts->applyEdited(post);
     } else if (type == QLatin1String("post_deleted")) {
         backend.posts->applyDeleted(post);
-    } else if (type == QLatin1String("typing")) {
-        backend.posts->applyTyping(data.value(QStringLiteral("channel_id")).toString(),
-                                   data.value(QStringLiteral("user_id")).toString());
     } else if (type == QLatin1String("reaction_added")
                || type == QLatin1String("reaction_removed")) {
         backend.posts->applyReaction(reaction, type == QLatin1String("reaction_added"));
@@ -225,8 +221,7 @@ int main(int argc, char *argv[])
                           &sync, &urls};
     connectBackend(backend);
     connectSync(backend);
-    // Connect to every logged-in server once the event loop runs.
-    QTimer::singleShot(0, &sync, &SyncService::followAccounts);
+    sync.followAccounts(); // connect to every logged-in server
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
     QScopedPointer<QQuickView> view(SailfishApp::createView());
