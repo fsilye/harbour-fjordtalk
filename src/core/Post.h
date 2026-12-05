@@ -37,7 +37,6 @@ struct Post
 {
     QString id;
     QString userId;
-    QString channelId;
     QString rootId;  // the thread's first post when this is a reply
     QString message; // Markdown, as written
     QString html;    // message as Qt StyledText, see Markdown::toStyledText

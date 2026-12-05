@@ -23,8 +23,6 @@
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
 #include "platform/UrlHandler.h"
-#include "sync/ServerSync.h"
-#include "sync/SyncService.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -57,54 +55,8 @@ struct Backend
     AppSettings *settings;
     CameraLauncher *camera;
     EmojiModel *emoji;
-    SyncService *sync;
     UrlHandler *urls;
 };
-
-// The live unread counts of the active server's chats go to the chat list.
-void pushCounts(const Backend &backend)
-{
-    const ServerSync *server = backend.sync->server(backend.accounts->activeId());
-    if (server)
-        backend.channels->applyCounts(server->unreadByChannel(), server->mentionsByChannel());
-}
-
-// Live events of the active account go to the open chat and the chat list.
-void routeEvent(const Backend &backend, const QString &type, const QJsonObject &data)
-{
-    const QJsonObject post = data.value(QStringLiteral("post")).toObject();
-    const QJsonObject reaction = data.value(QStringLiteral("reaction")).toObject();
-    if (type == QLatin1String("posted")) {
-        backend.posts->applyPosted(post);
-        backend.channels->notePosted(post.value(QStringLiteral("channel_id")).toString(),
-                                     data.value(QStringLiteral("team_id")).toString(),
-                                     qint64(post.value(QStringLiteral("create_at")).toDouble()));
-    } else if (type == QLatin1String("post_edited")) {
-        backend.posts->applyEdited(post);
-    } else if (type == QLatin1String("post_deleted")) {
-        backend.posts->applyDeleted(post);
-    } else if (type == QLatin1String("reaction_added")
-               || type == QLatin1String("reaction_removed")) {
-        backend.posts->applyReaction(reaction, type == QLatin1String("reaction_added"));
-    }
-}
-
-void connectSync(const Backend &backend)
-{
-    QObject::connect(backend.sync, &SyncService::eventReceived, backend.sync,
-                     [backend](const QString &accountId, const QString &type,
-                               const QJsonObject &data) {
-                         if (accountId == backend.accounts->activeId())
-                             routeEvent(backend, type, data);
-                     });
-    QObject::connect(backend.sync, &SyncService::serverCountsChanged, backend.sync,
-                     [backend](const QString &accountId) {
-                         if (accountId == backend.accounts->activeId())
-                             pushCounts(backend);
-                     });
-    QObject::connect(backend.channels, &ChannelsModel::loaded, backend.sync,
-                     [backend]() { pushCounts(backend); });
-}
 
 // A new login (or a logout) starts everything afresh for the new user.
 void resetForUser(const Backend &backend)
@@ -180,7 +132,6 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
-    context->setContextProperty(QStringLiteral("syncService"), backend.sync);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -214,14 +165,11 @@ int main(int argc, char *argv[])
     EmojiModel emoji;
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
-    SyncService sync(&accounts);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
                           &channelInfo, &users, &unifiedUnreads, &settings, &camera, &emoji,
-                          &sync, &urls};
+                          &urls};
     connectBackend(backend);
-    connectSync(backend);
-    sync.followAccounts(); // connect to every logged-in server
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
     QScopedPointer<QQuickView> view(SailfishApp::createView());

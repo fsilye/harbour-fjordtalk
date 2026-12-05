@@ -7,7 +7,6 @@
 
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QTimer>
 
 #include <algorithm>
 
@@ -122,34 +121,6 @@ void ChannelsModel::markViewed(const QString &channelId)
         clearUnread(row);
 }
 
-void ChannelsModel::applyCounts(const QHash<QString, int> &unread,
-                                const QHash<QString, int> &mentions)
-{
-    for (int row = 0; row < m_channels.size(); ++row) {
-        Channel &channel = m_channels[row];
-        const int newUnread = unread.value(channel.id);
-        const int newMentions = mentions.value(channel.id);
-        if (channel.unreadCount == newUnread && channel.mentionCount == newMentions)
-            continue;
-        channel.unreadCount = newUnread;
-        channel.mentionCount = newMentions;
-        emit dataChanged(index(row), index(row), {UnreadCountRole, MentionCountRole});
-    }
-    QTimer::singleShot(0, this, &ChannelsModel::reorder); // after any tap in progress
-}
-
-void ChannelsModel::notePosted(const QString &channelId, const QString &teamId,
-                               qint64 createAt)
-{
-    if (m_teamId.isEmpty() || m_busy)
-        return;
-    const int row = rowOf(channelId);
-    if (row >= 0)
-        m_channels[row].lastPostAt = createAt;
-    else if (teamId.isEmpty() || teamId == m_teamId)
-        load(m_teamId);
-}
-
 void ChannelsModel::reorder()
 {
     if (std::is_sorted(m_channels.cbegin(), m_channels.cend(), channelLessThan))
@@ -259,7 +230,6 @@ QString ChannelsModel::sectionTitle(const Channel &channel) const
 void ChannelsModel::finish(QVector<Channel> channels)
 {
     std::sort(channels.begin(), channels.end(), channelLessThan);
-    QTimer::singleShot(0, this, &ChannelsModel::loaded);
     setChannels(std::move(channels));
     setBusy(false);
 }

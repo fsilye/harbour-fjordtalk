@@ -1,18 +1,3 @@
-* Sat Dec 05 2026 Frank Paul Silye 0.7.5-1
-- Live sync with your other Mattermost apps: FjordTalk keeps Mattermost's
-  live event connection (WebSocket) open to every server you are logged
-  in to, for all teams, channels and direct messages, reconnecting by
-  itself when the network comes and goes.
-- New messages, edits, deletions and reactions appear in the open chat as
-  they happen; a chat that is on screen is marked as read on the server.
-- The chat list follows in real time: unread counts per channel and per
-  direct message (and mentions) update as messages arrive and as chats
-  are read - also on your other devices; chats with new messages move to
-  Unreads, and a new direct message shows up in the list. Unified Unreads
-  updates too.
-- The cover shows, per server, its unread messages and mentions and
-  whether the live connection is up; the arrow turns to the next server.
-
 * Sat Dec 05 2026 Frank Paul Silye 0.7.4-1
 - Fix: tapping a message did not open its menu. The menu is now a panel
   that slides up from the bottom of the chat over a dimmed background,
