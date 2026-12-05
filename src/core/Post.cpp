@@ -6,6 +6,8 @@
 
 #include <QJsonArray>
 
+#include <algorithm>
+
 namespace {
 
 QString stringValue(const QJsonObject &object, const char *key)
@@ -42,19 +44,43 @@ QVector<PostFile> filesFromJson(const QJsonObject &post)
     return files;
 }
 
+QVector<PostReaction> reactionsFromJson(const QJsonObject &post)
+{
+    QVector<PostReaction> reactions;
+    const QJsonArray list = post.value(QStringLiteral("metadata")).toObject()
+                                .value(QStringLiteral("reactions")).toArray();
+    for (const QJsonValue &value : list) {
+        const QJsonObject reaction = value.toObject();
+        reactions.append({stringValue(reaction, "emoji_name"), stringValue(reaction, "user_id"),
+                          timeValue(reaction, "create_at")});
+    }
+    std::sort(reactions.begin(), reactions.end(),
+              [](const PostReaction &a, const PostReaction &b) { return a.createAt < b.createAt; });
+    return reactions;
+}
+
 } // namespace
+
+QString Post::snippet() const
+{
+    const int MaxLength = 80;
+    QString line = message.simplified();
+    return line.size() > MaxLength ? line.left(MaxLength - 1) + QChar(0x2026) : line;
+}
 
 Post Post::fromJson(const QJsonObject &object)
 {
     Post post;
     post.id = stringValue(object, "id");
     post.userId = stringValue(object, "user_id");
+    post.rootId = stringValue(object, "root_id");
     post.message = stringValue(object, "message");
     post.html = Markdown::toStyledText(post.message);
     post.createdAt = QDateTime::fromMSecsSinceEpoch(timeValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
     post.deleted = timeValue(object, "delete_at") != 0;
     post.files = filesFromJson(object);
+    post.reactions = reactionsFromJson(object);
     return post;
 }
 

@@ -50,6 +50,8 @@ public:
     void markCached(const QString &image);
     void setInlineSize(int pixels);
     QString imageUrl(const QString &image) const;
+    // By short name ("thumbsup"); empty when it is not in the set.
+    QString imageUrlForName(const QString &name) const;
 
     // Replaces :short_names: and Unicode emoji in already HTML-escaped text
     // with <img> tags for Qt StyledText.

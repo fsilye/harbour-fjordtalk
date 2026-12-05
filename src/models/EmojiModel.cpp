@@ -116,6 +116,13 @@ QString EmojiModel::pick(int row)
     return emoji.text;
 }
 
+QString EmojiModel::nameAt(int row) const
+{
+    if (row < 0 || row >= m_rows.size())
+        return QString();
+    return emojiData().emojis().at(m_rows.at(row)).names.value(0);
+}
+
 void EmojiModel::setInlineSize(int pixels)
 {
     EmojiData::instance().setInlineSize(pixels);

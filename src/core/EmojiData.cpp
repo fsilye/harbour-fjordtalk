@@ -154,6 +154,12 @@ QString EmojiData::imageUrl(const QString &image) const
     return m_server + QStringLiteral("/static/emoji/") + image + QStringLiteral(".png");
 }
 
+QString EmojiData::imageUrlForName(const QString &name) const
+{
+    const QString image = m_imageByName.value(name);
+    return image.isEmpty() ? QString() : imageUrl(image);
+}
+
 QString EmojiData::toStyledText(const QString &escaped) const
 {
     if (m_server.isEmpty() && m_cached.isEmpty())

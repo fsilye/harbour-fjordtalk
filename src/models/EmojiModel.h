@@ -47,6 +47,8 @@ public:
     // The category to open the picker in: frequently used when there are any.
     Q_INVOKABLE int startCategory() const;
     Q_INVOKABLE QString pick(int row);
+    // The emoji's short name ("thumbsup"), as reactions use it.
+    Q_INVOKABLE QString nameAt(int row) const;
     // Size of emoji pictures inside message text (pixels; Theme-based).
     Q_INVOKABLE void setInlineSize(int pixels);
 

@@ -3,7 +3,8 @@
 
 // The emoji picker (emojiModel): a search field, a bar with the categories
 // - frequently used first - and a grid of Mattermost's emoji pictures from
-// the server. Picking one emits picked(text) and goes back to the chat.
+// the server. Picking one emits picked(text, name) - the characters to
+// insert and the short name reactions use - and goes back to the chat.
 //
 // The search field and the category bar stay put above the grid (they are
 // not its header): the grid is rebuilt as the user types, and a field
@@ -17,12 +18,13 @@ Page {
 
     readonly property int columns: Math.max(6, Math.floor(width / Theme.itemSizeSmall))
 
-    signal picked(string text)
+    signal picked(string text, string name)
 
     function choose(row) {
+        var name = emojiModel.nameAt(row)
         var text = emojiModel.pick(row)
         if (text.length > 0)
-            picked(text)
+            picked(text, name)
         pageStack.pop()
     }
 

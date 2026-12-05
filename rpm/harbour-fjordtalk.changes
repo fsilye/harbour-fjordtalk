@@ -1,3 +1,15 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.7.3-1
+- Emoji reactions on messages: shown as small badges over the top right
+  corner of the chat bubble, partly covering it, the first reaction on
+  the right and the next ones to its left. A number shows how many
+  reacted with an emoji; your own reactions have a highlighted border.
+  Tap a reaction to add or take away your own.
+- Tap a message for its menu: "React with emoji" opens the emoji picker
+  and adds the reaction; "Reply" answers in the message's thread - a bar
+  above the text box shows what you reply to (x to cancel).
+- Replies show a line with the message they answer at the top of their
+  bubble.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.7.2-1
 - Fix: emoji were not available offline. FjordTalk now keeps its own copy
   of Mattermost's whole emoji set on the phone: after logging in, the

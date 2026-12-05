@@ -21,6 +21,10 @@
         dayStart (bool)     - first message of its day.
         groupStart (bool)   - first (oldest) message of a group.
         groupEnd (bool)     - last (newest) message of a group.
+        replyTo (string)    - "author: words" when the message replies to another.
+        reactions (var)     - emoji reactions, see ChatBubble.
+
+    Signals: reactionClicked(string name); clicked() and the menu as ListItem.
 
     Example:
         delegate: PostDelegate {
@@ -49,6 +53,10 @@ ListItem {
     property bool dayStart
     property bool groupStart: true
     property bool groupEnd: true
+    property string replyTo
+    property var reactions: []
+
+    signal reactionClicked(string name)
 
     readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
 
@@ -88,7 +96,8 @@ ListItem {
 
         Item {
             width: parent.width
-            height: bubble.height + (root.groupEnd ? Theme.paddingLarge : Theme.paddingSmall)
+            height: bubble.reactionOverlap + bubble.height
+                    + (root.groupEnd ? Theme.paddingLarge : Theme.paddingSmall)
             visible: !root.system
 
             Avatar {
@@ -104,6 +113,7 @@ ListItem {
 
                 x: root.own ? parent.width - width - Theme.horizontalPageMargin
                             : Theme.horizontalPageMargin + root.avatarSize + Theme.paddingMedium
+                y: reactionOverlap // room for the reactions above
                 maxWidth: parent.width * 0.8 - root.avatarSize
                 author: root.author
                 showAuthor: root.groupStart && !root.own
@@ -111,7 +121,10 @@ ListItem {
                 files: root.files
                 timeText: Qt.formatTime(root.createdAt, Qt.DefaultLocaleShortDate)
                 own: root.own
+                replyText: root.replyTo
+                reactions: root.reactions
                 onLinkActivated: Qt.openUrlExternally(link)
+                onReactionClicked: root.reactionClicked(name)
             }
         }
     }

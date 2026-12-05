@@ -2,13 +2,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "PostsModel.h"
+#include "core/EmojiData.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QSet>
 #include <QUrl>
 #include <QVariantMap>
+
+#include <algorithm>
 
 namespace {
 
@@ -61,6 +65,10 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case GroupStartRole: return !sameGroup(index.row(), index.row() + 1);
     case GroupEndRole: return !sameGroup(index.row(), index.row() - 1);
     case FilesRole: return filesFor(post);
+    case RootIdRole: return post.rootId;
+    case ReplyToRole: return replyTo(post);
+    case SnippetRole: return post.snippet();
+    case ReactionsRole: return reactionsFor(post);
     default: return QVariant();
     }
 }
@@ -79,6 +87,10 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {GroupStartRole, "groupStart"},
         {GroupEndRole, "groupEnd"},
         {FilesRole, "files"},
+        {RootIdRole, "rootId"},
+        {ReplyToRole, "replyTo"},
+        {SnippetRole, "snippet"},
+        {ReactionsRole, "reactions"},
     };
 }
 
@@ -113,7 +125,7 @@ void PostsModel::load(const QString &channelId)
     });
 }
 
-void PostsModel::send(const QString &message, const QStringList &fileIds)
+void PostsModel::send(const QString &message, const QStringList &fileIds, const QString &rootId)
 {
     if (m_sending || m_channelId.isEmpty() || (message.trimmed().isEmpty() && fileIds.isEmpty()))
         return;
@@ -122,9 +134,30 @@ void PostsModel::send(const QString &message, const QStringList &fileIds)
     QJsonObject body = postBody(m_channelId, message);
     if (!fileIds.isEmpty())
         body.insert(QStringLiteral("file_ids"), QJsonArray::fromStringList(fileIds));
+    if (!rootId.isEmpty())
+        body.insert(QStringLiteral("root_id"), rootId);
     const int request = m_request;
     m_api->post(CreatePostPath, body,
                 [this, request](const ApiResponse &response) { onSendReply(response, request); });
+}
+
+void PostsModel::addReaction(const QString &postId, const QString &emojiName)
+{
+    const int row = rowOfPost(postId);
+    if (row >= 0 && !hasOwnReaction(row, emojiName)) {
+        setOwnReaction(row, emojiName, true);
+        sendReaction(postId, emojiName, true);
+    }
+}
+
+void PostsModel::toggleReaction(const QString &postId, const QString &emojiName)
+{
+    const int row = rowOfPost(postId);
+    if (row < 0)
+        return;
+    const bool on = !hasOwnReaction(row, emojiName);
+    setOwnReaction(row, emojiName, on);
+    sendReaction(postId, emojiName, on);
 }
 
 void PostsModel::clear()
@@ -262,4 +295,97 @@ void PostsModel::setErrorText(const QString &text)
         return;
     m_errorText = text;
     emit errorTextChanged();
+}
+
+// One entry per emoji, in the order they were first used:
+// { name, count, own, imageUrl } (imageUrl empty for unknown emoji).
+QVariantList PostsModel::reactionsFor(const Post &post) const
+{
+    QStringList order;
+    QHash<QString, int> counts;
+    QSet<QString> own;
+    for (const PostReaction &reaction : post.reactions) {
+        if (!counts.contains(reaction.emojiName))
+            order.append(reaction.emojiName);
+        counts[reaction.emojiName] += 1;
+        if (reaction.userId == m_userId)
+            own.insert(reaction.emojiName);
+    }
+    QVariantList list;
+    for (const QString &name : order)
+        list.append(QVariantMap{{QStringLiteral("name"), name},
+                                {QStringLiteral("count"), counts.value(name)},
+                                {QStringLiteral("own"), own.contains(name)},
+                                {QStringLiteral("imageUrl"),
+                                 EmojiData::instance().imageUrlForName(name)}});
+    return list;
+}
+
+// "author: first words" of the post this one replies to, when it is loaded.
+QString PostsModel::replyTo(const Post &post) const
+{
+    if (post.rootId.isEmpty())
+        return QString();
+    const int row = rowOfPost(post.rootId);
+    if (row < 0)
+        return QStringLiteral("\u2026");
+    const Post &root = m_posts.at(row);
+    return author(root) + QStringLiteral(": ") + root.snippet();
+}
+
+int PostsModel::rowOfPost(const QString &postId) const
+{
+    for (int row = 0; row < m_posts.size(); ++row) {
+        if (m_posts.at(row).id == postId)
+            return row;
+    }
+    return -1;
+}
+
+bool PostsModel::hasOwnReaction(int row, const QString &emojiName) const
+{
+    const QVector<PostReaction> &reactions = m_posts.at(row).reactions;
+    return std::any_of(reactions.cbegin(), reactions.cend(), [&](const PostReaction &r) {
+        return r.emojiName == emojiName && r.userId == m_userId;
+    });
+}
+
+// Shown at once; sendReaction() undoes it if the server says no.
+void PostsModel::setOwnReaction(int row, const QString &emojiName, bool on)
+{
+    QVector<PostReaction> &reactions = m_posts[row].reactions;
+    if (on) {
+        reactions.append({emojiName, m_userId, QDateTime::currentMSecsSinceEpoch()});
+    } else {
+        reactions.erase(std::remove_if(reactions.begin(), reactions.end(),
+                                       [&](const PostReaction &r) {
+                                           return r.emojiName == emojiName && r.userId == m_userId;
+                                       }),
+                        reactions.end());
+    }
+    emit dataChanged(index(row), index(row), {ReactionsRole});
+}
+
+// POST /api/v4/reactions or DELETE /users/{me}/posts/{post}/reactions/{name}.
+void PostsModel::sendReaction(const QString &postId, const QString &emojiName, bool on)
+{
+    const int request = m_request;
+    auto undo = [this, postId, emojiName, on, request](const ApiResponse &response) {
+        if (request != m_request || response.ok())
+            return;
+        const int row = rowOfPost(postId);
+        if (row >= 0)
+            setOwnReaction(row, emojiName, !on);
+        setErrorText(tr("Could not change the reaction: %1").arg(response.error.message));
+    };
+    if (!on) {
+        m_api->deleteResource(QStringLiteral("/api/v4/users/%1/posts/%2/reactions/%3")
+                                  .arg(m_userId, postId, emojiName), undo);
+        return;
+    }
+    QJsonObject body;
+    body.insert(QStringLiteral("user_id"), m_userId);
+    body.insert(QStringLiteral("post_id"), postId);
+    body.insert(QStringLiteral("emoji_name"), emojiName);
+    m_api->post(QStringLiteral("/api/v4/reactions"), body, undo);
 }

@@ -118,6 +118,11 @@ void ApiClient::post(const QString &path, const QJsonObject &body, Handler handl
     postJson(path, QJsonDocument(body), std::move(handler));
 }
 
+void ApiClient::deleteResource(const QString &path, Handler handler)
+{
+    track(m_network->deleteResource(buildRequest(path)), std::move(handler), RequestTimeoutMs);
+}
+
 void ApiClient::post(const QString &path, const QJsonArray &body, Handler handler)
 {
     postJson(path, QJsonDocument(body), std::move(handler));

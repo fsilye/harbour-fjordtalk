@@ -9,7 +9,10 @@
 // video" (ProCam or the Sailfish OS camera; CameraLauncher) and "Send media
 // or file" (the system picker). Files are uploaded at once but wait as
 // thumbnails above the input (AttachmentQueue) and go out with the text on
-// Send.
+// Send. Tapping a message opens its menu: "React with emoji" (the emoji
+// picker, then a reaction) and "Reply" (the next message goes into the
+// message's thread; a bar above the input shows what it replies to).
+// Tapping a reaction under a message adds or takes away the user's own.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -22,6 +25,8 @@ Page {
     property string channelName
     property string channelType
     property string notice // camera or upload problems
+    // The message being replied to: { rootId, author, snippet }, or null.
+    property var replyTarget: null
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -39,6 +44,17 @@ Page {
     function askForEmoji() {
         var picker = pageStack.push(Qt.resolvedUrl("EmojiPickerPage.qml"))
         picker.picked.connect(chatInput.insertText)
+    }
+
+    function reactTo(postId) {
+        var picker = pageStack.push(Qt.resolvedUrl("EmojiPickerPage.qml"))
+        picker.picked.connect(function(text, name) { postsModel.addReaction(postId, name) })
+    }
+
+    // A reply goes to the thread's first message.
+    function replyTo(postId, rootId, author, snippet) {
+        replyTarget = { rootId: rootId.length > 0 ? rootId : postId, author: author,
+                        snippet: snippet }
     }
 
     function askForLink() {
@@ -98,6 +114,15 @@ Page {
             dayStart: model.dayStart
             groupStart: model.groupStart
             groupEnd: model.groupEnd
+            replyTo: model.replyTo
+            reactions: model.reactions
+            menu: model.system ? null : messageMenu
+            onClicked: {
+                if (!model.system)
+                    openMenu({ postId: model.postId, rootId: model.rootId,
+                               author: model.author, snippet: model.snippet })
+            }
+            onReactionClicked: postsModel.toggleReaction(model.postId, name)
         }
 
         ViewPlaceholder {
@@ -166,6 +191,54 @@ Page {
                                              : listView.count > 0 ? postsModel.errorText : ""
             }
 
+            // What the next message replies to.
+            Item {
+                width: parent.width
+                height: visible ? replyColumn.height + Theme.paddingSmall : 0
+                visible: page.replyTarget !== null
+
+                Rectangle {
+                    x: Theme.horizontalPageMargin
+                    width: Theme.paddingSmall / 2
+                    height: replyColumn.height
+                    color: Theme.highlightColor
+                }
+
+                Column {
+                    id: replyColumn
+
+                    x: Theme.horizontalPageMargin + Theme.paddingMedium
+                    width: parent.width - x - closeReply.width - Theme.horizontalPageMargin
+
+                    Label {
+                        width: parent.width
+                        text: page.replyTarget ? qsTr("Replying to %1").arg(page.replyTarget.author)
+                                               : ""
+                        truncationMode: TruncationMode.Fade
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.highlightColor
+                    }
+
+                    Label {
+                        width: parent.width
+                        text: page.replyTarget ? page.replyTarget.snippet : ""
+                        truncationMode: TruncationMode.Fade
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryColor
+                    }
+                }
+
+                IconButton {
+                    id: closeReply
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
+                    anchors.verticalCenter: replyColumn.verticalCenter
+                    icon.source: "image://theme/icon-m-clear"
+                    onClicked: page.replyTarget = null
+                }
+            }
+
             ChatInput {
                 id: chatInput
 
@@ -173,7 +246,8 @@ Page {
                 busy: postsModel.sending
                 hasAttachments: attachments.ready
                 attachmentsBusy: attachments.uploading
-                onSendRequested: postsModel.send(text, attachments.fileIds())
+                onSendRequested: postsModel.send(text, attachments.fileIds(),
+                                                 page.replyTarget ? page.replyTarget.rootId : "")
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
             }
@@ -230,6 +304,7 @@ Page {
             chatInput.clear()
             attachments.clear()
             page.notice = ""
+            page.replyTarget = null
         }
     }
 
@@ -241,6 +316,28 @@ Page {
         MultiContentPickerDialog {
             title: qsTr("Send media or file")
             onAccepted: page.attachSelected(selectedContent)
+        }
+    }
+
+    // The menu of a tapped message; openMenu() passes the message's details.
+    Component {
+        id: messageMenu
+
+        ContextMenu {
+            property string postId
+            property string rootId
+            property string author
+            property string snippet
+
+            MenuItem {
+                text: qsTr("React with emoji")
+                onDelayedClick: page.reactTo(postId) // after the menu has closed
+            }
+
+            MenuItem {
+                text: qsTr("Reply")
+                onClicked: page.replyTo(postId, rootId, author, snippet)
+            }
         }
     }
 }

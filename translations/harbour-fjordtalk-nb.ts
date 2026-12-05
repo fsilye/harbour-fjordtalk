@@ -240,6 +240,18 @@
         <source>Rich text editor</source>
         <translation>Rik teksteditor</translation>
     </message>
+    <message>
+        <source>Replying to %1</source>
+        <translation>Svarer %1</translation>
+    </message>
+    <message>
+        <source>React with emoji</source>
+        <translation>Svar med emoji</translation>
+    </message>
+    <message>
+        <source>Reply</source>
+        <translation>Svar</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -439,6 +451,10 @@
     <message>
         <source>Unknown user</source>
         <translation>Ukjent bruker</translation>
+    </message>
+    <message>
+        <source>Could not change the reaction: %1</source>
+        <translation>Kunne ikke endre reaksjonen: %1</translation>
     </message>
 </context>
 <context>

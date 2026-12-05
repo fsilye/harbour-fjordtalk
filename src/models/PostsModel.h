@@ -42,6 +42,10 @@ public:
         GroupStartRole,
         GroupEndRole,
         FilesRole,
+        RootIdRole,
+        ReplyToRole,
+        SnippetRole,
+        ReactionsRole,
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -62,7 +66,13 @@ public:
     Q_INVOKABLE void load(const QString &channelId);
     // Posts the message with the already uploaded files (see
     // AttachmentQueue); either may be empty, not both.
-    Q_INVOKABLE void send(const QString &message, const QStringList &fileIds = QStringList());
+    // rootId: the post this replies to in a thread (its thread's first post).
+    Q_INVOKABLE void send(const QString &message, const QStringList &fileIds = QStringList(),
+                          const QString &rootId = QString());
+    // The user's reaction with this emoji (short name) on the post: added
+    // when missing; toggleReaction also takes it away when there.
+    Q_INVOKABLE void addReaction(const QString &postId, const QString &emojiName);
+    Q_INVOKABLE void toggleReaction(const QString &postId, const QString &emojiName);
 
 public slots:
     void clear();
@@ -79,6 +89,12 @@ private:
     void onSendReply(const ApiResponse &response, int request);
     void showNewPost(const ApiResponse &response, int request);
     QVariantList filesFor(const Post &post) const;
+    QVariantList reactionsFor(const Post &post) const;
+    QString replyTo(const Post &post) const;
+    int rowOfPost(const QString &postId) const;
+    bool hasOwnReaction(int row, const QString &emojiName) const;
+    void setOwnReaction(int row, const QString &emojiName, bool on);
+    void sendReaction(const QString &postId, const QString &emojiName, bool on);
     void addNewest(const Post &post);
     QString author(const Post &post) const;
     // Row + 1 is the older neighbour, row - 1 the newer one.

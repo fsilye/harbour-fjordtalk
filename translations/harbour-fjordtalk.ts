@@ -240,6 +240,18 @@
         <source>Rich text editor</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Replying to %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>React with emoji</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reply</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -438,6 +450,10 @@
     </message>
     <message>
         <source>Unknown user</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not change the reaction: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

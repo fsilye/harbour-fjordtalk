@@ -25,16 +25,29 @@ struct PostFile
     bool isVideo() const { return mimeType.startsWith(QLatin1String("video/")); }
 };
 
+// One emoji reaction of one user (metadata.reactions).
+struct PostReaction
+{
+    QString emojiName;
+    QString userId;
+    qint64 createAt = 0;
+};
+
 struct Post
 {
     QString id;
     QString userId;
+    QString rootId;  // the thread's first post when this is a reply
     QString message; // Markdown, as written
     QString html;    // message as Qt StyledText, see Markdown::toStyledText
     QDateTime createdAt;
     bool system = false; // "user joined the channel" and the like
     bool deleted = false;
     QVector<PostFile> files;
+    QVector<PostReaction> reactions; // oldest first
+
+    // The first characters of the message on one line, for "replying to".
+    QString snippet() const;
 
     static Post fromJson(const QJsonObject &object);
     // A post list ({order, posts}) as posts, newest first, without deleted ones.

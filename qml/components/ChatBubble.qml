@@ -13,12 +13,20 @@
         showAuthor (bool)  - show the author (first message of a group).
         html (string)      - the message as Qt StyledText.
         files (var)        - attached files (PostAttachment), shown above the text.
+        replyText (string) - "author: words" of the message this replies to;
+                             shown on top, with an arrow.
+        reactions (var)    - [{ name, count, own, imageUrl }]: ReactionBadges
+                             over the top right corner, the first on the right.
         timeText (string)  - e.g. "08:31".
         own (bool)         - written by the user: highlight color.
         maxWidth (real)    - the widest the bubble may get.
 
     Signals:
         linkActivated(string link)
+        reactionClicked(string name)
+
+    reactionOverlap (real, read-only): how far the reactions stick out above
+    the bubble; leave that much room above it.
 
     Example:
         ChatBubble {
@@ -37,17 +45,23 @@ Rectangle {
     property bool showAuthor
     property string html
     property var files: []
+    property string replyText
+    property var reactions: []
     property string timeText
     property bool own
     property real maxWidth: Theme.itemSizeHuge * 3
 
     readonly property real padding: Theme.paddingMedium
     readonly property real textMaxWidth: maxWidth - 2 * padding
+    readonly property real reactionOverlap: reactionRow.visible ? reactionRow.height / 2 : 0
 
     signal linkActivated(string link)
+    signal reactionClicked(string name)
 
     width: Math.max(message.visible ? message.width : 0, timeLabel.width, attachments.width,
-                    authorLabel.visible ? authorLabel.width : 0) + 2 * padding
+                    authorLabel.visible ? authorLabel.width : 0,
+                    replyLabel.visible ? replyLabel.width : 0,
+                    reactionRow.visible ? reactionRow.width : 0) + 2 * padding
     height: content.height + 2 * padding
     radius: Theme.paddingLarge
     color: own ? Theme.rgba(Theme.highlightBackgroundColor, 0.35)
@@ -70,6 +84,18 @@ Rectangle {
             font.bold: true
             color: Theme.secondaryHighlightColor
             visible: root.showAuthor
+        }
+
+        Label {
+            id: replyLabel
+
+            width: Math.min(implicitWidth, root.textMaxWidth)
+            text: "\u21AA " + root.replyText
+            truncationMode: TruncationMode.Fade
+            font.pixelSize: Theme.fontSizeExtraSmall
+            font.italic: true
+            color: Theme.secondaryColor
+            visible: root.replyText.length > 0
         }
 
         Column {
@@ -107,6 +133,31 @@ Rectangle {
             text: root.timeText
             font.pixelSize: Theme.fontSizeTiny
             color: Theme.secondaryColor
+        }
+    }
+
+    // The reactions lie over the top right corner, half outside the bubble;
+    // the first one given is on the right, the next ones to its left.
+    Row {
+        id: reactionRow
+
+        anchors.right: parent.right
+        anchors.rightMargin: root.padding
+        y: -height / 2
+        layoutDirection: Qt.RightToLeft
+        spacing: Theme.paddingSmall / 2
+        visible: root.reactions.length > 0
+
+        Repeater {
+            model: root.reactions
+
+            ReactionBadge {
+                name: modelData.name
+                imageUrl: modelData.imageUrl
+                count: modelData.count
+                own: modelData.own
+                onClicked: root.reactionClicked(modelData.name)
+            }
         }
     }
 }
