@@ -731,5 +731,13 @@
         <source>You are all caught up on all your servers.</source>
         <translation>Du har lest alt på alle serverne dine.</translation>
     </message>
+    <message>
+        <source>Servers</source>
+        <translation>Servere</translation>
+    </message>
+    <message>
+        <source>Teams</source>
+        <translation>Team</translation>
+    </message>
 </context>
 </TS>

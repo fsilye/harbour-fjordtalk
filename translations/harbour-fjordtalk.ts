@@ -731,5 +731,13 @@
         <source>You are all caught up on all your servers.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Teams</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

@@ -1,3 +1,9 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.8.2-1
+- Fix: Unified Unreads opened from the cover (or swiped back to) had no
+  way onwards. As the first page it now always has the Servers page (or
+  Teams, with one server) attached: swipe left to reach it. Its pulley
+  menu also has Servers (or Teams).
+
 * Sun Dec 06 2026 Frank Paul Silye 0.8-1
 - Cover: the FjordTalk logo is now a faint background, with up to three
   pages on top. The arrow on the cover goes to the next page.
