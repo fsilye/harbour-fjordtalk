@@ -28,6 +28,17 @@ Page {
             channelsModel.reorder()
     }
 
+    // Live: while the list is on screen and the app in front, the unread
+    // counts and new chats are fetched every few seconds - at once when the
+    // list or the app comes back.
+    Timer {
+        interval: 10000
+        repeat: true
+        triggeredOnStart: true
+        running: page.status === PageStatus.Active && Qt.application.active
+        onTriggered: channelsModel.refresh()
+    }
+
     SilicaListView {
         id: listView
 

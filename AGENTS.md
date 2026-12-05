@@ -78,6 +78,8 @@ The login / Add server page follows `07-1-add-server` (Pictures/Mockups). The ap
 
 ### Unread counts
 
+- While ChannelsPage is on screen and the app in front, a 10-second timer calls `channelsModel.refresh()`: the same requests as `load()` (sharing `m_request`, so a `load()` wins), no busy state and no error; `merge()` updates changed rows in place when the chats are the same and in the same order, and replaces the list otherwise. (The first 0.7.5, live sync over a WebSocket, crashed and was reverted - its code is in the history: 6568159, 577fc8a, bf0fb5a.)
+
 Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMembership`); mentions = member `mention_count`. Opening a chat calls `channelsModel.markViewed(id)`: `POST /api/v4/channels/members/me/view` and the count is cleared in the list. Everything with unread messages is in the first section, Unreads (`Channel::UnreadCategory`, most recent first); `MaxDirectMessages` limits only the read direct messages. `ChannelsPage` calls `channelsModel.reorder()` when it becomes active again, which moves read chats back to their sections - never reset the model from a delegate's own click handler.
 
 ### Channel info page

@@ -1,3 +1,13 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.7.5-2
+- The chat list updates by itself: while it is on screen, the unread and
+  mention counts of every channel and direct message are fetched every
+  10 seconds (and at once when you come back to the list or the app).
+  Chats with new messages move to Unreads, new channels and direct
+  messages appear. The list is updated in place, without flicker.
+- Replaces the first 0.7.5 (live sync over WebSocket), which crashed
+  after starting and was taken back; this one uses only the requests the
+  chat list already used.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.7.4-1
 - Fix: tapping a message did not open its menu. The menu is now a panel
   that slides up from the bottom of the chat over a dimmed background,

@@ -59,6 +59,11 @@ public:
     // Moves viewed chats out of Unreads. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();
+    // Fetches the team's chats again in the background and updates the list
+    // in place: unread and mention counts, names; a new chat (or one that
+    // left the list) rebuilds it. No busy state, no error shown - it is
+    // called every few seconds while the list is on screen.
+    Q_INVOKABLE void refresh();
 
 public slots:
     void clear();
@@ -78,6 +83,8 @@ private:
     int rowOf(const QString &channelId) const;
     void clearUnread(int row);
     void finish(QVector<Channel> channels);
+    void merge(const QVector<Channel> &channels);
+    bool failed(const ApiResponse &response);
     void setChannels(QVector<Channel> channels);
     void setBusy(bool busy);
     void setErrorText(const QString &text);
@@ -90,6 +97,7 @@ private:
     QString m_errorText;
     int m_request = 0; // replies to an older load() are ignored
     bool m_busy = false;
+    bool m_refreshing = false; // a refresh() is under way
 };
 
 #endif // FJORDTALK_CHANNELSMODEL_H

@@ -105,10 +105,24 @@ void ChannelsModel::setUserId(const QString &userId)
 void ChannelsModel::load(const QString &teamId)
 {
     clear();
+    m_refreshing = false;
     m_teamId = teamId;
     setBusy(true);
     const int request = ++m_request;
     m_api->get(channelsPath(teamId), [this, request](const ApiResponse &response) {
+        onChannelsReply(response, request);
+    });
+}
+
+// Uses the same requests as load() and the same m_request, so a load()
+// started meanwhile makes the refresh's answers be ignored.
+void ChannelsModel::refresh()
+{
+    if (m_busy || m_refreshing || m_teamId.isEmpty())
+        return;
+    m_refreshing = true;
+    const int request = m_request;
+    m_api->get(channelsPath(m_teamId), [this, request](const ApiResponse &response) {
         onChannelsReply(response, request);
     });
 }
@@ -142,13 +156,8 @@ void ChannelsModel::clear()
 
 void ChannelsModel::onChannelsReply(const ApiResponse &response, int request)
 {
-    if (request != m_request)
+    if (request != m_request || failed(response))
         return;
-    if (!response.ok()) {
-        setBusy(false);
-        setErrorText(response.error.message);
-        return;
-    }
     const QVector<Channel> channels = Channel::listFromJson(response.json.array());
     m_api->get(membersPath(m_teamId), [this, channels, request](const ApiResponse &members) {
         onMembersReply(members, channels, request);
@@ -158,13 +167,8 @@ void ChannelsModel::onChannelsReply(const ApiResponse &response, int request)
 void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel> channels,
                                    int request)
 {
-    if (request != m_request)
+    if (request != m_request || failed(response))
         return;
-    if (!response.ok()) {
-        setBusy(false);
-        setErrorText(response.error.message);
-        return;
-    }
     channels = Channel::joinedOnly(channels, response.json.array());
     std::sort(channels.begin(), channels.end(), channelLessThan);
     limitDirect(channels, MaxDirectMessages);
@@ -227,11 +231,53 @@ QString ChannelsModel::sectionTitle(const Channel &channel) const
     return QString();
 }
 
+// A failed load shows its error; a failed refresh (e.g. offline) just ends.
+bool ChannelsModel::failed(const ApiResponse &response)
+{
+    if (response.ok())
+        return false;
+    if (m_refreshing) {
+        m_refreshing = false;
+        return true;
+    }
+    setBusy(false);
+    setErrorText(response.error.message);
+    return true;
+}
+
 void ChannelsModel::finish(QVector<Channel> channels)
 {
     std::sort(channels.begin(), channels.end(), channelLessThan);
+    if (m_refreshing) {
+        m_refreshing = false;
+        merge(channels);
+        return;
+    }
     setChannels(std::move(channels));
     setBusy(false);
+}
+
+// The same chats in the same order: only the changed rows are updated, so
+// the list does not jump. Otherwise (a chat came or went, or Unreads
+// changed) the list is replaced.
+void ChannelsModel::merge(const QVector<Channel> &channels)
+{
+    bool sameChats = channels.size() == m_channels.size();
+    for (int row = 0; sameChats && row < channels.size(); ++row)
+        sameChats = channels.at(row).id == m_channels.at(row).id;
+    if (!sameChats) {
+        setChannels(channels);
+        return;
+    }
+    for (int row = 0; row < channels.size(); ++row) {
+        const Channel &now = channels.at(row);
+        const Channel &before = m_channels.at(row);
+        if (now.unreadCount == before.unreadCount && now.mentionCount == before.mentionCount
+            && now.displayName == before.displayName)
+            continue;
+        m_channels[row] = now;
+        emit dataChanged(index(row), index(row));
+    }
 }
 
 void ChannelsModel::setChannels(QVector<Channel> channels)
