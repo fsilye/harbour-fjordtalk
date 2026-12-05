@@ -13,6 +13,7 @@ const QString RichTextEditorKey = QStringLiteral("settings/richTextEditor");
 const QString CoverUnreadsKey = QStringLiteral("settings/coverUnreads");
 const QString CoverMentionsKey = QStringLiteral("settings/coverMentions");
 const QString CoverEveryoneKey = QStringLiteral("settings/coverEveryone");
+const QString CoverKeywordsKey = QStringLiteral("settings/coverKeywords");
 
 bool readFlag(const QString &key, bool fallback = false)
 {
@@ -35,6 +36,7 @@ AppSettings::AppSettings(QObject *parent)
     , m_coverUnreads(readFlag(CoverUnreadsKey, true))
     , m_coverMentions(readFlag(CoverMentionsKey, true))
     , m_coverEveryone(readFlag(CoverEveryoneKey, true))
+    , m_coverKeywords(readFlag(CoverKeywordsKey, true))
 {
 }
 
@@ -96,4 +98,14 @@ bool AppSettings::coverEveryone() const
 void AppSettings::setCoverEveryone(bool enabled)
 {
     setFlag(m_coverEveryone, CoverEveryoneKey, enabled, &AppSettings::coverEveryoneChanged);
+}
+
+bool AppSettings::coverKeywords() const
+{
+    return m_coverKeywords;
+}
+
+void AppSettings::setCoverKeywords(bool enabled)
+{
+    setFlag(m_coverKeywords, CoverKeywordsKey, enabled, &AppSettings::coverKeywordsChanged);
 }

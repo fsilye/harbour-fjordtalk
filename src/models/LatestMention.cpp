@@ -16,6 +16,7 @@
 namespace {
 
 const QString TeamsPath = QStringLiteral("/api/v4/users/me/teams");
+const QString MePath = QStringLiteral("/api/v4/users/me");
 const int SearchPageSize = 20;
 
 QString text(const QJsonObject &object, const char *key)
@@ -28,14 +29,31 @@ qint64 createdAtOf(const QJsonObject &post)
     return static_cast<qint64>(post.value(QStringLiteral("create_at")).toDouble());
 }
 
-QJsonObject searchBody(const QString &terms)
+QJsonObject searchBody(const QString &terms, bool anyWord)
 {
     return QJsonObject{{QStringLiteral("terms"), terms},
-                       {QStringLiteral("is_or_search"), false},
+                       {QStringLiteral("is_or_search"), anyWord},
                        {QStringLiteral("time_zone_offset"), 0},
                        {QStringLiteral("include_deleted_channels"), false},
                        {QStringLiteral("page"), 0},
                        {QStringLiteral("per_page"), SearchPageSize}};
+}
+
+// The user's keywords from the notification settings ("key1,key2"),
+// without the username, which is mentioned anyway.
+QStringList keywordsOf(const QJsonObject &me)
+{
+    const QString username = text(me, "username");
+    const QJsonObject notify = me.value(QStringLiteral("notify_props")).toObject();
+    QStringList keywords;
+    for (const QString &key : text(notify, "mention_keys").split(QLatin1Char(','))) {
+        const QString word = key.trimmed();
+        if (!word.isEmpty() && word.compare(username, Qt::CaseInsensitive) != 0
+            && word.compare(QStringLiteral("@") + username, Qt::CaseInsensitive) != 0)
+            keywords.append(word);
+    }
+    keywords.removeDuplicates();
+    return keywords;
 }
 
 } // namespace
@@ -77,6 +95,11 @@ QString LatestMention::snippet() const
     return found() ? Post::fromJson(m_result.post).snippet() : QString();
 }
 
+QString LatestMention::match() const
+{
+    return m_result.match;
+}
+
 QDateTime LatestMention::createdAt() const
 {
     return found() ? QDateTime::fromMSecsSinceEpoch(createdAtOf(m_result.post)) : QDateTime();
@@ -92,8 +115,12 @@ void LatestMention::reload()
     const QList<Account> accounts = m_accounts->loggedInAccounts();
     if (accounts.isEmpty())
         clear();
-    for (const Account &account : accounts)
-        fetchTeams(account, m_generation);
+    for (const Account &account : accounts) {
+        if (m_kind == Keywords)
+            fetchKeywords(account, m_generation);
+        else
+            fetchTeams(account, m_generation);
+    }
 }
 
 void LatestMention::requestOpen()
@@ -120,20 +147,54 @@ void LatestMention::clear()
         emit busyChanged();
 }
 
-QString LatestMention::mentionName(const Account &account) const
+QStringList LatestMention::mentionWords(const Account &account) const
 {
-    return m_kind == Everyone ? QStringLiteral("all") : account.username;
+    switch (m_kind) {
+    case Everyone:
+        return {QStringLiteral("@all"), QStringLiteral("@here"), QStringLiteral("@channel")};
+    case Keywords:
+        return m_keywords.value(account.id);
+    default:
+        return {QStringLiteral("@") + account.username};
+    }
 }
 
-// "@name" as a word of its own: not part of an e-mail address or a longer
-// username.
-bool LatestMention::mentions(const Account &account, const QJsonObject &post) const
+// Keywords of several words are searched as phrases.
+QString LatestMention::searchTerms(const Account &account) const
 {
+    QStringList terms;
+    for (const QString &word : mentionWords(account))
+        terms.append(word.contains(QLatin1Char(' ')) ? QStringLiteral("\"%1\"").arg(word) : word);
+    return terms.join(QLatin1Char(' '));
+}
+
+// A mention as a word of its own: not part of an e-mail address or a
+// longer word or username. Case does not matter, as in Mattermost.
+QString LatestMention::mentionIn(const Account &account, const QJsonObject &post) const
+{
+    QStringList words;
+    for (const QString &word : mentionWords(account))
+        words.append(QRegularExpression::escape(word));
+    if (words.isEmpty())
+        return QString();
     const QRegularExpression mention(
-        QStringLiteral("(^|[^\\w.@-])@%1(?![\\w-])")
-            .arg(QRegularExpression::escape(mentionName(account))),
+        QStringLiteral("(^|[^\\w.@-])(%1)(?![\\w-])").arg(words.join(QLatin1Char('|'))),
         QRegularExpression::CaseInsensitiveOption);
-    return text(post, "message").contains(mention);
+    return mention.match(text(post, "message")).captured(2);
+}
+
+void LatestMention::fetchKeywords(const Account &account, int generation)
+{
+    startRequest();
+    m_clients.clientFor(account)->get(MePath, [=](const ApiResponse &response) {
+        if (generation != m_generation)
+            return;
+        const QStringList keywords = keywordsOf(response.json.object());
+        m_keywords.insert(account.id, keywords);
+        if (!keywords.isEmpty())
+            fetchTeams(account, generation);
+        finishRequest(generation);
+    });
 }
 
 void LatestMention::fetchTeams(const Account &account, int generation)
@@ -159,7 +220,7 @@ void LatestMention::searchTeam(const Account &account, const QString &teamId,
                                const QString &place, int generation)
 {
     const QString path = QStringLiteral("/api/v4/teams/%1/posts/search").arg(teamId);
-    const QJsonObject body = searchBody(QStringLiteral("@") + mentionName(account));
+    const QJsonObject body = searchBody(searchTerms(account), m_kind == Keywords);
     startRequest();
     m_clients.clientFor(account)->post(path, body, [=](const ApiResponse &response) {
         if (generation != m_generation)
@@ -219,9 +280,11 @@ void LatestMention::consider(const Account &account, const QString &place,
         const QJsonObject post = value.toObject();
         if (text(post, "user_id") == account.userId || !text(post, "type").isEmpty()
             || post.value(QStringLiteral("delete_at")).toDouble() != 0
-            || createdAtOf(post) <= createdAtOf(m_best.post) || !mentions(account, post))
+            || createdAtOf(post) <= createdAtOf(m_best.post))
             continue;
-        m_best = Hit{account, place, post, QString(), QString(), QString()};
+        const QString match = mentionIn(account, post);
+        if (!match.isEmpty())
+            m_best = Hit{account, place, post, match, QString(), QString(), QString()};
     }
 }
 

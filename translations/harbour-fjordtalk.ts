@@ -286,7 +286,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No @all messages</source>
+        <source>No @all, @here or @channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keyword: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keywords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No keyword mentions</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -620,11 +632,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Latest @all</source>
+        <source>Latest @all, @here or @channel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The latest message to @all in your most active chats. Opens the message.</source>
+        <source>The latest message to @all, @here or @channel in your most active chats. Opens the message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keywords</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

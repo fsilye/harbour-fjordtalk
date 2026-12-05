@@ -20,13 +20,16 @@ class AppSettings : public QObject
     Q_PROPERTY(bool richTextEditor READ richTextEditor WRITE setRichTextEditor
                NOTIFY richTextEditorChanged)
     // The cover's pages (all on by default): the unread messages of all
-    // servers, the latest mention of the user, the latest @all.
+    // servers, the latest mention of the user, the latest @all, @here or
+    // @channel, the latest message with one of the user's keywords.
     Q_PROPERTY(bool coverUnreads READ coverUnreads WRITE setCoverUnreads
                NOTIFY coverUnreadsChanged)
     Q_PROPERTY(bool coverMentions READ coverMentions WRITE setCoverMentions
                NOTIFY coverMentionsChanged)
     Q_PROPERTY(bool coverEveryone READ coverEveryone WRITE setCoverEveryone
                NOTIFY coverEveryoneChanged)
+    Q_PROPERTY(bool coverKeywords READ coverKeywords WRITE setCoverKeywords
+               NOTIFY coverKeywordsChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -41,6 +44,8 @@ public:
     void setCoverMentions(bool enabled);
     bool coverEveryone() const;
     void setCoverEveryone(bool enabled);
+    bool coverKeywords() const;
+    void setCoverKeywords(bool enabled);
 
 signals:
     void unifiedUnreadsChanged();
@@ -48,6 +53,7 @@ signals:
     void coverUnreadsChanged();
     void coverMentionsChanged();
     void coverEveryoneChanged();
+    void coverKeywordsChanged();
 
 private:
     // Stores the flag under key and emits changed, when it changes.
@@ -58,6 +64,7 @@ private:
     bool m_coverUnreads = true;
     bool m_coverMentions = true;
     bool m_coverEveryone = true;
+    bool m_coverKeywords = true;
 };
 
 #endif // FJORDTALK_APPSETTINGS_H

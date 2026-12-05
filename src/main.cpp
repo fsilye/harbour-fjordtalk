@@ -56,6 +56,7 @@ struct Backend
     UnifiedUnreadsModel *unifiedUnreads;
     LatestMention *mention;
     LatestMention *allMention;
+    LatestMention *keywordMention;
     AppSettings *settings;
     CameraLauncher *camera;
     EmojiModel *emoji;
@@ -70,6 +71,7 @@ void forgetCoverOnLogout(const Backend &backend)
     QObject::connect(backend.session, &Session::accountChanged, backend.mention, [backend]() {
         backend.mention->clear();
         backend.allMention->clear();
+        backend.keywordMention->clear();
     });
 }
 
@@ -149,6 +151,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
+    context->setContextProperty(QStringLiteral("latestKeywordMention"), backend.keywordMention);
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
@@ -181,6 +184,7 @@ int main(int argc, char *argv[])
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
+    LatestMention keywordMention(LatestMention::Keywords, &accounts);
     AppSettings settings;
     CameraLauncher camera;
     EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
@@ -192,7 +196,7 @@ int main(int argc, char *argv[])
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
                           &channelInfo, &users, &unifiedUnreads, &mention, &allMention,
-                          &settings, &camera, &emoji, &typing, &urls};
+                          &keywordMention, &settings, &camera, &emoji, &typing, &urls};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

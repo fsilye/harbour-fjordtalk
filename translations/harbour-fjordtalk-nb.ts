@@ -286,8 +286,20 @@
         <translation>Ingen omtaler</translation>
     </message>
     <message>
-        <source>No @all messages</source>
-        <translation>Ingen @all-meldinger</translation>
+        <source>No @all, @here or @channel</source>
+        <translation>Ingen @all, @here eller @channel</translation>
+    </message>
+    <message>
+        <source>Keyword: %1</source>
+        <translation>Nøkkelord: %1</translation>
+    </message>
+    <message>
+        <source>Keywords</source>
+        <translation>Nøkkelord</translation>
+    </message>
+    <message>
+        <source>No keyword mentions</source>
+        <translation>Ingen treff på nøkkelord</translation>
     </message>
 </context>
 <context>
@@ -620,12 +632,20 @@
         <translation>Hvem som nevnte deg, hvor, og de første ordene. Åpner meldingen.</translation>
     </message>
     <message>
-        <source>Latest @all</source>
-        <translation>Siste @all</translation>
+        <source>Latest @all, @here or @channel</source>
+        <translation>Siste @all, @here eller @channel</translation>
     </message>
     <message>
-        <source>The latest message to @all in your most active chats. Opens the message.</source>
-        <translation>Den siste meldingen til @all i de mest aktive chattene dine. Åpner meldingen.</translation>
+        <source>The latest message to @all, @here or @channel in your most active chats. Opens the message.</source>
+        <translation>Den siste meldingen til @all, @here eller @channel i de mest aktive chattene dine. Åpner meldingen.</translation>
+    </message>
+    <message>
+        <source>Keywords</source>
+        <translation>Nøkkelord</translation>
+    </message>
+    <message>
+        <source>The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.</source>
+        <translation>Den siste meldingen med et av nøkkelordene du følger (velges i Mattermost under Innstillinger → Varsler → Nøkkelord som utløser varsler). Åpner meldingen.</translation>
     </message>
 </context>
 <context>

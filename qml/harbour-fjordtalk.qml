@@ -178,6 +178,11 @@ ApplicationWindow {
     }
 
     Connections {
+        target: latestKeywordMention
+        onOpenRequested: app.openMessage(accountId, channelId, name, type, postId, postAt)
+    }
+
+    Connections {
         target: settings
         onUnifiedUnreadsChanged: app.homeOutdated = session.loggedIn
     }

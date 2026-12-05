@@ -9,23 +9,28 @@
 
 #include <QDateTime>
 #include <QJsonObject>
+#include <QHash>
 #include <QObject>
 #include <QSet>
+#include <QStringList>
 
 class AccountsModel;
 struct ApiResponse;
 
 // The newest message on any server the user is logged in to that mentions
-// the user (Personal: "@username") or everyone (Everyone: "@all"), for the
-// cover. The user's own messages and system messages do not count.
-// Personal searches every team (POST /teams/{id}/posts/search). Everyone
-// cannot: "all" is a stop word for the server's full-text search, so it
-// reads the latest ScanPosts messages of the ScanChannels most recently
-// active chats of every team instead. Each hit is checked for the mention
-// itself. The newest is then named: its author (/users/{id}) and its chat
+// the user (Personal: "@username"), everyone (Everyone: "@all", "@here" or
+// "@channel") or one of the user's keywords (Keywords: the mention keys of
+// the user's notification settings, notify_props.mention_keys from
+// /users/me, without the username), for the cover. The user's own messages
+// and system messages do not count. Personal and Keywords search every
+// team (POST /teams/{id}/posts/search; keywords as an "or" search).
+// Everyone cannot: "all" and "here" are stop words for the server's
+// full-text search, so it reads the latest ScanPosts messages of the
+// ScanChannels most recently active chats of every team instead. Each hit
+// is checked for the mention itself, which becomes "match". The newest is then named: its author (/users/{id}) and its chat
 // (/channels/{id}). The last result stays until a reload() finds a newer
 // one or the user logs out (clear()).
-// QML: "latestMention" and "latestAllMention".
+// QML: "latestMention", "latestAllMention" and "latestKeywordMention".
 class LatestMention : public QObject
 {
     Q_OBJECT
@@ -36,9 +41,11 @@ class LatestMention : public QObject
     Q_PROPERTY(QString place READ place NOTIFY changed) // "Server · Team"
     Q_PROPERTY(QString snippet READ snippet NOTIFY changed)
     Q_PROPERTY(QDateTime createdAt READ createdAt NOTIFY changed)
+    // What was mentioned, as written: "@here", a keyword.
+    Q_PROPERTY(QString match READ match NOTIFY changed)
 
 public:
-    enum Kind { Personal, Everyone };
+    enum Kind { Personal, Everyone, Keywords };
 
     static constexpr int ScanChannels = 8;
     static constexpr int ScanPosts = 60;
@@ -52,6 +59,7 @@ public:
     QString place() const;
     QString snippet() const;
     QDateTime createdAt() const;
+    QString match() const;
 
     Q_INVOKABLE void reload();
     // Asks the app to open the message (openRequested), deferred so the
@@ -74,13 +82,17 @@ private:
         Account account;
         QString place;
         QJsonObject post;
+        QString match;
         QString author;
         QString channelName;
         QString channelType;
     };
 
-    QString mentionName(const Account &account) const;
-    bool mentions(const Account &account, const QJsonObject &post) const;
+    QStringList mentionWords(const Account &account) const;
+    QString searchTerms(const Account &account) const;
+    // The mention in the post as written, or empty when there is none.
+    QString mentionIn(const Account &account, const QJsonObject &post) const;
+    void fetchKeywords(const Account &account, int generation);
     void fetchTeams(const Account &account, int generation);
     void searchTeam(const Account &account, const QString &teamId, const QString &place,
                     int generation);
@@ -100,6 +112,7 @@ private:
     AccountClients m_clients;
     Hit m_best;   // the newest hit of the running search
     Hit m_result; // what is shown
+    QHash<QString, QStringList> m_keywords; // account id -> mention keys
     QSet<QString> m_scanned; // chats read by the running scan (account/channel)
     int m_generation = 0; // replies from an earlier reload() are ignored
     int m_pending = 0;

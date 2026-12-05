@@ -1,3 +1,11 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.8.3-1
+- Cover page 3 now shows the latest @all, @here or @channel (the title
+  says which); tapping the cover opens the message.
+- New cover page 4: the latest message with one of the keywords you
+  follow (your Mattermost notification keywords); the title shows the
+  keyword. Tapping the cover opens the message.
+- Settings → Cover: new switch Keywords.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.8.2-1
 - Fix: Unified Unreads opened from the cover (or swiped back to) had no
   way onwards. As the first page it now always has the Servers page (or

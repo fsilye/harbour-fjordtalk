@@ -81,11 +81,19 @@ Page {
             }
 
             TextSwitch {
-                text: qsTr("Latest @all")
-                description: qsTr("The latest message to @all in your most active chats. Opens the message.")
+                text: qsTr("Latest @all, @here or @channel")
+                description: qsTr("The latest message to @all, @here or @channel in your most active chats. Opens the message.")
                 checked: settings.coverEveryone
                 automaticCheck: false
                 onClicked: settings.coverEveryone = !settings.coverEveryone
+            }
+
+            TextSwitch {
+                text: qsTr("Keywords")
+                description: qsTr("The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.")
+                checked: settings.coverKeywords
+                automaticCheck: false
+                onClicked: settings.coverKeywords = !settings.coverKeywords
             }
         }
 

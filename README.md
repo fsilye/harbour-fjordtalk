@@ -15,7 +15,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
 - Attach pictures, videos and files from the push-up menu in a chat (Sailfish OS' own picker), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
-- The cover on Home shows the unread messages of all your servers, the latest message that mentions you and the latest @all; the arrow goes to the next page, and tapping the cover opens what it shows. Each page can be turned off in Settings.
+- The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and tapping the cover opens what it shows. Each page can be turned off in Settings.
 - The chat list keeps itself up to date while it is open: unread counts per channel and direct message, new chats.
 - Shows who is typing in the open chat, and tells the others when you type.
 - Emoji reactions on messages (badges over the bubble's corner; tap to add or remove yours), and a message menu with "React with emoji" and "Reply" (threaded).

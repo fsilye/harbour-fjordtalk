@@ -1,13 +1,16 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// The cover: the app logo as a faint background, and up to three pages,
+// The cover: the app logo as a faint background, and up to four pages,
 // each turned on or off in Settings:
 //   "unreads"  - the unread messages of all servers (unifiedUnreads);
 //                tapping the cover opens Unified Unreads.
 //   "mention"  - the latest message that mentions the user (latestMention);
 //                tapping the cover opens it in its chat.
-//   "everyone" - the latest @all (latestAllMention), likewise.
+//   "everyone" - the latest @all, @here or @channel (latestAllMention),
+//                likewise.
+//   "keywords" - the latest message with one of the user's keywords
+//                (latestKeywordMention), likewise.
 // The arrow (cover action) goes to the next page. Without pages, or when
 // not logged in, the cover shows the app's name and server.
 //
@@ -36,6 +39,8 @@ CoverBackground {
             list.push("mention")
         if (settings.coverEveryone)
             list.push("everyone")
+        if (settings.coverKeywords)
+            list.push("keywords")
         return list
     }
     property int pageIndex
@@ -56,6 +61,8 @@ CoverBackground {
             latestMention.reload()
         if (settings.coverEveryone)
             latestAllMention.reload()
+        if (settings.coverKeywords)
+            latestKeywordMention.reload()
     }
 
     function takeUnreads() {
@@ -72,6 +79,8 @@ CoverBackground {
             latestMention.requestOpen()
         else if (page === "everyone")
             latestAllMention.requestOpen()
+        else if (page === "keywords")
+            latestKeywordMention.requestOpen()
     }
 
     onStatusChanged: {
@@ -181,9 +190,17 @@ CoverBackground {
 
     CoverMention {
         visible: cover.page === "everyone"
-        title: "@all"
-        emptyText: qsTr("No @all messages")
+        title: latestAllMention.found ? latestAllMention.match : "@all · @here · @channel"
+        emptyText: qsTr("No @all, @here or @channel")
         mention: latestAllMention
+    }
+
+    CoverMention {
+        visible: cover.page === "keywords"
+        title: latestKeywordMention.found ? qsTr("Keyword: %1").arg(latestKeywordMention.match)
+                                          : qsTr("Keywords")
+        emptyText: qsTr("No keyword mentions")
+        mention: latestKeywordMention
     }
 
     CoverActionList {
