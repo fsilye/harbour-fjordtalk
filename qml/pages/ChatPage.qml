@@ -36,6 +36,11 @@ Page {
         attachments.add(files)
     }
 
+    function askForEmoji() {
+        var picker = pageStack.push(Qt.resolvedUrl("EmojiPickerPage.qml"))
+        picker.picked.connect(chatInput.insertText)
+    }
+
     function askForLink() {
         var dialog = pageStack.push(Qt.resolvedUrl("LinkDialog.qml"))
         dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })
@@ -170,6 +175,7 @@ Page {
                 attachmentsBusy: attachments.uploading
                 onSendRequested: postsModel.send(text, attachments.fileIds())
                 onLinkRequested: page.askForLink()
+                onEmojiRequested: page.askForEmoji()
             }
 
             Item {

@@ -6,7 +6,7 @@
     high (it scrolls beyond that) with a send button on its right. In rich
     mode (setRich(true)) it is a what-you-see-is-what-you-get editor, and
     a row of buttons sits right above the text box: H (heading 1, 2, 3),
-    B, I, link, bulleted list and numbered list. The message is then sent
+    B, I, link, bulleted list, numbered list and emoji. The message is sent
     as Markdown. In simple mode the text is sent as typed.
 
     Properties:
@@ -20,11 +20,13 @@
     Signals:
         sendRequested(string text) - text is Markdown in rich mode.
         linkRequested()            - the link button; answer with insertLink().
+        emojiRequested()           - the emoji button; answer with insertText().
 
     Functions:
         setRich(on)           - switches editors, keeping the text (rich ->
                                 simple turns the formatting into Markdown).
         insertLink(url, text) - at the cursor.
+        insertText(text)      - at the cursor, e.g. an emoji.
         clear()
 
     Example:
@@ -56,6 +58,7 @@ Column {
 
     signal sendRequested(string text)
     signal linkRequested()
+    signal emojiRequested()
 
     function plainText() {
         return editor.getText(0, editor.length)
@@ -82,6 +85,19 @@ Column {
         editor.forceActiveFocus()
     }
 
+    // The cursor is remembered when the picker opens: the editor loses focus.
+    function insertText(text) {
+        var position = editorState.insertPosition
+        editor.insert(position, text)
+        editor.cursorPosition = position + text.length
+        editor.forceActiveFocus()
+    }
+
+    function requestEmoji() {
+        editorState.insertPosition = editor.cursorPosition
+        emojiRequested()
+    }
+
     function requestLink() {
         editorState.linkPosition = editor.cursorPosition
         linkRequested()
@@ -103,6 +119,7 @@ Column {
 
         property bool rich
         property int linkPosition
+        property int insertPosition
     }
 
     RichTextHelper {
@@ -122,7 +139,7 @@ Column {
         id: toolbar
 
         readonly property real buttonSize: Math.min(Theme.itemSizeSmall * Math.min(FontScale.factor, 1.3),
-                                                    width / 6)
+                                                    width / 7)
 
         x: Theme.horizontalPageMargin - Theme.paddingSmall
         width: parent.width - 2 * x
@@ -171,6 +188,12 @@ Column {
             iconName: "list-number"
             checked: helper.numberedList
             onClicked: helper.toggleNumberedList()
+        }
+
+        FormatButton {
+            width: toolbar.buttonSize
+            iconName: "emoji"
+            onClicked: root.requestEmoji()
         }
     }
 

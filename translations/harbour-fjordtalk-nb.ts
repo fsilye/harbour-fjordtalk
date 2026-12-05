@@ -260,6 +260,77 @@
     </message>
 </context>
 <context>
+    <name>EmojiPickerPage</name>
+    <message>
+        <source>Frequently used</source>
+        <translation>Ofte brukt</translation>
+    </message>
+    <message>
+        <source>Smileys &amp; emotion</source>
+        <translation>Smilefjes og følelser</translation>
+    </message>
+    <message>
+        <source>People &amp; body</source>
+        <translation>Mennesker og kropp</translation>
+    </message>
+    <message>
+        <source>Animals &amp; nature</source>
+        <translation>Dyr og natur</translation>
+    </message>
+    <message>
+        <source>Food &amp; drink</source>
+        <translation>Mat og drikke</translation>
+    </message>
+    <message>
+        <source>Activities</source>
+        <translation>Aktiviteter</translation>
+    </message>
+    <message>
+        <source>Travel &amp; places</source>
+        <translation>Reiser og steder</translation>
+    </message>
+    <message>
+        <source>Objects</source>
+        <translation>Gjenstander</translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation>Symboler</translation>
+    </message>
+    <message>
+        <source>Flags</source>
+        <translation>Flagg</translation>
+    </message>
+    <message>
+        <source>Mattermost</source>
+        <translation>Mattermost</translation>
+    </message>
+    <message>
+        <source>Emoji</source>
+        <translation>Emoji</translation>
+    </message>
+    <message>
+        <source>Search emoji</source>
+        <translation>Søk etter emoji</translation>
+    </message>
+    <message>
+        <source>Search results</source>
+        <translation>Søkeresultater</translation>
+    </message>
+    <message>
+        <source>No emoji found</source>
+        <translation>Fant ingen emoji</translation>
+    </message>
+    <message>
+        <source>No frequently used emoji yet</source>
+        <translation>Ingen ofte brukte emoji ennå</translation>
+    </message>
+    <message>
+        <source>The emoji you pick most appear here.</source>
+        <translation>Emojiene du velger oftest, vises her.</translation>
+    </message>
+</context>
+<context>
     <name>LinkDialog</name>
     <message>
         <source>Insert</source>

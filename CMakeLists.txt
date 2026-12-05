@@ -20,6 +20,7 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 add_executable(harbour-fjordtalk
     src/main.cpp
     src/core/ApiError.cpp
+    src/core/EmojiData.cpp
     src/core/Channel.cpp
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
@@ -37,6 +38,7 @@ add_executable(harbour-fjordtalk
     src/models/AttachmentQueue.cpp
     src/models/ChannelInfo.cpp
     src/models/ChannelsModel.cpp
+    src/models/EmojiModel.cpp
     src/models/PostsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp
@@ -67,6 +69,7 @@ add_custom_target(translations ALL DEPENDS ${QmFiles})
 
 install(TARGETS harbour-fjordtalk RUNTIME DESTINATION bin)
 install(DIRECTORY qml DESTINATION share/harbour-fjordtalk)
+install(DIRECTORY emoji DESTINATION share/harbour-fjordtalk)
 install(FILES ${QmFiles} DESTINATION share/harbour-fjordtalk/translations)
 install(FILES LICENSE NOTICE DESTINATION share/harbour-fjordtalk)
 install(FILES harbour-fjordtalk.desktop DESTINATION share/applications)

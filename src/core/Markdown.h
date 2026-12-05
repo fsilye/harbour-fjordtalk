@@ -9,8 +9,9 @@
 // Turns the Markdown of a chat message into Qt "StyledText" for a QML Label
 // (textFormat: Text.StyledText). Covers what people write in chats:
 // **bold**, *italic*, ~~strike~~, `code`, ``` code blocks ```, [links](url),
-// bare URLs, "> " quotes, "- " / "* " lists and "#" headings. Everything
-// else is shown as written, HTML-escaped.
+// bare URLs, "> " quotes, "- " / "* " lists and "#" headings, and emoji
+// (:short_names: and Unicode) as Mattermost's emoji pictures (EmojiData).
+// Everything else is shown as written, HTML-escaped.
 namespace Markdown {
 
 QString toStyledText(const QString &markdown);

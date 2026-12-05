@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "Markdown.h"
+#include "EmojiData.h"
 
 #include <QRegularExpression>
 #include <QStringList>
@@ -31,9 +32,11 @@ QString emphasis(QString text)
     return text;
 }
 
+// Emoji first: their short names may contain underscores, which emphasis
+// would otherwise take for italics.
 QString plain(const QString &text)
 {
-    return emphasis(text.toHtmlEscaped());
+    return emphasis(EmojiData::instance().toStyledText(text.toHtmlEscaped()));
 }
 
 QString link(const QRegularExpressionMatch &match)

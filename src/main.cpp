@@ -6,11 +6,13 @@
 #endif
 
 #include "auth/Session.h"
+#include "core/EmojiData.h"
 #include "core/RichTextHelper.h"
 #include "models/AccountsModel.h"
 #include "models/AttachmentQueue.h"
 #include "models/ChannelInfo.h"
 #include "models/ChannelsModel.h"
+#include "models/EmojiModel.h"
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
@@ -46,6 +48,7 @@ struct Backend
     UnifiedUnreadsModel *unifiedUnreads;
     AppSettings *settings;
     CameraLauncher *camera;
+    EmojiModel *emoji;
     UrlHandler *urls;
 };
 
@@ -69,6 +72,15 @@ void shareCredentials(ApiClient *api, AuthorizedNetworkFactory *factory)
 {
     QObject::connect(api, &ApiClient::credentialsChanged, api, [api, factory]() {
         factory->setCredentials(api->server(), api->token());
+    });
+}
+
+// Emoji pictures come from the active server (/static/emoji/...).
+void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji)
+{
+    QObject::connect(session, &Session::accountChanged, emoji, [api, emoji]() {
+        EmojiData::instance().setServer(api->server().toString(QUrl::FullyEncoded));
+        emoji->refreshImages();
     });
 }
 
@@ -107,6 +119,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
+    context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -135,9 +148,13 @@ int main(int argc, char *argv[])
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     AppSettings settings;
     CameraLauncher camera;
+    EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
+    EmojiModel emoji;
+    followServerForEmoji(&api, &session, &emoji);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
-                          &channelInfo, &users, &unifiedUnreads, &settings, &camera, &urls};
+                          &channelInfo, &users, &unifiedUnreads, &settings, &camera, &emoji,
+                          &urls};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

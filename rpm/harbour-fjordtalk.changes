@@ -1,3 +1,15 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.7-1
+- Emoji, with Mattermost's own emoji set: the pictures come from your
+  Mattermost server, so they look the same as in the other Mattermost
+  apps.
+- An emoji button in the rich text editor's button row opens the emoji
+  picker: a search field, the categories (smileys, people, animals, food,
+  activities, travel, objects, symbols, flags, Mattermost) and
+  "Frequently used". Picking an emoji puts it in the message at the
+  cursor and takes you back to the chat.
+- Emoji in messages - :short_names: as well as emoji characters - are
+  shown as Mattermost's emoji pictures.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.6.4-1
 - Fix: the rich text editor's buttons lay on top of each other at the
   left (and earlier did not show at all). The components that size

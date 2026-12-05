@@ -77,7 +77,10 @@ ApplicationWindow {
     cover: Qt.resolvedUrl("cover/CoverPage.qml")
     allowedOrientations: defaultAllowedOrientations
     // After the window is complete, so the page stack can be changed.
-    Component.onCompleted: restoreTimer.start()
+    Component.onCompleted: {
+        emojiModel.setInlineSize(Math.round(Theme.fontSizeMedium * 1.2))
+        restoreTimer.start()
+    }
 
     Timer {
         id: restoreTimer
