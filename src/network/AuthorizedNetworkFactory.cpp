@@ -3,11 +3,37 @@
 
 #include "AuthorizedNetworkFactory.h"
 
+#include <QCoreApplication>
 #include <QMutexLocker>
 #include <QNetworkAccessManager>
+#include <QNetworkDiskCache>
 #include <QNetworkRequest>
+#include <QStandardPaths>
+#include <QThread>
 
 namespace {
+
+const qint64 CacheBytes = 100 * 1024 * 1024;
+
+// Emoji pictures never change for a name: always take them from the cache
+// when they are there, whatever the server's cache headers say.
+bool alwaysFromCache(const QUrl &url)
+{
+    return url.path().contains(QLatin1String("/static/emoji/"));
+}
+
+// One cache folder per thread: QML loads images on its own thread, and two
+// QNetworkDiskCache objects must not share a folder.
+QNetworkDiskCache *diskCache(QObject *parent)
+{
+    const bool mainThread = QThread::currentThread() == QCoreApplication::instance()->thread();
+    auto *cache = new QNetworkDiskCache(parent);
+    cache->setCacheDirectory(QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+                             + (mainThread ? QStringLiteral("/network-main")
+                                           : QStringLiteral("/network-images")));
+    cache->setMaximumCacheSize(CacheBytes);
+    return cache;
+}
 
 class AuthorizingManager : public QNetworkAccessManager
 {
@@ -26,6 +52,9 @@ protected:
         const QByteArray authorization = m_factory->authorizationFor(request.url());
         if (!authorization.isEmpty())
             request.setRawHeader("Authorization", authorization);
+        if (alwaysFromCache(request.url()))
+            request.setAttribute(QNetworkRequest::CacheLoadControlAttribute,
+                                 QNetworkRequest::PreferCache);
         return QNetworkAccessManager::createRequest(op, request, data);
     }
 
@@ -37,7 +66,9 @@ private:
 
 QNetworkAccessManager *AuthorizedNetworkFactory::create(QObject *parent)
 {
-    return new AuthorizingManager(this, parent);
+    auto *manager = new AuthorizingManager(this, parent);
+    manager->setCache(diskCache(manager));
+    return manager;
 }
 
 void AuthorizedNetworkFactory::setCredentials(const QUrl &server, const QString &token)

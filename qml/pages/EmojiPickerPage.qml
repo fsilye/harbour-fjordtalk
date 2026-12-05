@@ -4,6 +4,10 @@
 // The emoji picker (emojiModel): a search field, a bar with the categories
 // - frequently used first - and a grid of Mattermost's emoji pictures from
 // the server. Picking one emits picked(text) and goes back to the chat.
+//
+// The search field and the category bar stay put above the grid (they are
+// not its header): the grid is rebuilt as the user types, and a field
+// inside it would lose focus - and the keyboard - on every letter.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -48,60 +52,80 @@ Page {
         emojiModel.category = emojiModel.startCategory()
     }
 
+    // The search runs a moment after the last letter, not on every one.
+    Timer {
+        id: searchDelay
+
+        interval: 250
+        onTriggered: emojiModel.filter = searchField.text
+    }
+
+    Column {
+        id: searchArea
+
+        width: parent.width
+
+        PageHeader {
+            title: qsTr("Emoji")
+        }
+
+        SearchField {
+            id: searchField
+
+            width: parent.width
+            placeholderText: qsTr("Search emoji")
+            inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
+            EnterKey.iconSource: "image://theme/icon-m-enter-close"
+            EnterKey.onClicked: focus = false
+            onTextChanged: searchDelay.restart()
+        }
+
+        // The categories, each shown by one of its emojis.
+        SilicaListView {
+            width: parent.width
+            height: visible ? Theme.itemSizeSmall : 0
+            orientation: ListView.Horizontal
+            model: emojiModel.categories
+            visible: searchField.text.length === 0
+            clip: true
+
+            delegate: BackgroundItem {
+                width: Theme.itemSizeSmall
+                height: width
+                highlighted: down || emojiModel.category === modelData.index
+                onClicked: emojiModel.category = modelData.index
+
+                Image {
+                    anchors.centerIn: parent
+                    width: Theme.iconSizeMedium
+                    height: width
+                    sourceSize.width: width
+                    sourceSize.height: height
+                    source: modelData.imageUrl
+                    asynchronous: true
+                }
+            }
+        }
+
+        SectionHeader {
+            text: searchField.text.length > 0 ? qsTr("Search results")
+                                              : page.categoryTitle(page.currentKey())
+        }
+    }
+
     SilicaGridView {
         id: grid
 
-        anchors.fill: parent
+        anchors {
+            top: searchArea.bottom
+            left: parent.left
+            right: parent.right
+            bottom: parent.bottom
+        }
+        clip: true
         model: emojiModel
         cellWidth: width / page.columns
         cellHeight: cellWidth
-
-        header: Column {
-            width: grid.width
-
-            PageHeader {
-                title: qsTr("Emoji")
-            }
-
-            SearchField {
-                width: parent.width
-                placeholderText: qsTr("Search emoji")
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                onTextChanged: emojiModel.filter = text
-            }
-
-            // The categories, each shown by one of its emojis.
-            SilicaListView {
-                width: parent.width
-                height: Theme.itemSizeSmall
-                orientation: ListView.Horizontal
-                model: emojiModel.categories
-                visible: emojiModel.filter.length === 0
-                clip: true
-
-                delegate: BackgroundItem {
-                    width: Theme.itemSizeSmall
-                    height: width
-                    highlighted: down || emojiModel.category === modelData.index
-                    onClicked: emojiModel.category = modelData.index
-
-                    Image {
-                        anchors.centerIn: parent
-                        width: Theme.iconSizeMedium
-                        height: width
-                        sourceSize.width: width
-                        sourceSize.height: height
-                        source: modelData.imageUrl
-                        asynchronous: true
-                    }
-                }
-            }
-
-            SectionHeader {
-                text: emojiModel.filter.length > 0 ? qsTr("Search results")
-                                                   : page.categoryTitle(page.currentKey())
-            }
-        }
 
         delegate: BackgroundItem {
             width: grid.cellWidth

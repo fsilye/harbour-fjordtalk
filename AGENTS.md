@@ -95,6 +95,8 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 
 - Mattermost's emoji set: data in `emoji/emoji.json` (built by `tools/build-emoji-data.py` from Mattermost Mobile's `app/utils/emoji/emoji.json`, skin-tone variants left out); pictures from the active server at `/static/emoji/<image>.png` (the same address Mattermost's webapp uses, `getSystemEmojiImageUrl`). Never bundle emoji pictures.
 - `EmojiData` (core, one shared instance, loaded in `main.cpp`, server set on `accountChanged`) turns `:short_names:` and Unicode emoji into `<img>` tags; `Markdown::plain` applies it before emphasis (short names contain underscores).
+- Pictures loaded by QML go through `AuthorizedNetworkFactory`, whose managers have a `QNetworkDiskCache` (100 MB, one folder per thread under the app's cache location); `/static/emoji/` requests use `PreferCache`.
+- In `EmojiPickerPage` the search field sits above the grid, never in its `header`: the grid is rebuilt as the user types and a field inside it loses focus (and the keyboard). The filter is applied after a 250 ms pause.
 - `EmojiModel` (`emojiModel`) drives `EmojiPickerPage`: category, search `filter`, frequently used (counts in `settings.conf` under `emoji/usage`). `pick()` returns the Unicode characters (or `:name:` for Mattermost's own) to insert. ChatInput's emoji button → `emojiRequested` → the picker → `insertText()` at the remembered cursor, and back to the chat.
 
 ### Media files

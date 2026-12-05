@@ -1,3 +1,13 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.7.1-1
+- Fix: searching in the emoji picker closed the keyboard after every
+  letter. The search field and the category bar now stay above the emoji
+  grid instead of scrolling with it, and the search runs a moment after
+  the last letter.
+- Emoji pictures are kept on the phone: FjordTalk now has a disk cache
+  (in its own cache folder) for pictures loaded from the server. Emoji
+  are always taken from it once downloaded; profile pictures and
+  thumbnails use it too, as the server allows.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.7-1
 - Emoji, with Mattermost's own emoji set: the pictures come from your
   Mattermost server, so they look the same as in the other Mattermost
