@@ -1,3 +1,11 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.7.6-2
+- Typing: in an open channel or direct message, FjordTalk shows live who
+  is writing above the text box ("kari is typing...", "kari and ola are
+  typing..."), and tells the other Mattermost apps when you type.
+- For this, a chat that is open keeps a live connection (WebSocket) to
+  its server; it is opened with the chat and closed when you leave it.
+  It is built with the crash fixes of the withdrawn 0.7.5.1.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.7.5-2
 - The chat list updates by itself: while it is on screen, the unread and
   mention counts of every channel and direct message are fetched every

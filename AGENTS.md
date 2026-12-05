@@ -24,9 +24,10 @@ This document defines architectural boundaries, coding conventions, and workflow
 | Path | Contents |
 |---|---|
 | `src/core/` | Pure helpers with no QObject state: `ServerUrl` (address normalising), `Pkce` (SSO code challenge), `Sso` (login URLs, callback parsing), `LoginOptions` (which login methods a server offers), `Channel` (channel JSON, sections and sort order), `Post` (message JSON), `Markdown` (message Markdown → Qt StyledText), `ApiError` |
-| `src/network/` | `ApiClient` – the only place that talks HTTP to the Mattermost REST API (v4); `UserDirectory` – shared cache of usernames and profile picture addresses by user id (`POST /api/v4/users/ids`); `AuthorizedNetworkFactory` – the QML engine's network access, adds the session token to requests for the user's server only |
+| `src/network/` | `ApiClient` – the only place that talks HTTP to the Mattermost REST API (v4); `WebSocketClient` – FjordTalk's own small RFC 6455 client on QSslSocket; `UserDirectory` – shared cache of usernames and profile picture addresses by user id (`POST /api/v4/users/ids`); `AuthorizedNetworkFactory` – the QML engine's network access, adds the session token to requests for the user's server only |
 | `src/auth/` | `Session` (login flow and the active account, exposed to QML as `session`), `Account`, `AccountStore` (accounts, tokens and the SSO challenge in `settings.conf`) |
 | `src/models/` | List models for QML: `AccountsModel` (`accounts`, plus the filtered views `loggedInServers` and `savedServers` made in `main.cpp`), `TeamsModel` (`teamsModel`), `ChannelsModel` (`channelsModel`; one team at a time, filled by `load(teamId)`), `PostsModel` (`postsModel`; one channel at a time, `load(channelId)`, `send(markdown, fileIds)`), `ChannelInfo` (`channelInfo`; details for `ChannelInfoPage` as a `details` map), `UnifiedUnreadsModel` (`unifiedUnreads`), `EmojiModel` (`emojiModel`, the emoji picker) |
+| `src/sync/` | `TypingWatcher` (`typingWatcher`): the open chat's live connection for "is typing" |
 | `src/platform/` | Sailfish OS integration: `UrlHandler` (`urlHandler`) receives `mmauth://` URLs from the system over D-Bus; `AppSettings` (`settings`) holds the Settings page choices |
 | `qml/components/` | The component library: reusable, backend-free Silica controls (`ErrorLabel`, `OrSeparator`, `ParagraphLabel`, `LineIcon`, `Glow`, `PageHint`, `ServerAddressField`, `PillButton`, `AppBrand`, `HeroIcon`, `ServerDelegate`, `TeamDelegate`, `ChannelDelegate`, `PostDelegate`, `ChatBubble`, `ReactionBadge`, `ActionSheet`, `PostAttachment`, `AttachmentStrip`, `DaySeparator`, `Avatar`, `CountBadge`, `ChatInput`, `FormatButton`) and the `FontScale` singleton. Every component is listed in `qml/components/qmldir` |
 | `qml/pages/` | Pages and dialogs; these may use `session` and models |
@@ -92,6 +93,11 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 - `RichTextHelper` (C++, QML type `FjordTalk 1.0 RichTextHelper`) works on the editor's `QTextDocument`: bold / italic on the selection, or as the typing format for new text (applied in `contentsChange`); headings 1-3 as a block property plus larger bold text; lists with `QTextList`; links as anchors. `toMarkdown()` turns the document into Mattermost Markdown (`#`, `**`, `_`, `[text](url)`, `- `, `1. `). Switching rich → simple keeps the formatting as Markdown text.
 - ChatPage: the input area is its own `SilicaFlickable` at the bottom with the `PushUpMenu` (rich text editor on/off, Take a photo or video, Send media or file), so the menu opens below the text box at the very bottom of the screen. The `Flickable`s inside `ChatInput` are only `interactive` when their content overflows; otherwise they would take every drag and the push-up menu could not be opened.
 - The editor choice is `AppSettings::richTextEditor` (Settings → Writing messages, or the push-up menu); ChatPage applies it with `chatInput.setRich()` on opening and when it changes.
+
+### Typing
+
+- Typing exists only on Mattermost's WebSocket. `TypingWatcher` opens it (`wss://<server>/api/v4/websocket`, `Authorization: Bearer`) only while a chat is open: ChatPage calls `watch(channelId)` and `stop()`; a dropped connection is retried after 5 s while watching. It shows others for 6 s after their `typing` event (channel in `broadcast.channel_id`) or until their `posted`; `sendTyping()` sends `user_typing` at most every 3 s (ChatInput's `typed()`).
+- WebSocket rules (learned from the crashing first 0.7.5): never `std::random_device` directly (`randomBytes()` from `core/RandomBytes`), never abort a QSslSocket inside its own signal (`WebSocketClient::fail` defers it), disconnect sockets in destructors.
 
 ### Reactions and replies
 

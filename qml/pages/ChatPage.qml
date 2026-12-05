@@ -83,9 +83,13 @@ Page {
     Component.onCompleted: {
         postsModel.load(channelId)
         attachments.reset(channelId)
+        typingWatcher.watch(channelId)
         chatInput.setRich(settings.richTextEditor)
     }
-    Component.onDestruction: cameraLauncher.stopWaiting()
+    Component.onDestruction: {
+        cameraLauncher.stopWaiting()
+        typingWatcher.stop()
+    }
     onStatusChanged: {
         if (status === PageStatus.Active && !canNavigateForward)
             attachInfoPage()
@@ -193,6 +197,18 @@ Page {
                 height: Theme.paddingSmall
             }
 
+            // "kari is typing..." (live, TypingWatcher).
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: typingWatcher.typingText
+                truncationMode: TruncationMode.Fade
+                font.pixelSize: Theme.fontSizeExtraSmall
+                font.italic: true
+                color: Theme.secondaryHighlightColor
+                visible: text.length > 0
+            }
+
             AttachmentStrip {
                 width: parent.width
                 model: attachments
@@ -266,6 +282,7 @@ Page {
                                                  page.replyTarget ? page.replyTarget.rootId : "")
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
+                onTyped: typingWatcher.sendTyping(page.replyTarget ? page.replyTarget.rootId : "")
             }
 
             Item {

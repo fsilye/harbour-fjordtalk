@@ -614,6 +614,21 @@
     </message>
 </context>
 <context>
+    <name>TypingWatcher</name>
+    <message>
+        <source>%1 is typing...</source>
+        <translation>%1 skriver …</translation>
+    </message>
+    <message>
+        <source>%1 and %2 are typing...</source>
+        <translation>%1 og %2 skriver …</translation>
+    </message>
+    <message>
+        <source>Several people are typing...</source>
+        <translation>Flere skriver …</translation>
+    </message>
+</context>
+<context>
     <name>UnifiedUnreadsModel</name>
     <message>
         <source>Private channels</source>

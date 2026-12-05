@@ -2,25 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "Pkce.h"
+#include "RandomBytes.h"
 
 #include <QCryptographicHash>
 #include <QUuid>
 
-#include <algorithm>
-#include <random>
 
 namespace {
 
 const int VerifierBytes = 64;
-
-QByteArray randomBytes(int count)
-{
-    std::random_device device;
-    std::uniform_int_distribution<int> byte(0, 255);
-    QByteArray bytes(count, Qt::Uninitialized);
-    std::generate(bytes.begin(), bytes.end(), [&] { return static_cast<char>(byte(device)); });
-    return bytes;
-}
 
 QString uuidWithoutBraces()
 {

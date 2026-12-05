@@ -23,6 +23,7 @@
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
 #include "platform/UrlHandler.h"
+#include "sync/TypingWatcher.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -55,6 +56,7 @@ struct Backend
     AppSettings *settings;
     CameraLauncher *camera;
     EmojiModel *emoji;
+    TypingWatcher *typing;
     UrlHandler *urls;
 };
 
@@ -70,6 +72,8 @@ void resetForUser(const Backend &backend)
     backend.posts->setUserId(userId);
     backend.attachments->clear();
     backend.channelInfo->clear();
+    backend.typing->stop();
+    backend.typing->setUserId(userId);
     backend.channelInfo->setUserId(userId);
 }
 
@@ -132,6 +136,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
+    context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -165,10 +170,11 @@ int main(int argc, char *argv[])
     EmojiModel emoji;
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
+    TypingWatcher typing(&api, &users);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
                           &channelInfo, &users, &unifiedUnreads, &settings, &camera, &emoji,
-                          &urls};
+                          &typing, &urls};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
