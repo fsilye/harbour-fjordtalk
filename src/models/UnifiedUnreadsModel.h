@@ -6,13 +6,13 @@
 
 #include "auth/Account.h"
 #include "core/Channel.h"
+#include "network/AccountClients.h"
 
 #include <QAbstractListModel>
 #include <QHash>
 #include <QVector>
 
 class AccountsModel;
-class ApiClient;
 struct ApiResponse;
 
 // Every channel and direct message with unread messages on every server
@@ -27,6 +27,8 @@ class UnifiedUnreadsModel : public QAbstractListModel
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
+    // All unread messages in the listed chats together (for the cover).
+    Q_PROPERTY(int unreadMessages READ unreadMessages NOTIFY countChanged)
 
 public:
     enum Roles {
@@ -47,6 +49,7 @@ public:
     QHash<int, QByteArray> roleNames() const override;
 
     bool busy() const;
+    int unreadMessages() const;
 
     Q_INVOKABLE void reload();
     // Takes the chat off the list and asks the app to open it
@@ -71,7 +74,6 @@ private:
     };
 
     void open(const QString &accountId, const QString &channelId);
-    ApiClient *clientFor(const Account &account);
     void fetchTeams(const Account &account, int generation);
     void fetchTeam(const Account &account, const QJsonObject &team, int generation);
     void fetchMembers(const Account &account, const QString &place, const QString &teamId,
@@ -86,7 +88,7 @@ private:
     void finishRequest();
 
     AccountsModel *m_accounts;
-    QHash<QString, ApiClient *> m_clients;
+    AccountClients m_clients;
     QVector<Entry> m_entries;
     int m_generation = 0; // replies from an earlier reload() are ignored
     int m_pending = 0;

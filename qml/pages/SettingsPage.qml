@@ -50,6 +50,43 @@ Page {
                 automaticCheck: false
                 onClicked: settings.richTextEditor = !settings.richTextEditor
             }
+
+            SectionHeader {
+                text: qsTr("Cover")
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: qsTr("The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page; tap the cover to open what it shows.")
+                wrapMode: Text.Wrap
+                color: Theme.secondaryHighlightColor
+                font.pixelSize: Theme.fontSizeSmall
+            }
+
+            TextSwitch {
+                text: qsTr("Unread messages")
+                description: qsTr("The number of unread messages on all your servers. Opens Unified Unreads.")
+                checked: settings.coverUnreads
+                automaticCheck: false
+                onClicked: settings.coverUnreads = !settings.coverUnreads
+            }
+
+            TextSwitch {
+                text: qsTr("Latest mention of you")
+                description: qsTr("Who mentioned you, where, and the first words. Opens the message.")
+                checked: settings.coverMentions
+                automaticCheck: false
+                onClicked: settings.coverMentions = !settings.coverMentions
+            }
+
+            TextSwitch {
+                text: qsTr("Latest @all")
+                description: qsTr("The latest message to @all in your most active chats. Opens the message.")
+                checked: settings.coverEveryone
+                automaticCheck: false
+                onClicked: settings.coverEveryone = !settings.coverEveryone
+            }
         }
 
         VerticalScrollDecorator {}

@@ -13,6 +13,7 @@
 #include "models/ChannelInfo.h"
 #include "models/ChannelsModel.h"
 #include "models/EmojiModel.h"
+#include "models/LatestMention.h"
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
@@ -53,12 +54,24 @@ struct Backend
     ChannelInfo *channelInfo;
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
+    LatestMention *mention;
+    LatestMention *allMention;
     AppSettings *settings;
     CameraLauncher *camera;
     EmojiModel *emoji;
     TypingWatcher *typing;
     UrlHandler *urls;
 };
+
+// Logging out of a server can take away what the cover shows; the next
+// reload fills it again from the servers still logged in to.
+void forgetCoverOnLogout(const Backend &backend)
+{
+    QObject::connect(backend.session, &Session::accountChanged, backend.mention, [backend]() {
+        backend.mention->clear();
+        backend.allMention->clear();
+    });
+}
 
 // A new login (or a logout) starts everything afresh for the new user.
 void resetForUser(const Backend &backend)
@@ -106,6 +119,7 @@ void connectBackend(const Backend &backend)
                      [backend]() { resetForUser(backend); });
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
+    forgetCoverOnLogout(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -133,6 +147,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
+    context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
+    context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
@@ -163,6 +179,8 @@ int main(int argc, char *argv[])
     AttachmentQueue attachments(&api);
     ChannelInfo channelInfo(&api, &users);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
+    LatestMention mention(LatestMention::Personal, &accounts);
+    LatestMention allMention(LatestMention::Everyone, &accounts);
     AppSettings settings;
     CameraLauncher camera;
     EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
@@ -173,8 +191,8 @@ int main(int argc, char *argv[])
     TypingWatcher typing(&api, &users);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
-                          &channelInfo, &users, &unifiedUnreads, &settings, &camera, &emoji,
-                          &typing, &urls};
+                          &channelInfo, &users, &unifiedUnreads, &mention, &allMention,
+                          &settings, &camera, &emoji, &typing, &urls};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

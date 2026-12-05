@@ -15,6 +15,8 @@
 // (the next message goes into the message's thread; a bar above the input
 // shows what it replies to).
 // Tapping a reaction under a message adds or takes away the user's own.
+// Opened with focusPostId (a mention tapped on the cover), the chat scrolls
+// to that message and highlights it for a moment.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -26,6 +28,11 @@ Page {
     property string channelId
     property string channelName
     property string channelType
+    // A message to bring into view, and its time (ms since the epoch).
+    property string focusPostId
+    property real focusAt
+    // The message highlighted for a moment after it was brought into view.
+    property string flashPostId
     property string notice // camera or upload problems
     // The message being replied to: { rootId, author, snippet }, or null.
     property var replyTarget: null
@@ -81,7 +88,7 @@ Page {
 
     allowedOrientations: Orientation.All
     Component.onCompleted: {
-        postsModel.load(channelId)
+        postsModel.load(channelId, focusPostId, focusAt)
         attachments.reset(channelId)
         typingWatcher.watch(channelId)
         chatInput.setRich(settings.richTextEditor)
@@ -137,6 +144,7 @@ Page {
             groupEnd: model.groupEnd
             replyTo: model.replyTo
             reactions: model.reactions
+            highlighted: down || model.postId === page.flashPostId
             onClicked: {
                 if (!model.system)
                     page.showMessageMenu({ postId: model.postId, rootId: model.rootId,
@@ -331,8 +339,20 @@ Page {
         onCapturesFound: attachments.add(files)
     }
 
+    Timer {
+        id: flashTimer
+
+        interval: 2500
+        onTriggered: page.flashPostId = ""
+    }
+
     Connections {
         target: postsModel
+        onFocusFound: {
+            listView.positionViewAtIndex(row, ListView.Center)
+            page.flashPostId = page.focusPostId
+            flashTimer.restart()
+        }
         onSent: {
             chatInput.clear()
             attachments.clear()

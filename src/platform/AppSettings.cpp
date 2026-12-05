@@ -10,10 +10,15 @@ namespace {
 
 const QString UnifiedUnreadsKey = QStringLiteral("settings/unifiedUnreads");
 const QString RichTextEditorKey = QStringLiteral("settings/richTextEditor");
+const QString CoverUnreadsKey = QStringLiteral("settings/coverUnreads");
+const QString CoverMentionsKey = QStringLiteral("settings/coverMentions");
+const QString CoverEveryoneKey = QStringLiteral("settings/coverEveryone");
 
-bool readFlag(const QString &key)
+bool readFlag(const QString &key, bool fallback = false)
 {
-    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat).value(key, false).toBool();
+    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
+        .value(key, fallback)
+        .toBool();
 }
 
 void writeFlag(const QString &key, bool value)
@@ -27,7 +32,20 @@ AppSettings::AppSettings(QObject *parent)
     : QObject(parent)
     , m_unifiedUnreads(readFlag(UnifiedUnreadsKey))
     , m_richTextEditor(readFlag(RichTextEditorKey))
+    , m_coverUnreads(readFlag(CoverUnreadsKey, true))
+    , m_coverMentions(readFlag(CoverMentionsKey, true))
+    , m_coverEveryone(readFlag(CoverEveryoneKey, true))
 {
+}
+
+void AppSettings::setFlag(bool &flag, const QString &key, bool enabled,
+                          void (AppSettings::*changed)())
+{
+    if (flag == enabled)
+        return;
+    flag = enabled;
+    writeFlag(key, enabled);
+    emit(this->*changed)();
 }
 
 bool AppSettings::unifiedUnreads() const
@@ -37,11 +55,7 @@ bool AppSettings::unifiedUnreads() const
 
 void AppSettings::setUnifiedUnreads(bool enabled)
 {
-    if (m_unifiedUnreads == enabled)
-        return;
-    m_unifiedUnreads = enabled;
-    writeFlag(UnifiedUnreadsKey, enabled);
-    emit unifiedUnreadsChanged();
+    setFlag(m_unifiedUnreads, UnifiedUnreadsKey, enabled, &AppSettings::unifiedUnreadsChanged);
 }
 
 bool AppSettings::richTextEditor() const
@@ -51,9 +65,35 @@ bool AppSettings::richTextEditor() const
 
 void AppSettings::setRichTextEditor(bool enabled)
 {
-    if (m_richTextEditor == enabled)
-        return;
-    m_richTextEditor = enabled;
-    writeFlag(RichTextEditorKey, enabled);
-    emit richTextEditorChanged();
+    setFlag(m_richTextEditor, RichTextEditorKey, enabled, &AppSettings::richTextEditorChanged);
+}
+
+bool AppSettings::coverUnreads() const
+{
+    return m_coverUnreads;
+}
+
+void AppSettings::setCoverUnreads(bool enabled)
+{
+    setFlag(m_coverUnreads, CoverUnreadsKey, enabled, &AppSettings::coverUnreadsChanged);
+}
+
+bool AppSettings::coverMentions() const
+{
+    return m_coverMentions;
+}
+
+void AppSettings::setCoverMentions(bool enabled)
+{
+    setFlag(m_coverMentions, CoverMentionsKey, enabled, &AppSettings::coverMentionsChanged);
+}
+
+bool AppSettings::coverEveryone() const
+{
+    return m_coverEveryone;
+}
+
+void AppSettings::setCoverEveryone(bool enabled)
+{
+    setFlag(m_coverEveryone, CoverEveryoneKey, enabled, &AppSettings::coverEveryoneChanged);
 }

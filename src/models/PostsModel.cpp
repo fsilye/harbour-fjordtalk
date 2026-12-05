@@ -26,6 +26,12 @@ QString postsPath(const QString &channelId)
         .arg(PageSize);
 }
 
+// Every message since the given time (ms), not limited to a page.
+QString sincePath(const QString &channelId, qint64 since)
+{
+    return QStringLiteral("/api/v4/channels/%1/posts?since=%2").arg(channelId).arg(since);
+}
+
 QJsonObject postBody(const QString &channelId, const QString &message)
 {
     QJsonObject body;
@@ -114,15 +120,37 @@ void PostsModel::setUserId(const QString &userId)
     m_userId = userId;
 }
 
-void PostsModel::load(const QString &channelId)
+void PostsModel::load(const QString &channelId, const QString &focusPostId, double focusAt)
 {
     clear();
     m_channelId = channelId;
+    m_focusPostId = focusPostId;
+    m_focusAt = static_cast<qint64>(focusAt);
+    fetch(postsPath(channelId));
+}
+
+void PostsModel::fetch(const QString &path)
+{
     setBusy(true);
     const int request = m_request;
-    m_api->get(postsPath(channelId), [this, request](const ApiResponse &response) {
+    m_api->get(path, [this, request](const ApiResponse &response) {
         onPostsReply(response, request);
     });
+}
+
+bool PostsModel::needsOlder(const QVector<Post> &posts) const
+{
+    return m_focusAt > 0 && std::none_of(posts.cbegin(), posts.cend(), [this](const Post &post) {
+        return post.id == m_focusPostId;
+    });
+}
+
+void PostsModel::showFocus()
+{
+    const int row = m_focusPostId.isEmpty() ? -1 : rowOfPost(m_focusPostId);
+    m_focusPostId.clear();
+    if (row >= 0)
+        emit focusFound(row);
 }
 
 void PostsModel::send(const QString &message, const QStringList &fileIds, const QString &rootId)
@@ -164,6 +192,8 @@ void PostsModel::clear()
 {
     ++m_request;
     m_channelId.clear();
+    m_focusPostId.clear();
+    m_focusAt = 0;
     setBusy(false);
     setSending(false);
     setPosts(QVector<Post>());
@@ -180,11 +210,17 @@ void PostsModel::onPostsReply(const ApiResponse &response, int request)
         return;
     }
     const QVector<Post> posts = Post::listFromJson(response.json.object());
+    if (needsOlder(posts)) {
+        fetch(sincePath(m_channelId, m_focusAt - 1));
+        m_focusAt = 0;
+        return;
+    }
     m_users->resolve(authorIds(posts), [this, posts, request]() {
         if (request != m_request)
             return;
         setPosts(posts);
         setBusy(false);
+        showFocus();
     });
 }
 

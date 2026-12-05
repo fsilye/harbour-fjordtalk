@@ -30,6 +30,7 @@ add_executable(harbour-fjordtalk
     src/core/Post.cpp
     src/core/ServerUrl.cpp
     src/core/Sso.cpp
+    src/network/AccountClients.cpp
     src/network/ApiClient.cpp
     src/network/AuthorizedNetworkFactory.cpp
     src/network/EmojiCache.cpp
@@ -42,6 +43,7 @@ add_executable(harbour-fjordtalk
     src/models/ChannelInfo.cpp
     src/models/ChannelsModel.cpp
     src/models/EmojiModel.cpp
+    src/models/LatestMention.cpp
     src/models/PostsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp

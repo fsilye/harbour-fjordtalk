@@ -259,6 +259,36 @@
         <source>Not logged in</source>
         <translation>Ikke logget inn</translation>
     </message>
+    <message numerus="yes">
+        <source>unread messages</source>
+        <translation>
+            <numerusform>ulest melding</numerusform>
+            <numerusform>uleste meldinger</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>in %n chat(s)</source>
+        <translation>
+            <numerusform>i %n chat</numerusform>
+            <numerusform>i %n chatter</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>All servers</source>
+        <translation>Alle servere</translation>
+    </message>
+    <message>
+        <source>Mentions you</source>
+        <translation>Nevner deg</translation>
+    </message>
+    <message>
+        <source>No mentions</source>
+        <translation>Ingen omtaler</translation>
+    </message>
+    <message>
+        <source>No @all messages</source>
+        <translation>Ingen @all-meldinger</translation>
+    </message>
 </context>
 <context>
     <name>DaySeparator</name>
@@ -564,6 +594,38 @@
     <message>
         <source>Format messages as you write them: headings, bold, italic, links and lists, with buttons on top of the text box. Can also be switched in the menu below the text box in a chat.</source>
         <translation>Formater meldinger mens du skriver: overskrifter, fet, kursiv, lenker og lister, med knapper øverst i tekstfeltet. Kan også slås av og på i menyen under tekstfeltet i en chat.</translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation>Cover</translation>
+    </message>
+    <message>
+        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page; tap the cover to open what it shows.</source>
+        <translation>Sidene som vises på appens cover på Hjem. Trykk på pilen på coveret for å gå til neste side; trykk på coveret for å åpne det som vises.</translation>
+    </message>
+    <message>
+        <source>Unread messages</source>
+        <translation>Uleste meldinger</translation>
+    </message>
+    <message>
+        <source>The number of unread messages on all your servers. Opens Unified Unreads.</source>
+        <translation>Antall uleste meldinger på alle serverne dine. Åpner Unified Unreads.</translation>
+    </message>
+    <message>
+        <source>Latest mention of you</source>
+        <translation>Siste omtale av deg</translation>
+    </message>
+    <message>
+        <source>Who mentioned you, where, and the first words. Opens the message.</source>
+        <translation>Hvem som nevnte deg, hvor, og de første ordene. Åpner meldingen.</translation>
+    </message>
+    <message>
+        <source>Latest @all</source>
+        <translation>Siste @all</translation>
+    </message>
+    <message>
+        <source>The latest message to @all in your most active chats. Opens the message.</source>
+        <translation>Den siste meldingen til @all i de mest aktive chattene dine. Åpner meldingen.</translation>
     </message>
 </context>
 <context>

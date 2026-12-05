@@ -13,6 +13,7 @@ import "../components"
 Page {
     id: page
 
+    objectName: "unifiedUnreadsPage" // harbour-fjordtalk.qml finds it for the cover
     allowedOrientations: Orientation.All
     onStatusChanged: {
         if (status === PageStatus.Active)

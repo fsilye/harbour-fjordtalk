@@ -103,6 +103,14 @@ bool UnifiedUnreadsModel::busy() const
     return m_pending > 0;
 }
 
+int UnifiedUnreadsModel::unreadMessages() const
+{
+    int total = 0;
+    for (const Entry &entry : m_entries)
+        total += entry.channel.unreadCount;
+    return total;
+}
+
 void UnifiedUnreadsModel::reload()
 {
     clear();
@@ -145,20 +153,11 @@ void UnifiedUnreadsModel::clear()
         emit busyChanged();
 }
 
-ApiClient *UnifiedUnreadsModel::clientFor(const Account &account)
-{
-    ApiClient *&client = m_clients[account.id];
-    if (!client)
-        client = new ApiClient(this);
-    client->setServer(QUrl(account.server));
-    client->setToken(account.token);
-    return client;
-}
-
 void UnifiedUnreadsModel::fetchTeams(const Account &account, int generation)
 {
     startRequest();
-    clientFor(account)->get(TeamsPath, [this, account, generation](const ApiResponse &response) {
+    ApiClient *client = m_clients.clientFor(account);
+    client->get(TeamsPath, [this, account, generation](const ApiResponse &response) {
         if (generation != m_generation)
             return;
         for (const QJsonValue &team : response.json.array())
@@ -175,7 +174,7 @@ void UnifiedUnreadsModel::fetchTeam(const Account &account, const QJsonObject &t
                           + text(team, "display_name");
     const QString path = QStringLiteral("/api/v4/users/me/teams/%1/channels").arg(teamId);
     startRequest();
-    clientFor(account)->get(path, [=](const ApiResponse &response) {
+    m_clients.clientFor(account)->get(path, [=](const ApiResponse &response) {
         if (generation != m_generation)
             return;
         if (response.ok())
@@ -191,7 +190,7 @@ void UnifiedUnreadsModel::fetchMembers(const Account &account, const QString &pl
 {
     const QString path = QStringLiteral("/api/v4/users/me/teams/%1/channels/members").arg(teamId);
     startRequest();
-    clientFor(account)->get(path, [=](const ApiResponse &response) {
+    m_clients.clientFor(account)->get(path, [=](const ApiResponse &response) {
         if (generation != m_generation)
             return;
         if (response.ok())
@@ -213,14 +212,15 @@ void UnifiedUnreadsModel::nameDirect(const Account &account, const QString &plac
         return;
     }
     startRequest();
-    clientFor(account)->post(UsersByIdsPath, QJsonArray::fromStringList(ids),
-                             [=](const ApiResponse &response) mutable {
-                                 if (generation != m_generation)
-                                     return;
-                                 applyNames(unread, response.json.array(), account.userId);
-                                 addEntries(account.id, place, unread);
-                                 finishRequest();
-                             });
+    ApiClient *client = m_clients.clientFor(account);
+    client->post(UsersByIdsPath, QJsonArray::fromStringList(ids),
+                 [=](const ApiResponse &response) mutable {
+                     if (generation != m_generation)
+                         return;
+                     applyNames(unread, response.json.array(), account.userId);
+                     addEntries(account.id, place, unread);
+                     finishRequest();
+                 });
 }
 
 // Direct messages come with every team of a server; they are listed once,

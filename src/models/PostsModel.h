@@ -17,6 +17,11 @@ struct ApiResponse;
 // ListView with verticalLayoutDirection: ListView.BottomToTop. send() posts
 // a new message and adds it at the bottom.
 //
+// load() can bring one message into view (focusPostId, e.g. a mention
+// opened from the cover): when it is older than the latest PageSize, all
+// messages since it are loaded instead (?since=); focusFound(row) then
+// tells the page where it is.
+//
 // For chat bubbles, consecutive messages by the same user on the same day,
 // at most GroupGapMinutes apart, form a group: "groupStart" is its oldest
 // message (shows the name), "groupEnd" its newest (shows the picture).
@@ -63,7 +68,10 @@ public:
     // Whose messages are "own" (shown highlighted).
     void setUserId(const QString &userId);
 
-    Q_INVOKABLE void load(const QString &channelId);
+    // focusAt: the focused message's time, ms since the epoch (a double
+    // for QML).
+    Q_INVOKABLE void load(const QString &channelId, const QString &focusPostId = QString(),
+                          double focusAt = 0);
     // Posts the message with the already uploaded files (see
     // AttachmentQueue); either may be empty, not both.
     // rootId: the post this replies to in a thread (its thread's first post).
@@ -83,8 +91,12 @@ signals:
     void errorTextChanged();
     void countChanged();
     void sent();
+    void focusFound(int row);
 
 private:
+    void fetch(const QString &path);
+    bool needsOlder(const QVector<Post> &posts) const;
+    void showFocus();
     void onPostsReply(const ApiResponse &response, int request);
     void onSendReply(const ApiResponse &response, int request);
     void showNewPost(const ApiResponse &response, int request);
@@ -111,6 +123,8 @@ private:
     QString m_channelId;
     QString m_userId;
     QString m_errorText;
+    QString m_focusPostId;
+    qint64 m_focusAt = 0; // 0 once the messages since it were asked for
     int m_request = 0; // replies for an earlier channel are ignored
     bool m_busy = false;
     bool m_sending = false;

@@ -1,3 +1,14 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.8-1
+- Cover: the FjordTalk logo is now a faint background, with up to three
+  pages on top. The arrow on the cover goes to the next page.
+- Page 1: the unread messages of all your servers. Tapping the cover
+  opens Unified Unreads.
+- Page 2: the latest message that mentions you: who, where, when and the
+  first words. Tapping the cover opens the chat at that message.
+- Page 3: the latest message to @all, likewise.
+- Settings: a new Cover section turns each page on or off.
+- The cover updates when it appears on Home and every 2 minutes there.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.7.6-2
 - Typing: in an open channel or direct message, FjordTalk shows live who
   is writing above the text box ("kari is typing...", "kari and ola are

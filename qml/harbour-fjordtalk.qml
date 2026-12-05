@@ -9,15 +9,23 @@
 // The stack is only ever rebuilt from homeTimer, never directly from a
 // signal: those signals come from taps (switching server, a settings
 // switch), and destroying the tapped page inside its own handler breaks.
+//
+// Tapping the cover can lead somewhere (CoverPage): Unified Unreads
+// (showUnreadsFromCover) or a mention (openChat with a message to show).
+// The stack is then rebuilt to the home pages with that on top.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "pages"
+import "cover"
 
 ApplicationWindow {
     id: app
 
-    // A chat to open once the stack has been rebuilt for its server.
+    // A chat to open once the stack has been rebuilt for its server:
+    // { channelId, name, type, focusPostId, focusAt }.
     property var pendingChat: null
+    // Show Unified Unreads once the stack has been rebuilt.
+    property bool pendingUnreads
     // Settings changed the pages; rebuild when the user leaves Settings.
     property bool homeOutdated
 
@@ -55,10 +63,11 @@ ApplicationWindow {
         channelsModel.markViewed(chat.channelId)
         pageStack.push(Qt.resolvedUrl("pages/ChatPage.qml"),
                        { channelId: chat.channelId, channelName: chat.name,
-                         channelType: chat.type })
+                         channelType: chat.type, focusPostId: chat.focusPostId || "",
+                         focusAt: chat.focusAt || 0 })
     }
 
-    // From Unified Unreads: chat on the chat's server.
+    // From Unified Unreads: the chat on the chat's server.
     function openChat(accountId, channelId, name, type) {
         var chat = { channelId: channelId, name: name, type: type }
         if (accountId === accounts.activeId) {
@@ -69,12 +78,53 @@ ApplicationWindow {
         session.switchTo(accountId) // accountChanged -> homeTimer -> pushChat
     }
 
+    // From the cover: the chat with the message in view, on top of the home
+    // pages of the message's server.
+    function openMessage(accountId, channelId, name, type, postId, postAt) {
+        pendingChat = { channelId: channelId, name: name, type: type,
+                        focusPostId: postId, focusAt: postAt }
+        rebuildFor(accountId)
+    }
+
+    function showUnreadsFromCover() {
+        pendingUnreads = true
+        rebuildFor(accounts.activeId)
+    }
+
+    function rebuildFor(accountId) {
+        if (accountId !== accounts.activeId) {
+            session.switchTo(accountId) // accountChanged -> homeTimer
+            return
+        }
+        homeTimer.animated = false
+        homeTimer.restart()
+    }
+
+    // Unified Unreads is the first home page when turned on in Settings;
+    // otherwise it goes on top.
+    function showUnreads() {
+        if (!settings.unifiedUnreads) {
+            pageStack.push(Qt.resolvedUrl("pages/UnifiedUnreadsPage.qml"), {},
+                           PageStackAction.Immediate)
+            return
+        }
+        var first = pageStack.find(function(page) {
+            return page.objectName === "unifiedUnreadsPage"
+        })
+        if (first)
+            pageStack.pop(first, PageStackAction.Immediate)
+    }
+
     function inSettings() {
         return pageStack.currentPage && pageStack.currentPage.objectName === "settingsPage"
     }
 
     initialPage: Component { LoginPage {} }
-    cover: Qt.resolvedUrl("cover/CoverPage.qml")
+    cover: Component {
+        CoverPage {
+            onUnreadsRequested: app.showUnreadsFromCover()
+        }
+    }
     allowedOrientations: defaultAllowedOrientations
     // After the window is complete, so the page stack can be changed.
     Component.onCompleted: {
@@ -98,9 +148,12 @@ ApplicationWindow {
         onTriggered: {
             app.showHome(animated)
             animated = true
-            if (app.pendingChat)
+            if (session.loggedIn && app.pendingChat)
                 app.pushChat(app.pendingChat)
+            else if (session.loggedIn && app.pendingUnreads)
+                app.showUnreads()
             app.pendingChat = null
+            app.pendingUnreads = false
         }
     }
 
@@ -112,6 +165,16 @@ ApplicationWindow {
     Connections {
         target: unifiedUnreads
         onOpenRequested: app.openChat(accountId, channelId, name, type)
+    }
+
+    Connections {
+        target: latestMention
+        onOpenRequested: app.openMessage(accountId, channelId, name, type, postId, postAt)
+    }
+
+    Connections {
+        target: latestAllMention
+        onOpenRequested: app.openMessage(accountId, channelId, name, type, postId, postAt)
     }
 
     Connections {

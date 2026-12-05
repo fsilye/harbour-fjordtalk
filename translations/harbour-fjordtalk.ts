@@ -2,7 +2,7 @@
 <!DOCTYPE TS>
 <!-- Copyright (c) 2026 Frank Paul Silye -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<TS version="2.1">
+<TS version="2.1" language="en">
 <context>
     <name>AboutPage</name>
     <message>
@@ -257,6 +257,36 @@
     <name>CoverPage</name>
     <message>
         <source>Not logged in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>unread messages</source>
+        <translation>
+            <numerusform>unread message</numerusform>
+            <numerusform>unread messages</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>in %n chat(s)</source>
+        <translation>
+            <numerusform>in %n chat</numerusform>
+            <numerusform>in %n chats</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>All servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mentions you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No mentions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No @all messages</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -563,6 +593,38 @@
     </message>
     <message>
         <source>Format messages as you write them: headings, bold, italic, links and lists, with buttons on top of the text box. Can also be switched in the menu below the text box in a chat.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page; tap the cover to open what it shows.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unread messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The number of unread messages on all your servers. Opens Unified Unreads.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Latest mention of you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who mentioned you, where, and the first words. Opens the message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Latest @all</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The latest message to @all in your most active chats. Opens the message.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
