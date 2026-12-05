@@ -230,8 +230,65 @@ QVariantList PostsModel::filesFor(const Post &post) const
     return files;
 }
 
+void PostsModel::applyPosted(const QJsonObject &json)
+{
+    const Post post = Post::fromJson(json);
+    if (post.channelId != m_channelId || rowOfPost(post.id) >= 0)
+        return;
+    const int request = m_request;
+    m_users->resolve(QStringList(post.userId), [this, post, request]() {
+        if (request != m_request || rowOfPost(post.id) >= 0)
+            return;
+        addNewest(post);
+        if (post.userId != m_userId)
+            emit received(post.channelId);
+    });
+}
+
+void PostsModel::applyEdited(const QJsonObject &json)
+{
+    const Post post = Post::fromJson(json);
+    const int row = rowOfPost(post.id);
+    if (row < 0)
+        return;
+    m_posts[row] = post;
+    emit dataChanged(index(row), index(row));
+}
+
+void PostsModel::applyDeleted(const QJsonObject &json)
+{
+    const int row = rowOfPost(json.value(QStringLiteral("id")).toString());
+    if (row < 0)
+        return;
+    beginRemoveRows(QModelIndex(), row, row);
+    m_posts.removeAt(row);
+    endRemoveRows();
+    emit countChanged();
+}
+
+// The user's own reactions are already shown (setOwnReaction).
+void PostsModel::applyReaction(const QJsonObject &reaction, bool added)
+{
+    const int row = rowOfPost(reaction.value(QStringLiteral("post_id")).toString());
+    const QString userId = reaction.value(QStringLiteral("user_id")).toString();
+    const QString name = reaction.value(QStringLiteral("emoji_name")).toString();
+    if (row < 0 || userId == m_userId)
+        return;
+    QVector<PostReaction> &reactions = m_posts[row].reactions;
+    reactions.erase(std::remove_if(reactions.begin(), reactions.end(),
+                                   [&](const PostReaction &r) {
+                                       return r.emojiName == name && r.userId == userId;
+                                   }),
+                    reactions.end());
+    if (added)
+        reactions.append({name, userId, QDateTime::currentMSecsSinceEpoch()});
+    emit dataChanged(index(row), index(row), {ReactionsRole});
+}
+
 void PostsModel::addNewest(const Post &post)
 {
+    if (rowOfPost(post.id) >= 0)
+        return; // already here, e.g. sent by us and also seen live
     beginInsertRows(QModelIndex(), 0, 0);
     m_posts.prepend(post);
     endInsertRows();

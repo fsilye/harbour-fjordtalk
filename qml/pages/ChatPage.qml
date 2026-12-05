@@ -79,17 +79,32 @@ Page {
         dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })
     }
 
+    function markReadIfVisible() {
+        if (status === PageStatus.Active && Qt.application.active)
+            channelsModel.markViewed(channelId)
+    }
+
     allowedOrientations: Orientation.All
     Component.onCompleted: {
         postsModel.load(channelId)
         attachments.reset(channelId)
         chatInput.setRich(settings.richTextEditor)
     }
-    Component.onDestruction: cameraLauncher.stopWaiting()
+    Component.onDestruction: {
+        cameraLauncher.stopWaiting()
+        syncService.setViewing("", "")
+    }
+    // While the chat is on screen, its new messages are read at once
+    // (SyncService does not count them, and the server is told).
     onStatusChanged: {
         if (status === PageStatus.Active && !canNavigateForward)
             attachInfoPage()
+        if (status === PageStatus.Active)
+            syncService.setViewing(accounts.activeId, channelId)
+        else if (status === PageStatus.Inactive)
+            syncService.setViewing("", "")
     }
+
 
     PageHeader {
         id: header
@@ -301,6 +316,17 @@ Page {
     Connections {
         target: attachments
         onFailed: page.notice = message
+    }
+
+    // Live: new messages from others, and coming back to the app.
+    Connections {
+        target: postsModel
+        onReceived: page.markReadIfVisible()
+    }
+
+    Connections {
+        target: Qt.application
+        onActiveChanged: page.markReadIfVisible()
     }
 
     Connections {

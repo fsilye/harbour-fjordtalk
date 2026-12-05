@@ -76,6 +76,12 @@ public:
 
 public slots:
     void clear();
+    // Live events (SyncService) of the active account; others' channels
+    // are ignored.
+    void applyPosted(const QJsonObject &post);
+    void applyEdited(const QJsonObject &post);
+    void applyDeleted(const QJsonObject &post);
+    void applyReaction(const QJsonObject &reaction, bool added);
 
 signals:
     void busyChanged();
@@ -83,6 +89,8 @@ signals:
     void errorTextChanged();
     void countChanged();
     void sent();
+    // Someone else's post arrived live in the loaded channel.
+    void received(const QString &channelId);
 
 private:
     void onPostsReply(const ApiResponse &response, int request);

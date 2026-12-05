@@ -60,6 +60,13 @@ public:
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();
 
+    // Live counts from SyncService (channel id -> count, missing = 0).
+    void applyCounts(const QHash<QString, int> &unread, const QHash<QString, int> &mentions);
+    // A post arrived live. teamId is empty for direct and group messages.
+    // A chat of this team, or a direct message, that is not in the list
+    // (new, or beyond the 10 shown) makes the list load again.
+    void notePosted(const QString &channelId, const QString &teamId, qint64 createAt);
+
 public slots:
     void clear();
 
@@ -67,6 +74,7 @@ signals:
     void busyChanged();
     void errorTextChanged();
     void countChanged();
+    void loaded();
 
 private:
     void onChannelsReply(const ApiResponse &response, int request);

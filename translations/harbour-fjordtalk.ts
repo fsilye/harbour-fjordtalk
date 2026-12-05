@@ -259,6 +259,14 @@
         <source>Not logged in</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>unread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>@ %1 mentions</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>DaySeparator</name>

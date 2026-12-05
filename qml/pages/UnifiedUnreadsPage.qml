@@ -19,6 +19,23 @@ Page {
             unifiedUnreads.reload()
     }
 
+    // Live: unread counts changed on some server (SyncService); reload a
+    // moment later, once a burst of messages has settled.
+    Timer {
+        id: liveReload
+
+        interval: 1000
+        onTriggered: unifiedUnreads.reload()
+    }
+
+    Connections {
+        target: syncService
+        onCountsChanged: {
+            if (page.status === PageStatus.Active)
+                liveReload.restart()
+        }
+    }
+
     SilicaListView {
         id: listView
 

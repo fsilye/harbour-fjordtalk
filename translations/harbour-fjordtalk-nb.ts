@@ -259,6 +259,14 @@
         <source>Not logged in</source>
         <translation>Ikke logget inn</translation>
     </message>
+    <message>
+        <source>unread</source>
+        <translation>uleste</translation>
+    </message>
+    <message>
+        <source>@ %1 mentions</source>
+        <translation>@ %1 omtaler</translation>
+    </message>
 </context>
 <context>
     <name>DaySeparator</name>

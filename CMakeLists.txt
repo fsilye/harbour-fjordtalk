@@ -33,6 +33,7 @@ add_executable(harbour-fjordtalk
     src/network/AuthorizedNetworkFactory.cpp
     src/network/EmojiCache.cpp
     src/network/UserDirectory.cpp
+    src/network/WebSocketClient.cpp
     src/auth/AccountStore.cpp
     src/auth/Session.cpp
     src/models/AccountsModel.cpp
@@ -46,6 +47,8 @@ add_executable(harbour-fjordtalk
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
     src/platform/UrlHandler.cpp
+    src/sync/ServerSync.cpp
+    src/sync/SyncService.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

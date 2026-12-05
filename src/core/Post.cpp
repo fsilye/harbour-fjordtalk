@@ -73,6 +73,7 @@ Post Post::fromJson(const QJsonObject &object)
     Post post;
     post.id = stringValue(object, "id");
     post.userId = stringValue(object, "user_id");
+    post.channelId = stringValue(object, "channel_id");
     post.rootId = stringValue(object, "root_id");
     post.message = stringValue(object, "message");
     post.html = Markdown::toStyledText(post.message);
