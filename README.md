@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.7.5.1)
+## Features (0.7.6)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -15,7 +15,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
 - Attach pictures, videos and files from the push-up menu in a chat (Sailfish OS' own picker), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
-- Live sync with your other Mattermost apps on every server: new messages, edits, reactions and unread counts arrive in real time; the cover shows the unread messages per server.
+- Live sync with your other Mattermost apps on every server: new messages, edits, reactions, who is typing and unread counts arrive in real time; the cover shows the unread messages per server.
 - Emoji reactions on messages (badges over the bubble's corner; tap to add or remove yours), and a message menu with "React with emoji" and "Reply" (threaded).
 - Emoji in Mattermost's own emoji set: pick them in the emoji picker (search, categories, frequently used) from the rich text editor; emoji in messages show as Mattermost's pictures.
 - Write in a simple three-line text box, or switch on the rich text editor (headings, bold, italic, links, lists) in the push-up menu; rich text is sent as Markdown.

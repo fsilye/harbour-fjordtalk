@@ -21,6 +21,11 @@ QJsonValue parseJson(const QString &text)
 QJsonObject eventData(const QJsonObject &message)
 {
     QJsonObject data = message.value(QStringLiteral("data")).toObject();
+    // Which channel an event such as "typing" is about.
+    const QString channelId = message.value(QStringLiteral("broadcast")).toObject()
+                                  .value(QStringLiteral("channel_id")).toString();
+    if (!channelId.isEmpty() && !data.contains(QStringLiteral("channel_id")))
+        data.insert(QStringLiteral("channel_id"), channelId);
     for (const QString &key : {QStringLiteral("post"), QStringLiteral("reaction"),
                                QStringLiteral("mentions")}) {
         if (data.value(key).isString())
@@ -111,6 +116,19 @@ const QHash<QString, int> &ServerSync::mentionsByChannel() const
 void ServerSync::start()
 {
     connectNow();
+}
+
+// Mattermost's "user_typing" action; the other apps show "... is typing".
+void ServerSync::sendTyping(const QString &channelId, const QString &parentId)
+{
+    QJsonObject data;
+    data.insert(QStringLiteral("channel_id"), channelId);
+    data.insert(QStringLiteral("parent_id"), parentId);
+    QJsonObject action;
+    action.insert(QStringLiteral("action"), QStringLiteral("user_typing"));
+    action.insert(QStringLiteral("seq"), ++m_seq);
+    action.insert(QStringLiteral("data"), data);
+    m_socket.sendText(QString::fromUtf8(QJsonDocument(action).toJson(QJsonDocument::Compact)));
 }
 
 void ServerSync::setViewingChannel(const QString &channelId)

@@ -7,6 +7,8 @@
 #include "core/Post.h"
 
 #include <QAbstractListModel>
+#include <QHash>
+#include <QTimer>
 #include <QVector>
 
 class ApiClient;
@@ -27,6 +29,8 @@ class PostsModel : public QAbstractListModel
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(bool sending READ sending NOTIFY sendingChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
+    // "kari is typing..." for the loaded channel (live, from SyncService).
+    Q_PROPERTY(QString typingText READ typingText NOTIFY typingChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
@@ -49,6 +53,8 @@ public:
     };
 
     static constexpr int GroupGapMinutes = 10;
+    // How long someone shows as typing after their last typing event.
+    static constexpr int TypingSeconds = 6;
 
     PostsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
 
@@ -59,6 +65,7 @@ public:
     bool busy() const;
     bool sending() const;
     QString errorText() const;
+    QString typingText() const;
 
     // Whose messages are "own" (shown highlighted).
     void setUserId(const QString &userId);
@@ -82,6 +89,7 @@ public slots:
     void applyEdited(const QJsonObject &post);
     void applyDeleted(const QJsonObject &post);
     void applyReaction(const QJsonObject &reaction, bool added);
+    void applyTyping(const QString &channelId, const QString &userId);
 
 signals:
     void busyChanged();
@@ -91,6 +99,7 @@ signals:
     void sent();
     // Someone else's post arrived live in the loaded channel.
     void received(const QString &channelId);
+    void typingChanged();
 
 private:
     void onPostsReply(const ApiResponse &response, int request);
@@ -112,6 +121,8 @@ private:
     void setBusy(bool busy);
     void setSending(bool sending);
     void setErrorText(const QString &text);
+    void stopTyping(const QString &userId);
+    void expireTyping();
 
     ApiClient *m_api;
     UserDirectory *m_users;
@@ -122,6 +133,8 @@ private:
     int m_request = 0; // replies for an earlier channel are ignored
     bool m_busy = false;
     bool m_sending = false;
+    QHash<QString, qint64> m_typing; // user id -> when it stops showing (ms)
+    QTimer m_typingTimer;
 };
 
 #endif // FJORDTALK_POSTSMODEL_H

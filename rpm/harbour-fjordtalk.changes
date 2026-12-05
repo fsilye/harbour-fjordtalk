@@ -1,3 +1,9 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.7.6-1
+- Typing: above the text box of the open chat, FjordTalk shows live who
+  is writing ("kari is typing...", "kari and ola are typing...").
+  While you write, the other Mattermost apps are told you are typing.
+- New messages keep arriving live in the open chat while you write.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.7.5.1-1
 - Fix: the app crashed shortly after starting, while the server list was
   shown, when the live sync connected. Random numbers for the connection

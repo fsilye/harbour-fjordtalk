@@ -70,6 +70,13 @@ void SyncService::setViewing(const QString &accountId, const QString &channelId)
         sync->setViewingChannel(sync->account().id == accountId ? channelId : QString());
 }
 
+void SyncService::sendTyping(const QString &accountId, const QString &channelId,
+                             const QString &parentId)
+{
+    if (ServerSync *sync = server(accountId))
+        sync->sendTyping(channelId, parentId);
+}
+
 // A server whose account logged out, or logged in again with a new token,
 // gets a fresh connection.
 void SyncService::followAccounts()

@@ -99,6 +99,7 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 - `main.cpp` routes the active account's events: `posted` → `PostsModel::applyPosted` + `ChannelsModel::notePosted` (a chat of this team or a direct message missing from the list reloads it), `post_edited`, `post_deleted`, `reaction_added` / `reaction_removed` → PostsModel. Count changes go to `ChannelsModel::applyCounts` (which reorders after the event loop turn), also when the list has loaded.
 - ChatPage marks its channel viewed when a live message arrives while it is on screen, and when the app comes back to the front. The cover (`qml/cover/CoverPage.qml`) is a page per server from `syncService`, with a "next" cover action.
 - Never use `std::random_device` directly: it can throw in the sandbox; use `randomBytes()` (`core/RandomBytes`). Never `abort()` a QSslSocket inside its own signal (`WebSocketClient::fail` defers it), and disconnect sockets in destructors.
+- Typing: `typing` events (channel from `broadcast.channel_id`, added to the data by `ServerSync`) go to `PostsModel::applyTyping`; `typingText` shows who types in the loaded channel for `TypingSeconds` (6) after their last event or until their post arrives. ChatInput's `typed()` → ChatPage sends `user_typing` over the socket (`SyncService::sendTyping`) at most every 3 s.
 - Still to do here: the user's status (online / away, `status_change`) and drafts.
 
 ### Reactions and replies
