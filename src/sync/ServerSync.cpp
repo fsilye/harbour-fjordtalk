@@ -70,6 +70,14 @@ ServerSync::ServerSync(const Account &account, QObject *parent)
             [this]() { m_lastActivity = QDateTime::currentDateTime(); });
 }
 
+// The socket must not reach onClosed() while the timers are being destroyed.
+ServerSync::~ServerSync()
+{
+    m_socket.disconnect(this);
+    m_reconnect.stop();
+    m_watchdog.stop();
+}
+
 const Account &ServerSync::account() const
 {
     return m_account;

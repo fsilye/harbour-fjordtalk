@@ -2,11 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "WebSocketClient.h"
+#include "core/RandomBytes.h"
 
 #include <QCryptographicHash>
-#include <QUuid>
-
-#include <random>
+#include <QTimer>
 
 namespace {
 
@@ -14,15 +13,6 @@ enum Opcode { Continuation = 0x0, Text = 0x1, Binary = 0x2, Close = 0x8, Ping = 
 
 const QByteArray AcceptGuid = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11";
 const QByteArray HeaderEnd = "\r\n\r\n";
-
-QByteArray randomBytes(int count)
-{
-    static std::random_device device;
-    QByteArray bytes(count, '\0');
-    for (int i = 0; i < count; ++i)
-        bytes[i] = static_cast<char>(device() & 0xFF);
-    return bytes;
-}
 
 QByteArray handshakeRequest(const QUrl &url, const QByteArray &key, const QByteArray &auth)
 {
@@ -81,7 +71,11 @@ WebSocketClient::WebSocketClient(QObject *parent)
 
 void WebSocketClient::open(const QUrl &url, const QByteArray &authorization)
 {
+    ++m_attempt;
+    m_failing = false;
+    m_socket.blockSignals(true); // dropping an old connection is not a new failure
     m_socket.abort();
+    m_socket.blockSignals(false);
     m_url = url;
     m_authorization = authorization;
     m_buffer.clear();
@@ -253,9 +247,27 @@ void WebSocketClient::sendFrame(int opcode, const QByteArray &payload)
 
 // Connecting, the handshake or the connection failed: always reported, so
 // the owner can try again.
+// Called from the socket's own signals (error, readyRead): aborting it there
+// is unsafe for QSslSocket, so it happens - and closed() is emitted - on the
+// next turn of the event loop. Repeated failures are reported once.
 void WebSocketClient::fail()
 {
     m_open = m_handshakeDone = false;
+    if (m_failing)
+        return;
+    m_failing = true;
+    const int attempt = m_attempt;
+    QTimer::singleShot(0, this, [this, attempt]() {
+        if (attempt != m_attempt)
+            return; // a new connection was opened meanwhile
+        m_failing = false;
+        m_socket.abort();
+        emit closed();
+    });
+}
+
+WebSocketClient::~WebSocketClient()
+{
+    m_socket.disconnect(this); // no signals into a half-destroyed object
     m_socket.abort();
-    emit closed();
 }

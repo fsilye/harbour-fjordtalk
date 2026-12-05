@@ -40,6 +40,7 @@ public:
     static constexpr int MaxBackoffSeconds = 60;
 
     explicit ServerSync(const Account &account, QObject *parent = nullptr);
+    ~ServerSync() override;
 
     const Account &account() const;
     bool connected() const;

@@ -33,6 +33,7 @@
 #include <QQuickView>
 #include <QScopedPointer>
 #include <QSortFilterProxyModel>
+#include <QTimer>
 
 #include <sailfishapp.h>
 
@@ -221,7 +222,8 @@ int main(int argc, char *argv[])
                           &sync, &urls};
     connectBackend(backend);
     connectSync(backend);
-    sync.followAccounts(); // connect to every logged-in server
+    // Connect to every logged-in server once the event loop runs.
+    QTimer::singleShot(0, &sync, &SyncService::followAccounts);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
     QScopedPointer<QQuickView> view(SailfishApp::createView());

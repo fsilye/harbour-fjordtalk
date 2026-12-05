@@ -98,6 +98,7 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 - Unread and mention counts per channel live in `ServerSync`: counted from the REST API when the connection opens, then `posted` adds one (not the user's own posts, not the chat on screen while the app is in front - `syncService.setViewing()` from ChatPage) and `channel_viewed` / `multiple_channels_viewed` (also from other devices) clear a channel.
 - `main.cpp` routes the active account's events: `posted` → `PostsModel::applyPosted` + `ChannelsModel::notePosted` (a chat of this team or a direct message missing from the list reloads it), `post_edited`, `post_deleted`, `reaction_added` / `reaction_removed` → PostsModel. Count changes go to `ChannelsModel::applyCounts` (which reorders after the event loop turn), also when the list has loaded.
 - ChatPage marks its channel viewed when a live message arrives while it is on screen, and when the app comes back to the front. The cover (`qml/cover/CoverPage.qml`) is a page per server from `syncService`, with a "next" cover action.
+- Never use `std::random_device` directly: it can throw in the sandbox; use `randomBytes()` (`core/RandomBytes`). Never `abort()` a QSslSocket inside its own signal (`WebSocketClient::fail` defers it), and disconnect sockets in destructors.
 - Still to do here: the user's status (online / away, `status_change`) and drafts.
 
 ### Reactions and replies
