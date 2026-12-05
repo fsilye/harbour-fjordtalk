@@ -6,6 +6,7 @@
 
 #include <QHash>
 #include <QJsonArray>
+#include <QSet>
 #include <QString>
 #include <QStringList>
 #include <QVector>
@@ -13,8 +14,9 @@
 // Mattermost's emoji set: the data comes from emoji/emoji.json (built from
 // Mattermost Mobile's emoji data by tools/build-emoji-data.py); the pictures
 // are served by the user's Mattermost server at /static/emoji/<image>.png,
-// so they look exactly as in the other Mattermost apps. One shared instance
-// (instance()), loaded once at start.
+// so they look exactly as in the other Mattermost apps. EmojiCache keeps a
+// copy of every picture on the phone; once there, the local file is used,
+// so emoji work offline. One shared instance (instance()), loaded once.
 class EmojiData
 {
 public:
@@ -40,6 +42,12 @@ public:
 
     // The server whose pictures are used ("https://chat.example.com").
     void setServer(const QString &server);
+    QString server() const;
+    // The folder with the downloaded pictures (<image>.png).
+    void setCacheFolder(const QString &folder);
+    QString cacheFolder() const;
+    bool isCached(const QString &image) const;
+    void markCached(const QString &image);
     void setInlineSize(int pixels);
     QString imageUrl(const QString &image) const;
 
@@ -62,6 +70,8 @@ private:
     QHash<QString, QString> m_imageByText;
     int m_longestText = 0;
     QString m_server;
+    QString m_cacheFolder;
+    QSet<QString> m_cached;
     int m_inlineSize = 32;
 };
 

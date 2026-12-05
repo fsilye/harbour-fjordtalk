@@ -18,6 +18,7 @@
 #include "models/UnifiedUnreadsModel.h"
 #include "network/ApiClient.h"
 #include "network/AuthorizedNetworkFactory.h"
+#include "network/EmojiCache.h"
 #include "network/UserDirectory.h"
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
@@ -34,6 +35,11 @@
 #include <sailfishapp.h>
 
 namespace {
+
+QString activeServer(ApiClient *api)
+{
+    return api->server().isValid() ? api->server().toString(QUrl::FullyEncoded) : QString();
+}
 
 struct Backend
 {
@@ -75,13 +81,19 @@ void shareCredentials(ApiClient *api, AuthorizedNetworkFactory *factory)
     });
 }
 
-// Emoji pictures come from the active server (/static/emoji/...).
-void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji)
+// Emoji pictures come from the active server (/static/emoji/...); the
+// cache copies the missing ones to the phone and the picker then shows the
+// local files.
+void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji,
+                          EmojiCache *cache)
 {
-    QObject::connect(session, &Session::accountChanged, emoji, [api, emoji]() {
-        EmojiData::instance().setServer(api->server().toString(QUrl::FullyEncoded));
+    QObject::connect(session, &Session::accountChanged, emoji, [api, emoji, cache]() {
+        const QString server = activeServer(api);
+        EmojiData::instance().setServer(server);
         emoji->refreshImages();
+        cache->start(server);
     });
+    QObject::connect(cache, &EmojiCache::finished, emoji, &EmojiModel::refreshImages);
 }
 
 void connectBackend(const Backend &backend)
@@ -149,8 +161,10 @@ int main(int argc, char *argv[])
     AppSettings settings;
     CameraLauncher camera;
     EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
+    EmojiData::instance().setCacheFolder(EmojiCache::folder());
     EmojiModel emoji;
-    followServerForEmoji(&api, &session, &emoji);
+    EmojiCache emojiCache;
+    followServerForEmoji(&api, &session, &emoji, &emojiCache);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
                           &channelInfo, &users, &unifiedUnreads, &settings, &camera, &emoji,

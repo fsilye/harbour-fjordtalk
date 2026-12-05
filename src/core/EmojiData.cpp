@@ -3,7 +3,9 @@
 
 #include "EmojiData.h"
 
+#include <QDir>
 #include <QFile>
+#include <QUrl>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -113,14 +115,48 @@ void EmojiData::setInlineSize(int pixels)
     m_inlineSize = pixels;
 }
 
+QString EmojiData::server() const
+{
+    return m_server;
+}
+
+void EmojiData::setCacheFolder(const QString &folder)
+{
+    m_cacheFolder = folder;
+    m_cached.clear();
+    for (const QString &file : QDir(folder).entryList({QStringLiteral("*.png")}, QDir::Files))
+        m_cached.insert(file.left(file.size() - 4));
+}
+
+QString EmojiData::cacheFolder() const
+{
+    return m_cacheFolder;
+}
+
+bool EmojiData::isCached(const QString &image) const
+{
+    return m_cached.contains(image);
+}
+
+void EmojiData::markCached(const QString &image)
+{
+    m_cached.insert(image);
+}
+
+// The phone's copy when there is one, else the server's picture.
 QString EmojiData::imageUrl(const QString &image) const
 {
+    if (m_cached.contains(image))
+        return QUrl::fromLocalFile(m_cacheFolder + QLatin1Char('/') + image
+                                   + QStringLiteral(".png")).toString();
+    if (m_server.isEmpty())
+        return QString();
     return m_server + QStringLiteral("/static/emoji/") + image + QStringLiteral(".png");
 }
 
 QString EmojiData::toStyledText(const QString &escaped) const
 {
-    if (m_server.isEmpty())
+    if (m_server.isEmpty() && m_cached.isEmpty())
         return escaped;
     return unicodeToHtml(shortcodesToHtml(escaped));
 }
@@ -134,8 +170,8 @@ QString EmojiData::shortcodesToHtml(const QString &text) const
     while (it.hasNext()) {
         const QRegularExpressionMatch match = it.next();
         const QString image = m_imageByName.value(match.captured(1));
-        if (image.isEmpty())
-            continue;
+        if (image.isEmpty() || imageUrl(image).isEmpty())
+            continue; // unknown, or no picture to show: keep the text
         out += text.mid(pos, match.capturedStart() - pos) + imgTag(image);
         pos = match.capturedEnd();
     }
@@ -152,7 +188,7 @@ QString EmojiData::unicodeToHtml(const QString &text) const
         int length = mayStartEmoji(text.at(i)) ? qMin(m_longestText, text.size() - i) : 0;
         for (; length > 0; --length) {
             const QString image = m_imageByText.value(text.mid(i, length));
-            if (!image.isEmpty()) {
+            if (!image.isEmpty() && !imageUrl(image).isEmpty()) {
                 out += imgTag(image);
                 break;
             }

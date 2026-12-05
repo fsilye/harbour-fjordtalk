@@ -31,6 +31,7 @@ add_executable(harbour-fjordtalk
     src/core/Sso.cpp
     src/network/ApiClient.cpp
     src/network/AuthorizedNetworkFactory.cpp
+    src/network/EmojiCache.cpp
     src/network/UserDirectory.cpp
     src/auth/AccountStore.cpp
     src/auth/Session.cpp

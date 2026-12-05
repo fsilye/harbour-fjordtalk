@@ -1,3 +1,10 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.7.2-1
+- Fix: emoji were not available offline. FjordTalk now keeps its own copy
+  of Mattermost's whole emoji set on the phone: after logging in, the
+  pictures that are not there yet are downloaded in the background, once,
+  into the app's cache folder (emoji/). From then on the picker and the
+  messages use the files on the phone, with or without a connection.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.7.1-1
 - Fix: searching in the emoji picker closed the keyboard after every
   letter. The search field and the category bar now stay above the emoji
