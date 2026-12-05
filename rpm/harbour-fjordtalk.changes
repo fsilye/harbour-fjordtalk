@@ -1,3 +1,9 @@
+* Sat Dec 05 2026 Frank Paul Silye 0.7.4-1
+- Fix: tapping a message did not open its menu. The menu is now a panel
+  that slides up from the bottom of the chat over a dimmed background,
+  showing who wrote the message and how it starts, with "React with
+  emoji" and "Reply". Tap outside it to close it.
+
 * Sat Dec 05 2026 Frank Paul Silye 0.7.3-1
 - Emoji reactions on messages: shown as small badges over the top right
   corner of the chat bubble, partly covering it, the first reaction on

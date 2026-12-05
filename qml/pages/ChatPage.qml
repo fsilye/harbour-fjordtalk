@@ -9,9 +9,11 @@
 // video" (ProCam or the Sailfish OS camera; CameraLauncher) and "Send media
 // or file" (the system picker). Files are uploaded at once but wait as
 // thumbnails above the input (AttachmentQueue) and go out with the text on
-// Send. Tapping a message opens its menu: "React with emoji" (the emoji
-// picker, then a reaction) and "Reply" (the next message goes into the
-// message's thread; a bar above the input shows what it replies to).
+// Send. Tapping a message opens its menu (an ActionSheet over the page, not
+// a ListItem ContextMenu, which does not open reliably in this bottom-to-top
+// list): "React with emoji" (the emoji picker, then a reaction) and "Reply"
+// (the next message goes into the message's thread; a bar above the input
+// shows what it replies to).
 // Tapping a reaction under a message adds or takes away the user's own.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -27,6 +29,8 @@ Page {
     property string notice // camera or upload problems
     // The message being replied to: { rootId, author, snippet }, or null.
     property var replyTarget: null
+    // The message whose menu is open: { postId, rootId, author, snippet }.
+    property var menuTarget: null
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -55,6 +59,19 @@ Page {
     function replyTo(postId, rootId, author, snippet) {
         replyTarget = { rootId: rootId.length > 0 ? rootId : postId, author: author,
                         snippet: snippet }
+    }
+
+    function showMessageMenu(message) {
+        menuTarget = message
+        messageMenu.open()
+    }
+
+    function runMessageAction(index) {
+        var message = menuTarget
+        if (index === 0)
+            reactTo(message.postId)
+        else
+            replyTo(message.postId, message.rootId, message.author, message.snippet)
     }
 
     function askForLink() {
@@ -116,11 +133,10 @@ Page {
             groupEnd: model.groupEnd
             replyTo: model.replyTo
             reactions: model.reactions
-            menu: model.system ? null : messageMenu
             onClicked: {
                 if (!model.system)
-                    openMenu({ postId: model.postId, rootId: model.rootId,
-                               author: model.author, snippet: model.snippet })
+                    page.showMessageMenu({ postId: model.postId, rootId: model.rootId,
+                                           author: model.author, snippet: model.snippet })
             }
             onReactionClicked: postsModel.toggleReaction(model.postId, name)
         }
@@ -319,25 +335,14 @@ Page {
         }
     }
 
-    // The menu of a tapped message; openMenu() passes the message's details.
-    Component {
+    // The menu of a tapped message.
+    ActionSheet {
         id: messageMenu
 
-        ContextMenu {
-            property string postId
-            property string rootId
-            property string author
-            property string snippet
-
-            MenuItem {
-                text: qsTr("React with emoji")
-                onDelayedClick: page.reactTo(postId) // after the menu has closed
-            }
-
-            MenuItem {
-                text: qsTr("Reply")
-                onClicked: page.replyTo(postId, rootId, author, snippet)
-            }
-        }
+        anchors.fill: parent
+        title: page.menuTarget ? page.menuTarget.author : ""
+        subtitle: page.menuTarget ? page.menuTarget.snippet : ""
+        actions: [qsTr("React with emoji"), qsTr("Reply")]
+        onTriggered: page.runMessageAction(index)
     }
 }

@@ -25,3 +25,4 @@ AttachmentStrip 1.0 AttachmentStrip.qml
 FormatButton 1.0 FormatButton.qml
 ChatInput 1.0 ChatInput.qml
 ReactionBadge 1.0 ReactionBadge.qml
+ActionSheet 1.0 ActionSheet.qml
