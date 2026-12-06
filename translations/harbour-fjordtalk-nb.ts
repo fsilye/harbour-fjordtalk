@@ -891,28 +891,12 @@
         <translation>Ingen egendefinert status</translation>
     </message>
     <message>
-        <source>Clear custom status</source>
-        <translation>Fjern egendefinert status</translation>
-    </message>
-    <message>
         <source>Places for the custom status</source>
         <translation>Steder for egendefinert status</translation>
     </message>
     <message>
-        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, near your home Home Office. A custom status you chose yourself is never replaced.</source>
-        <translation>Hvert 5. minutt sjekker FjordTalk hvor telefonen er. Innenfor 100 meter fra arbeidsplassen blir den egendefinerte statusen På kontoret, nær hjemmet Hjemmekontor. En egendefinert status du har valgt selv, blir aldri erstattet.</translation>
-    </message>
-    <message>
         <source>Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.</source>
         <translation>Slå på Egendefinert status etter posisjon i Innstillinger for å få På kontoret og Hjemmekontor satt ut fra hvor telefonen er.</translation>
-    </message>
-    <message>
-        <source>Work place</source>
-        <translation>Arbeidsplass</translation>
-    </message>
-    <message>
-        <source>Home</source>
-        <translation>Hjemme</translation>
     </message>
     <message>
         <source>In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.</source>
@@ -941,6 +925,30 @@
     <message>
         <source>No place was copied in Organic Maps. Copy its coordinates or share link, then try again.</source>
         <translation>Ingen sted ble kopiert i Organic Maps. Kopier koordinatene eller delingslenken, og prøv igjen.</translation>
+    </message>
+    <message>
+        <source>Clear status</source>
+        <translation>Fjern status</translation>
+    </message>
+    <message>
+        <source>Custom...</source>
+        <translation>Egendefinert …</translation>
+    </message>
+    <message>
+        <source>Work place → In office</source>
+        <translation>Arbeidsplass → På kontoret</translation>
+    </message>
+    <message>
+        <source>Home → Home Office</source>
+        <translation>Hjemme → Hjemmekontor</translation>
+    </message>
+    <message>
+        <source>Finding your position...</source>
+        <translation>Finner posisjonen din …</translation>
+    </message>
+    <message>
+        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, within 100 metres of your home Home Office; elsewhere these two are cleared. Out sick, Vacation and your own custom status are never replaced.</source>
+        <translation>Hvert 5. minutt sjekker FjordTalk hvor telefonen er. Innenfor 100 meter fra arbeidsplassen blir den egendefinerte statusen På kontoret, innenfor 100 meter fra hjemmet Hjemmekontor; andre steder fjernes disse to. Syk, Ferie og din egen status blir aldri erstattet.</translation>
     </message>
 </context>
 <context>
@@ -1021,8 +1029,20 @@
         <translation>Denne telefonen har ikke posisjonering.</translation>
     </message>
     <message>
-        <source>Could not find the position. Is location turned on?</source>
-        <translation>Fant ikke posisjonen. Er posisjon slått på?</translation>
+        <source>Could not find the position. Is location turned on? Indoors it can take a while: try again near a window.</source>
+        <translation>Fant ikke posisjonen. Er posisjon slått på? Innendørs kan det ta litt tid: prøv igjen nær et vindu.</translation>
+    </message>
+    <message>
+        <source>FjordTalk may not use the location. Allow it in the phone's Settings → Apps → FjordTalk.</source>
+        <translation>FjordTalk har ikke lov til å bruke posisjonen. Tillat det i telefonens Innstillinger → Apper → FjordTalk.</translation>
+    </message>
+    <message>
+        <source>Location is turned off. Turn it on in the phone's Settings → Location.</source>
+        <translation>Posisjon er slått av. Slå den på i telefonens Innstillinger → Posisjon.</translation>
+    </message>
+    <message>
+        <source>Could not find the position.</source>
+        <translation>Fant ikke posisjonen.</translation>
     </message>
 </context>
 <context>
@@ -1042,6 +1062,25 @@
     <message>
         <source>Clear</source>
         <translation>Fjern</translation>
+    </message>
+</context>
+<context>
+    <name>CustomStatusDialog</name>
+    <message>
+        <source>Set</source>
+        <translation>Sett</translation>
+    </message>
+    <message>
+        <source>Custom status</source>
+        <translation>Egendefinert status</translation>
+    </message>
+    <message>
+        <source>What is your status?</source>
+        <translation>Hva er statusen din?</translation>
+    </message>
+    <message>
+        <source>Tap the button on the left to choose an emoji.</source>
+        <translation>Trykk på knappen til venstre for å velge emoji.</translation>
     </message>
 </context>
 </TS>

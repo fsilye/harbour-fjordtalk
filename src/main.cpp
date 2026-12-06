@@ -87,8 +87,9 @@ void forgetCoverOnLogout(const Backend &backend)
     });
 }
 
-// Custom status by location (Settings): where the phone is sets In office
-// or Home Office; turning it off takes away the one it set.
+// Custom status by location (Settings): the work place is linked to In
+// office, home to Home Office; elsewhere those are cleared. Turning it off
+// clears them too.
 void followLocation(const Backend &backend)
 {
     QObject::connect(backend.geoFence, &GeoFence::located, backend.customStatus,
@@ -96,6 +97,11 @@ void followLocation(const Backend &backend)
                          if (backend.settings->geoStatus() && backend.session->loggedIn())
                              backend.customStatus->applyLocation(place);
                      });
+    // A place just pinned counts at once.
+    QObject::connect(backend.geoFence, &GeoFence::placeSaved, backend.geoFence, [backend]() {
+        if (backend.settings->geoStatus() && backend.session->loggedIn())
+            backend.geoFence->check();
+    });
     QObject::connect(backend.settings, &AppSettings::geoStatusChanged, backend.customStatus,
                      [backend]() {
                          if (!backend.settings->geoStatus() && backend.session->loggedIn())

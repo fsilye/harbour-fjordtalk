@@ -5,6 +5,7 @@
 #include "auth/AccountStore.h"
 #include "core/GeoText.h"
 
+#include <QDateTime>
 #include <QDesktopServices>
 #include <QDir>
 #include <QGeoPositionInfo>
@@ -37,10 +38,18 @@ GeoFence::GeoFence(QObject *parent)
     : QObject(parent)
     , m_source(QGeoPositionInfoSource::createDefaultSource(this))
 {
+    m_timeout.setSingleShot(true);
+    m_timeout.setInterval(FixTimeoutMs);
+    connect(&m_timeout, &QTimer::timeout, this, &GeoFence::onTimeout);
     if (!m_source)
         return;
+    m_source->setPreferredPositioningMethods(QGeoPositionInfoSource::AllPositioningMethods);
     connect(m_source, &QGeoPositionInfoSource::positionUpdated, this, &GeoFence::onPosition);
-    connect(m_source, &QGeoPositionInfoSource::updateTimeout, this, &GeoFence::onTimeout);
+    // error is also a getter in Qt 5.6: pick the signal.
+    connect(m_source,
+            static_cast<void (QGeoPositionInfoSource::*)(QGeoPositionInfoSource::Error)>(
+                &QGeoPositionInfoSource::error),
+            this, [this](QGeoPositionInfoSource::Error error) { onError(int(error)); });
 }
 
 bool GeoFence::hasOffice() const
@@ -92,6 +101,7 @@ bool GeoFence::usePlaceText(const QString &kind, const QString &text)
     if (!knownKind(kind) || !parsed.valid)
         return false;
     storePlace(kind, QGeoCoordinate(parsed.latitude, parsed.longitude));
+    emit placeSaved(kind);
     return true;
 }
 
@@ -139,16 +149,26 @@ void GeoFence::requestFix(const QString &pinKind)
     m_pinKind = pinKind;
     m_locating = true;
     emit locatingChanged();
-    m_source->requestUpdate(FixTimeoutMs);
+    const QGeoPositionInfo recent = m_source->lastKnownPosition(false);
+    if (recent.isValid() && recent.coordinate().isValid()
+        && recent.timestamp().secsTo(QDateTime::currentDateTime()) <= RecentFixSeconds) {
+        QTimer::singleShot(0, this, [this, recent]() { onPosition(recent); });
+        return;
+    }
+    m_timeout.start();
+    m_source->startUpdates();
 }
 
 void GeoFence::onPosition(const QGeoPositionInfo &info)
 {
     const QGeoCoordinate here = info.coordinate();
+    if (!m_locating || !here.isValid())
+        return;
     const QString pinKind = m_pinKind;
     finishFix();
     if (!pinKind.isEmpty()) {
         storePlace(pinKind, here);
+        emit placeSaved(pinKind);
         emit finished();
         return;
     }
@@ -166,13 +186,36 @@ void GeoFence::onPosition(const QGeoPositionInfo &info)
 
 void GeoFence::onTimeout()
 {
+    if (!m_locating)
+        return;
     finishFix();
-    emit failed(tr("Could not find the position. Is location turned on?"));
+    emit failed(tr("Could not find the position. Is location turned on? Indoors it can take a while: try again near a window."));
+    emit finished();
+}
+
+void GeoFence::onError(int error)
+{
+    if (!m_locating)
+        return;
+    finishFix();
+    switch (error) {
+    case QGeoPositionInfoSource::AccessError:
+        emit failed(tr("FjordTalk may not use the location. Allow it in the phone's Settings → Apps → FjordTalk."));
+        break;
+    case QGeoPositionInfoSource::ClosedError:
+        emit failed(tr("Location is turned off. Turn it on in the phone's Settings → Location."));
+        break;
+    default:
+        emit failed(tr("Could not find the position."));
+    }
     emit finished();
 }
 
 void GeoFence::finishFix()
 {
+    m_timeout.stop();
+    if (m_source)
+        m_source->stopUpdates();
     m_pinKind.clear();
     m_locating = false;
     emit locatingChanged();

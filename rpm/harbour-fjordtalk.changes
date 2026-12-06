@@ -1,3 +1,16 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10.4-1
+- About me: the custom status is a drop-down menu: In office, Home
+  Office, Out sick, Vacation, Custom... (type your own status and pick
+  an emoji) and Clear status.
+- Custom status by location: the work place is linked to In office and
+  home to Home Office - set within 100 metres, cleared elsewhere. Out
+  sick, Vacation and your own status are never replaced. A newly pinned
+  place is checked at once.
+- Fix: "I am here" did not save the place. It now uses a recent position
+  at once, or satellites and network, whichever answers first (up to 2
+  minutes), shows "Finding your position...", confirms "Place saved",
+  and says why when it fails (location off, no permission).
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10.3-1
 - Working hours are removed again, with the custom status and Away they
   set.

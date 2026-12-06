@@ -2,14 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CustomStatus.h"
-#include "auth/AccountStore.h"
 #include "core/EmojiData.h"
 #include "network/ApiClient.h"
 
-#include <QCryptographicHash>
 #include <QDateTime>
 #include <QJsonDocument>
-#include <QSettings>
 #include <QStringList>
 
 namespace {
@@ -130,7 +127,26 @@ void CustomStatus::load()
 void CustomStatus::setPreset(const QString &key)
 {
     if (PresetKeys.contains(key))
-        put(presetStatus(key), false);
+        put(presetStatus(key));
+}
+
+void CustomStatus::setCustom(const QString &emoji, const QString &text)
+{
+    const QString trimmed = text.trimmed();
+    if (emoji.isEmpty() && trimmed.isEmpty()) {
+        clear();
+        return;
+    }
+    put(QJsonObject{{QStringLiteral("emoji"), emoji.isEmpty() ? QStringLiteral("speech_balloon")
+                                                              : emoji},
+                    {QStringLiteral("text"), trimmed}});
+}
+
+// The location may change In office and Home Office (and nothing).
+bool CustomStatus::locationOwned() const
+{
+    const QString key = presetKey();
+    return m_current.isEmpty() || key == QLatin1String("office") || key == QLatin1String("home");
 }
 
 void CustomStatus::clear()
@@ -141,9 +157,8 @@ void CustomStatus::clear()
 void CustomStatus::applyLocation(const QString &place)
 {
     fetchCurrent([this, place]() {
-        const bool free = m_current.isEmpty() || sameStatus(m_current, setByLocation());
-        if (!free)
-            return; // the user's own custom status
+        if (!locationOwned())
+            return; // Out sick, Vacation or the user's own text
         if (place.isEmpty()) {
             if (!m_current.isEmpty())
                 remove();
@@ -151,7 +166,7 @@ void CustomStatus::applyLocation(const QString &place)
         }
         const QJsonObject wanted = presetStatus(place);
         if (!sameStatus(m_current, wanted))
-            put(wanted, true);
+            put(wanted);
     });
 }
 
@@ -196,13 +211,13 @@ void CustomStatus::fetchCurrent(std::function<void()> then)
     });
 }
 
-void CustomStatus::put(const QJsonObject &status, bool byLocation)
+void CustomStatus::put(const QJsonObject &status)
 {
     const int request = m_request;
     ++m_pending;
     emit busyChanged();
     m_api->put(CustomStatusPath, status,
-               [this, request, status, byLocation](const ApiResponse &response) {
+               [this, request, status](const ApiResponse &response) {
                    if (request != m_request)
                        return;
                    --m_pending;
@@ -212,7 +227,6 @@ void CustomStatus::put(const QJsonObject &status, bool byLocation)
                                         .arg(response.error.message));
                        return;
                    }
-                   rememberByLocation(byLocation ? status : QJsonObject());
                    show(status);
                });
 }
@@ -231,7 +245,6 @@ void CustomStatus::remove()
             setErrorText(tr("Could not clear the custom status: %1").arg(response.error.message));
             return;
         }
-        rememberByLocation(QJsonObject());
         show(QJsonObject());
     });
 }
@@ -242,31 +255,6 @@ void CustomStatus::show(const QJsonObject &status)
         return;
     m_current = status;
     emit changed();
-}
-
-QString CustomStatus::settingsKey() const
-{
-    const QByteArray who = m_api->server().toString().toUtf8() + '|' + m_userId.toUtf8();
-    return QStringLiteral("customStatusByLocation/")
-           + QString::fromLatin1(QCryptographicHash::hash(who, QCryptographicHash::Md5).toHex());
-}
-
-QJsonObject CustomStatus::setByLocation() const
-{
-    const QString json = QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
-                             .value(settingsKey())
-                             .toString();
-    return QJsonDocument::fromJson(json.toUtf8()).object();
-}
-
-void CustomStatus::rememberByLocation(const QJsonObject &status)
-{
-    QSettings settings(AccountStore::settingsPath(), QSettings::IniFormat);
-    if (status.isEmpty())
-        settings.remove(settingsKey());
-    else
-        settings.setValue(settingsKey(),
-                          QString::fromUtf8(QJsonDocument(status).toJson(QJsonDocument::Compact)));
 }
 
 void CustomStatus::setErrorText(const QString &text)

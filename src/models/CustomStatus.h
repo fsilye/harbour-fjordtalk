@@ -19,11 +19,13 @@ struct ApiResponse;
 // (Out sick), "vacation" (Vacation) - with PUT /users/me/status/custom;
 // clear() removes it (DELETE).
 //
-// applyLocation() is for the geofence (GeoFence): "office" or "home" sets
-// that preset, "" clears it - but only when there is no custom status or
-// the current one was set by location before (remembered in settings.conf
-// per server and user), so a status the user chose (Out sick, Vacation,
-// anything set elsewhere) is never replaced. QML: "customStatus".
+// setCustom() sets any emoji and text the user chose.
+//
+// applyLocation() is for the geofence (GeoFence): the work place is linked
+// to In office and home to Home Office. "office" or "home" sets that
+// preset, "" (elsewhere) clears it - but only while there is no custom
+// status or it is one of those two: Out sick, Vacation or a custom text
+// are never replaced. QML: "customStatus".
 class CustomStatus : public QObject
 {
     Q_OBJECT
@@ -50,6 +52,8 @@ public:
 
     Q_INVOKABLE void load();
     Q_INVOKABLE void setPreset(const QString &key);
+    // emoji: short name (e.g. "coffee"), may be empty; text: may be empty.
+    Q_INVOKABLE void setCustom(const QString &emoji, const QString &text);
     Q_INVOKABLE void clear();
 
 public slots:
@@ -68,12 +72,10 @@ signals:
 private:
     QJsonObject presetStatus(const QString &key) const;
     void fetchCurrent(std::function<void()> then);
-    void put(const QJsonObject &status, bool byLocation);
+    bool locationOwned() const;
+    void put(const QJsonObject &status);
     void remove();
     void show(const QJsonObject &status);
-    QString settingsKey() const;
-    QJsonObject setByLocation() const;
-    void rememberByLocation(const QJsonObject &status);
     void setErrorText(const QString &text);
 
     ApiClient *m_api;

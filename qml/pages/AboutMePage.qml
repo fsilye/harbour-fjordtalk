@@ -7,8 +7,10 @@
 // Offline) saves it on the server at once, so it applies on every device
 // the user is logged in on; while the page is open the status is fetched
 // again every few seconds, so a change made elsewhere shows up too.
-// Then the custom status (customStatus): the one set now, and the presets
-// In office, Home Office, Out sick and Vacation, each with its emoji. Last
+// Then the custom status (customStatus) as a drop-down: In office, Home
+// Office, Out sick, Vacation, Custom... (own text and emoji,
+// CustomStatusDialog) and Clear status; the emoji of the one set now is
+// shown beside it. Last
 // the two places for the location-based custom status (geoFence; turned
 // on in Settings): the work place and home, pinned at the current position
 // or picked in Organic Maps - the user copies the place there and comes
@@ -36,6 +38,30 @@ Page {
         }
     }
 
+    // The menu row for the custom status now: a preset, the own text
+    // (Custom), or none.
+    function customStatusIndex() {
+        var presets = customStatus.presets
+        for (var i = 0; i < presets.length; ++i) {
+            if (presets[i].key === customStatus.presetKey)
+                return i
+        }
+        return ownCustomStatus() ? presets.length : -1
+    }
+
+    function ownCustomStatus() {
+        return customStatus.presetKey.length === 0
+               && (customStatus.text.length > 0 || customStatus.emoji.length > 0)
+    }
+
+    function askForCustomStatus() {
+        var own = ownCustomStatus()
+        pageStack.push(Qt.resolvedUrl("CustomStatusDialog.qml"),
+                       { emojiName: own ? customStatus.emoji : "",
+                         statusText: own ? customStatus.text : "" })
+        menuSync.restart()
+    }
+
     function pickInMaps(kind) {
         notice = ""
         mapsKind = kind
@@ -49,9 +75,7 @@ Page {
     function takeCopiedPlace() {
         var kind = mapsKind
         mapsKind = ""
-        if (geoFence.usePlaceText(kind, Clipboard.text))
-            Notices.show(qsTr("Place saved"), Notice.Short)
-        else
+        if (!geoFence.usePlaceText(kind, Clipboard.text))
             notice = qsTr("No place was copied in Organic Maps. Copy its coordinates or share link, then try again.")
     }
 
@@ -77,6 +101,21 @@ Page {
         onTriggered: myProfile.refreshStatus()
     }
 
+    // The menu shows what is set, not what was tapped (a refused change,
+    // a cancelled Custom...).
+    Timer {
+        id: menuSync
+
+        interval: 0
+        onTriggered: statusMenu.currentIndex = page.customStatusIndex()
+    }
+
+    Connections {
+        target: customStatus
+        onChanged: menuSync.restart()
+        onErrorTextChanged: menuSync.restart()
+    }
+
     Connections {
         target: Qt.application
         onActiveChanged: {
@@ -88,6 +127,7 @@ Page {
     Connections {
         target: geoFence
         onFailed: page.notice = message
+        onPlaceSaved: Notices.show(qsTr("Place saved"), Notice.Short)
         onLocatingChanged: {
             if (geoFence.locating)
                 page.notice = ""
@@ -191,84 +231,55 @@ Page {
                 text: qsTr("Custom status")
             }
 
-            // The custom status now, and the presets to choose from.
+            // The custom status as a drop-down: the presets, Custom... (own
+            // text and emoji) and Clear status. Its emoji is shown to the left.
             Row {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                spacing: Theme.paddingMedium
-
-                Image {
-                    width: Theme.iconSizeSmallPlus
-                    height: width
-                    anchors.verticalCenter: parent.verticalCenter
-                    sourceSize.width: width
-                    sourceSize.height: height
-                    source: customStatus.imageUrl
-                    visible: customStatus.emoji.length > 0
-                }
-
-                Label {
-                    width: parent.width - (customStatus.emoji.length > 0
-                                           ? Theme.iconSizeSmallPlus + parent.spacing : 0)
-                    anchors.verticalCenter: parent.verticalCenter
-                    text: customStatus.text.length > 0 ? customStatus.text
-                                                       : qsTr("No custom status")
-                    wrapMode: Text.Wrap
-                    color: customStatus.text.length > 0 ? Theme.highlightColor
-                                                        : Theme.secondaryHighlightColor
-                }
-            }
-
-            Column {
                 width: parent.width
 
-                Repeater {
-                    model: customStatus.presets
+                Item {
+                    width: Theme.horizontalPageMargin + Theme.iconSizeSmallPlus
+                    height: statusMenu.height
 
-                    BackgroundItem {
-                        readonly property bool chosen: customStatus.presetKey === modelData.key
-
-                        width: parent.width
-                        highlighted: down || chosen
-                        onClicked: customStatus.setPreset(modelData.key)
-
-                        Image {
-                            id: presetIcon
-
-                            x: Theme.horizontalPageMargin
-                            width: Theme.iconSizeSmallPlus
-                            height: width
-                            anchors.verticalCenter: parent.verticalCenter
-                            sourceSize.width: width
-                            sourceSize.height: height
-                            source: modelData.imageUrl
-                        }
-
-                        Label {
-                            anchors {
-                                left: presetIcon.right
-                                leftMargin: Theme.paddingMedium
-                                right: parent.right
-                                rightMargin: Theme.horizontalPageMargin
-                                verticalCenter: parent.verticalCenter
-                            }
-                            text: modelData.text
-                            truncationMode: TruncationMode.Fade
-                            color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        }
+                    Image {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: Theme.iconSizeSmallPlus
+                        height: width
+                        sourceSize.width: width
+                        sourceSize.height: height
+                        source: customStatus.imageUrl
+                        visible: customStatus.emoji.length > 0
                     }
                 }
 
-                BackgroundItem {
-                    width: parent.width
-                    visible: customStatus.text.length > 0 || customStatus.emoji.length > 0
-                    onClicked: customStatus.clear()
+                ComboBox {
+                    id: statusMenu
 
-                    Label {
-                        x: Theme.horizontalPageMargin + Theme.iconSizeSmallPlus + Theme.paddingMedium
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: qsTr("Clear custom status")
-                        color: parent.highlighted ? Theme.highlightColor : Theme.secondaryColor
+                    width: parent.width - Theme.horizontalPageMargin - Theme.iconSizeSmallPlus
+                    label: qsTr("Custom status")
+                    description: customStatus.text.length === 0 && customStatus.emoji.length === 0
+                                 ? qsTr("No custom status") : ""
+                    currentIndex: page.customStatusIndex()
+
+                    menu: ContextMenu {
+                        Repeater {
+                            model: customStatus.presets
+
+                            MenuItem {
+                                text: modelData.text
+                                onClicked: customStatus.setPreset(modelData.key)
+                            }
+                        }
+
+                        MenuItem {
+                            text: page.ownCustomStatus() ? customStatus.text : qsTr("Custom...")
+                            onClicked: page.askForCustomStatus()
+                        }
+
+                        MenuItem {
+                            text: qsTr("Clear status")
+                            onClicked: customStatus.clear()
+                        }
                     }
                 }
             }
@@ -309,7 +320,7 @@ Page {
 
             ParagraphLabel {
                 text: settings.geoStatus
-                      ? qsTr("Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, near your home Home Office. A custom status you chose yourself is never replaced.")
+                      ? qsTr("Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, within 100 metres of your home Home Office; elsewhere these two are cleared. Out sick, Vacation and your own custom status are never replaced.")
                       : qsTr("Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.")
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
@@ -324,9 +335,28 @@ Page {
                 visible: settings.geoStatus && text.length > 0
             }
 
+            Row {
+                x: Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+                visible: geoFence.locating
+
+                BusyIndicator {
+                    size: BusyIndicatorSize.ExtraSmall
+                    running: geoFence.locating
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+
+                Label {
+                    text: qsTr("Finding your position...")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+            }
+
             PlaceSetter {
                 width: parent.width
-                title: qsTr("Work place")
+                title: qsTr("Work place → In office")
                 iconSource: emojiModel.imageFor("office")
                 placeText: geoFence.officeText
                 locating: geoFence.locating
@@ -338,7 +368,7 @@ Page {
 
             PlaceSetter {
                 width: parent.width
-                title: qsTr("Home")
+                title: qsTr("Home → Home Office")
                 iconSource: emojiModel.imageFor("house_with_garden")
                 placeText: geoFence.homeText
                 locating: geoFence.locating

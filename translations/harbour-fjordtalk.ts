@@ -891,27 +891,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Clear custom status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Places for the custom status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, near your home Home Office. A custom status you chose yourself is never replaced.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Work place</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Home</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -940,6 +924,30 @@
     </message>
     <message>
         <source>No place was copied in Organic Maps. Copy its coordinates or share link, then try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Work place → In office</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Home → Home Office</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Finding your position...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, within 100 metres of your home Home Office; elsewhere these two are cleared. Out sick, Vacation and your own custom status are never replaced.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1021,7 +1029,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Could not find the position. Is location turned on?</source>
+        <source>Could not find the position. Is location turned on? Indoors it can take a while: try again near a window.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FjordTalk may not use the location. Allow it in the phone's Settings → Apps → FjordTalk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Location is turned off. Turn it on in the phone's Settings → Location.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not find the position.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1041,6 +1061,25 @@
     </message>
     <message>
         <source>Clear</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CustomStatusDialog</name>
+    <message>
+        <source>Set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What is your status?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap the button on the left to choose an emoji.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
