@@ -1,3 +1,12 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.9.5-1
+- Group messages (direct chats with more than two people): the info
+  page lists Shared files, each with an icon for its kind - picture,
+  PDF, Markdown/text, document, spreadsheet, video and more - and who
+  shared it when. Tapping a file shows its message in the chat.
+- A push-up menu at the bottom of that page converts the chat to a
+  private channel: pick its name and team (needs Mattermost 9.1 or
+  later).
+
 * Sun Dec 06 2026 Frank Paul Silye 0.9.4-1
 - Chat list: the search bar has a transparent background.
 - Includes 0.9.3 (Copy text and Copy link to message in the message

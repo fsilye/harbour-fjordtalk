@@ -96,6 +96,12 @@ Page {
         Notices.show(confirmation, Notice.Short)
     }
 
+    // Brings a message into view (e.g. a shared file's, from ChannelInfoPage).
+    function showMessage(postId, postAt) {
+        focusPostId = postId
+        postsModel.load(channelId, postId, postAt)
+    }
+
     function askForLink() {
         var dialog = pageStack.push(Qt.resolvedUrl("LinkDialog.qml"))
         dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })

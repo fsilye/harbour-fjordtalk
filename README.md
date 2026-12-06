@@ -18,6 +18,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and tapping the cover opens what it shows. Each page can be turned off in Settings.
 - Search the chat list: the search bar on top (with a search button) finds channels and direct messages by name.
 - About me (pulley menu of Teams and of the chat list): your picture and profile, and your status - Online, Away, Do Not Disturb or Offline - which is saved on the server and applies on all your devices.
+- Group messages (direct chats with more than two people): channel info lists the shared files with an icon for each kind (picture, PDF, Markdown, …) - tap one to see its message - and can convert the chat to a private channel (push-up menu).
 - Channel info (swipe left in a chat) lists all members with their profile pictures, administrators first.
 - The chat list keeps itself up to date while it is open: unread counts per channel and direct message, new chats.
 - Shows who is typing in the open chat, and tells the others when you type.

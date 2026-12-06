@@ -160,6 +160,26 @@
         <source>Header</source>
         <translation>Overskrift</translation>
     </message>
+    <message>
+        <source>Shared files</source>
+        <translation>Delte filer</translation>
+    </message>
+    <message>
+        <source>Looking for files...</source>
+        <translation>Ser etter filer …</translation>
+    </message>
+    <message>
+        <source>No files shared yet</source>
+        <translation>Ingen filer er delt ennå</translation>
+    </message>
+    <message>
+        <source>Convert to private channel</source>
+        <translation>Gjør om til privat kanal</translation>
+    </message>
+    <message>
+        <source>%1 is now a private channel</source>
+        <translation>%1 er nå en privat kanal</translation>
+    </message>
 </context>
 <context>
     <name>ChannelsModel</name>
@@ -863,6 +883,32 @@
     <message>
         <source>Members</source>
         <translation>Medlemmer</translation>
+    </message>
+</context>
+<context>
+    <name>ConvertToChannelDialog</name>
+    <message>
+        <source>Convert</source>
+        <translation>Gjør om</translation>
+    </message>
+    <message>
+        <source>The group message becomes a private channel. Everyone in it stays a member and keeps the messages. This cannot be undone.</source>
+        <translation>Gruppemeldingen blir en privat kanal. Alle i den blir værende som medlemmer og beholder meldingene. Dette kan ikke angres.</translation>
+    </message>
+    <message>
+        <source>Channel name</source>
+        <translation>Kanalnavn</translation>
+    </message>
+    <message>
+        <source>Team</source>
+        <translation>Team</translation>
+    </message>
+</context>
+<context>
+    <name>ChannelConversion</name>
+    <message>
+        <source>Could not convert the chat: %1</source>
+        <translation>Kunne ikke gjøre om chatten: %1</translation>
     </message>
 </context>
 </TS>

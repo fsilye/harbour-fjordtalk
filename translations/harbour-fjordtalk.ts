@@ -160,6 +160,26 @@
         <source>Header</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Shared files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for files...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No files shared yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Convert to private channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is now a private channel</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChannelsModel</name>
@@ -862,6 +882,32 @@
     </message>
     <message>
         <source>Members</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConvertToChannelDialog</name>
+    <message>
+        <source>Convert</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The group message becomes a private channel. Everyone in it stays a member and keeps the messages. This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Channel name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Team</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChannelConversion</name>
+    <message>
+        <source>Could not convert the chat: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

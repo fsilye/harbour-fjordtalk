@@ -10,6 +10,8 @@
 #include "core/RichTextHelper.h"
 #include "models/AccountsModel.h"
 #include "models/AttachmentQueue.h"
+#include "models/ChannelConversion.h"
+#include "models/ChannelFilesModel.h"
 #include "models/ChannelInfo.h"
 #include "models/ChannelMembersModel.h"
 #include "models/ChannelsModel.h"
@@ -55,6 +57,8 @@ struct Backend
     AttachmentQueue *attachments;
     ChannelInfo *channelInfo;
     ChannelMembersModel *members;
+    ChannelFilesModel *files;
+    ChannelConversion *conversion;
     MyProfile *profile;
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
@@ -92,6 +96,8 @@ void resetForUser(const Backend &backend)
     backend.attachments->clear();
     backend.channelInfo->clear();
     backend.members->clear();
+    backend.files->clear();
+    backend.conversion->clear();
     backend.typing->stop();
     backend.typing->setUserId(userId);
     backend.channelInfo->setUserId(userId);
@@ -156,6 +162,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("channelMembers"), backend.members);
+    context->setContextProperty(QStringLiteral("channelFiles"), backend.files);
+    context->setContextProperty(QStringLiteral("channelConversion"), backend.conversion);
     context->setContextProperty(QStringLiteral("myProfile"), backend.profile);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
@@ -191,6 +199,8 @@ int main(int argc, char *argv[])
     AttachmentQueue attachments(&api);
     ChannelInfo channelInfo(&api, &users);
     ChannelMembersModel members(&api, &users);
+    ChannelFilesModel files(&api, &users);
+    ChannelConversion conversion(&api);
     MyProfile profile(&api, &users);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
@@ -206,7 +216,8 @@ int main(int argc, char *argv[])
     TypingWatcher typing(&api, &users);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
-                          &channelInfo, &members, &profile, &users, &unifiedUnreads, &mention, &allMention,
+                          &channelInfo, &members, &files,
+                          &conversion, &profile, &users, &unifiedUnreads, &mention, &allMention,
                           &keywordMention, &settings, &camera, &emoji, &typing, &urls};
     connectBackend(backend);
 

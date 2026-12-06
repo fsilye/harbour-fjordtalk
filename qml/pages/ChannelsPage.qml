@@ -28,6 +28,7 @@ Page {
                        { channelId: channelId, channelName: channelName, channelType: channelType })
     }
 
+    objectName: "channelsPage" // ChannelInfoPage comes back here after a conversion
     allowedOrientations: Orientation.All
     Component.onCompleted: channelsModel.load(teamId)
     // Back from a chat: it is read now, so it leaves Unreads.

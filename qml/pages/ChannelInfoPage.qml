@@ -4,8 +4,13 @@
 // Information about a channel (type, members, created, purpose, header) or,
 // for a direct message, about the other user. A channel or group message
 // also lists all its members with their profile pictures, under the
-// headings Administrators and Members (channelMembers). Attached to the right of
-// ChatPage, so it is reached by swiping left in the chat.
+// headings Administrators and Members (channelMembers). A group message
+// (a direct chat with more than two people) also lists its Shared files
+// (channelFiles) with an icon per kind of file - tapping one shows its
+// message in the chat - and has a push-up menu at the bottom to convert it
+// to a private channel (ConvertToChannelDialog, channelConversion).
+// Attached to the right of ChatPage, so it is reached by swiping left in
+// the chat.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -18,6 +23,7 @@ Page {
     property string channelType
 
     readonly property bool isDirect: channelType === "D"
+    readonly property bool isGroup: channelType === "G"
     readonly property var details: channelInfo.details
 
     function typeText(type) {
@@ -29,6 +35,35 @@ Page {
         }
     }
 
+    // Back to the chat, at the message the file came with.
+    function showFileMessage(postId, postAt) {
+        var chat = pageStack.previousPage(page)
+        if (!chat || chat.showMessage === undefined)
+            return
+        chat.showMessage(postId, postAt)
+        pageStack.navigateBack()
+    }
+
+    function askToConvert() {
+        channelConversion.clear()
+        pageStack.push(Qt.resolvedUrl("ConvertToChannelDialog.qml"),
+                       { channelId: channelId, channelName: channelName })
+    }
+
+    // The chat is a private channel now: back to the chat list, loaded
+    // again (or to the page before the chat when it was opened elsewhere).
+    function leaveConverted(teamId, name) {
+        pageStack.completeAnimation()
+        var list = pageStack.find(function(p) { return p.objectName === "channelsPage" })
+        if (list) {
+            pageStack.pop(list)
+            channelsModel.load(list.teamId)
+        } else {
+            pageStack.pop(pageStack.previousPage(pageStack.previousPage(page)))
+        }
+        Notices.show(qsTr("%1 is now a private channel").arg(name), Notice.Short)
+    }
+
     allowedOrientations: Orientation.All
     onStatusChanged: {
         if (status !== PageStatus.Activating)
@@ -38,6 +73,10 @@ Page {
             channelMembers.clear()
         else
             channelMembers.load(channelId)
+        if (isGroup)
+            channelFiles.load(channelId)
+        else
+            channelFiles.clear()
     }
 
     SilicaListView {
@@ -133,7 +172,41 @@ Page {
             ErrorLabel {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                text: channelInfo.errorText
+                text: channelConversion.errorText.length > 0 ? channelConversion.errorText
+                                                              : channelInfo.errorText
+            }
+
+            SectionHeader {
+                text: qsTr("Shared files")
+                visible: page.isGroup
+            }
+
+            Column {
+                width: parent.width
+                visible: page.isGroup
+
+                Repeater {
+                    model: page.isGroup ? channelFiles : null
+
+                    FileDelegate {
+                        width: parent.width
+                        name: model.name
+                        kind: model.kind
+                        author: model.author
+                        createdAt: model.createdAt
+                        onClicked: page.showFileMessage(model.postId, model.postAt)
+                    }
+                }
+
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: channelFiles.busy ? qsTr("Looking for files...")
+                                            : qsTr("No files shared yet")
+                    color: Theme.secondaryHighlightColor
+                    font.pixelSize: Theme.fontSizeSmall
+                    visible: channelFiles.count === 0
+                }
             }
         }
 
@@ -155,7 +228,22 @@ Page {
             height: Theme.paddingLarge
         }
 
+        PushUpMenu {
+            visible: page.isGroup
+            busy: channelConversion.busy
+
+            MenuItem {
+                text: qsTr("Convert to private channel")
+                onClicked: page.askToConvert()
+            }
+        }
+
         VerticalScrollDecorator {}
+    }
+
+    Connections {
+        target: channelConversion
+        onConverted: page.leaveConverted(teamId, displayName)
     }
 
     BusyIndicator {

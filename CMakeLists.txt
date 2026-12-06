@@ -22,6 +22,7 @@ add_executable(harbour-fjordtalk
     src/core/ApiError.cpp
     src/core/EmojiData.cpp
     src/core/Channel.cpp
+    src/core/ChannelName.cpp
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
     src/core/Pkce.cpp
@@ -41,6 +42,8 @@ add_executable(harbour-fjordtalk
     src/auth/Session.cpp
     src/models/AccountsModel.cpp
     src/models/AttachmentQueue.cpp
+    src/models/ChannelConversion.cpp
+    src/models/ChannelFilesModel.cpp
     src/models/ChannelInfo.cpp
     src/models/ChannelMembersModel.cpp
     src/models/ChannelsModel.cpp

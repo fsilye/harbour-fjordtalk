@@ -23,6 +23,11 @@ struct PostFile
 
     bool isImage() const { return mimeType.startsWith(QLatin1String("image/")); }
     bool isVideo() const { return mimeType.startsWith(QLatin1String("video/")); }
+    // What kind of file it is, for its icon: "image", "video", "audio",
+    // "pdf", "text" (plain text, Markdown), "document", "spreadsheet",
+    // "presentation", "archive" or "other"; from the name's extension,
+    // else from the MIME type.
+    QString kind() const;
 };
 
 // One emoji reaction of one user (metadata.reactions).

@@ -4,6 +4,7 @@
 #include "Post.h"
 #include "Markdown.h"
 
+#include <QHash>
 #include <QJsonArray>
 
 #include <algorithm>
@@ -60,6 +61,44 @@ QVector<PostReaction> reactionsFromJson(const QJsonObject &post)
 }
 
 } // namespace
+
+QString PostFile::kind() const
+{
+    static const QHash<QString, QString> byExtension{
+        {QStringLiteral("pdf"), QStringLiteral("pdf")},
+        {QStringLiteral("md"), QStringLiteral("text")},
+        {QStringLiteral("markdown"), QStringLiteral("text")},
+        {QStringLiteral("txt"), QStringLiteral("text")},
+        {QStringLiteral("log"), QStringLiteral("text")},
+        {QStringLiteral("csv"), QStringLiteral("spreadsheet")},
+        {QStringLiteral("xls"), QStringLiteral("spreadsheet")},
+        {QStringLiteral("xlsx"), QStringLiteral("spreadsheet")},
+        {QStringLiteral("ods"), QStringLiteral("spreadsheet")},
+        {QStringLiteral("doc"), QStringLiteral("document")},
+        {QStringLiteral("docx"), QStringLiteral("document")},
+        {QStringLiteral("odt"), QStringLiteral("document")},
+        {QStringLiteral("rtf"), QStringLiteral("document")},
+        {QStringLiteral("ppt"), QStringLiteral("presentation")},
+        {QStringLiteral("pptx"), QStringLiteral("presentation")},
+        {QStringLiteral("odp"), QStringLiteral("presentation")},
+        {QStringLiteral("zip"), QStringLiteral("archive")},
+        {QStringLiteral("gz"), QStringLiteral("archive")},
+        {QStringLiteral("tar"), QStringLiteral("archive")},
+        {QStringLiteral("7z"), QStringLiteral("archive")},
+    };
+    const QString extension = name.section(QLatin1Char('.'), -1).toLower();
+    if (name.contains(QLatin1Char('.')) && byExtension.contains(extension))
+        return byExtension.value(extension);
+    if (isImage())
+        return QStringLiteral("image");
+    if (isVideo())
+        return QStringLiteral("video");
+    if (mimeType.startsWith(QLatin1String("audio/")))
+        return QStringLiteral("audio");
+    if (mimeType.startsWith(QLatin1String("text/")))
+        return QStringLiteral("text");
+    return QStringLiteral("other");
+}
 
 QString Post::snippet() const
 {
