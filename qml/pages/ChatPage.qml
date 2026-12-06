@@ -11,9 +11,10 @@
 // thumbnails above the input (AttachmentQueue) and go out with the text on
 // Send. Tapping a message opens its menu (an ActionSheet over the page, not
 // a ListItem ContextMenu, which does not open reliably in this bottom-to-top
-// list): "React with emoji" (the emoji picker, then a reaction) and "Reply"
+// list): "React with emoji" (the emoji picker, then a reaction), "Reply"
 // (the next message goes into the message's thread; a bar above the input
-// shows what it replies to).
+// shows what it replies to), "Copy text" (the message as written) and
+// "Copy link to message" (its permanent link, postsModel.permalink).
 // Tapping a reaction under a message adds or takes away the user's own.
 // Opened with focusPostId (a mention tapped on the cover), the chat scrolls
 // to that message and highlights it for a moment.
@@ -75,10 +76,24 @@ Page {
 
     function runMessageAction(index) {
         var message = menuTarget
-        if (index === 0)
+        switch (index) {
+        case 0:
             reactTo(message.postId)
-        else
+            break
+        case 1:
             replyTo(message.postId, message.rootId, message.author, message.snippet)
+            break
+        case 2:
+            copy(message.message, qsTr("Text copied"))
+            break
+        default:
+            copy(postsModel.permalink(message.postId), qsTr("Link copied"))
+        }
+    }
+
+    function copy(text, confirmation) {
+        Clipboard.text = text
+        Notices.show(confirmation, Notice.Short)
     }
 
     function askForLink() {
@@ -148,7 +163,8 @@ Page {
             onClicked: {
                 if (!model.system)
                     page.showMessageMenu({ postId: model.postId, rootId: model.rootId,
-                                           author: model.author, snippet: model.snippet })
+                                           author: model.author, snippet: model.snippet,
+                                           message: model.message })
             }
             onReactionClicked: postsModel.toggleReaction(model.postId, name)
         }
@@ -379,7 +395,8 @@ Page {
         anchors.fill: parent
         title: page.menuTarget ? page.menuTarget.author : ""
         subtitle: page.menuTarget ? page.menuTarget.snippet : ""
-        actions: [qsTr("React with emoji"), qsTr("Reply")]
+        actions: [qsTr("React with emoji"), qsTr("Reply"), qsTr("Copy text"),
+                  qsTr("Copy link to message")]
         onTriggered: page.runMessageAction(index)
     }
 }

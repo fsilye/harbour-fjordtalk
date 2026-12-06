@@ -51,6 +51,7 @@ public:
         ReplyToRole,
         SnippetRole,
         ReactionsRole,
+        MessageRole, // the message as written (Markdown)
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -81,6 +82,10 @@ public:
     // when missing; toggleReaction also takes it away when there.
     Q_INVOKABLE void addReaction(const QString &postId, const QString &emojiName);
     Q_INVOKABLE void toggleReaction(const QString &postId, const QString &emojiName);
+    // The message's permanent link, as Mattermost's "Copy Link":
+    // <server>/_redirect/pl/<postId>, which the server sends on to the
+    // message's team and channel.
+    Q_INVOKABLE QString permalink(const QString &postId) const;
 
 public slots:
     void clear();

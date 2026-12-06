@@ -1,3 +1,9 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.9.3-1
+- Message menu (tap a message): two new entries below React with emoji
+  and Reply. Copy text copies the message as written; Copy link to
+  message copies its permanent link, which opens the message in
+  Mattermost on any device.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.9.2-1
 - Chat list: the search bar is now part of the list, below the pulley
   menu (pull down above it as before).

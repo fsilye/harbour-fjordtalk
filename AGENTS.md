@@ -117,6 +117,7 @@ Unread = channel `total_msg_count` − member `msg_count` (`Channel::applyMember
 
 ### Reactions and replies
 
+- The message menu (ActionSheet in ChatPage) has, in this order: React with emoji, Reply, Copy text (the `message` role, the Markdown as written) and Copy link to message (`PostsModel::permalink`: `<server>/_redirect/pl/<postId>`, which Mattermost redirects to the right team). Copies go to `Clipboard.text`, confirmed with `Notices.show`.
 - Reactions come with each post in `metadata.reactions`; `PostsModel`'s `reactions` role groups them per emoji `{ name, count, own, imageUrl }` in the order first used. `ChatBubble` lays `ReactionBadge`s over its top right corner (`y: -height / 2`, `Qt.RightToLeft`); `reactionOverlap` tells `PostDelegate` how much room to leave above.
 - `addReaction` / `toggleReaction` change the list at once and then `POST /api/v4/reactions` or `DELETE /api/v4/users/{me}/posts/{post}/reactions/{emoji_name}` (`ApiClient::deleteResource`); a refusal undoes the change. Reactions use emoji short names (`EmojiModel::nameAt`, the picker's `picked(text, name)`).
 - Tapping a message opens an `ActionSheet` (a panel over the page) with React with emoji and Reply. Do not use a ListItem `ContextMenu` in ChatPage: it did not open in the bottom-to-top message list. A reply sends `root_id` = the thread's first post (the post's own `root_id`, or its id). The `replyTo` role gives "author: snippet" of the answered post when it is loaded.

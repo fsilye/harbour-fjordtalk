@@ -268,6 +268,22 @@
         <source>Reply</source>
         <translation>Svar</translation>
     </message>
+    <message>
+        <source>Copy text</source>
+        <translation>Kopier tekst</translation>
+    </message>
+    <message>
+        <source>Copy link to message</source>
+        <translation>Kopier lenke til meldingen</translation>
+    </message>
+    <message>
+        <source>Text copied</source>
+        <translation>Teksten er kopiert</translation>
+    </message>
+    <message>
+        <source>Link copied</source>
+        <translation>Lenken er kopiert</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>

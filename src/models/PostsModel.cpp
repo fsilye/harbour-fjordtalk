@@ -3,6 +3,7 @@
 
 #include "PostsModel.h"
 #include "core/EmojiData.h"
+#include "core/ServerUrl.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
@@ -75,6 +76,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case ReplyToRole: return replyTo(post);
     case SnippetRole: return post.snippet();
     case ReactionsRole: return reactionsFor(post);
+    case MessageRole: return post.message;
     default: return QVariant();
     }
 }
@@ -97,6 +99,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {ReplyToRole, "replyTo"},
         {SnippetRole, "snippet"},
         {ReactionsRole, "reactions"},
+        {MessageRole, "message"},
     };
 }
 
@@ -186,6 +189,12 @@ void PostsModel::toggleReaction(const QString &postId, const QString &emojiName)
     const bool on = !hasOwnReaction(row, emojiName);
     setOwnReaction(row, emojiName, on);
     sendReaction(postId, emojiName, on);
+}
+
+QString PostsModel::permalink(const QString &postId) const
+{
+    return ServerUrl::endpoint(m_api->server(), QStringLiteral("/_redirect/pl/") + postId)
+        .toString();
 }
 
 void PostsModel::clear()
