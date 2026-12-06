@@ -838,4 +838,15 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>ChannelMembersModel</name>
+    <message>
+        <source>Administrators</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Members</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

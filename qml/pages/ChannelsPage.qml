@@ -6,8 +6,8 @@
 // viewed and opens its chat history (ChatPage). The search field on top
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
-// (SearchBar). It stays outside the list, so updating the list never takes
-// the keyboard away. The pulley menu has About me (AboutMePage).
+// (SearchBar). It is in the list header, below the pulley menu, which has
+// About me (AboutMePage).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -17,6 +17,10 @@ Page {
 
     property string teamId
     property string teamName
+    // What is typed in the search bar (in the list header).
+    property string searchText
+
+    signal closeSearchKeyboard()
 
     function openChat(channelId, channelName, channelType) {
         channelsModel.markViewed(channelId)
@@ -43,36 +47,38 @@ Page {
         onTriggered: channelsModel.refresh()
     }
 
-    Column {
-        id: topColumn
-
-        width: parent.width
-
-        PageHeader {
-            title: page.teamName
-            description: session.accountSiteName
-        }
-
-        SearchBar {
-            id: searchField
-
-            width: parent.width
-            placeholderText: qsTr("Search channels and people")
-            onTextChanged: channelsModel.filter = text
-        }
-    }
-
     SilicaListView {
         id: listView
 
-        anchors {
-            top: topColumn.bottom
-            left: parent.left
-            right: parent.right
-            bottom: parent.bottom
-        }
-        clip: true
+        anchors.fill: parent
         model: channelsModel
+
+        // The header is made once and kept when the model resets, so the
+        // keyboard stays while the list filters.
+        header: Column {
+            width: listView.width
+
+            PageHeader {
+                title: page.teamName
+                description: session.accountSiteName
+            }
+
+            SearchBar {
+                id: searchBar
+
+                width: parent.width
+                placeholderText: qsTr("Search channels and people")
+                onTextChanged: {
+                    page.searchText = text
+                    channelsModel.filter = text
+                }
+
+                Connections {
+                    target: page
+                    onCloseSearchKeyboard: searchBar.closeKeyboard()
+                }
+            }
+        }
 
         PullDownMenu {
             busy: channelsModel.busy
@@ -102,19 +108,19 @@ Page {
             unreadCount: model.unreadCount
             mentionCount: model.mentionCount
             onClicked: {
-                searchField.closeKeyboard()
+                page.closeSearchKeyboard()
                 page.openChat(model.channelId, model.displayName, model.type)
             }
         }
 
         ViewPlaceholder {
-            enabled: listView.count === 0 && !channelsModel.busy && searchField.text.length > 0
+            enabled: listView.count === 0 && !channelsModel.busy && page.searchText.length > 0
             text: qsTr("No chats found")
-            hintText: qsTr("No channel or direct message has a name with \"%1\".").arg(searchField.text)
+            hintText: qsTr("No channel or direct message has a name with \"%1\".").arg(page.searchText)
         }
 
         ViewPlaceholder {
-            enabled: listView.count === 0 && !channelsModel.busy && searchField.text.length === 0
+            enabled: listView.count === 0 && !channelsModel.busy && page.searchText.length === 0
             text: channelsModel.errorText.length > 0 ? qsTr("Could not load chats")
                                                      : qsTr("No chats")
             hintText: channelsModel.errorText.length > 0 ? channelsModel.errorText

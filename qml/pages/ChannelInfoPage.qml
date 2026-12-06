@@ -2,7 +2,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Information about a channel (type, members, created, purpose, header) or,
-// for a direct message, about the other user. Attached to the right of
+// for a direct message, about the other user. A channel or group message
+// also lists all its members with their profile pictures, under the
+// headings Administrators and Members (channelMembers). Attached to the right of
 // ChatPage, so it is reached by swiping left in the chat.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -29,18 +31,25 @@ Page {
 
     allowedOrientations: Orientation.All
     onStatusChanged: {
-        if (status === PageStatus.Activating)
-            channelInfo.load(channelId)
+        if (status !== PageStatus.Activating)
+            return
+        channelInfo.load(channelId)
+        if (isDirect)
+            channelMembers.clear()
+        else
+            channelMembers.load(channelId)
     }
 
-    SilicaFlickable {
-        anchors.fill: parent
-        contentHeight: column.height + Theme.paddingLarge
+    SilicaListView {
+        id: listView
 
-        Column {
+        anchors.fill: parent
+        model: page.isDirect ? null : channelMembers
+
+        header: Column {
             id: column
 
-            width: parent.width
+            width: listView.width
             spacing: Theme.paddingMedium
 
             PageHeader {
@@ -128,12 +137,30 @@ Page {
             }
         }
 
+        section {
+            property: "section"
+            delegate: SectionHeader {
+                text: section
+            }
+        }
+
+        delegate: MemberDelegate {
+            username: model.username
+            fullName: model.fullName
+            avatarUrl: model.avatarUrl
+        }
+
+        footer: Item {
+            width: listView.width
+            height: Theme.paddingLarge
+        }
+
         VerticalScrollDecorator {}
     }
 
     BusyIndicator {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
-        running: channelInfo.busy
+        running: channelInfo.busy || (channelMembers.busy && listView.count === 0 && !page.isDirect)
     }
 }

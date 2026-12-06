@@ -42,6 +42,7 @@ add_executable(harbour-fjordtalk
     src/models/AccountsModel.cpp
     src/models/AttachmentQueue.cpp
     src/models/ChannelInfo.cpp
+    src/models/ChannelMembersModel.cpp
     src/models/ChannelsModel.cpp
     src/models/EmojiModel.cpp
     src/models/LatestMention.cpp

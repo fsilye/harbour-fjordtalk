@@ -838,4 +838,15 @@
         <translation>Kunne ikke endre status: %1</translation>
     </message>
 </context>
+<context>
+    <name>ChannelMembersModel</name>
+    <message>
+        <source>Administrators</source>
+        <translation>Administratorer</translation>
+    </message>
+    <message>
+        <source>Members</source>
+        <translation>Medlemmer</translation>
+    </message>
+</context>
 </TS>
