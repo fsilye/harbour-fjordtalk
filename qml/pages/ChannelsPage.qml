@@ -5,7 +5,8 @@
 // channels and Direct messages, with unread counts. Tapping one marks it as
 // viewed and opens its chat history (ChatPage). The search field on top
 // filters the chats by name (channelsModel.filter), all direct messages
-// included. It stays outside the list, so updating the list never takes
+// included; the search button next to it opens or closes the keyboard
+// (SearchBar). It stays outside the list, so updating the list never takes
 // the keyboard away. The pulley menu has About me (AboutMePage).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -52,14 +53,11 @@ Page {
             description: session.accountSiteName
         }
 
-        SearchField {
+        SearchBar {
             id: searchField
 
             width: parent.width
             placeholderText: qsTr("Search channels and people")
-            inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
-            EnterKey.iconSource: "image://theme/icon-m-enter-close"
-            EnterKey.onClicked: focus = false
             onTextChanged: channelsModel.filter = text
         }
     }
@@ -104,7 +102,7 @@ Page {
             unreadCount: model.unreadCount
             mentionCount: model.mentionCount
             onClicked: {
-                searchField.focus = false
+                searchField.closeKeyboard()
                 page.openChat(model.channelId, model.displayName, model.type)
             }
         }

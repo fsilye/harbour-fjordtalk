@@ -47,6 +47,11 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("About me")
+                onClicked: pageStack.push(Qt.resolvedUrl("AboutMePage.qml"))
+            }
+
+            MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }

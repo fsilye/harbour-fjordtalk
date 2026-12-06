@@ -1,3 +1,9 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.9.1-1
+- Chat list: the search is now a clearly visible search bar on top of
+  the list, with a search button (opens and closes the keyboard) and a
+  clear button.
+- About me is now also in the pulley menu of the Teams page.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.9-1
 - Chat list: a search field on top finds channels and direct messages by
   name, including direct messages beyond the latest 10.

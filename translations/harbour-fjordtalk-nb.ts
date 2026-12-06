@@ -710,6 +710,10 @@
         <source>Settings</source>
         <translation>Innstillinger</translation>
     </message>
+    <message>
+        <source>About me</source>
+        <translation>Om meg</translation>
+    </message>
 </context>
 <context>
     <name>TypingWatcher</name>
