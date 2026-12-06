@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10.2-1
+- Outside your working hours your status is set to Away automatically:
+  when the time before work, after work or a day off begins and you are
+  Online. Choosing Online yourself then is respected until the next such
+  time. When work begins, the Away FjordTalk set goes back to Online.
+  Do Not Disturb and Offline are never changed.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10.1-1
 - The working hours now set your Mattermost custom status by themselves:
   during working hours "At the office until 16:00" (office emoji) or

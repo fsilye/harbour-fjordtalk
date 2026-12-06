@@ -9,6 +9,8 @@
 #include <QTimer>
 #include <QVariantList>
 
+#include <functional>
+
 class ApiClient;
 struct ApiResponse;
 
@@ -20,6 +22,13 @@ struct ApiResponse;
 // cleared. A custom status the user set themselves is never touched: only
 // the one FjordTalk set last (remembered per server and user in
 // settings.conf) is replaced or cleared.
+//
+// The status follows too: when a time outside working hours begins (before
+// work, after work, a day off) and the user is Online, it is set to Away -
+// once per such period, so the user can still choose Online then. When
+// work begins again and the user is still on the Away FjordTalk set, it
+// goes back to Online. Do Not Disturb and Offline are never changed.
+// (GET/PUT /users/me/status, /users/{id}/status.)
 //
 // sync() reads /users/me (working hours and current custom status) and
 // applies; it runs on login and server switch (start()), when the working
@@ -46,18 +55,27 @@ private:
     // The custom status for now: empty when not working.
     QJsonObject wanted() const;
     QString wantedKey() const;
+    // Which time outside working hours it is ("<date>:before", ":after",
+    // ":off"); empty during working hours.
+    QString offPeriod() const;
+    QString periodKey() const;
+    void applyPresence();
+    void onPresence(const ApiResponse &response, int request);
+    void putPresence(const QString &status, std::function<void()> done);
     void checkPeriod();
     void apply(const QJsonObject &current);
-    QString settingsKey() const;
+    QString settingsKey(const QString &group = QStringLiteral("workingHoursStatus")) const;
     QJsonObject lastSet() const;
     void rememberSet(const QJsonObject &status);
+    QVariant stored(const QString &group) const;
+    void store(const QString &group, const QVariant &value);
 
     ApiClient *m_api;
     QTimer m_resync;
     QTimer m_minute;
     QVariantList m_hours;
     QString m_userId;
-    QString m_periodKey; // wantedKey() when last applied
+    QString m_periodKey; // periodKey() when last applied
     int m_request = 0;
 };
 

@@ -16,6 +16,9 @@ namespace {
 
 const QString MePath = QStringLiteral("/api/v4/users/me");
 const QString CustomStatusPath = QStringLiteral("/api/v4/users/me/status/custom");
+const QString MyStatusPath = QStringLiteral("/api/v4/users/me/status");
+const QString AwayPeriodGroup = QStringLiteral("workingHoursAwayPeriod");
+const QString AwaySetGroup = QStringLiteral("workingHoursAwaySet");
 const QString OfficeEmoji = QStringLiteral("office");
 const QString HomeEmoji = QStringLiteral("house_with_garden");
 
@@ -125,17 +128,79 @@ QString WorkingHoursStatus::wantedKey() const
     return text(status, "emoji") + QLatin1Char('|') + text(status, "text");
 }
 
+QString WorkingHoursStatus::offPeriod() const
+{
+    if (!wanted().isEmpty())
+        return QString();
+    const QDateTime now = QDateTime::currentDateTime();
+    const int day = now.date().dayOfWeek() - 1;
+    const QVariantMap hours = m_hours.value(day).toMap();
+    const QTime start = QTime::fromString(hours.value(QStringLiteral("start")).toString(),
+                                          QStringLiteral("HH:mm"));
+    QString part = QStringLiteral("off");
+    if (hours.value(QStringLiteral("enabled")).toBool() && start.isValid())
+        part = now.time() < start ? QStringLiteral("before") : QStringLiteral("after");
+    return now.date().toString(Qt::ISODate) + QLatin1Char(':') + part;
+}
+
+QString WorkingHoursStatus::periodKey() const
+{
+    return wantedKey() + QLatin1Char('#') + offPeriod();
+}
+
 // A working period started or ended (or the day changed): apply now.
 void WorkingHoursStatus::checkPeriod()
 {
-    if (!m_userId.isEmpty() && wantedKey() != m_periodKey)
+    if (!m_userId.isEmpty() && periodKey() != m_periodKey)
         sync();
+}
+
+void WorkingHoursStatus::applyPresence()
+{
+    const int request = m_request;
+    m_api->get(MyStatusPath, [this, request](const ApiResponse &response) {
+        onPresence(response, request);
+    });
+}
+
+void WorkingHoursStatus::onPresence(const ApiResponse &response, int request)
+{
+    if (request != m_request || !response.ok())
+        return;
+    const QString status = text(response.json.object(), "status");
+    const QString off = offPeriod();
+    if (off.isEmpty()) {
+        // Work begins: undo FjordTalk's own Away only.
+        if (status == QLatin1String("away") && stored(AwaySetGroup).toBool())
+            putPresence(QStringLiteral("online"), [this]() { store(AwaySetGroup, false); });
+        else if (status != QLatin1String("away"))
+            store(AwaySetGroup, false);
+        return;
+    }
+    if (stored(AwayPeriodGroup).toString() == off)
+        return; // already done for this period; the user may have chosen otherwise
+    store(AwayPeriodGroup, off);
+    if (status == QLatin1String("online"))
+        putPresence(QStringLiteral("away"), [this]() { store(AwaySetGroup, true); });
+}
+
+void WorkingHoursStatus::putPresence(const QString &status, std::function<void()> done)
+{
+    const int request = m_request;
+    const QJsonObject body{{QStringLiteral("user_id"), m_userId},
+                           {QStringLiteral("status"), status}};
+    m_api->put(QStringLiteral("/api/v4/users/%1/status").arg(m_userId), body,
+               [this, request, done](const ApiResponse &response) {
+                   if (request == m_request && response.ok())
+                       done();
+               });
 }
 
 void WorkingHoursStatus::apply(const QJsonObject &current)
 {
     const QJsonObject status = wanted();
-    m_periodKey = wantedKey();
+    m_periodKey = periodKey();
+    applyPresence();
     const bool mine = !current.isEmpty() && sameStatus(current, lastSet());
     if (!current.isEmpty() && !mine)
         return; // the user's own custom status
@@ -155,11 +220,22 @@ void WorkingHoursStatus::apply(const QJsonObject &current)
     });
 }
 
-QString WorkingHoursStatus::settingsKey() const
+QString WorkingHoursStatus::settingsKey(const QString &group) const
 {
     const QByteArray who = m_api->server().toString().toUtf8() + '|' + m_userId.toUtf8();
-    return QStringLiteral("workingHoursStatus/")
+    return group + QLatin1Char('/')
            + QString::fromLatin1(QCryptographicHash::hash(who, QCryptographicHash::Md5).toHex());
+}
+
+QVariant WorkingHoursStatus::stored(const QString &group) const
+{
+    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat).value(settingsKey(group));
+}
+
+void WorkingHoursStatus::store(const QString &group, const QVariant &value)
+{
+    QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
+        .setValue(settingsKey(group), value);
 }
 
 QJsonObject WorkingHoursStatus::lastSet() const
