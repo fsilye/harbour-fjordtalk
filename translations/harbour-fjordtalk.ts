@@ -712,7 +712,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. A custom status you chose yourself is never replaced.</source>
+        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -895,10 +895,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -944,10 +940,6 @@
     </message>
     <message>
         <source>Finding your position...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, within 100 metres of your home Home Office; elsewhere these two are cleared. Out sick, Vacation and your own custom status are never replaced.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

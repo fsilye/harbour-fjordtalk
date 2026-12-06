@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10.5-1
+- About me: the custom status menu shows the emoji of In office, Home
+  Office, Out sick and Vacation.
+- About me: the explanation under Places for the custom status is gone;
+  Settings has it, and now also says that Location must be turned on in
+  Sailfish OS.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10.4-1
 - About me: the custom status is a drop-down menu: In office, Home
   Office, Out sick, Vacation, Custom... (type your own status and pick

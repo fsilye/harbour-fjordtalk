@@ -266,8 +266,24 @@ Page {
                             model: customStatus.presets
 
                             MenuItem {
+                                id: presetItem
+
                                 text: modelData.text
                                 onClicked: customStatus.setPreset(modelData.key)
+
+                                // The preset's emoji, just left of the centred text.
+                                Image {
+                                    x: Math.max(Theme.paddingSmall,
+                                                (presetItem.width - (presetItem.contentWidth
+                                                                     || presetItem.implicitWidth)) / 2
+                                                - width - Theme.paddingMedium)
+                                    width: Theme.iconSizeSmall
+                                    height: width
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    sourceSize.width: width
+                                    sourceSize.height: height
+                                    source: modelData.imageUrl
+                                }
                             }
                         }
 
@@ -316,14 +332,6 @@ Page {
 
             SectionHeader {
                 text: qsTr("Places for the custom status")
-            }
-
-            ParagraphLabel {
-                text: settings.geoStatus
-                      ? qsTr("Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, within 100 metres of your home Home Office; elsewhere these two are cleared. Out sick, Vacation and your own custom status are never replaced.")
-                      : qsTr("Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.")
-                color: Theme.secondaryHighlightColor
-                font.pixelSize: Theme.fontSizeSmall
             }
 
             Label {

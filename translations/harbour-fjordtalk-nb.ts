@@ -712,8 +712,8 @@
         <translation>Egendefinert status etter posisjon</translation>
     </message>
     <message>
-        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. A custom status you chose yourself is never replaced.</source>
-        <translation>Sett den egendefinerte statusen automatisk til På kontoret eller Hjemmekontor når telefonen er innenfor 100 meter fra arbeidsplassen eller hjemmet, sjekket hvert 5. minutt med GPS. Velg stedene i Om meg. En egendefinert status du har valgt selv, blir aldri erstattet.</translation>
+        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).</source>
+        <translation>Sett den egendefinerte statusen automatisk til På kontoret eller Hjemmekontor når telefonen er innenfor 100 meter fra arbeidsplassen eller hjemmet, sjekket hvert 5. minutt med GPS. Velg stedene i Om meg. Syk, Ferie og din egen status blir aldri erstattet. Posisjon må være slått på i Sailfish OS (Innstillinger → Posisjon).</translation>
     </message>
 </context>
 <context>
@@ -895,10 +895,6 @@
         <translation>Steder for egendefinert status</translation>
     </message>
     <message>
-        <source>Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.</source>
-        <translation>Slå på Egendefinert status etter posisjon i Innstillinger for å få På kontoret og Hjemmekontor satt ut fra hvor telefonen er.</translation>
-    </message>
-    <message>
         <source>In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.</source>
         <translation>I Organic Maps: finn stedet, åpne det og kopier koordinatene eller delingslenken (Del → Kopier). Gå så tilbake til FjordTalk: det kopierte stedet blir brukt.</translation>
     </message>
@@ -945,10 +941,6 @@
     <message>
         <source>Finding your position...</source>
         <translation>Finner posisjonen din …</translation>
-    </message>
-    <message>
-        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, within 100 metres of your home Home Office; elsewhere these two are cleared. Out sick, Vacation and your own custom status are never replaced.</source>
-        <translation>Hvert 5. minutt sjekker FjordTalk hvor telefonen er. Innenfor 100 meter fra arbeidsplassen blir den egendefinerte statusen På kontoret, innenfor 100 meter fra hjemmet Hjemmekontor; andre steder fjernes disse to. Syk, Ferie og din egen status blir aldri erstattet.</translation>
     </message>
 </context>
 <context>
