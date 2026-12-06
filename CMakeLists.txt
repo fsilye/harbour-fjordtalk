@@ -58,6 +58,7 @@ add_executable(harbour-fjordtalk
     src/platform/CameraLauncher.cpp
     src/platform/UrlHandler.cpp
     src/sync/TypingWatcher.cpp
+    src/sync/WorkingHoursStatus.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

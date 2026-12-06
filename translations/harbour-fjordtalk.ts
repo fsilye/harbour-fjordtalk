@@ -974,4 +974,15 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>WorkingHoursStatus</name>
+    <message>
+        <source>Working from home until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At the office until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

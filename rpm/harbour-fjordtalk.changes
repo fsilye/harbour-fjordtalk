@@ -1,3 +1,12 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10.1-1
+- The working hours now set your Mattermost custom status by themselves:
+  during working hours "At the office until 16:00" (office emoji) or
+  "Working from home until 16:00" (house with garden), expiring at the
+  end time; outside working hours it is cleared. A custom status you set
+  yourself is never replaced. Updated when you log in, change server or
+  change the working hours, every 15 minutes, and when a working period
+  starts or ends.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10-1
 - About me: Working hours. Turn each weekday on or off, set its start
   and end time, and choose Office or Home office - shown with

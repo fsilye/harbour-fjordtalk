@@ -82,8 +82,12 @@ void MyProfile::saveWorkingHours(const QVariantList &before)
     const int request = m_request;
     const QJsonObject body{{QStringLiteral("props"), props}};
     m_api->put(PatchMePath, body, [this, request, before](const ApiResponse &response) {
-        if (request != m_request || response.ok())
+        if (request != m_request)
             return;
+        if (response.ok()) {
+            emit workingHoursSaved();
+            return;
+        }
         m_workingHours = before;
         m_props.insert(QLatin1String(WorkingHours::PropKey), WorkingHours::toJson(before));
         emit workingHoursChanged();

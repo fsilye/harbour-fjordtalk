@@ -29,6 +29,7 @@
 #include "platform/CameraLauncher.h"
 #include "platform/UrlHandler.h"
 #include "sync/TypingWatcher.h"
+#include "sync/WorkingHoursStatus.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -69,6 +70,7 @@ struct Backend
     CameraLauncher *camera;
     EmojiModel *emoji;
     TypingWatcher *typing;
+    WorkingHoursStatus *workStatus;
     UrlHandler *urls;
 };
 
@@ -103,6 +105,10 @@ void resetForUser(const Backend &backend)
     backend.channelInfo->setUserId(userId);
     backend.profile->clear();
     backend.profile->setUserId(userId);
+    if (backend.session->loggedIn())
+        backend.workStatus->start();
+    else
+        backend.workStatus->stop();
 }
 
 // QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
@@ -135,6 +141,8 @@ void connectBackend(const Backend &backend)
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
     forgetCoverOnLogout(backend);
+    QObject::connect(backend.profile, &MyProfile::workingHoursSaved, backend.workStatus,
+                     &WorkingHoursStatus::sync);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -214,11 +222,13 @@ int main(int argc, char *argv[])
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     TypingWatcher typing(&api, &users);
+    WorkingHoursStatus workStatus(&api);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
                           &channelInfo, &members, &files,
                           &conversion, &profile, &users, &unifiedUnreads, &mention, &allMention,
-                          &keywordMention, &settings, &camera, &emoji, &typing, &urls};
+                          &keywordMention, &settings, &camera, &emoji, &typing, &workStatus,
+                          &urls};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

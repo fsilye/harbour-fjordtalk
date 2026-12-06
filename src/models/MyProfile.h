@@ -62,6 +62,8 @@ signals:
     void detailsChanged();
     void statusChanged();
     void workingHoursChanged();
+    // The server has the new working hours (for the custom status).
+    void workingHoursSaved();
 
 private:
     void onMeReply(const ApiResponse &response, int request);
