@@ -1,0 +1,87 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+#ifndef FJORDTALK_CUSTOMSTATUS_H
+#define FJORDTALK_CUSTOMSTATUS_H
+
+#include <QJsonObject>
+#include <QObject>
+#include <QVariantList>
+
+#include <functional>
+
+class ApiClient;
+struct ApiResponse;
+
+// The user's Mattermost custom status on the active server (emoji and
+// text, props.customStatus of /users/me), for About me. setPreset() sets
+// one of the presets - "office" (In office), "home" (Home Office), "sick"
+// (Out sick), "vacation" (Vacation) - with PUT /users/me/status/custom;
+// clear() removes it (DELETE).
+//
+// applyLocation() is for the geofence (GeoFence): "office" or "home" sets
+// that preset, "" clears it - but only when there is no custom status or
+// the current one was set by location before (remembered in settings.conf
+// per server and user), so a status the user chose (Out sick, Vacation,
+// anything set elsewhere) is never replaced. QML: "customStatus".
+class CustomStatus : public QObject
+{
+    Q_OBJECT
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+    Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
+    Q_PROPERTY(QString emoji READ emoji NOTIFY changed)
+    Q_PROPERTY(QString text READ text NOTIFY changed)
+    Q_PROPERTY(QString imageUrl READ imageUrl NOTIFY changed)
+    // The preset shown now ("office", "home", "sick", "vacation"), or "".
+    Q_PROPERTY(QString presetKey READ presetKey NOTIFY changed)
+    // { key, emoji, text, imageUrl } per preset, in menu order.
+    Q_PROPERTY(QVariantList presets READ presets NOTIFY presetsChanged)
+
+public:
+    explicit CustomStatus(ApiClient *api, QObject *parent = nullptr);
+
+    bool busy() const;
+    QString errorText() const;
+    QString emoji() const;
+    QString text() const;
+    QString imageUrl() const;
+    QString presetKey() const;
+    QVariantList presets() const;
+
+    Q_INVOKABLE void load();
+    Q_INVOKABLE void setPreset(const QString &key);
+    Q_INVOKABLE void clear();
+
+public slots:
+    // place: "office", "home" or "" (neither).
+    void applyLocation(const QString &place);
+    void reset();
+    // The emoji pictures depend on the server; call when it changes.
+    void refreshImages();
+
+signals:
+    void busyChanged();
+    void errorTextChanged();
+    void changed();
+    void presetsChanged();
+
+private:
+    QJsonObject presetStatus(const QString &key) const;
+    void fetchCurrent(std::function<void()> then);
+    void put(const QJsonObject &status, bool byLocation);
+    void remove();
+    void show(const QJsonObject &status);
+    QString settingsKey() const;
+    QJsonObject setByLocation() const;
+    void rememberByLocation(const QJsonObject &status);
+    void setErrorText(const QString &text);
+
+    ApiClient *m_api;
+    QJsonObject m_current;
+    QString m_userId;
+    QString m_errorText;
+    int m_request = 0;
+    int m_pending = 0;
+};
+
+#endif // FJORDTALK_CUSTOMSTATUS_H

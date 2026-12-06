@@ -1,3 +1,17 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10.3-1
+- Working hours are removed again, with the custom status and Away they
+  set.
+- About me: Custom status. Choose In office, Home Office, Out sick or
+  Vacation (each with its emoji), or clear it.
+- Custom status by location (Settings, off by default): every 5 minutes
+  FjordTalk checks with GPS whether the phone is within 100 metres of
+  your work place or home and sets In office or Home Office; elsewhere it
+  is cleared. A custom status you chose yourself is never replaced.
+- Pin the work place and home in About me: at the current position, or
+  in Organic Maps - copy the place's coordinates or share link there and
+  come back to FjordTalk.
+- FjordTalk now asks for the Location permission.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10.2-1
 - Outside your working hours your status is set to Away automatically:
   when the time before work, after work or a day off begins and you are

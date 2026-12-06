@@ -15,6 +15,7 @@
 // The stack is then rebuilt to the home pages with that on top.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Nemo.KeepAlive 1.2
 import "pages"
 import "cover"
 
@@ -196,6 +197,25 @@ ApplicationWindow {
             app.homeOutdated = false
             homeTimer.animated = false
             homeTimer.restart()
+        }
+    }
+
+    // Custom status by location: every 5 minutes, also while the phone
+    // sleeps, the position is checked (geoFence → customStatus, main.cpp).
+    BackgroundJob {
+        id: geoJob
+
+        enabled: settings.geoStatus && session.loggedIn
+        triggeredOnEnable: true
+        frequency: BackgroundJob.FiveMinutes
+        onTriggered: geoFence.check()
+    }
+
+    Connections {
+        target: geoFence
+        onFinished: {
+            if (geoJob.running)
+                geoJob.finished()
         }
     }
 

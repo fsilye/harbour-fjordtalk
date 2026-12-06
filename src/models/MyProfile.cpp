@@ -3,7 +3,6 @@
 
 #include "MyProfile.h"
 #include "core/UserDetails.h"
-#include "core/WorkingHours.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
@@ -13,7 +12,6 @@ namespace {
 
 const QString MePath = QStringLiteral("/api/v4/users/me");
 const QString MyStatusPath = QStringLiteral("/api/v4/users/me/status");
-const QString PatchMePath = QStringLiteral("/api/v4/users/me/patch");
 
 QString statusPath(const QString &userId)
 {
@@ -26,7 +24,6 @@ MyProfile::MyProfile(ApiClient *api, UserDirectory *users, QObject *parent)
     : QObject(parent)
     , m_api(api)
     , m_users(users)
-    , m_workingHours(WorkingHours::defaults())
 {
 }
 
@@ -48,51 +45,6 @@ QVariantMap MyProfile::details() const
 QString MyProfile::status() const
 {
     return m_status;
-}
-
-QVariantList MyProfile::workingHours() const
-{
-    return m_workingHours;
-}
-
-void MyProfile::setWorkingDay(int day, const QVariantMap &values)
-{
-    // Not before /users/me has answered: saving needs the other props.
-    if (day < 0 || day >= m_workingHours.size() || m_userId.isEmpty() || m_details.isEmpty())
-        return;
-    const QVariantList before = m_workingHours;
-    QVariantMap changed = before.at(day).toMap();
-    for (auto it = values.constBegin(); it != values.constEnd(); ++it)
-        changed.insert(it.key(), it.value());
-    m_workingHours[day] = WorkingHours::normalized(changed, before.at(day).toMap());
-    if (m_workingHours == before)
-        return;
-    emit workingHoursChanged();
-    saveWorkingHours(before);
-}
-
-// Mattermost replaces all props on a patch, so the others are sent along.
-// Shown at once; put back when the server refuses.
-void MyProfile::saveWorkingHours(const QVariantList &before)
-{
-    QJsonObject props = m_props;
-    props.insert(QLatin1String(WorkingHours::PropKey), WorkingHours::toJson(m_workingHours));
-    m_props = props;
-    setErrorText(QString());
-    const int request = m_request;
-    const QJsonObject body{{QStringLiteral("props"), props}};
-    m_api->put(PatchMePath, body, [this, request, before](const ApiResponse &response) {
-        if (request != m_request)
-            return;
-        if (response.ok()) {
-            emit workingHoursSaved();
-            return;
-        }
-        m_workingHours = before;
-        m_props.insert(QLatin1String(WorkingHours::PropKey), WorkingHours::toJson(before));
-        emit workingHoursChanged();
-        setErrorText(tr("Could not save the working hours: %1").arg(response.error.message));
-    });
 }
 
 void MyProfile::setUserId(const QString &userId)
@@ -150,9 +102,6 @@ void MyProfile::clear()
     m_changes = 0;
     m_details.clear();
     emit detailsChanged();
-    m_props = QJsonObject();
-    m_workingHours = WorkingHours::defaults();
-    emit workingHoursChanged();
     showStatus(QString());
     setBusy(false);
     setErrorText(QString());
@@ -173,10 +122,6 @@ void MyProfile::onMeReply(const ApiResponse &response, int request)
     m_details.insert(QStringLiteral("avatarUrl"),
                      m_users->avatarUrl(user.value(QStringLiteral("id")).toString()));
     emit detailsChanged();
-    m_props = user.value(QStringLiteral("props")).toObject();
-    m_workingHours = WorkingHours::fromJson(
-        m_props.value(QLatin1String(WorkingHours::PropKey)).toString());
-    emit workingHoursChanged();
 }
 
 void MyProfile::onStatusReply(const ApiResponse &response, int request)

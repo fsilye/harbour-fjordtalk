@@ -703,6 +703,18 @@
         <source>The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Custom status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom status by location</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. A custom status you chose yourself is never replaced.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -871,35 +883,63 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Monday</source>
+        <source>Custom status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Tuesday</source>
+        <source>No custom status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Wednesday</source>
+        <source>Clear custom status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Thursday</source>
+        <source>Places for the custom status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Friday</source>
+        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, near your home Home Office. A custom status you chose yourself is never replaced.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Saturday</source>
+        <source>Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Sunday</source>
+        <source>Work place</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Working hours</source>
+        <source>Home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last check: at your work place</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last check: at home</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Last check: elsewhere</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not open Organic Maps.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Place saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No place was copied in Organic Maps. Copy its coordinates or share link, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -907,10 +947,6 @@
     <name>MyProfile</name>
     <message>
         <source>Could not change the status: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Could not save the working hours: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -952,36 +988,59 @@
     </message>
 </context>
 <context>
-    <name>WorkingDayEditor</name>
+    <name>CustomStatus</name>
     <message>
-        <source>Home office</source>
+        <source>In office</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Office</source>
+        <source>Home Office</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Off</source>
+        <source>Out sick</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start</source>
+        <source>Vacation</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>End</source>
+        <source>Could not set the custom status: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not clear the custom status: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
-    <name>WorkingHoursStatus</name>
+    <name>GeoFence</name>
     <message>
-        <source>Working from home until %1</source>
+        <source>This phone has no positioning.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>At the office until %1</source>
+        <source>Could not find the position. Is location turned on?</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PlaceSetter</name>
+    <message>
+        <source>Not set</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>I am here</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Organic Maps</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

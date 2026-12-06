@@ -13,6 +13,7 @@
 #include "models/ChannelConversion.h"
 #include "models/ChannelFilesModel.h"
 #include "models/ChannelInfo.h"
+#include "models/CustomStatus.h"
 #include "models/ChannelMembersModel.h"
 #include "models/ChannelsModel.h"
 #include "models/EmojiModel.h"
@@ -27,9 +28,9 @@
 #include "network/UserDirectory.h"
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
+#include "platform/GeoFence.h"
 #include "platform/UrlHandler.h"
 #include "sync/TypingWatcher.h"
-#include "sync/WorkingHoursStatus.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -61,6 +62,8 @@ struct Backend
     ChannelFilesModel *files;
     ChannelConversion *conversion;
     MyProfile *profile;
+    CustomStatus *customStatus;
+    GeoFence *geoFence;
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
     LatestMention *mention;
@@ -70,7 +73,6 @@ struct Backend
     CameraLauncher *camera;
     EmojiModel *emoji;
     TypingWatcher *typing;
-    WorkingHoursStatus *workStatus;
     UrlHandler *urls;
 };
 
@@ -83,6 +85,22 @@ void forgetCoverOnLogout(const Backend &backend)
         backend.allMention->clear();
         backend.keywordMention->clear();
     });
+}
+
+// Custom status by location (Settings): where the phone is sets In office
+// or Home Office; turning it off takes away the one it set.
+void followLocation(const Backend &backend)
+{
+    QObject::connect(backend.geoFence, &GeoFence::located, backend.customStatus,
+                     [backend](const QString &place) {
+                         if (backend.settings->geoStatus() && backend.session->loggedIn())
+                             backend.customStatus->applyLocation(place);
+                     });
+    QObject::connect(backend.settings, &AppSettings::geoStatusChanged, backend.customStatus,
+                     [backend]() {
+                         if (!backend.settings->geoStatus() && backend.session->loggedIn())
+                             backend.customStatus->applyLocation(QString());
+                     });
 }
 
 // A new login (or a logout) starts everything afresh for the new user.
@@ -105,10 +123,7 @@ void resetForUser(const Backend &backend)
     backend.channelInfo->setUserId(userId);
     backend.profile->clear();
     backend.profile->setUserId(userId);
-    if (backend.session->loggedIn())
-        backend.workStatus->start();
-    else
-        backend.workStatus->stop();
+    backend.customStatus->reset();
 }
 
 // QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
@@ -141,8 +156,7 @@ void connectBackend(const Backend &backend)
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
     forgetCoverOnLogout(backend);
-    QObject::connect(backend.profile, &MyProfile::workingHoursSaved, backend.workStatus,
-                     &WorkingHoursStatus::sync);
+    followLocation(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -173,6 +187,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelFiles"), backend.files);
     context->setContextProperty(QStringLiteral("channelConversion"), backend.conversion);
     context->setContextProperty(QStringLiteral("myProfile"), backend.profile);
+    context->setContextProperty(QStringLiteral("customStatus"), backend.customStatus);
+    context->setContextProperty(QStringLiteral("geoFence"), backend.geoFence);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
@@ -210,6 +226,8 @@ int main(int argc, char *argv[])
     ChannelFilesModel files(&api, &users);
     ChannelConversion conversion(&api);
     MyProfile profile(&api, &users);
+    CustomStatus customStatus(&api);
+    GeoFence geoFence;
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
@@ -221,14 +239,16 @@ int main(int argc, char *argv[])
     EmojiModel emoji;
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
+    QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
+                     &CustomStatus::refreshImages);
     TypingWatcher typing(&api, &users);
-    WorkingHoursStatus workStatus(&api);
     UrlHandler urls;
-    const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
-                          &channelInfo, &members, &files,
-                          &conversion, &profile, &users, &unifiedUnreads, &mention, &allMention,
-                          &keywordMention, &settings, &camera, &emoji, &typing, &workStatus,
-                          &urls};
+    const Backend backend{&accounts,     &session,        &teams,      &channels,
+                          &posts,        &attachments,    &channelInfo, &members,
+                          &files,        &conversion,     &profile,    &customStatus,
+                          &geoFence,     &users,          &unifiedUnreads, &mention,
+                          &allMention,   &keywordMention, &settings,   &camera,
+                          &emoji,        &typing,         &urls};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

@@ -703,6 +703,18 @@
         <source>The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.</source>
         <translation>Den siste meldingen med et av nøkkelordene du følger (velges i Mattermost under Innstillinger → Varsler → Nøkkelord som utløser varsler). Åpner meldingen.</translation>
     </message>
+    <message>
+        <source>Custom status</source>
+        <translation>Egendefinert status</translation>
+    </message>
+    <message>
+        <source>Custom status by location</source>
+        <translation>Egendefinert status etter posisjon</translation>
+    </message>
+    <message>
+        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. A custom status you chose yourself is never replaced.</source>
+        <translation>Sett den egendefinerte statusen automatisk til På kontoret eller Hjemmekontor når telefonen er innenfor 100 meter fra arbeidsplassen eller hjemmet, sjekket hvert 5. minutt med GPS. Velg stedene i Om meg. En egendefinert status du har valgt selv, blir aldri erstattet.</translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -871,36 +883,64 @@
         <translation>E-post</translation>
     </message>
     <message>
-        <source>Monday</source>
-        <translation>Mandag</translation>
+        <source>Custom status</source>
+        <translation>Egendefinert status</translation>
     </message>
     <message>
-        <source>Tuesday</source>
-        <translation>Tirsdag</translation>
+        <source>No custom status</source>
+        <translation>Ingen egendefinert status</translation>
     </message>
     <message>
-        <source>Wednesday</source>
-        <translation>Onsdag</translation>
+        <source>Clear custom status</source>
+        <translation>Fjern egendefinert status</translation>
     </message>
     <message>
-        <source>Thursday</source>
-        <translation>Torsdag</translation>
+        <source>Places for the custom status</source>
+        <translation>Steder for egendefinert status</translation>
     </message>
     <message>
-        <source>Friday</source>
-        <translation>Fredag</translation>
+        <source>Every 5 minutes FjordTalk checks where the phone is. Within 100 metres of your work place your custom status becomes In office, near your home Home Office. A custom status you chose yourself is never replaced.</source>
+        <translation>Hvert 5. minutt sjekker FjordTalk hvor telefonen er. Innenfor 100 meter fra arbeidsplassen blir den egendefinerte statusen På kontoret, nær hjemmet Hjemmekontor. En egendefinert status du har valgt selv, blir aldri erstattet.</translation>
     </message>
     <message>
-        <source>Saturday</source>
-        <translation>Lørdag</translation>
+        <source>Turn on Custom status by location in Settings to have In office and Home Office set by where the phone is.</source>
+        <translation>Slå på Egendefinert status etter posisjon i Innstillinger for å få På kontoret og Hjemmekontor satt ut fra hvor telefonen er.</translation>
     </message>
     <message>
-        <source>Sunday</source>
-        <translation>Søndag</translation>
+        <source>Work place</source>
+        <translation>Arbeidsplass</translation>
     </message>
     <message>
-        <source>Working hours</source>
-        <translation>Arbeidstid</translation>
+        <source>Home</source>
+        <translation>Hjemme</translation>
+    </message>
+    <message>
+        <source>In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.</source>
+        <translation>I Organic Maps: finn stedet, åpne det og kopier koordinatene eller delingslenken (Del → Kopier). Gå så tilbake til FjordTalk: det kopierte stedet blir brukt.</translation>
+    </message>
+    <message>
+        <source>Last check: at your work place</source>
+        <translation>Siste sjekk: på arbeidsplassen</translation>
+    </message>
+    <message>
+        <source>Last check: at home</source>
+        <translation>Siste sjekk: hjemme</translation>
+    </message>
+    <message>
+        <source>Last check: elsewhere</source>
+        <translation>Siste sjekk: et annet sted</translation>
+    </message>
+    <message>
+        <source>Could not open Organic Maps.</source>
+        <translation>Kunne ikke åpne Organic Maps.</translation>
+    </message>
+    <message>
+        <source>Place saved</source>
+        <translation>Stedet er lagret</translation>
+    </message>
+    <message>
+        <source>No place was copied in Organic Maps. Copy its coordinates or share link, then try again.</source>
+        <translation>Ingen sted ble kopiert i Organic Maps. Kopier koordinatene eller delingslenken, og prøv igjen.</translation>
     </message>
 </context>
 <context>
@@ -908,10 +948,6 @@
     <message>
         <source>Could not change the status: %1</source>
         <translation>Kunne ikke endre status: %1</translation>
-    </message>
-    <message>
-        <source>Could not save the working hours: %1</source>
-        <translation>Kunne ikke lagre arbeidstiden: %1</translation>
     </message>
 </context>
 <context>
@@ -952,37 +988,60 @@
     </message>
 </context>
 <context>
-    <name>WorkingDayEditor</name>
+    <name>CustomStatus</name>
     <message>
-        <source>Home office</source>
+        <source>In office</source>
+        <translation>På kontoret</translation>
+    </message>
+    <message>
+        <source>Home Office</source>
         <translation>Hjemmekontor</translation>
     </message>
     <message>
-        <source>Office</source>
-        <translation>Kontoret</translation>
+        <source>Out sick</source>
+        <translation>Syk</translation>
     </message>
     <message>
-        <source>Off</source>
-        <translation>Fri</translation>
+        <source>Vacation</source>
+        <translation>Ferie</translation>
     </message>
     <message>
-        <source>Start</source>
-        <translation>Start</translation>
+        <source>Could not set the custom status: %1</source>
+        <translation>Kunne ikke sette egendefinert status: %1</translation>
     </message>
     <message>
-        <source>End</source>
-        <translation>Slutt</translation>
+        <source>Could not clear the custom status: %1</source>
+        <translation>Kunne ikke fjerne egendefinert status: %1</translation>
     </message>
 </context>
 <context>
-    <name>WorkingHoursStatus</name>
+    <name>GeoFence</name>
     <message>
-        <source>Working from home until %1</source>
-        <translation>Hjemmekontor til %1</translation>
+        <source>This phone has no positioning.</source>
+        <translation>Denne telefonen har ikke posisjonering.</translation>
     </message>
     <message>
-        <source>At the office until %1</source>
-        <translation>På kontoret til %1</translation>
+        <source>Could not find the position. Is location turned on?</source>
+        <translation>Fant ikke posisjonen. Er posisjon slått på?</translation>
+    </message>
+</context>
+<context>
+    <name>PlaceSetter</name>
+    <message>
+        <source>Not set</source>
+        <translation>Ikke satt</translation>
+    </message>
+    <message>
+        <source>I am here</source>
+        <translation>Jeg er her</translation>
+    </message>
+    <message>
+        <source>Organic Maps</source>
+        <translation>Organic Maps</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Fjern</translation>
     </message>
 </context>
 </TS>
