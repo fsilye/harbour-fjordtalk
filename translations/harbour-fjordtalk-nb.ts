@@ -180,6 +180,10 @@
         <source>%1 is now a private channel</source>
         <translation>%1 er nå en privat kanal</translation>
     </message>
+    <message>
+        <source>Show more</source>
+        <translation>Vis flere</translation>
+    </message>
 </context>
 <context>
     <name>ChannelsModel</name>

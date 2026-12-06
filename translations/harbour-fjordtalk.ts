@@ -180,6 +180,10 @@
         <source>%1 is now a private channel</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Show more</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChannelsModel</name>

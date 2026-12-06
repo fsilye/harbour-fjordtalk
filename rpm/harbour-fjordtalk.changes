@@ -1,3 +1,8 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.9.6-1
+- Group messages: the info page shows the members first, then Shared
+  files: the latest 5, with Show more at the bottom of the list for 10
+  more at a time.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.9.5-1
 - Group messages (direct chats with more than two people): the info
   page lists Shared files, each with an icon for its kind - picture,

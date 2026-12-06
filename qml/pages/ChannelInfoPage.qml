@@ -6,7 +6,8 @@
 // also lists all its members with their profile pictures, under the
 // headings Administrators and Members (channelMembers). A group message
 // (a direct chat with more than two people) also lists its Shared files
-// (channelFiles) with an icon per kind of file - tapping one shows its
+// (channelFiles) after the members: the newest 5, with "Show more" at the
+// bottom for 10 more at a time; an icon per kind of file - tapping one shows its
 // message in the chat - and has a push-up menu at the bottom to convert it
 // to a private channel (ConvertToChannelDialog, channelConversion).
 // Attached to the right of ChatPage, so it is reached by swiping left in
@@ -24,6 +25,9 @@ Page {
 
     readonly property bool isDirect: channelType === "D"
     readonly property bool isGroup: channelType === "G"
+    readonly property int filesShownFirst: 5
+    readonly property int filesShownMore: 10
+    property int filesShown: filesShownFirst
     readonly property var details: channelInfo.details
 
     function typeText(type) {
@@ -73,6 +77,7 @@ Page {
             channelMembers.clear()
         else
             channelMembers.load(channelId)
+        filesShown = filesShownFirst
         if (isGroup)
             channelFiles.load(channelId)
         else
@@ -175,39 +180,6 @@ Page {
                 text: channelConversion.errorText.length > 0 ? channelConversion.errorText
                                                               : channelInfo.errorText
             }
-
-            SectionHeader {
-                text: qsTr("Shared files")
-                visible: page.isGroup
-            }
-
-            Column {
-                width: parent.width
-                visible: page.isGroup
-
-                Repeater {
-                    model: page.isGroup ? channelFiles : null
-
-                    FileDelegate {
-                        width: parent.width
-                        name: model.name
-                        kind: model.kind
-                        author: model.author
-                        createdAt: model.createdAt
-                        onClicked: page.showFileMessage(model.postId, model.postAt)
-                    }
-                }
-
-                Label {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: channelFiles.busy ? qsTr("Looking for files...")
-                                            : qsTr("No files shared yet")
-                    color: Theme.secondaryHighlightColor
-                    font.pixelSize: Theme.fontSizeSmall
-                    visible: channelFiles.count === 0
-                }
-            }
         }
 
         section {
@@ -223,9 +195,56 @@ Page {
             avatarUrl: model.avatarUrl
         }
 
-        footer: Item {
+        // After the members: the shared files of a group message, the newest
+        // filesShownFirst at first, filesShownMore more per "Show more".
+        footer: Column {
             width: listView.width
-            height: Theme.paddingLarge
+
+            SectionHeader {
+                text: qsTr("Shared files")
+                visible: page.isGroup
+            }
+
+            Repeater {
+                model: page.isGroup ? channelFiles : null
+
+                FileDelegate {
+                    width: parent.width
+                    name: model.name
+                    kind: model.kind
+                    author: model.author
+                    createdAt: model.createdAt
+                    visible: index < page.filesShown
+                    onClicked: page.showFileMessage(model.postId, model.postAt)
+                }
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: channelFiles.busy ? qsTr("Looking for files...")
+                                        : qsTr("No files shared yet")
+                color: Theme.secondaryHighlightColor
+                font.pixelSize: Theme.fontSizeSmall
+                visible: page.isGroup && channelFiles.count === 0
+            }
+
+            BackgroundItem {
+                width: parent.width
+                visible: page.isGroup && channelFiles.count > page.filesShown
+                onClicked: page.filesShown += page.filesShownMore
+
+                Label {
+                    anchors.centerIn: parent
+                    text: qsTr("Show more")
+                    color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                }
+            }
+
+            Item {
+                width: parent.width
+                height: Theme.paddingLarge
+            }
         }
 
         PushUpMenu {
