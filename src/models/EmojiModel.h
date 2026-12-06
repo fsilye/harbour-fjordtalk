@@ -51,6 +51,8 @@ public:
     Q_INVOKABLE QString nameAt(int row) const;
     // Size of emoji pictures inside message text (pixels; Theme-based).
     Q_INVOKABLE void setInlineSize(int pixels);
+    // The picture of an emoji by short name ("office"); empty when unknown.
+    Q_INVOKABLE QString imageFor(const QString &name) const;
 
 public slots:
     // The emoji pictures come from the active server; call when it changes.

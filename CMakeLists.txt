@@ -31,6 +31,7 @@ add_executable(harbour-fjordtalk
     src/core/Post.cpp
     src/core/ServerUrl.cpp
     src/core/UserDetails.cpp
+    src/core/WorkingHours.cpp
     src/core/Sso.cpp
     src/network/AccountClients.cpp
     src/network/ApiClient.cpp

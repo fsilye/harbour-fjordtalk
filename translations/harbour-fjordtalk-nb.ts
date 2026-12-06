@@ -870,12 +870,48 @@
         <source>Email</source>
         <translation>E-post</translation>
     </message>
+    <message>
+        <source>Monday</source>
+        <translation>Mandag</translation>
+    </message>
+    <message>
+        <source>Tuesday</source>
+        <translation>Tirsdag</translation>
+    </message>
+    <message>
+        <source>Wednesday</source>
+        <translation>Onsdag</translation>
+    </message>
+    <message>
+        <source>Thursday</source>
+        <translation>Torsdag</translation>
+    </message>
+    <message>
+        <source>Friday</source>
+        <translation>Fredag</translation>
+    </message>
+    <message>
+        <source>Saturday</source>
+        <translation>Lørdag</translation>
+    </message>
+    <message>
+        <source>Sunday</source>
+        <translation>Søndag</translation>
+    </message>
+    <message>
+        <source>Working hours</source>
+        <translation>Arbeidstid</translation>
+    </message>
 </context>
 <context>
     <name>MyProfile</name>
     <message>
         <source>Could not change the status: %1</source>
         <translation>Kunne ikke endre status: %1</translation>
+    </message>
+    <message>
+        <source>Could not save the working hours: %1</source>
+        <translation>Kunne ikke lagre arbeidstiden: %1</translation>
     </message>
 </context>
 <context>
@@ -913,6 +949,29 @@
     <message>
         <source>Could not convert the chat: %1</source>
         <translation>Kunne ikke gjøre om chatten: %1</translation>
+    </message>
+</context>
+<context>
+    <name>WorkingDayEditor</name>
+    <message>
+        <source>Home office</source>
+        <translation>Hjemmekontor</translation>
+    </message>
+    <message>
+        <source>Office</source>
+        <translation>Kontoret</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Fri</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>End</source>
+        <translation>Slutt</translation>
     </message>
 </context>
 </TS>

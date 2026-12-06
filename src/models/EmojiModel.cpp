@@ -185,3 +185,8 @@ void EmojiModel::saveUsage() const
         usage.insert(it.key(), it.value());
     QSettings(AccountStore::settingsPath(), QSettings::IniFormat).setValue(UsageKey, usage);
 }
+
+QString EmojiModel::imageFor(const QString &name) const
+{
+    return EmojiData::instance().imageUrlForName(name);
+}

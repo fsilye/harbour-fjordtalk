@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10-1
+- About me: Working hours. Turn each weekday on or off, set its start
+  and end time, and choose Office or Home office - shown with
+  Mattermost's emoji. Saved at once in your Mattermost profile, so it is
+  the same on all your devices. Default: Monday to Friday 08:00-16:00 at
+  the office.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.9.6-1
 - Group messages: the info page shows the members first, then Shared
   files: the latest 5, with Show more at the bottom of the list for 10

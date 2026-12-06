@@ -7,7 +7,11 @@
 // Offline) saves it on the server at once, so it applies on every device
 // the user is logged in on; while the page is open the status is fetched
 // again every few seconds, so a change made elsewhere shows up too.
-// Opened from the pulley menu of the chat list (ChannelsPage).
+// Below that, the working hours: per weekday on/off, start and end time,
+// and office or home office (WorkingDayEditor, shown with the "office" and
+// "house_with_garden" emoji); saved in the user's server profile at once
+// (myProfile.setWorkingDay), so every device shows the same.
+// Opened from the pulley menus of Teams and of the chat list.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -17,6 +21,9 @@ Page {
 
     readonly property var details: myProfile.details
     readonly property var statuses: ["online", "away", "dnd", "offline"]
+    readonly property var dayNames: [qsTr("Monday"), qsTr("Tuesday"), qsTr("Wednesday"),
+                                     qsTr("Thursday"), qsTr("Friday"), qsTr("Saturday"),
+                                     qsTr("Sunday")]
 
     function statusColor(status) {
         switch (status) {
@@ -155,6 +162,31 @@ Page {
                 label: qsTr("Email")
                 value: page.details.email || ""
                 visible: !!page.details.email
+            }
+
+            SectionHeader {
+                text: qsTr("Working hours")
+            }
+
+            Column {
+                width: parent.width
+                enabled: !!page.details.username // saving needs the profile loaded
+
+                Repeater {
+                    model: myProfile.workingHours
+
+                    WorkingDayEditor {
+                        width: parent.width
+                        dayName: page.dayNames[index]
+                        working: modelData.enabled
+                        start: modelData.start
+                        end: modelData.end
+                        place: modelData.place
+                        officeIcon: emojiModel.imageFor("office")
+                        homeIcon: emojiModel.imageFor("house_with_garden")
+                        onChangeRequested: myProfile.setWorkingDay(index, values)
+                    }
+                }
             }
 
             ErrorLabel {
