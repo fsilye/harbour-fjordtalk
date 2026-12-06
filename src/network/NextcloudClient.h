@@ -32,7 +32,7 @@ struct NextcloudReply
 };
 
 // The only place that talks HTTP to Nextcloud: the login flow (forms),
-// CalDAV (PROPFIND) and the OCS API (JSON). It keeps nothing: the server
+// CalDAV (PROPFIND, REPORT) and the OCS API (JSON). It keeps nothing: the server
 // and the Authorization header come with each call, cookies are off so that
 // only that header counts, and redirects are not followed.
 class NextcloudClient : public QObject
@@ -48,13 +48,17 @@ public:
     // Paths start at the server root, e.g. "/remote.php/dav/".
     void postForm(const QUrl &server, const QString &path, const Form &form, Handler handler);
     void propfind(const QUrl &server, const QString &path, const QByteArray &authorization,
-                  const QByteArray &xml, Handler handler);
+                  int depth, const QByteArray &xml, Handler handler);
+    void report(const QUrl &server, const QString &path, const QByteArray &authorization,
+                const QByteArray &xml, Handler handler);
     void getOcs(const QUrl &server, const QString &path, const QByteArray &authorization,
                 Handler handler);
     void deleteOcs(const QUrl &server, const QString &path, const QByteArray &authorization,
                    Handler handler);
 
 private:
+    void sendXml(const QByteArray &verb, QNetworkRequest request, int depth,
+                 const QByteArray &xml, Handler handler);
     QNetworkRequest buildRequest(const QUrl &server, const QString &path,
                                  const QByteArray &authorization) const;
     QNetworkRequest buildOcsRequest(const QUrl &server, const QString &path,

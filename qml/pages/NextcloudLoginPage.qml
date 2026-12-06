@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// Logging in to Nextcloud (nextcloud) for Status from Nextcloud: the user
+// Logging in to Nextcloud (nextcloud) for the Nextcloud options: the user
 // gives the server's address and logs in as usual in the web browser,
 // single sign-on included. FjordTalk notices by itself when that is done
 // and comes to the front (harbour-fjordtalk.qml). Opened from Settings;

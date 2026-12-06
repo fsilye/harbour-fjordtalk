@@ -37,6 +37,10 @@ class AppSettings : public QObject
     // (NextcloudStatus, checked every 5 minutes); off by default.
     Q_PROPERTY(bool nextcloudStatus READ nextcloudStatus WRITE setNextcloudStatus
                NOTIFY nextcloudStatusChanged)
+    // Set the custom status In a meeting by the calendars in Nextcloud
+    // (MeetingStatus, checked every 5 minutes); off by default.
+    Q_PROPERTY(bool meetingStatus READ meetingStatus WRITE setMeetingStatus
+               NOTIFY meetingStatusChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -57,6 +61,8 @@ public:
     void setGeoStatus(bool enabled);
     bool nextcloudStatus() const;
     void setNextcloudStatus(bool enabled);
+    bool meetingStatus() const;
+    void setMeetingStatus(bool enabled);
 
 signals:
     void unifiedUnreadsChanged();
@@ -67,6 +73,7 @@ signals:
     void coverKeywordsChanged();
     void geoStatusChanged();
     void nextcloudStatusChanged();
+    void meetingStatusChanged();
 
 private:
     // Stores the flag under key and emits changed, when it changes.
@@ -80,6 +87,7 @@ private:
     bool m_coverKeywords = true;
     bool m_geoStatus = false;
     bool m_nextcloudStatus = false;
+    bool m_meetingStatus = false;
 };
 
 #endif // FJORDTALK_APPSETTINGS_H

@@ -46,6 +46,9 @@ public:
     QString userId() const;
     // The Authorization header for requests to the server.
     QByteArray authorization() const;
+    // CalDAV: the folder with the user's calendars, and the user.
+    QString calendarHomePath() const;
+    QString principalPath() const;
 
     Q_INVOKABLE void login(const QString &server);
     Q_INVOKABLE void cancelLogin();

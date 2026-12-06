@@ -4,13 +4,13 @@
 #include "NextcloudStatus.h"
 #include "auth/AccountStore.h"
 #include "auth/NextcloudAccount.h"
+#include "core/DavXml.h"
 #include "models/CustomStatus.h"
 #include "network/ApiClient.h"
 #include "network/NextcloudClient.h"
 
 #include <QJsonObject>
 #include <QSettings>
-#include <QXmlStreamReader>
 
 namespace {
 
@@ -28,13 +28,6 @@ QString encoded(const QString &userId)
     return QString::fromLatin1(QUrl::toPercentEncoding(userId));
 }
 
-// The working hours are a property of the user's scheduling inbox.
-QString inboxPath(const QString &userId)
-{
-    return QStringLiteral("/remote.php/dav/calendars/") + encoded(userId)
-           + QStringLiteral("/inbox/");
-}
-
 QString absencePath(const QString &userId)
 {
     return QStringLiteral("/ocs/v2.php/apps/dav/api/v1/outOfOffice/") + encoded(userId)
@@ -43,13 +36,10 @@ QString absencePath(const QString &userId)
 
 QString availabilityIn(const QByteArray &xml)
 {
-    QXmlStreamReader reader(xml);
-    while (!reader.atEnd()) {
-        if (reader.readNext() == QXmlStreamReader::StartElement
-            && reader.name() == QLatin1String("calendar-availability"))
-            return reader.readElementText(QXmlStreamReader::SkipChildElements);
-    }
-    return QString();
+    const QList<DavResource> resources = DavXml::resources(xml);
+    return resources.isEmpty()
+               ? QString()
+               : resources.first().texts.value(QStringLiteral("calendar-availability"));
 }
 
 QDateTime momentIn(const QJsonObject &object, const char *key)
@@ -129,8 +119,10 @@ bool NextcloudStatus::needsFetch() const
 void NextcloudStatus::fetchHours()
 {
     const int check = m_check;
-    m_client->propfind(m_account->server(), inboxPath(m_account->userId()),
-                       m_account->authorization(), AvailabilityQuery,
+    // The working hours are a property of the user's scheduling inbox.
+    m_client->propfind(m_account->server(),
+                       m_account->calendarHomePath() + QStringLiteral("inbox/"),
+                       m_account->authorization(), 0, AvailabilityQuery,
                        [this, check](const NextcloudReply &reply) {
                            if (check == m_check)
                                onHours(reply);

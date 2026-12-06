@@ -704,10 +704,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Status from Nextcloud</source>
         <translation type="unfinished"></translation>
     </message>
@@ -745,6 +741,34 @@
     </message>
     <message>
         <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In a meeting from Nextcloud calendar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now: in a meeting until %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now: no meeting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calendars that count as meetings:</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1033,6 +1057,10 @@
         <source>Could not clear the custom status: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>In a meeting</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>GeoFence</name>
@@ -1153,6 +1181,20 @@
     <name>NextcloudStatus</name>
     <message>
         <source>Could not read the working hours from Nextcloud: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudCalendars</name>
+    <message>
+        <source>Could not read the calendars from Nextcloud: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MeetingStatus</name>
+    <message>
+        <source>Could not read the calendars from Nextcloud: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

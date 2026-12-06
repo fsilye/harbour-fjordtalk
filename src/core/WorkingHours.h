@@ -4,11 +4,12 @@
 #ifndef FJORDTALK_WORKINGHOURS_H
 #define FJORDTALK_WORKINGHOURS_H
 
+#include "ICalendar.h"
+
 #include <QByteArray>
 #include <QDateTime>
 #include <QList>
 #include <QString>
-#include <QStringList>
 #include <QTime>
 
 // Weekly working hours, read from the iCalendar text (VAVAILABILITY, RFC
@@ -34,7 +35,7 @@ private:
         QByteArray zone; // IANA id; empty or unknown: the phone's time zone
     };
 
-    static Period parsePeriod(const QStringList &lines);
+    static Period parsePeriod(const ICalendar::Component &available);
     static QDateTime startOn(const Period &period, const QDate &date);
     static QDate dateIn(const Period &period, const QDateTime &moment);
 

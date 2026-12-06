@@ -15,9 +15,9 @@
 // The stack is then rebuilt to the home pages with that on top.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import Nemo.KeepAlive 1.2
 import "pages"
 import "cover"
+import "components"
 
 ApplicationWindow {
     id: app
@@ -201,41 +201,22 @@ ApplicationWindow {
         }
     }
 
-    // Custom status by location: every 5 minutes, also while the phone
-    // sleeps, the position is checked (geoFence → customStatus, main.cpp).
-    BackgroundJob {
-        id: geoJob
-
-        enabled: settings.geoStatus && session.loggedIn
-        triggeredOnEnable: true
-        frequency: BackgroundJob.FiveMinutes
-        onTriggered: geoFence.check()
+    // Custom status by location (geoFence → customStatus, main.cpp).
+    StatusCheck {
+        active: settings.geoStatus && session.loggedIn
+        checker: geoFence
     }
 
-    Connections {
-        target: geoFence
-        onFinished: {
-            if (geoJob.running)
-                geoJob.finished()
-        }
+    // Status from Nextcloud.
+    StatusCheck {
+        active: settings.nextcloudStatus && nextcloud.loggedIn && session.loggedIn
+        checker: nextcloudStatus
     }
 
-    // Status from Nextcloud: likewise every 5 minutes (nextcloudStatus).
-    BackgroundJob {
-        id: nextcloudJob
-
-        enabled: settings.nextcloudStatus && nextcloud.loggedIn && session.loggedIn
-        triggeredOnEnable: true
-        frequency: BackgroundJob.FiveMinutes
-        onTriggered: nextcloudStatus.check()
-    }
-
-    Connections {
-        target: nextcloudStatus
-        onFinished: {
-            if (nextcloudJob.running)
-                nextcloudJob.finished()
-        }
+    // In a meeting from the Nextcloud calendar.
+    StatusCheck {
+        active: settings.meetingStatus && nextcloud.loggedIn && session.loggedIn
+        checker: meetingStatus
     }
 
     // The login to Nextcloud was completed in the web browser: come back.

@@ -704,10 +704,6 @@
         <translation>Den siste meldingen med et av nøkkelordene du følger (velges i Mattermost under Innstillinger → Varsler → Nøkkelord som utløser varsler). Åpner meldingen.</translation>
     </message>
     <message>
-        <source>Status</source>
-        <translation>Status</translation>
-    </message>
-    <message>
         <source>Status from Nextcloud</source>
         <translation>Status fra Nextcloud</translation>
     </message>
@@ -746,6 +742,34 @@
     <message>
         <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).</source>
         <translation>Sett den egendefinerte statusen automatisk til På kontoret eller Hjemmekontor når telefonen er innenfor 100 meter fra arbeidsplassen eller hjemmet, sjekket hvert 5. minutt med GPS. Velg stedene i Om meg. Syk, Ferie og din egen status blir aldri erstattet. Posisjon må være slått på i Sailfish OS (Innstillinger → Posisjon).</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Custom status</source>
+        <translation>Egendefinert status</translation>
+    </message>
+    <message>
+        <source>In a meeting from Nextcloud calendar</source>
+        <translation>I møte fra Nextcloud-kalender</translation>
+    </message>
+    <message>
+        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
+        <translation>Sett den egendefinerte statusen til I møte mens du har et møte i Nextcloud-kalenderne du velger under, sjekket hvert 5. minutt. Den forsvinner når møtet er slutt, og På kontoret eller Hjemmekontor kommer tilbake. Heldagshendelser, avlyste hendelser, hendelser merket som ledig og invitasjoner du har avslått, teller ikke. Ferie, Syk og din egen status blir aldri erstattet. Bare tidspunktene for møtene brukes: titler og deltakere blir ikke lagret eller vist til andre.</translation>
+    </message>
+    <message>
+        <source>Now: in a meeting until %1</source>
+        <translation>Nå: i møte til %1</translation>
+    </message>
+    <message>
+        <source>Now: no meeting</source>
+        <translation>Nå: ikke i møte</translation>
+    </message>
+    <message>
+        <source>Calendars that count as meetings:</source>
+        <translation>Kalendere som teller som møter:</translation>
     </message>
 </context>
 <context>
@@ -1033,6 +1057,10 @@
         <source>Could not clear the custom status: %1</source>
         <translation>Kunne ikke fjerne egendefinert status: %1</translation>
     </message>
+    <message>
+        <source>In a meeting</source>
+        <translation>I møte</translation>
+    </message>
 </context>
 <context>
     <name>GeoFence</name>
@@ -1154,6 +1182,20 @@
     <message>
         <source>Could not read the working hours from Nextcloud: %1</source>
         <translation>Kunne ikke lese arbeidstiden fra Nextcloud: %1</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudCalendars</name>
+    <message>
+        <source>Could not read the calendars from Nextcloud: %1</source>
+        <translation>Kunne ikke lese kalenderne fra Nextcloud: %1</translation>
+    </message>
+</context>
+<context>
+    <name>MeetingStatus</name>
+    <message>
+        <source>Could not read the calendars from Nextcloud: %1</source>
+        <translation>Kunne ikke lese kalenderne fra Nextcloud: %1</translation>
     </message>
 </context>
 </TS>

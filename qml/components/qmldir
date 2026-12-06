@@ -13,6 +13,7 @@ CountBadge 1.0 CountBadge.qml
 DaySeparator 1.0 DaySeparator.qml
 ChatBubble 1.0 ChatBubble.qml
 ServerDelegate 1.0 ServerDelegate.qml
+StatusCheck 1.0 StatusCheck.qml
 LineIcon 1.0 LineIcon.qml
 Glow 1.0 Glow.qml
 PageHint 1.0 PageHint.qml

@@ -59,16 +59,33 @@ void NextcloudClient::postForm(const QUrl &server, const QString &path, const Fo
 }
 
 void NextcloudClient::propfind(const QUrl &server, const QString &path,
-                               const QByteArray &authorization, const QByteArray &xml, Handler handler)
+                               const QByteArray &authorization, int depth,
+                               const QByteArray &xml, Handler handler)
 {
-    QNetworkRequest request = buildRequest(server, path, authorization);
+    sendXml("PROPFIND", buildRequest(server, path, authorization), depth, xml,
+            std::move(handler));
+}
+
+void NextcloudClient::report(const QUrl &server, const QString &path,
+                             const QByteArray &authorization, const QByteArray &xml,
+                             Handler handler)
+{
+    sendXml("REPORT", buildRequest(server, path, authorization), 1, xml, std::move(handler));
+}
+
+// The Webcal header makes Nextcloud treat calendars subscribed to by link
+// like its own, from the copy it keeps of them.
+void NextcloudClient::sendXml(const QByteArray &verb, QNetworkRequest request, int depth,
+                              const QByteArray &xml, Handler handler)
+{
     request.setHeader(QNetworkRequest::ContentTypeHeader,
                       QStringLiteral("application/xml; charset=utf-8"));
-    request.setRawHeader("Depth", "0");
+    request.setRawHeader("Depth", QByteArray::number(depth));
+    request.setRawHeader("X-NC-CalDAV-Webcal-Caching", "On");
     auto *body = new QBuffer; // Qt 5.6 takes only a device here
     body->setData(xml);
     body->open(QIODevice::ReadOnly);
-    QNetworkReply *reply = m_network->sendCustomRequest(request, "PROPFIND", body);
+    QNetworkReply *reply = m_network->sendCustomRequest(request, verb, body);
     body->setParent(reply);
     track(reply, std::move(handler));
 }

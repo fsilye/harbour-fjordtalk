@@ -21,8 +21,11 @@ add_executable(harbour-fjordtalk
     src/main.cpp
     src/core/ApiError.cpp
     src/core/EmojiData.cpp
+    src/core/CalendarEvents.cpp
     src/core/Channel.cpp
     src/core/ChannelName.cpp
+    src/core/DavXml.cpp
+    src/core/ICalendar.cpp
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
     src/core/Pkce.cpp
@@ -54,6 +57,7 @@ add_executable(harbour-fjordtalk
     src/models/EmojiModel.cpp
     src/models/LatestMention.cpp
     src/models/MyProfile.cpp
+    src/models/NextcloudCalendars.cpp
     src/models/PostsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp
@@ -61,6 +65,7 @@ add_executable(harbour-fjordtalk
     src/platform/CameraLauncher.cpp
     src/platform/GeoFence.cpp
     src/platform/UrlHandler.cpp
+    src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
     src/sync/TypingWatcher.cpp
 )

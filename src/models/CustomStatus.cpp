@@ -47,23 +47,37 @@ bool sameStatus(const QJsonObject &a, const QJsonObject &b)
     return textOf(a, "emoji") == textOf(b, "emoji") && textOf(a, "text") == textOf(b, "text");
 }
 
-// The absence that Vacation was set for, per user.
+QString stored(const QString &key)
+{
+    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat).value(key).toString();
+}
+
+void store(const QString &key, const QString &value)
+{
+    QSettings(AccountStore::settingsPath(), QSettings::IniFormat).setValue(key, value);
+}
+
+// The absence that Vacation was set for.
 QString absenceKey(const QString &userId)
 {
     return QStringLiteral("nextcloudStatus/%1/absence").arg(userId);
 }
 
-QString storedAbsence(const QString &userId)
+// The end of the meeting that In a meeting was set for.
+QString meetingKey(const QString &userId)
 {
-    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
-        .value(absenceKey(userId))
-        .toString();
+    return QStringLiteral("meetingStatus/%1/until").arg(userId);
 }
 
-void storeAbsence(const QString &userId, const QString &absence)
+// The preset that was shown before that meeting.
+QString beforeMeetingKey(const QString &userId)
 {
-    QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
-        .setValue(absenceKey(userId), absence);
+    return QStringLiteral("meetingStatus/%1/before").arg(userId);
+}
+
+QString meetingId(const QDateTime &until)
+{
+    return until.isValid() ? QString::number(until.toMSecsSinceEpoch()) : QString();
 }
 
 } // namespace
@@ -194,10 +208,10 @@ void CustomStatus::applyLocation(const QString &place)
 void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
 {
     m_absent = !absence.isEmpty();
-    if (storedAbsence(userId) == absence)
+    if (stored(absenceKey(userId)) == absence)
         return; // done; the user may have chosen otherwise since
     fetchCurrent([this, userId, absence]() {
-        const auto done = [userId, absence]() { storeAbsence(userId, absence); };
+        const auto done = [userId, absence]() { store(absenceKey(userId), absence); };
         const bool onVacation = presetKey() == QLatin1String("vacation");
         if (!absence.isEmpty() && (onVacation || locationOwned()))
             put(presetStatus(QStringLiteral("vacation")), done);
@@ -208,8 +222,63 @@ void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
     });
 }
 
+void CustomStatus::applyMeeting(const QString &userId, const QDateTime &until)
+{
+    if (stored(meetingKey(userId)) == meetingId(until))
+        return; // done; the user may have chosen otherwise since
+    fetchCurrent([this, userId, until]() {
+        if (until.isValid())
+            startMeeting(userId, until);
+        else
+            endMeeting(userId);
+    });
+}
+
+void CustomStatus::startMeeting(const QString &userId, const QDateTime &until)
+{
+    const bool nextMeeting = showsMeeting();
+    if (m_absent || (!nextMeeting && !locationOwned()))
+        return;
+    const QString before = nextMeeting ? stored(beforeMeetingKey(userId)) : presetKey();
+    put(meetingStatus(until), [userId, until, before]() {
+        store(meetingKey(userId), meetingId(until));
+        store(beforeMeetingKey(userId), before);
+    });
+}
+
+void CustomStatus::endMeeting(const QString &userId)
+{
+    const QString before = m_absent ? QString() : stored(beforeMeetingKey(userId));
+    const auto done = [userId]() {
+        store(meetingKey(userId), QString());
+        store(beforeMeetingKey(userId), QString());
+    };
+    if (showsMeeting() && PresetKeys.contains(before))
+        put(presetStatus(before), done);
+    else if (showsMeeting() && !m_current.isEmpty())
+        remove(done);
+    else
+        done(); // hidden by Mattermost, or the user chose another one
+}
+
+QJsonObject CustomStatus::meetingStatus(const QDateTime &until) const
+{
+    return QJsonObject{{QStringLiteral("emoji"), QStringLiteral("calendar")},
+                       {QStringLiteral("text"), tr("In a meeting")},
+                       {QStringLiteral("duration"), QStringLiteral("date_and_time")},
+                       {QStringLiteral("expires_at"), until.toUTC().toString(Qt::ISODate)}};
+}
+
+// Also when it has expired and nothing was set since.
+bool CustomStatus::showsMeeting() const
+{
+    const QJsonObject meeting = meetingStatus(QDateTime());
+    return sameStatus(m_current, meeting) || sameStatus(m_expired, meeting);
+}
+
 void CustomStatus::reset()
 {
+    m_expired = QJsonObject();
     m_absent = false;
     ++m_request;
     m_pending = 0;
@@ -242,6 +311,7 @@ void CustomStatus::fetchCurrent(std::function<void()> then)
         const QJsonObject props = me.value(QStringLiteral("props")).toObject();
         QJsonObject current =
             QJsonDocument::fromJson(textOf(props, "customStatus").toUtf8()).object();
+        m_expired = expired(current) ? current : QJsonObject();
         if (expired(current) || (textOf(current, "emoji").isEmpty()
                                  && textOf(current, "text").isEmpty()))
             current = QJsonObject();
@@ -266,6 +336,7 @@ void CustomStatus::put(const QJsonObject &status, std::function<void()> then)
                                         .arg(response.error.message));
                        return;
                    }
+                   m_expired = QJsonObject();
                    show(status);
                    if (then)
                        then();
@@ -286,6 +357,7 @@ void CustomStatus::remove(std::function<void()> then)
             setErrorText(tr("Could not clear the custom status: %1").arg(response.error.message));
             return;
         }
+        m_expired = QJsonObject();
         show(QJsonObject());
         if (then)
             then();

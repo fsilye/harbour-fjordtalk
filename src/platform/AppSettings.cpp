@@ -16,6 +16,7 @@ const QString CoverEveryoneKey = QStringLiteral("settings/coverEveryone");
 const QString CoverKeywordsKey = QStringLiteral("settings/coverKeywords");
 const QString GeoStatusKey = QStringLiteral("settings/geoStatus");
 const QString NextcloudStatusKey = QStringLiteral("settings/nextcloudStatus");
+const QString MeetingStatusKey = QStringLiteral("settings/meetingStatus");
 
 bool readFlag(const QString &key, bool fallback = false)
 {
@@ -41,6 +42,7 @@ AppSettings::AppSettings(QObject *parent)
     , m_coverKeywords(readFlag(CoverKeywordsKey, true))
     , m_geoStatus(readFlag(GeoStatusKey))
     , m_nextcloudStatus(readFlag(NextcloudStatusKey))
+    , m_meetingStatus(readFlag(MeetingStatusKey))
 {
 }
 
@@ -132,4 +134,14 @@ bool AppSettings::nextcloudStatus() const
 void AppSettings::setNextcloudStatus(bool enabled)
 {
     setFlag(m_nextcloudStatus, NextcloudStatusKey, enabled, &AppSettings::nextcloudStatusChanged);
+}
+
+bool AppSettings::meetingStatus() const
+{
+    return m_meetingStatus;
+}
+
+void AppSettings::setMeetingStatus(bool enabled)
+{
+    setFlag(m_meetingStatus, MeetingStatusKey, enabled, &AppSettings::meetingStatusChanged);
 }

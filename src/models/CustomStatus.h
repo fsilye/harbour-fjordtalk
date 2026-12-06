@@ -4,6 +4,7 @@
 #ifndef FJORDTALK_CUSTOMSTATUS_H
 #define FJORDTALK_CUSTOMSTATUS_H
 
+#include <QDateTime>
 #include <QJsonObject>
 #include <QObject>
 #include <QVariantList>
@@ -30,6 +31,11 @@ struct ApiResponse;
 // applyAbsence() is for an absence in Nextcloud (NextcloudStatus): it sets
 // Vacation under the same condition, once per absence, and clears Vacation
 // when the absence is over. The location changes nothing meanwhile.
+//
+// applyMeeting() is for a meeting in the calendar (MeetingStatus): it sets
+// In a meeting under the same condition, once per meeting, expiring at its
+// end - Mattermost then hides it by itself. Afterwards the In office or
+// Home Office from before comes back.
 // QML: "customStatus".
 class CustomStatus : public QObject
 {
@@ -66,6 +72,8 @@ public slots:
     void applyLocation(const QString &place);
     // absence: names the absence under way; "" when there is none.
     void applyAbsence(const QString &userId, const QString &absence);
+    // until: the end of the meeting; invalid when there is none.
+    void applyMeeting(const QString &userId, const QDateTime &until);
     void reset();
     // The emoji pictures depend on the server; call when it changes.
     void refreshImages();
@@ -79,6 +87,10 @@ signals:
 private:
     QJsonObject presetStatus(const QString &key) const;
     void fetchCurrent(std::function<void()> then);
+    QJsonObject meetingStatus(const QDateTime &until) const;
+    bool showsMeeting() const;
+    void startMeeting(const QString &userId, const QDateTime &until);
+    void endMeeting(const QString &userId);
     bool locationOwned() const;
     // then runs when the server has accepted the change.
     void put(const QJsonObject &status, std::function<void()> then = nullptr);
@@ -88,6 +100,7 @@ private:
 
     ApiClient *m_api;
     QJsonObject m_current;
+    QJsonObject m_expired; // the last one, when it has expired; m_current is empty
     QString m_userId;
     QString m_errorText;
     int m_request = 0;

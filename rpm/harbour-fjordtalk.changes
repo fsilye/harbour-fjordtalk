@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.12-1
+- Settings: In a meeting from Nextcloud calendar sets the custom status In
+  a meeting, with a calendar emoji, while you have a meeting in the
+  calendars you choose. It ends with the meeting, and In office or Home
+  Office comes back.
+- Settings: the Nextcloud options have their own section.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.11.1-1
 - Log in to Nextcloud with your usual account in the web browser, single
   sign-on included: only the server's address is needed, no client ID or

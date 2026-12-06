@@ -11,6 +11,8 @@ import "../components"
 Page {
     id: page
 
+    property string optionAfterLogin
+
     function nextcloudStateText(state) {
         switch (state) {
         case "working": return qsTr("Now: working hours")
@@ -21,16 +23,40 @@ Page {
         }
     }
 
-    // Logging in turns it on (main.cpp).
-    function toggleNextcloudStatus() {
-        if (nextcloud.loggedIn)
-            settings.nextcloudStatus = !settings.nextcloudStatus
-        else
-            pageStack.push(Qt.resolvedUrl("NextcloudLoginPage.qml"))
+    // option: "nextcloudStatus" or "meetingStatus". Without a login, the
+    // login comes first and then turns it on.
+    function toggleNextcloud(option) {
+        if (nextcloud.loggedIn) {
+            settings[option] = !settings[option]
+            return
+        }
+        optionAfterLogin = option
+        pageStack.push(Qt.resolvedUrl("NextcloudLoginPage.qml"))
+    }
+
+    function loadCalendars() {
+        if (settings.meetingStatus && nextcloud.loggedIn)
+            nextcloudCalendars.load()
     }
 
     objectName: "settingsPage" // harbour-fjordtalk.qml waits for it to close
     allowedOrientations: Orientation.All
+    Component.onCompleted: loadCalendars()
+
+    Connections {
+        target: nextcloud
+        onLoginFinished: {
+            if (page.optionAfterLogin.length > 0)
+                settings[page.optionAfterLogin] = true
+            page.optionAfterLogin = ""
+            page.loadCalendars()
+        }
+    }
+
+    Connections {
+        target: settings
+        onMeetingStatusChanged: page.loadCalendars()
+    }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -70,7 +96,7 @@ Page {
             }
 
             SectionHeader {
-                text: qsTr("Status")
+                text: qsTr("Nextcloud")
             }
 
             TextSwitch {
@@ -78,13 +104,7 @@ Page {
                 description: qsTr("Set your status by the working hours and absence in Nextcloud (Personal settings → Availability), checked every 5 minutes. Outside working hours Online becomes Away, and Online again when work starts. While you are absent the custom status is Vacation. Do Not Disturb, Offline, Out sick and your own custom status are never replaced.")
                 checked: settings.nextcloudStatus && nextcloud.loggedIn
                 automaticCheck: false
-                onClicked: page.toggleNextcloudStatus()
-            }
-
-            ParagraphLabel {
-                text: qsTr("Logged in as %1 on %2").arg(nextcloud.userId).arg(nextcloud.server)
-                font.pixelSize: Theme.fontSizeSmall
-                visible: nextcloud.loggedIn
+                onClicked: page.toggleNextcloud("nextcloudStatus")
             }
 
             ParagraphLabel {
@@ -93,11 +113,63 @@ Page {
                 visible: settings.nextcloudStatus && nextcloud.loggedIn && text.length > 0
             }
 
+            TextSwitch {
+                text: qsTr("In a meeting from Nextcloud calendar")
+                description: qsTr("Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.")
+                checked: settings.meetingStatus && nextcloud.loggedIn
+                automaticCheck: false
+                onClicked: page.toggleNextcloud("meetingStatus")
+            }
+
+            Column {
+                width: parent.width
+                visible: settings.meetingStatus && nextcloud.loggedIn
+
+                ParagraphLabel {
+                    text: meetingStatus.inMeeting
+                          ? qsTr("Now: in a meeting until %1")
+                            .arg(meetingStatus.until.toLocaleTimeString(Qt.locale(),
+                                                                        Locale.ShortFormat))
+                          : qsTr("Now: no meeting")
+                    font.pixelSize: Theme.fontSizeSmall
+                }
+
+                ParagraphLabel {
+                    text: qsTr("Calendars that count as meetings:")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.secondaryHighlightColor
+                }
+
+                BusyIndicator {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    size: BusyIndicatorSize.Small
+                    running: nextcloudCalendars.busy && nextcloudCalendars.count === 0
+                    visible: running
+                }
+
+                Repeater {
+                    model: nextcloudCalendars
+
+                    TextSwitch {
+                        text: model.name
+                        checked: model.chosen
+                        automaticCheck: false
+                        onClicked: nextcloudCalendars.toggle(model.calendarId)
+                    }
+                }
+            }
+
+            ParagraphLabel {
+                text: qsTr("Logged in as %1 on %2").arg(nextcloud.userId).arg(nextcloud.server)
+                font.pixelSize: Theme.fontSizeSmall
+                visible: nextcloud.loggedIn
+            }
+
             ErrorLabel {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                text: nextcloud.errorText.length > 0 ? nextcloud.errorText
-                                                     : nextcloudStatus.errorText
+                text: nextcloud.errorText || nextcloudStatus.errorText
+                      || meetingStatus.errorText || nextcloudCalendars.errorText
             }
 
             Button {
@@ -106,6 +178,10 @@ Page {
                 text: qsTr("Log out of Nextcloud")
                 visible: nextcloud.loggedIn
                 onClicked: nextcloud.logout()
+            }
+
+            SectionHeader {
+                text: qsTr("Custom status")
             }
 
             TextSwitch {

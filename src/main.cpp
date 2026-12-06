@@ -20,6 +20,7 @@
 #include "models/EmojiModel.h"
 #include "models/LatestMention.h"
 #include "models/MyProfile.h"
+#include "models/NextcloudCalendars.h"
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
@@ -32,6 +33,7 @@
 #include "platform/CameraLauncher.h"
 #include "platform/GeoFence.h"
 #include "platform/UrlHandler.h"
+#include "sync/MeetingStatus.h"
 #include "sync/NextcloudStatus.h"
 #include "sync/TypingWatcher.h"
 
@@ -79,6 +81,8 @@ struct Backend
     UrlHandler *urls;
     NextcloudAccount *nextcloud;
     NextcloudStatus *nextcloudStatus;
+    NextcloudCalendars *calendars;
+    MeetingStatus *meetingStatus;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -114,32 +118,60 @@ void followLocation(const Backend &backend)
                      });
 }
 
-// Status from Nextcloud (Settings): logging in to Nextcloud turns it on,
-// logging out turns it off, and turning it off takes back what it set.
+// Logging out of Nextcloud turns off what is set from it (Settings turns it
+// on after a login).
+void followNextcloudLogin(const Backend &backend)
+{
+    QObject::connect(backend.nextcloud, &NextcloudAccount::loginFinished, backend.nextcloud,
+                     [backend]() {
+                         backend.nextcloudStatus->forget();
+                         backend.meetingStatus->forget();
+                     });
+    QObject::connect(backend.nextcloud, &NextcloudAccount::loggedOut, backend.nextcloud,
+                     [backend]() {
+                         backend.nextcloudStatus->forget();
+                         backend.meetingStatus->forget();
+                         backend.settings->setNextcloudStatus(false);
+                         backend.settings->setMeetingStatus(false);
+                         backend.calendars->clear();
+                     });
+}
+
+void checkNextcloud(const Backend &backend)
+{
+    if (!backend.session->loggedIn())
+        return;
+    if (backend.settings->nextcloudStatus())
+        backend.nextcloudStatus->check();
+    if (backend.settings->meetingStatus())
+        backend.meetingStatus->check();
+}
+
+// Status from Nextcloud and In a meeting (Settings): turning one off takes
+// back what it set.
 void followNextcloud(const Backend &backend)
 {
-    QObject::connect(backend.nextcloud, &NextcloudAccount::loginFinished, backend.settings,
-                     [backend]() {
-                         backend.nextcloudStatus->forget();
-                         backend.settings->setNextcloudStatus(true);
-                         backend.nextcloudStatus->check();
-                     });
-    QObject::connect(backend.nextcloud, &NextcloudAccount::loggedOut, backend.settings,
-                     [backend]() {
-                         backend.nextcloudStatus->forget();
-                         backend.settings->setNextcloudStatus(false);
-                     });
+    followNextcloudLogin(backend);
     QObject::connect(backend.settings, &AppSettings::nextcloudStatusChanged,
                      backend.nextcloudStatus, [backend]() {
                          if (!backend.settings->nextcloudStatus())
                              backend.nextcloudStatus->release();
                      });
-    QObject::connect(backend.session, &Session::accountChanged, backend.nextcloudStatus,
+    QObject::connect(backend.settings, &AppSettings::meetingStatusChanged, backend.meetingStatus,
                      [backend]() {
-                         backend.nextcloudStatus->setUserId(backend.session->userId());
-                         if (backend.settings->nextcloudStatus() && backend.session->loggedIn())
-                             backend.nextcloudStatus->check();
+                         if (!backend.settings->meetingStatus())
+                             backend.meetingStatus->release();
                      });
+    QObject::connect(backend.calendars, &NextcloudCalendars::chosenChanged, backend.meetingStatus,
+                     [backend]() {
+                         if (backend.settings->meetingStatus())
+                             backend.meetingStatus->recheck();
+                     });
+    QObject::connect(backend.session, &Session::accountChanged, backend.nextcloud, [backend]() {
+        backend.nextcloudStatus->setUserId(backend.session->userId());
+        backend.meetingStatus->setUserId(backend.session->userId());
+        checkNextcloud(backend);
+    });
 }
 
 // A new login (or a logout) starts everything afresh for the new user.
@@ -231,6 +263,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("geoFence"), backend.geoFence);
     context->setContextProperty(QStringLiteral("nextcloud"), backend.nextcloud);
     context->setContextProperty(QStringLiteral("nextcloudStatus"), backend.nextcloudStatus);
+    context->setContextProperty(QStringLiteral("nextcloudCalendars"), backend.calendars);
+    context->setContextProperty(QStringLiteral("meetingStatus"), backend.meetingStatus);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
@@ -273,6 +307,8 @@ int main(int argc, char *argv[])
     NextcloudClient nextcloudClient;
     NextcloudAccount nextcloud(&nextcloudClient);
     NextcloudStatus nextcloudStatus(&api, &nextcloudClient, &nextcloud, &customStatus);
+    NextcloudCalendars calendars(&nextcloudClient, &nextcloud);
+    MeetingStatus meetingStatus(&nextcloudClient, &nextcloud, &calendars, &customStatus);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
@@ -294,7 +330,7 @@ int main(int argc, char *argv[])
                           &geoFence,     &users,          &unifiedUnreads, &mention,
                           &allMention,   &keywordMention, &settings,   &camera,
                           &emoji,        &typing,         &urls,       &nextcloud,
-                          &nextcloudStatus};
+                          &nextcloudStatus, &calendars,   &meetingStatus};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

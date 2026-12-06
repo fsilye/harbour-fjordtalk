@@ -28,6 +28,11 @@ QString text(const QJsonObject &object, const char *key)
     return object.value(QLatin1String(key)).toString();
 }
 
+QString encoded(const QString &userId)
+{
+    return QString::fromLatin1(QUrl::toPercentEncoding(userId));
+}
+
 } // namespace
 
 NextcloudAccount::NextcloudAccount(NextcloudClient *client, QObject *parent)
@@ -73,6 +78,16 @@ QString NextcloudAccount::userId() const
 QByteArray NextcloudAccount::authorization() const
 {
     return "Basic " + (m_loginName + QLatin1Char(':') + m_token).toUtf8().toBase64();
+}
+
+QString NextcloudAccount::calendarHomePath() const
+{
+    return QStringLiteral("/remote.php/dav/calendars/%1/").arg(encoded(m_userId));
+}
+
+QString NextcloudAccount::principalPath() const
+{
+    return QStringLiteral("/remote.php/dav/principals/users/%1/").arg(encoded(m_userId));
 }
 
 void NextcloudAccount::login(const QString &server)
