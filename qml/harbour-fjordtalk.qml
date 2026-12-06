@@ -238,8 +238,13 @@ ApplicationWindow {
         }
     }
 
-    // The web browser handed back an SSO or Nextcloud login: come to the
-    // front.
+    // The login to Nextcloud was completed in the web browser: come back.
+    Connections {
+        target: nextcloud
+        onLoginFinished: app.activate()
+    }
+
+    // The web browser handed back an SSO login: come to the front.
     Connections {
         target: urlHandler
         onUrlReceived: app.activate()

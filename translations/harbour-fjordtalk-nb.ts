@@ -1094,10 +1094,6 @@
 <context>
     <name>NextcloudLoginPage</name>
     <message>
-        <source>Copied</source>
-        <translation>Kopiert</translation>
-    </message>
-    <message>
         <source>Log in to Nextcloud</source>
         <translation>Logg inn på Nextcloud</translation>
     </message>
@@ -1106,40 +1102,24 @@
         <translation>Nextcloud-adresse</translation>
     </message>
     <message>
-        <source>Client ID</source>
-        <translation>Klient-ID</translation>
+        <source>Complete the login in the web browser. FjordTalk continues by itself when you are done.</source>
+        <translation>Fullfør innloggingen i nettleseren. FjordTalk fortsetter av seg selv når du er ferdig.</translation>
     </message>
     <message>
-        <source>Client secret</source>
-        <translation>Klienthemmelighet</translation>
+        <source>The web browser opens your Nextcloud login page. Log in there as you usually do, for example with your work account, and allow access for FjordTalk.</source>
+        <translation>Nettleseren åpner innloggingssiden til Nextcloud. Logg inn der slik du pleier, for eksempel med jobbkontoen din, og gi FjordTalk tilgang.</translation>
     </message>
     <message>
-        <source>Log in with the browser</source>
-        <translation>Logg inn med nettleseren</translation>
+        <source>Log in</source>
+        <translation>Logg inn</translation>
     </message>
     <message>
-        <source>Client ID and secret</source>
-        <translation>Klient-ID og hemmelighet</translation>
+        <source>Open browser again</source>
+        <translation>Åpne nettleseren igjen</translation>
     </message>
     <message>
-        <source>An administrator of the Nextcloud server makes them once: Administration settings → Security → OAuth 2.0 clients → Add client, with the name FjordTalk and this redirection URI:</source>
-        <translation>En administrator av Nextcloud-serveren lager dem én gang: Administrasjonsinnstillinger → Sikkerhet → OAuth 2.0-klienter → Legg til klient, med navnet FjordTalk og denne omdirigeringsadressen:</translation>
-    </message>
-    <message>
-        <source>Copy redirection URI</source>
-        <translation>Kopier omdirigeringsadresse</translation>
-    </message>
-    <message>
-        <source>Browser did not return?</source>
-        <translation>Kom du ikke tilbake fra nettleseren?</translation>
-    </message>
-    <message>
-        <source>Copy the address the browser could not open (it starts with fjordtalk://) and tap Paste login link.</source>
-        <translation>Kopier adressen nettleseren ikke kunne åpne (den begynner med fjordtalk://), og trykk på Lim inn innloggingslenke.</translation>
-    </message>
-    <message>
-        <source>Paste login link</source>
-        <translation>Lim inn innloggingslenke</translation>
+        <source>Cancel</source>
+        <translation>Avbryt</translation>
     </message>
 </context>
 <context>
@@ -1149,24 +1129,24 @@
         <translation>Skriv inn en gyldig adresse som begynner med https://.</translation>
     </message>
     <message>
-        <source>This is not the reply to the login you started. Please try again.</source>
-        <translation>Dette er ikke svaret på innloggingen du startet. Prøv igjen.</translation>
-    </message>
-    <message>
-        <source>Nextcloud did not allow the login. Please try again.</source>
-        <translation>Nextcloud tillot ikke innloggingen. Prøv igjen.</translation>
-    </message>
-    <message>
-        <source>Nextcloud refused the login. Check the client ID and the secret.</source>
-        <translation>Nextcloud avviste innloggingen. Kontroller klient-ID-en og hemmeligheten.</translation>
-    </message>
-    <message>
         <source>The login to Nextcloud is no longer valid. Please log in again.</source>
         <translation>Innloggingen på Nextcloud er ikke lenger gyldig. Logg inn igjen.</translation>
     </message>
     <message>
         <source>Could not reach Nextcloud: %1</source>
         <translation>Fikk ikke kontakt med Nextcloud: %1</translation>
+    </message>
+    <message>
+        <source>This server did not offer a Nextcloud login. Check the address.</source>
+        <translation>Denne serveren tilbød ikke innlogging på Nextcloud. Kontroller adressen.</translation>
+    </message>
+    <message>
+        <source>The login was not completed in time. Please try again.</source>
+        <translation>Innloggingen ble ikke fullført i tide. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>Nextcloud did not allow the login. Please try again.</source>
+        <translation>Nextcloud tillot ikke innloggingen. Prøv igjen.</translation>
     </message>
 </context>
 <context>

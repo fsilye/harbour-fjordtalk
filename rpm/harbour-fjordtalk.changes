@@ -1,3 +1,8 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.11.1-1
+- Log in to Nextcloud with your usual account in the web browser, single
+  sign-on included: only the server's address is needed, no client ID or
+  secret. A login made with 0.11 must be made again.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.11-1
 - Settings: Status from Nextcloud sets your status by the working hours
   and absence in Nextcloud. Online becomes Away outside working hours and

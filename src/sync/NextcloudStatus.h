@@ -62,9 +62,9 @@ signals:
 
 private:
     bool needsFetch() const;
-    void fetchHours(const QString &token, int check);
-    void onHours(const NextcloudReply &reply, const QString &token, int check);
-    void fetchAbsence(const QString &token, int check);
+    void fetchHours();
+    void onHours(const NextcloudReply &reply);
+    void fetchAbsence();
     void onAbsence(const NextcloudReply &reply);
     void fetchFailed(const NextcloudReply &reply);
     void apply();

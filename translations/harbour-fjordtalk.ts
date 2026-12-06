@@ -1094,10 +1094,6 @@
 <context>
     <name>NextcloudLoginPage</name>
     <message>
-        <source>Copied</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Log in to Nextcloud</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1106,39 +1102,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Client ID</source>
+        <source>Complete the login in the web browser. FjordTalk continues by itself when you are done.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Client secret</source>
+        <source>The web browser opens your Nextcloud login page. Log in there as you usually do, for example with your work account, and allow access for FjordTalk.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Log in with the browser</source>
+        <source>Log in</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Client ID and secret</source>
+        <source>Open browser again</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>An administrator of the Nextcloud server makes them once: Administration settings → Security → OAuth 2.0 clients → Add client, with the name FjordTalk and this redirection URI:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Copy redirection URI</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Browser did not return?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Copy the address the browser could not open (it starts with fjordtalk://) and tap Paste login link.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Paste login link</source>
+        <source>Cancel</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1149,23 +1129,23 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>This is not the reply to the login you started. Please try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nextcloud did not allow the login. Please try again.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Nextcloud refused the login. Check the client ID and the secret.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>The login to Nextcloud is no longer valid. Please log in again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Could not reach Nextcloud: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This server did not offer a Nextcloud login. Check the address.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The login was not completed in time. Please try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud did not allow the login. Please try again.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

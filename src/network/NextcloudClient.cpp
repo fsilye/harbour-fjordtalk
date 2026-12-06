@@ -6,6 +6,7 @@
 
 #include <QBuffer>
 #include <QCoreApplication>
+#include <QJsonDocument>
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QNetworkRequest>
@@ -29,6 +30,18 @@ QByteArray encodeForm(const NextcloudClient::Form &form)
 
 } // namespace
 
+QString NextcloudReply::problem() const
+{
+    return errorText.isEmpty() ? QString::number(status) : errorText;
+}
+
+QJsonObject NextcloudReply::ocsData() const
+{
+    const QJsonObject ocs =
+        QJsonDocument::fromJson(body).object().value(QStringLiteral("ocs")).toObject();
+    return ocs.value(QStringLiteral("data")).toObject();
+}
+
 NextcloudClient::NextcloudClient(QObject *parent)
     : QObject(parent)
     , m_network(new QNetworkAccessManager(this))
@@ -38,17 +51,17 @@ NextcloudClient::NextcloudClient(QObject *parent)
 void NextcloudClient::postForm(const QUrl &server, const QString &path, const Form &form,
                                Handler handler)
 {
-    QNetworkRequest request = buildRequest(server, path, QString());
+    QNetworkRequest request = buildRequest(server, path, QByteArray());
     request.setHeader(QNetworkRequest::ContentTypeHeader,
                       QStringLiteral("application/x-www-form-urlencoded"));
     request.setRawHeader("Accept", "application/json");
     track(m_network->post(request, encodeForm(form)), std::move(handler));
 }
 
-void NextcloudClient::propfind(const QUrl &server, const QString &path, const QString &token,
-                               const QByteArray &xml, Handler handler)
+void NextcloudClient::propfind(const QUrl &server, const QString &path,
+                               const QByteArray &authorization, const QByteArray &xml, Handler handler)
 {
-    QNetworkRequest request = buildRequest(server, path, token);
+    QNetworkRequest request = buildRequest(server, path, authorization);
     request.setHeader(QNetworkRequest::ContentTypeHeader,
                       QStringLiteral("application/xml; charset=utf-8"));
     request.setRawHeader("Depth", "0");
@@ -60,17 +73,30 @@ void NextcloudClient::propfind(const QUrl &server, const QString &path, const QS
     track(reply, std::move(handler));
 }
 
-void NextcloudClient::getOcs(const QUrl &server, const QString &path, const QString &token,
-                             Handler handler)
+void NextcloudClient::getOcs(const QUrl &server, const QString &path,
+                             const QByteArray &authorization, Handler handler)
 {
-    QNetworkRequest request = buildRequest(server, path, token);
+    track(m_network->get(buildOcsRequest(server, path, authorization)), std::move(handler));
+}
+
+void NextcloudClient::deleteOcs(const QUrl &server, const QString &path,
+                                const QByteArray &authorization, Handler handler)
+{
+    track(m_network->deleteResource(buildOcsRequest(server, path, authorization)),
+          std::move(handler));
+}
+
+QNetworkRequest NextcloudClient::buildOcsRequest(const QUrl &server, const QString &path,
+                                                 const QByteArray &authorization) const
+{
+    QNetworkRequest request = buildRequest(server, path, authorization);
     request.setRawHeader("Accept", "application/json");
     request.setRawHeader("OCS-APIRequest", "true");
-    track(m_network->get(request), std::move(handler));
+    return request;
 }
 
 QNetworkRequest NextcloudClient::buildRequest(const QUrl &server, const QString &path,
-                                              const QString &token) const
+                                              const QByteArray &authorization) const
 {
     QNetworkRequest request(ServerUrl::endpoint(server, path));
     request.setRawHeader("User-Agent", QStringLiteral("FjordTalk/%1 (Sailfish OS)")
@@ -78,8 +104,8 @@ QNetworkRequest NextcloudClient::buildRequest(const QUrl &server, const QString 
                                            .toUtf8());
     request.setAttribute(QNetworkRequest::CookieLoadControlAttribute, QNetworkRequest::Manual);
     request.setAttribute(QNetworkRequest::CookieSaveControlAttribute, QNetworkRequest::Manual);
-    if (!token.isEmpty())
-        request.setRawHeader("Authorization", "Bearer " + token.toUtf8());
+    if (!authorization.isEmpty())
+        request.setRawHeader("Authorization", authorization);
     return request;
 }
 

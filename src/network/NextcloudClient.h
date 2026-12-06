@@ -5,6 +5,7 @@
 #define FJORDTALK_NEXTCLOUDCLIENT_H
 
 #include <QByteArray>
+#include <QJsonObject>
 #include <QList>
 #include <QObject>
 #include <QPair>
@@ -24,12 +25,16 @@ struct NextcloudReply
     QString errorText;
 
     bool ok() const { return status >= 200 && status < 300; }
+    // What went wrong, for the user.
+    QString problem() const;
+    // "data" of an OCS reply.
+    QJsonObject ocsData() const;
 };
 
-// The only place that talks HTTP to Nextcloud: the OAuth2 token endpoint
-// (a form), CalDAV (PROPFIND) and the OCS API (JSON). It keeps nothing:
-// the server and the access token come with each call, cookies are off so
-// that only the token counts, and redirects are not followed.
+// The only place that talks HTTP to Nextcloud: the login flow (forms),
+// CalDAV (PROPFIND) and the OCS API (JSON). It keeps nothing: the server
+// and the Authorization header come with each call, cookies are off so that
+// only that header counts, and redirects are not followed.
 class NextcloudClient : public QObject
 {
     Q_OBJECT
@@ -42,13 +47,18 @@ public:
 
     // Paths start at the server root, e.g. "/remote.php/dav/".
     void postForm(const QUrl &server, const QString &path, const Form &form, Handler handler);
-    void propfind(const QUrl &server, const QString &path, const QString &token,
+    void propfind(const QUrl &server, const QString &path, const QByteArray &authorization,
                   const QByteArray &xml, Handler handler);
-    void getOcs(const QUrl &server, const QString &path, const QString &token, Handler handler);
+    void getOcs(const QUrl &server, const QString &path, const QByteArray &authorization,
+                Handler handler);
+    void deleteOcs(const QUrl &server, const QString &path, const QByteArray &authorization,
+                   Handler handler);
 
 private:
     QNetworkRequest buildRequest(const QUrl &server, const QString &path,
-                                 const QString &token) const;
+                                 const QByteArray &authorization) const;
+    QNetworkRequest buildOcsRequest(const QUrl &server, const QString &path,
+                                    const QByteArray &authorization) const;
     void track(QNetworkReply *reply, Handler handler);
 
     QNetworkAccessManager *m_network;

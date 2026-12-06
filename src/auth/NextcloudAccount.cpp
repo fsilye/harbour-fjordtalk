@@ -3,21 +3,20 @@
 
 #include "NextcloudAccount.h"
 #include "AccountStore.h"
-#include "core/Pkce.h"
 #include "core/ServerUrl.h"
+#include "network/NextcloudClient.h"
 
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
-#include <QUrlQuery>
 
 namespace {
 
-const QString AuthorizePath = QStringLiteral("/index.php/apps/oauth2/authorize");
-const QString TokenPath = QStringLiteral("/index.php/apps/oauth2/api/v1/token");
+const QString LoginPath = QStringLiteral("/index.php/login/v2");
+const QString PollPath = QStringLiteral("/index.php/login/v2/poll");
+const QString UserPath = QStringLiteral("/ocs/v2.php/cloud/user?format=json");
+const QString TokenPath = QStringLiteral("/ocs/v2.php/core/apppassword?format=json");
 const QString Group = QStringLiteral("nextcloud");
-const int DefaultLifetimeSeconds = 3600;
-const int ExpiryMarginSeconds = 60;
 
 QString text(const QSettings &settings, const char *key)
 {
@@ -35,12 +34,15 @@ NextcloudAccount::NextcloudAccount(NextcloudClient *client, QObject *parent)
     : QObject(parent)
     , m_client(client)
 {
+    m_pollTimer.setInterval(PollMs);
+    m_pollTimer.setSingleShot(true);
+    connect(&m_pollTimer, &QTimer::timeout, this, &NextcloudAccount::poll);
     load();
 }
 
 bool NextcloudAccount::loggedIn() const
 {
-    return !m_refreshToken.isEmpty();
+    return !m_token.isEmpty() && !m_userId.isEmpty();
 }
 
 bool NextcloudAccount::busy() const
@@ -68,190 +70,153 @@ QString NextcloudAccount::userId() const
     return m_userId;
 }
 
-QString NextcloudAccount::clientId() const
+QByteArray NextcloudAccount::authorization() const
 {
-    return m_clientId;
+    return "Basic " + (m_loginName + QLatin1Char(':') + m_token).toUtf8().toBase64();
 }
 
-QString NextcloudAccount::clientSecret() const
+void NextcloudAccount::login(const QString &server)
 {
-    return m_clientSecret;
-}
-
-QString NextcloudAccount::redirectUrl() const
-{
-    return QStringLiteral("fjordtalk://nextcloud");
-}
-
-QString NextcloudAccount::loginUrl(const QString &server, const QString &clientId,
-                                   const QString &clientSecret)
-{
+    cancelLogin();
     const QUrl url = ServerUrl::normalize(server);
     if (!url.isValid() || url.scheme() != QLatin1String("https")) {
         setErrorText(tr("Please enter a valid address that starts with https://."));
-        return QString();
+        return;
     }
     setErrorText(QString());
     m_server = url;
-    m_clientId = clientId.trimmed();
-    m_clientSecret = clientSecret.trimmed();
-    m_state = Pkce::create().state;
-    save(); // the app may be closed while the user is in the browser
-    emit accountChanged();
-
-    QUrlQuery query;
-    query.addQueryItem(QStringLiteral("response_type"), QStringLiteral("code"));
-    query.addQueryItem(QStringLiteral("client_id"), m_clientId);
-    query.addQueryItem(QStringLiteral("redirect_uri"), redirectUrl());
-    query.addQueryItem(QStringLiteral("state"), m_state);
-    QUrl login = ServerUrl::endpoint(m_server, AuthorizePath);
-    login.setQuery(query);
-    return login.toString(QUrl::FullyEncoded);
-}
-
-// The browser may have added a slash: fjordtalk://nextcloud/?code=...
-bool NextcloudAccount::isCallback(const QString &url) const
-{
-    const QUrl callback(url.trimmed());
-    const QUrl expected(redirectUrl());
-    return callback.scheme() == expected.scheme() && callback.host() == expected.host();
-}
-
-void NextcloudAccount::completeLogin(const QString &url)
-{
-    if (!isCallback(url) || m_busy)
-        return;
-    const QUrlQuery query(QUrl(url.trimmed()));
-    const QString code = query.queryItemValue(QStringLiteral("code"), QUrl::FullyDecoded);
-    const QString state = query.queryItemValue(QStringLiteral("state"), QUrl::FullyDecoded);
-    if (m_state.isEmpty() || state != m_state) {
-        setErrorText(tr("This is not the reply to the login you started. Please try again."));
-        return;
-    }
-    m_state.clear();
     save();
-    if (code.isEmpty()) {
-        setErrorText(tr("Nextcloud did not allow the login. Please try again."));
-        return;
+    emit accountChanged();
+    setBusy(true);
+    const int request = m_request;
+    m_client->postForm(m_server, LoginPath, {}, [this, request](const NextcloudReply &reply) {
+        if (request == m_request)
+            onLoginPage(reply);
+    });
+}
+
+void NextcloudAccount::cancelLogin()
+{
+    ++m_request;
+    m_pollTimer.stop();
+    m_pollToken.clear();
+    if (!loggedIn()) { // a token may just have arrived
+        deleteToken();
+        m_token.clear();
     }
-    requestTokens({{QStringLiteral("grant_type"), QStringLiteral("authorization_code")},
-                   {QStringLiteral("code"), code},
-                   {QStringLiteral("redirect_uri"), redirectUrl()}},
-                  true);
+    setBusy(false);
 }
 
 void NextcloudAccount::logout()
 {
-    ++m_request;
-    setBusy(false);
+    cancelLogin();
     setErrorText(QString());
-    forgetTokens();
-    answerWaiting(QString());
+    deleteToken();
+    forgetToken();
     emit loggedOut();
 }
 
-void NextcloudAccount::withAccessToken(std::function<void(const QString &)> then)
+void NextcloudAccount::reject()
 {
-    if (!loggedIn()) {
-        then(QString());
-        return;
-    }
-    const QDateTime soon = QDateTime::currentDateTimeUtc().addSecs(ExpiryMarginSeconds);
-    if (!m_accessToken.isEmpty() && m_expires.isValid() && m_expires > soon) {
-        then(m_accessToken);
-        return;
-    }
-    m_waiting.append(std::move(then));
-    if (m_busy)
-        return; // the running refresh answers
-    requestTokens({{QStringLiteral("grant_type"), QStringLiteral("refresh_token")},
-                   {QStringLiteral("refresh_token"), m_refreshToken}},
-                  false);
+    forgetToken();
+    setErrorText(tr("The login to Nextcloud is no longer valid. Please log in again."));
 }
 
-void NextcloudAccount::expireAccessToken()
+void NextcloudAccount::onLoginPage(const NextcloudReply &reply)
 {
-    m_expires = QDateTime();
+    const QJsonObject flow = QJsonDocument::fromJson(reply.body).object();
+    const QUrl page(text(flow, "login"));
+    m_pollToken = text(flow.value(QStringLiteral("poll")).toObject(), "token");
+    if (!reply.ok()) {
+        fail(tr("Could not reach Nextcloud: %1").arg(reply.problem()));
+    } else if (m_pollToken.isEmpty() || page.scheme() != QLatin1String("https")) {
+        fail(tr("This server did not offer a Nextcloud login. Check the address."));
+    } else {
+        m_pollUntil = QDateTime::currentDateTimeUtc().addSecs(LoginMinutes * 60);
+        m_pollTimer.start();
+        emit browserRequested(page.toString(QUrl::FullyEncoded));
+    }
 }
 
-void NextcloudAccount::requestTokens(NextcloudClient::Form form, bool isLogin)
+void NextcloudAccount::poll()
 {
-    form.append({QStringLiteral("client_id"), m_clientId});
-    form.append({QStringLiteral("client_secret"), m_clientSecret});
-    setBusy(true);
-    setErrorText(QString());
-    const int request = ++m_request;
-    m_client->postForm(m_server, TokenPath, form,
-                       [this, request, isLogin](const NextcloudReply &reply) {
+    if (QDateTime::currentDateTimeUtc() > m_pollUntil) {
+        fail(tr("The login was not completed in time. Please try again."));
+        return;
+    }
+    const int request = m_request;
+    m_client->postForm(m_server, PollPath, {{QStringLiteral("token"), m_pollToken}},
+                       [this, request](const NextcloudReply &reply) {
                            if (request == m_request)
-                               onTokens(reply, isLogin);
+                               onPoll(reply);
                        });
 }
 
-void NextcloudAccount::onTokens(const NextcloudReply &reply, bool isLogin)
+// 404 until the user is done; a lost connection is simply tried again. The
+// server gives the token only once.
+void NextcloudAccount::onPoll(const NextcloudReply &reply)
 {
-    setBusy(false);
-    if (reply.ok() && takeTokens(reply.body)) {
-        answerWaiting(m_accessToken);
-        if (isLogin)
-            emit loginFinished();
+    if (!reply.ok()) {
+        m_pollTimer.start();
         return;
     }
-    const bool refused = reply.status == 400 || reply.status == 401;
-    if (isLogin && refused) {
-        setErrorText(tr("Nextcloud refused the login. Check the client ID and the secret."));
-    } else if (refused) {
-        forgetTokens();
-        setErrorText(tr("The login to Nextcloud is no longer valid. Please log in again."));
-    } else {
-        setErrorText(tr("Could not reach Nextcloud: %1")
-                         .arg(reply.errorText.isEmpty() ? QString::number(reply.status)
-                                                        : reply.errorText));
+    const QJsonObject login = QJsonDocument::fromJson(reply.body).object();
+    m_loginName = text(login, "loginName");
+    m_token = text(login, "appPassword");
+    m_pollToken.clear();
+    if (m_loginName.isEmpty() || m_token.isEmpty())
+        fail(tr("Nextcloud did not allow the login. Please try again."));
+    else
+        fetchUser();
+}
+
+void NextcloudAccount::fetchUser()
+{
+    const int request = m_request;
+    m_client->getOcs(m_server, UserPath, authorization(),
+                     [this, request](const NextcloudReply &reply) {
+                         if (request == m_request)
+                             onUser(reply);
+                     });
+}
+
+void NextcloudAccount::onUser(const NextcloudReply &reply)
+{
+    const QString userId = text(reply.ocsData(), "id");
+    if (!reply.ok() || userId.isEmpty()) {
+        deleteToken();
+        forgetToken();
+        fail(tr("Could not reach Nextcloud: %1").arg(reply.problem()));
+        return;
     }
-    answerWaiting(QString());
-}
-
-bool NextcloudAccount::takeTokens(const QByteArray &json)
-{
-    const QJsonObject tokens = QJsonDocument::fromJson(json).object();
-    const QString access = text(tokens, "access_token");
-    const QString refresh = text(tokens, "refresh_token");
-    if (access.isEmpty() || refresh.isEmpty())
-        return false;
-    const bool wasLoggedIn = loggedIn();
-    m_accessToken = access;
-    m_refreshToken = refresh;
-    if (!text(tokens, "user_id").isEmpty())
-        m_userId = text(tokens, "user_id");
-    const int lifetime = tokens.value(QStringLiteral("expires_in")).toInt(DefaultLifetimeSeconds);
-    m_expires = QDateTime::currentDateTimeUtc().addSecs(lifetime);
+    m_userId = userId;
     save();
+    setBusy(false);
     emit accountChanged();
-    if (!wasLoggedIn)
-        emit loggedInChanged();
-    return true;
+    emit loginFinished();
 }
 
-void NextcloudAccount::forgetTokens()
+void NextcloudAccount::fail(const QString &message)
 {
-    const bool wasLoggedIn = loggedIn();
-    m_accessToken.clear();
-    m_refreshToken.clear();
+    cancelLogin();
+    setErrorText(message);
+}
+
+// Best effort: the user can also delete it in Nextcloud (Personal settings
+// → Security → Devices & sessions).
+void NextcloudAccount::deleteToken()
+{
+    if (!m_token.isEmpty())
+        m_client->deleteOcs(m_server, TokenPath, authorization(), [](const NextcloudReply &) {});
+}
+
+void NextcloudAccount::forgetToken()
+{
+    m_loginName.clear();
+    m_token.clear();
     m_userId.clear();
-    m_state.clear();
-    m_expires = QDateTime();
     save();
     emit accountChanged();
-    if (wasLoggedIn)
-        emit loggedInChanged();
-}
-
-void NextcloudAccount::answerWaiting(const QString &token)
-{
-    const QList<std::function<void(const QString &)>> waiting = m_waiting;
-    m_waiting.clear();
-    for (const std::function<void(const QString &)> &then : waiting)
-        then(token);
 }
 
 void NextcloudAccount::load()
@@ -259,27 +224,25 @@ void NextcloudAccount::load()
     QSettings settings(AccountStore::settingsPath(), QSettings::IniFormat);
     settings.beginGroup(Group);
     m_server = ServerUrl::normalize(text(settings, "server"));
-    m_clientId = text(settings, "clientId");
-    m_clientSecret = text(settings, "clientSecret");
-    m_state = text(settings, "state");
+    m_loginName = text(settings, "loginName");
+    m_token = text(settings, "token");
     m_userId = text(settings, "userId");
-    m_accessToken = text(settings, "accessToken");
-    m_refreshToken = text(settings, "refreshToken");
-    m_expires = settings.value(QStringLiteral("expires")).toDateTime();
+    // 0.11 logged in with OAuth2: that login and its client are not used.
+    if (settings.contains(QStringLiteral("clientId"))) {
+        settings.remove(QString());
+        settings.setValue(QStringLiteral("server"), serverText());
+        m_userId.clear();
+    }
 }
 
 void NextcloudAccount::save() const
 {
     QSettings settings(AccountStore::settingsPath(), QSettings::IniFormat);
     settings.beginGroup(Group);
-    settings.setValue(QStringLiteral("server"), m_server.toString(QUrl::FullyEncoded));
-    settings.setValue(QStringLiteral("clientId"), m_clientId);
-    settings.setValue(QStringLiteral("clientSecret"), m_clientSecret);
-    settings.setValue(QStringLiteral("state"), m_state);
+    settings.setValue(QStringLiteral("server"), serverText());
+    settings.setValue(QStringLiteral("loginName"), m_loginName);
+    settings.setValue(QStringLiteral("token"), m_token);
     settings.setValue(QStringLiteral("userId"), m_userId);
-    settings.setValue(QStringLiteral("accessToken"), m_accessToken);
-    settings.setValue(QStringLiteral("refreshToken"), m_refreshToken);
-    settings.setValue(QStringLiteral("expires"), m_expires);
 }
 
 void NextcloudAccount::setBusy(bool busy)

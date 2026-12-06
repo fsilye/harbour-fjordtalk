@@ -1,11 +1,11 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// Logging in to Nextcloud (nextcloud) for Status from Nextcloud: the
-// server's address and the OAuth2 client its administrator made, then the
-// login itself in the web browser. The browser returns to FjordTalk through
-// fjordtalk://nextcloud (UrlHandler); pasting that address is the fallback.
-// Opened from Settings, and closes itself when the login is done.
+// Logging in to Nextcloud (nextcloud) for Status from Nextcloud: the user
+// gives the server's address and logs in as usual in the web browser,
+// single sign-on included. FjordTalk notices by itself when that is done
+// and comes to the front (harbour-fjordtalk.qml). Opened from Settings;
+// closes itself after the login, and leaving it cancels the login.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -13,33 +13,25 @@ import "../components"
 Page {
     id: page
 
-    readonly property bool complete: serverField.text.trim().length > 0
-                                     && clientField.text.trim().length > 0
-                                     && secretField.text.trim().length > 0
-    readonly property bool clipboardHasCallback: Clipboard.hasText
-                                                 && nextcloud.isCallback(Clipboard.text)
+    property string loginUrl // the login page of the login under way
 
-    function openBrowser() {
-        var url = nextcloud.loginUrl(serverField.text, clientField.text, secretField.text)
-        if (url.length > 0)
-            Qt.openUrlExternally(url)
-    }
-
-    function copyRedirectUrl() {
-        Clipboard.text = nextcloud.redirectUrl
-        Notices.show(qsTr("Copied"), Notice.Short)
+    function login() {
+        loginUrl = ""
+        serverField.focus = false
+        nextcloud.login(serverField.text)
     }
 
     allowedOrientations: Orientation.All
-    // Not bindings: what the user types must stay.
-    Component.onCompleted: {
-        serverField.text = nextcloud.server
-        clientField.text = nextcloud.clientId
-        secretField.text = nextcloud.clientSecret
-    }
+    // Not a binding: what the user types must stay.
+    Component.onCompleted: serverField.text = nextcloud.server
+    Component.onDestruction: nextcloud.cancelLogin()
 
     Connections {
         target: nextcloud
+        onBrowserRequested: {
+            page.loginUrl = url
+            Qt.openUrlExternally(url)
+        }
         onLoginFinished: {
             if (page.status === PageStatus.Active)
                 pageStack.pop()
@@ -54,7 +46,7 @@ Page {
             id: column
 
             width: parent.width
-            spacing: Theme.paddingMedium
+            spacing: Theme.paddingLarge
 
             PageHeader {
                 title: qsTr("Log in to Nextcloud")
@@ -66,39 +58,29 @@ Page {
                 width: parent.width
                 label: qsTr("Nextcloud address")
                 placeholderText: "cloud.example.com"
+                enabled: !nextcloud.busy
                 inputMethodHints: Qt.ImhUrlCharactersOnly | Qt.ImhNoAutoUppercase
                                   | Qt.ImhNoPredictiveText
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: clientField.focus = true
+                EnterKey.enabled: text.trim().length > 0
+                EnterKey.iconSource: "image://theme/icon-m-enter-accept"
+                EnterKey.onClicked: page.login()
             }
 
-            TextField {
-                id: clientField
-
-                width: parent.width
-                label: qsTr("Client ID")
-                placeholderText: qsTr("Client ID")
-                inputMethodHints: Qt.ImhNoAutoUppercase | Qt.ImhNoPredictiveText
-                EnterKey.iconSource: "image://theme/icon-m-enter-next"
-                EnterKey.onClicked: secretField.focus = true
-            }
-
-            PasswordField {
-                id: secretField
-
-                width: parent.width
-                label: qsTr("Client secret")
-                placeholderText: qsTr("Client secret")
-                EnterKey.iconSource: "image://theme/icon-m-enter-close"
-                EnterKey.onClicked: focus = false
+            ParagraphLabel {
+                text: nextcloud.busy
+                      ? qsTr("Complete the login in the web browser. FjordTalk continues by itself when you are done.")
+                      : qsTr("The web browser opens your Nextcloud login page. Log in there as you usually do, for example with your work account, and allow access for FjordTalk.")
+                color: Theme.secondaryHighlightColor
+                font.pixelSize: Theme.fontSizeSmall
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 preferredWidth: Theme.buttonWidthLarge
-                text: qsTr("Log in with the browser")
-                enabled: page.complete && !nextcloud.busy
-                onClicked: page.openBrowser()
+                text: qsTr("Log in")
+                enabled: serverField.text.trim().length > 0
+                visible: !nextcloud.busy
+                onClicked: page.login()
             }
 
             BusyIndicator {
@@ -108,49 +90,26 @@ Page {
                 visible: running
             }
 
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                preferredWidth: Theme.buttonWidthLarge
+                text: qsTr("Open browser again")
+                visible: nextcloud.busy && page.loginUrl.length > 0
+                onClicked: Qt.openUrlExternally(page.loginUrl)
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                preferredWidth: Theme.buttonWidthLarge
+                text: qsTr("Cancel")
+                visible: nextcloud.busy
+                onClicked: nextcloud.cancelLogin()
+            }
+
             ErrorLabel {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 text: nextcloud.errorText
-            }
-
-            SectionHeader {
-                text: qsTr("Client ID and secret")
-            }
-
-            ParagraphLabel {
-                text: qsTr("An administrator of the Nextcloud server makes them once: Administration settings → Security → OAuth 2.0 clients → Add client, with the name FjordTalk and this redirection URI:")
-                color: Theme.secondaryHighlightColor
-                font.pixelSize: Theme.fontSizeSmall
-            }
-
-            ParagraphLabel {
-                text: nextcloud.redirectUrl
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                preferredWidth: Theme.buttonWidthLarge
-                text: qsTr("Copy redirection URI")
-                onClicked: page.copyRedirectUrl()
-            }
-
-            SectionHeader {
-                text: qsTr("Browser did not return?")
-            }
-
-            ParagraphLabel {
-                text: qsTr("Copy the address the browser could not open (it starts with fjordtalk://) and tap Paste login link.")
-                color: Theme.secondaryHighlightColor
-                font.pixelSize: Theme.fontSizeSmall
-            }
-
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                preferredWidth: Theme.buttonWidthLarge
-                text: qsTr("Paste login link")
-                enabled: page.clipboardHasCallback && !nextcloud.busy
-                onClicked: nextcloud.completeLogin(Clipboard.text)
             }
         }
 

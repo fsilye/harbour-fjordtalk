@@ -8,7 +8,6 @@
 #include "network/ApiClient.h"
 #include "network/NextcloudClient.h"
 
-#include <QJsonDocument>
 #include <QJsonObject>
 #include <QSettings>
 #include <QXmlStreamReader>
@@ -94,19 +93,11 @@ void NextcloudStatus::check()
     if (m_checking)
         return;
     m_checking = true;
-    const int check = ++m_check;
-    if (!needsFetch()) {
+    ++m_check;
+    if (needsFetch() && m_account->loggedIn())
+        fetchHours();
+    else
         apply();
-        return;
-    }
-    m_account->withAccessToken([this, check](const QString &token) {
-        if (check != m_check)
-            return;
-        if (token.isEmpty())
-            apply(); // with what is known; the account tells what is wrong
-        else
-            fetchHours(token, check);
-    });
 }
 
 void NextcloudStatus::forget()
@@ -135,29 +126,32 @@ bool NextcloudStatus::needsFetch() const
            || m_fetched.secsTo(QDateTime::currentDateTimeUtc()) >= FetchMinutes * 60;
 }
 
-void NextcloudStatus::fetchHours(const QString &token, int check)
+void NextcloudStatus::fetchHours()
 {
-    m_client->propfind(m_account->server(), inboxPath(m_account->userId()), token,
-                       AvailabilityQuery, [this, token, check](const NextcloudReply &reply) {
+    const int check = m_check;
+    m_client->propfind(m_account->server(), inboxPath(m_account->userId()),
+                       m_account->authorization(), AvailabilityQuery,
+                       [this, check](const NextcloudReply &reply) {
                            if (check == m_check)
-                               onHours(reply, token, check);
+                               onHours(reply);
                        });
 }
 
-void NextcloudStatus::onHours(const NextcloudReply &reply, const QString &token, int check)
+void NextcloudStatus::onHours(const NextcloudReply &reply)
 {
     if (!reply.ok()) {
         fetchFailed(reply);
         return;
     }
     m_hours = WorkingHours::fromICalendar(availabilityIn(reply.body));
-    fetchAbsence(token, check);
+    fetchAbsence();
 }
 
-void NextcloudStatus::fetchAbsence(const QString &token, int check)
+void NextcloudStatus::fetchAbsence()
 {
-    m_client->getOcs(m_account->server(), absencePath(m_account->userId()), token,
-                     [this, check](const NextcloudReply &reply) {
+    const int check = m_check;
+    m_client->getOcs(m_account->server(), absencePath(m_account->userId()),
+                     m_account->authorization(), [this, check](const NextcloudReply &reply) {
                          if (check == m_check)
                              onAbsence(reply);
                      });
@@ -170,12 +164,7 @@ void NextcloudStatus::onAbsence(const NextcloudReply &reply)
         fetchFailed(reply);
         return;
     }
-    const QJsonObject data = QJsonDocument::fromJson(reply.body)
-                                 .object()
-                                 .value(QStringLiteral("ocs"))
-                                 .toObject()
-                                 .value(QStringLiteral("data"))
-                                 .toObject();
+    const QJsonObject data = reply.ocsData();
     m_absenceStart = momentIn(data, "startDate");
     m_absenceEnd = momentIn(data, "endDate");
     m_fetched = QDateTime::currentDateTimeUtc();
@@ -187,10 +176,10 @@ void NextcloudStatus::onAbsence(const NextcloudReply &reply)
 void NextcloudStatus::fetchFailed(const NextcloudReply &reply)
 {
     if (reply.status == 401)
-        m_account->expireAccessToken();
-    setErrorText(tr("Could not read the working hours from Nextcloud: %1")
-                     .arg(reply.errorText.isEmpty() ? QString::number(reply.status)
-                                                    : reply.errorText));
+        m_account->reject(); // which tells the user
+    else
+        setErrorText(tr("Could not read the working hours from Nextcloud: %1")
+                         .arg(reply.problem()));
     apply();
 }
 

@@ -118,8 +118,6 @@ void followLocation(const Backend &backend)
 // logging out turns it off, and turning it off takes back what it set.
 void followNextcloud(const Backend &backend)
 {
-    QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.nextcloud,
-                     &NextcloudAccount::completeLogin);
     QObject::connect(backend.nextcloud, &NextcloudAccount::loginFinished, backend.settings,
                      [backend]() {
                          backend.nextcloudStatus->forget();
