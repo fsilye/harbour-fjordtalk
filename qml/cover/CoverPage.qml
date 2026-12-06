@@ -4,19 +4,20 @@
 // The cover: the app logo as a faint background, and up to four pages,
 // each turned on or off in Settings:
 //   "unreads"  - the unread messages of all servers (unifiedUnreads);
-//                tapping the cover opens Unified Unreads.
+//                the open button leads to Unified Unreads.
 //   "mention"  - the latest message that mentions the user (latestMention);
-//                tapping the cover opens it in its chat.
+//                the open button leads to it in its chat.
 //   "everyone" - the latest @all, @here or @channel (latestAllMention),
 //                likewise.
 //   "keywords" - the latest message with one of the user's keywords
 //                (latestKeywordMention), likewise.
-// The arrow (cover action) goes to the next page. Without pages, or when
-// not logged in, the cover shows the app's name and server.
+// The cover actions: open what the page shows, and (the arrow) go to the
+// next page. Without pages, or when not logged in, the cover shows the
+// app's name and server.
 //
-// A cover has no click of its own: tapping it brings the app to the front.
-// So when the app becomes active while the cover was shown on Home, the
-// page on the cover is opened - only when it has something to show.
+// Tapping the cover itself only brings the app to the front, where the user
+// left it. Never navigate because the app became active: that looks the same
+// as coming back from another app, such as the camera.
 // While on Home the cover reloads every RefreshSeconds.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -25,7 +26,9 @@ import "../components"
 CoverBackground {
     id: cover
 
-    // Tapped while showing the unread messages (harbour-fjordtalk.qml).
+    // The open button: bring the app to the front (harbour-fjordtalk.qml).
+    signal activationRequested()
+    // The open button while showing the unread messages.
     signal unreadsRequested()
 
     readonly property int refreshSeconds: 120
@@ -49,8 +52,6 @@ CoverBackground {
     // while it reloads).
     property int unreadMessages
     property int unreadChats
-    // Shown on Home since the app was last active.
-    property bool shownOnHome
 
     function refresh() {
         if (!session.loggedIn)
@@ -72,7 +73,12 @@ CoverBackground {
         unreadChats = unifiedUnreads.count
     }
 
+    function showNextPage() {
+        pageIndex = (pageIndex + 1) % pages.length
+    }
+
     function openShownPage() {
+        activationRequested()
         if (page === "unreads" && unreadChats > 0)
             unreadsRequested()
         else if (page === "mention")
@@ -84,10 +90,8 @@ CoverBackground {
     }
 
     onStatusChanged: {
-        if (status === Cover.Active) {
-            shownOnHome = true
+        if (status === Cover.Active)
             refresh()
-        }
     }
     onPagesChanged: pageIndex = 0
 
@@ -204,11 +208,25 @@ CoverBackground {
     }
 
     CoverActionList {
+        enabled: cover.pages.length === 1
+
+        CoverAction {
+            iconSource: "image://theme/icon-cover-message"
+            onTriggered: cover.openShownPage()
+        }
+    }
+
+    CoverActionList {
         enabled: cover.pages.length > 1
 
         CoverAction {
+            iconSource: "image://theme/icon-cover-message"
+            onTriggered: cover.openShownPage()
+        }
+
+        CoverAction {
             iconSource: "image://theme/icon-cover-next"
-            onTriggered: cover.pageIndex = (cover.pageIndex + 1) % cover.pages.length
+            onTriggered: cover.showNextPage()
         }
     }
 
@@ -223,15 +241,5 @@ CoverBackground {
         target: unifiedUnreads
         onBusyChanged: cover.takeUnreads()
         onCountChanged: cover.takeUnreads()
-    }
-
-    Connections {
-        target: Qt.application
-        onActiveChanged: {
-            if (!Qt.application.active || !cover.shownOnHome)
-                return
-            cover.shownOnHome = false
-            cover.openShownPage()
-        }
     }
 }

@@ -10,7 +10,7 @@
 // signal: those signals come from taps (switching server, a settings
 // switch), and destroying the tapped page inside its own handler breaks.
 //
-// Tapping the cover can lead somewhere (CoverPage): Unified Unreads
+// The cover's open button can lead somewhere (CoverPage): Unified Unreads
 // (showUnreadsFromCover) or a mention (openChat with a message to show).
 // The stack is then rebuilt to the home pages with that on top.
 import QtQuick 2.0
@@ -123,6 +123,7 @@ ApplicationWindow {
     initialPage: Component { LoginPage {} }
     cover: Component {
         CoverPage {
+            onActivationRequested: app.activate()
             onUnreadsRequested: app.showUnreadsFromCover()
         }
     }

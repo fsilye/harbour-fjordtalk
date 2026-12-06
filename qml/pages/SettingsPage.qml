@@ -70,7 +70,7 @@ Page {
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
-                text: qsTr("The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page; tap the cover to open what it shows.")
+                text: qsTr("The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page, and the message button to open what it shows. Tapping the cover itself takes you back to where you were.")
                 wrapMode: Text.Wrap
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall

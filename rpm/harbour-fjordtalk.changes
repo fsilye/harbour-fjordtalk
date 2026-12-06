@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.10.6-1
+- Coming back from another app, or tapping the cover, shows the window you
+  left instead of Unreads.
+- Photos taken with the camera button end up in the message again: the
+  chat stays open while you are in the camera.
+- Cover: a message button opens what the cover shows, next to the arrow.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10.5-1
 - About me: the custom status menu shows the emoji of In office, Home
   Office, Out sick and Vacation.

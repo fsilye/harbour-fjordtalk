@@ -668,8 +668,8 @@
         <translation>Cover</translation>
     </message>
     <message>
-        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page; tap the cover to open what it shows.</source>
-        <translation>Sidene som vises på appens cover på Hjem. Trykk på pilen på coveret for å gå til neste side; trykk på coveret for å åpne det som vises.</translation>
+        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page, and the message button to open what it shows. Tapping the cover itself takes you back to where you were.</source>
+        <translation>Sidene som vises på appens cover på Hjem. Trykk på pilen på coveret for å gå til neste side, og på meldingsknappen for å åpne det som vises. Trykker du på selve coveret, kommer du tilbake dit du var.</translation>
     </message>
     <message>
         <source>Unread messages</source>

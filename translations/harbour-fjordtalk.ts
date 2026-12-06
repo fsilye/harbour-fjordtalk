@@ -668,7 +668,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page; tap the cover to open what it shows.</source>
+        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page, and the message button to open what it shows. Tapping the cover itself takes you back to where you were.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
