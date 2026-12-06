@@ -756,8 +756,8 @@
         <translation>I møte fra Nextcloud-kalender</translation>
     </message>
     <message>
-        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
-        <translation>Sett den egendefinerte statusen til I møte mens du har et møte i Nextcloud-kalenderne du velger under, sjekket hvert 5. minutt. Den forsvinner når møtet er slutt, og På kontoret eller Hjemmekontor kommer tilbake. Heldagshendelser, avlyste hendelser, hendelser merket som ledig og invitasjoner du har avslått, teller ikke. Ferie, Syk og din egen status blir aldri erstattet. Bare tidspunktene for møtene brukes: titler og deltakere blir ikke lagret eller vist til andre.</translation>
+        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others. Only the Mattermost server you are using now is updated.</source>
+        <translation>Sett den egendefinerte statusen til I møte mens du har et møte i Nextcloud-kalenderne du velger under, sjekket hvert 5. minutt. Den forsvinner når møtet er slutt, og På kontoret eller Hjemmekontor kommer tilbake. Heldagshendelser, avlyste hendelser, hendelser merket som ledig og invitasjoner du har avslått, teller ikke. Ferie, Syk og din egen status blir aldri erstattet. Bare tidspunktene for møtene brukes: titler og deltakere blir ikke lagret eller vist til andre. Bare Mattermost-serveren du bruker nå, blir oppdatert.</translation>
     </message>
     <message>
         <source>Now: in a meeting until %1</source>
@@ -770,6 +770,22 @@
     <message>
         <source>Calendars that count as meetings:</source>
         <translation>Kalendere som teller som møter:</translation>
+    </message>
+    <message>
+        <source>No calendar is chosen. Turn on at least one below.</source>
+        <translation>Ingen kalender er valgt. Slå på minst én under.</translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation>Ikke sjekket ennå</translation>
+    </message>
+    <message>
+        <source>Your custom status is kept: %1. Clear it in About me to show In a meeting.</source>
+        <translation>Den egendefinerte statusen din er beholdt: %1. Fjern den i Om meg for å vise I møte.</translation>
+    </message>
+    <message>
+        <source>Check now</source>
+        <translation>Sjekk nå</translation>
     </message>
 </context>
 <context>

@@ -24,8 +24,10 @@ struct NextcloudReply;
 class MeetingStatus : public QObject
 {
     Q_OBJECT
-    Q_PROPERTY(bool inMeeting READ inMeeting NOTIFY untilChanged)
-    Q_PROPERTY(QDateTime until READ until NOTIFY untilChanged)
+    // "meeting", "free", "nocalendars" (none is chosen), or "" before the
+    // first answer.
+    Q_PROPERTY(QString state READ state NOTIFY stateChanged)
+    Q_PROPERTY(QDateTime until READ until NOTIFY stateChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
 
 public:
@@ -33,7 +35,7 @@ public:
                   NextcloudCalendars *calendars, CustomStatus *customStatus,
                   QObject *parent = nullptr);
 
-    bool inMeeting() const;
+    QString state() const;
     QDateTime until() const;
     QString errorText() const;
 
@@ -48,7 +50,7 @@ public:
     void release();
 
 signals:
-    void untilChanged();
+    void stateChanged();
     void errorTextChanged();
     // The check is over, whatever the result.
     void finished();
@@ -61,7 +63,7 @@ private:
     void apply();
     void fetchFailed(const NextcloudReply &reply);
     void finish();
-    void setUntil(const QDateTime &until);
+    void setState(const QString &state, const QDateTime &until = QDateTime());
     void setErrorText(const QString &text);
 
     NextcloudClient *m_client;
@@ -69,6 +71,7 @@ private:
     NextcloudCalendars *m_calendars;
     CustomStatus *m_customStatus;
     QStringList m_addresses; // the user's own, to know a declined invitation
+    QString m_state;
     QDateTime m_until;       // invalid: not in a meeting
     QDateTime m_now;         // of the check under way, as are:
     QDateTime m_latestEnd;

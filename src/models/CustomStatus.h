@@ -35,7 +35,8 @@ struct ApiResponse;
 // applyMeeting() is for a meeting in the calendar (MeetingStatus): it sets
 // In a meeting under the same condition, once per meeting, expiring at its
 // end - Mattermost then hides it by itself. Afterwards the In office or
-// Home Office from before comes back.
+// Home Office from before comes back. The location changes nothing
+// meanwhile. meetingBlocked tells that another status was kept instead.
 // QML: "customStatus".
 class CustomStatus : public QObject
 {
@@ -47,6 +48,8 @@ class CustomStatus : public QObject
     Q_PROPERTY(QString imageUrl READ imageUrl NOTIFY changed)
     // The preset shown now ("office", "home", "sick", "vacation"), or "".
     Q_PROPERTY(QString presetKey READ presetKey NOTIFY changed)
+    // There is a meeting, but the user's own status was not replaced.
+    Q_PROPERTY(bool meetingBlocked READ meetingBlocked NOTIFY meetingBlockedChanged)
     // { key, emoji, text, imageUrl } per preset, in menu order.
     Q_PROPERTY(QVariantList presets READ presets NOTIFY presetsChanged)
 
@@ -59,6 +62,7 @@ public:
     QString text() const;
     QString imageUrl() const;
     QString presetKey() const;
+    bool meetingBlocked() const;
     QVariantList presets() const;
 
     Q_INVOKABLE void load();
@@ -82,6 +86,7 @@ signals:
     void busyChanged();
     void errorTextChanged();
     void changed();
+    void meetingBlockedChanged();
     void presetsChanged();
 
 private:
@@ -91,6 +96,7 @@ private:
     bool showsMeeting() const;
     void startMeeting(const QString &userId, const QDateTime &until);
     void endMeeting(const QString &userId);
+    void setMeetingBlocked(bool blocked);
     bool locationOwned() const;
     // then runs when the server has accepted the change.
     void put(const QJsonObject &status, std::function<void()> then = nullptr);
@@ -106,6 +112,8 @@ private:
     int m_request = 0;
     int m_pending = 0;
     bool m_absent = false;
+    bool m_meeting = false; // a meeting is under way
+    bool m_meetingBlocked = false;
 };
 
 #endif // FJORDTALK_CUSTOMSTATUS_H

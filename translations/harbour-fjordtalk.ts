@@ -756,7 +756,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
+        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others. Only the Mattermost server you are using now is updated.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -769,6 +769,22 @@
     </message>
     <message>
         <source>Calendars that count as meetings:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No calendar is chosen. Turn on at least one below.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not checked yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your custom status is kept: %1. Clear it in About me to show In a meeting.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check now</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

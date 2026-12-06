@@ -122,6 +122,11 @@ QString CustomStatus::presetKey() const
     return QString();
 }
 
+bool CustomStatus::meetingBlocked() const
+{
+    return m_meetingBlocked;
+}
+
 QVariantList CustomStatus::presets() const
 {
     QVariantList list;
@@ -192,8 +197,8 @@ void CustomStatus::clear()
 void CustomStatus::applyLocation(const QString &place)
 {
     fetchCurrent([this, place]() {
-        if (m_absent || !locationOwned())
-            return; // absent, Out sick, Vacation or the user's own text
+        if (m_absent || m_meeting || !locationOwned())
+            return; // absent, in a meeting, Out sick, Vacation or the user's own text
         if (place.isEmpty()) {
             if (!m_current.isEmpty())
                 remove();
@@ -224,6 +229,9 @@ void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
 
 void CustomStatus::applyMeeting(const QString &userId, const QDateTime &until)
 {
+    m_meeting = until.isValid(); // at once, so that a location check under way stops
+    if (!m_meeting)
+        setMeetingBlocked(false);
     if (stored(meetingKey(userId)) == meetingId(until))
         return; // done; the user may have chosen otherwise since
     fetchCurrent([this, userId, until]() {
@@ -237,7 +245,8 @@ void CustomStatus::applyMeeting(const QString &userId, const QDateTime &until)
 void CustomStatus::startMeeting(const QString &userId, const QDateTime &until)
 {
     const bool nextMeeting = showsMeeting();
-    if (m_absent || (!nextMeeting && !locationOwned()))
+    setMeetingBlocked(m_absent || (!nextMeeting && !locationOwned()));
+    if (m_meetingBlocked)
         return;
     const QString before = nextMeeting ? stored(beforeMeetingKey(userId)) : presetKey();
     put(meetingStatus(until), [userId, until, before]() {
@@ -261,6 +270,14 @@ void CustomStatus::endMeeting(const QString &userId)
         done(); // hidden by Mattermost, or the user chose another one
 }
 
+void CustomStatus::setMeetingBlocked(bool blocked)
+{
+    if (m_meetingBlocked == blocked)
+        return;
+    m_meetingBlocked = blocked;
+    emit meetingBlockedChanged();
+}
+
 QJsonObject CustomStatus::meetingStatus(const QDateTime &until) const
 {
     return QJsonObject{{QStringLiteral("emoji"), QStringLiteral("calendar")},
@@ -280,6 +297,8 @@ void CustomStatus::reset()
 {
     m_expired = QJsonObject();
     m_absent = false;
+    m_meeting = false;
+    setMeetingBlocked(false);
     ++m_request;
     m_pending = 0;
     m_userId.clear();

@@ -1,3 +1,9 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.12.1-1
+- In a meeting: the custom status by location can no longer replace it
+  when both are checked at the same time.
+- Settings tells why In a meeting is not shown (no calendar chosen, your
+  own custom status is kept, an error) and has a Check now button.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.12-1
 - Settings: In a meeting from Nextcloud calendar sets the custom status In
   a meeting, with a calendar emoji, while you have a meeting in the

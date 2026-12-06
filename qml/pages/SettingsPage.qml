@@ -23,6 +23,17 @@ Page {
         }
     }
 
+    function meetingStateText(state) {
+        switch (state) {
+        case "meeting":
+            return qsTr("Now: in a meeting until %1")
+                   .arg(meetingStatus.until.toLocaleTimeString(Qt.locale(), Locale.ShortFormat))
+        case "free": return qsTr("Now: no meeting")
+        case "nocalendars": return qsTr("No calendar is chosen. Turn on at least one below.")
+        default: return qsTr("Not checked yet")
+        }
+    }
+
     // option: "nextcloudStatus" or "meetingStatus". Without a login, the
     // login comes first and then turns it on.
     function toggleNextcloud(option) {
@@ -115,7 +126,7 @@ Page {
 
             TextSwitch {
                 text: qsTr("In a meeting from Nextcloud calendar")
-                description: qsTr("Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.")
+                description: qsTr("Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others. Only the Mattermost server you are using now is updated.")
                 checked: settings.meetingStatus && nextcloud.loggedIn
                 automaticCheck: false
                 onClicked: page.toggleNextcloud("meetingStatus")
@@ -126,12 +137,28 @@ Page {
                 visible: settings.meetingStatus && nextcloud.loggedIn
 
                 ParagraphLabel {
-                    text: meetingStatus.inMeeting
-                          ? qsTr("Now: in a meeting until %1")
-                            .arg(meetingStatus.until.toLocaleTimeString(Qt.locale(),
-                                                                        Locale.ShortFormat))
-                          : qsTr("Now: no meeting")
+                    text: page.meetingStateText(meetingStatus.state)
                     font.pixelSize: Theme.fontSizeSmall
+                }
+
+                ParagraphLabel {
+                    text: qsTr("Your custom status is kept: %1. Clear it in About me to show In a meeting.")
+                          .arg(customStatus.text)
+                    font.pixelSize: Theme.fontSizeSmall
+                    visible: customStatus.meetingBlocked
+                }
+
+                ErrorLabel {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: customStatus.errorText
+                }
+
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    preferredWidth: Theme.buttonWidthLarge
+                    text: qsTr("Check now")
+                    onClicked: meetingStatus.check()
                 }
 
                 ParagraphLabel {

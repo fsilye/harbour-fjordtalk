@@ -47,9 +47,9 @@ MeetingStatus::MeetingStatus(NextcloudClient *client, NextcloudAccount *account,
 {
 }
 
-bool MeetingStatus::inMeeting() const
+QString MeetingStatus::state() const
 {
-    return m_until.isValid();
+    return m_state;
 }
 
 QDateTime MeetingStatus::until() const
@@ -98,14 +98,14 @@ void MeetingStatus::forget()
     finish();
     m_addresses.clear();
     m_addressesKnown = false;
-    setUntil(QDateTime());
+    setState(QString());
     setErrorText(QString());
 }
 
 void MeetingStatus::release()
 {
     finish();
-    setUntil(QDateTime());
+    setState(QString());
     setErrorText(QString());
     if (!m_userId.isEmpty())
         m_customStatus->applyMeeting(m_userId, QDateTime());
@@ -179,7 +179,11 @@ void MeetingStatus::onMeetings(const NextcloudReply &reply)
 
 void MeetingStatus::apply()
 {
-    setUntil(m_latestEnd);
+    if (m_calendars->chosen().isEmpty())
+        setState(QStringLiteral("nocalendars"));
+    else
+        setState(m_latestEnd.isValid() ? QStringLiteral("meeting") : QStringLiteral("free"),
+                 m_latestEnd);
     m_customStatus->applyMeeting(m_userId, m_latestEnd);
     finish();
 }
@@ -203,12 +207,13 @@ void MeetingStatus::finish()
     emit finished();
 }
 
-void MeetingStatus::setUntil(const QDateTime &until)
+void MeetingStatus::setState(const QString &state, const QDateTime &until)
 {
-    if (m_until == until && m_until.isValid() == until.isValid())
+    if (m_state == state && m_until == until)
         return;
+    m_state = state;
     m_until = until;
-    emit untilChanged();
+    emit stateChanged();
 }
 
 void MeetingStatus::setErrorText(const QString &text)
