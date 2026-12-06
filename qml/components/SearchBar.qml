@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    SearchBar - a clearly visible search box on a tinted band: a text field
+    SearchBar - a search box on a transparent background: a text field
     with a search button to its right, and a clear button while there is
     text. The search follows the typing (textChanged); the search button
     and the keyboard's Enter key close the keyboard.
@@ -38,7 +38,7 @@ Rectangle {
     }
 
     height: Math.max(field.height, searchButton.height) + Theme.paddingSmall
-    color: Theme.rgba(Theme.highlightBackgroundColor, 0.12)
+    color: "transparent"
 
     TextField {
         id: field
