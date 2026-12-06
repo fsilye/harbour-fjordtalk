@@ -23,7 +23,6 @@ add_executable(harbour-fjordtalk
     src/core/EmojiData.cpp
     src/core/Channel.cpp
     src/core/ChannelName.cpp
-    src/core/GeoText.cpp
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
     src/core/Pkce.cpp

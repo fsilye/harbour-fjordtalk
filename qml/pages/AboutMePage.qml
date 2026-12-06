@@ -12,9 +12,8 @@
 // CustomStatusDialog) and Clear status; the emoji of the one set now is
 // shown beside it. Last
 // the two places for the location-based custom status (geoFence; turned
-// on in Settings): the work place and home, pinned at the current position
-// or picked in Organic Maps - the user copies the place there and comes
-// back, and the copied coordinates or share link are used.
+// on in Settings): the work place and home, pinned at the current
+// position ("I am here").
 // Opened from the pulley menus of Teams and of the chat list.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -25,8 +24,6 @@ Page {
 
     readonly property var details: myProfile.details
     readonly property var statuses: ["online", "away", "dnd", "offline"]
-    // Organic Maps was opened to pick this place ("office", "home").
-    property string mapsKind
     property string notice // positioning problems
 
     function whereText(place) {
@@ -60,23 +57,6 @@ Page {
                        { emojiName: own ? customStatus.emoji : "",
                          statusText: own ? customStatus.text : "" })
         menuSync.restart()
-    }
-
-    function pickInMaps(kind) {
-        notice = ""
-        mapsKind = kind
-        if (!geoFence.openMaps()) {
-            mapsKind = ""
-            notice = qsTr("Could not open Organic Maps.")
-        }
-    }
-
-    // Back from Organic Maps: use the place the user copied there.
-    function takeCopiedPlace() {
-        var kind = mapsKind
-        mapsKind = ""
-        if (!geoFence.usePlaceText(kind, Clipboard.text))
-            notice = qsTr("No place was copied in Organic Maps. Copy its coordinates or share link, then try again.")
     }
 
     function statusColor(status) {
@@ -114,14 +94,6 @@ Page {
         target: customStatus
         onChanged: menuSync.restart()
         onErrorTextChanged: menuSync.restart()
-    }
-
-    Connections {
-        target: Qt.application
-        onActiveChanged: {
-            if (Qt.application.active && page.mapsKind.length > 0)
-                page.takeCopiedPlace()
-        }
     }
 
     Connections {
@@ -368,9 +340,7 @@ Page {
                 iconSource: emojiModel.imageFor("office")
                 placeText: geoFence.officeText
                 locating: geoFence.locating
-                mapsAvailable: geoFence.mapsAvailable
                 onHereRequested: geoFence.useCurrentPosition("office")
-                onMapsRequested: page.pickInMaps("office")
                 onClearRequested: geoFence.clearPlace("office")
             }
 
@@ -380,18 +350,10 @@ Page {
                 iconSource: emojiModel.imageFor("house_with_garden")
                 placeText: geoFence.homeText
                 locating: geoFence.locating
-                mapsAvailable: geoFence.mapsAvailable
                 onHereRequested: geoFence.useCurrentPosition("home")
-                onMapsRequested: page.pickInMaps("home")
                 onClearRequested: geoFence.clearPlace("home")
             }
 
-            ParagraphLabel {
-                text: qsTr("In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.")
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                visible: geoFence.mapsAvailable
-            }
 
             ErrorLabel {
                 x: Theme.horizontalPageMargin

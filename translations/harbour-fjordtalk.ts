@@ -895,10 +895,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>In Organic Maps, find the place, open it and copy its coordinates or share link (Share → Copy). Then come back to FjordTalk: the copied place is used.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Last check: at your work place</source>
         <translation type="unfinished"></translation>
     </message>
@@ -911,15 +907,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Could not open Organic Maps.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Place saved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>No place was copied in Organic Maps. Copy its coordinates or share link, then try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1045,10 +1033,6 @@
     </message>
     <message>
         <source>I am here</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Organic Maps</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

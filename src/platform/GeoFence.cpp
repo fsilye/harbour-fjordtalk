@@ -3,19 +3,13 @@
 
 #include "GeoFence.h"
 #include "auth/AccountStore.h"
-#include "core/GeoText.h"
 
 #include <QDateTime>
-#include <QDesktopServices>
-#include <QDir>
 #include <QGeoPositionInfo>
 #include <QGeoPositionInfoSource>
 #include <QSettings>
-#include <QUrl>
 
 namespace {
-
-const QString ApplicationsDir = QStringLiteral("/usr/share/applications");
 
 QString latitudeKey(const QString &kind)
 {
@@ -25,6 +19,12 @@ QString latitudeKey(const QString &kind)
 QString longitudeKey(const QString &kind)
 {
     return QStringLiteral("geofence/%1Longitude").arg(kind);
+}
+
+// "59.91270, 10.74610".
+QString format(const QGeoCoordinate &place)
+{
+    return QStringLiteral("%1, %2").arg(place.latitude(), 0, 'f', 5).arg(place.longitude(), 0, 'f', 5);
 }
 
 bool knownKind(const QString &kind)
@@ -65,13 +65,13 @@ bool GeoFence::hasHome() const
 QString GeoFence::officeText() const
 {
     const QGeoCoordinate office = place(QStringLiteral("office"));
-    return office.isValid() ? GeoText::format(office.latitude(), office.longitude()) : QString();
+    return office.isValid() ? format(office) : QString();
 }
 
 QString GeoFence::homeText() const
 {
     const QGeoCoordinate home = place(QStringLiteral("home"));
-    return home.isValid() ? GeoText::format(home.latitude(), home.longitude()) : QString();
+    return home.isValid() ? format(home) : QString();
 }
 
 QString GeoFence::lastPlace() const
@@ -84,25 +84,10 @@ bool GeoFence::locating() const
     return m_locating;
 }
 
-bool GeoFence::mapsAvailable() const
-{
-    return !mapsDesktopFile().isEmpty();
-}
-
 void GeoFence::useCurrentPosition(const QString &kind)
 {
     if (knownKind(kind))
         requestFix(kind);
-}
-
-bool GeoFence::usePlaceText(const QString &kind, const QString &text)
-{
-    const GeoText::Place parsed = GeoText::parse(text);
-    if (!knownKind(kind) || !parsed.valid)
-        return false;
-    storePlace(kind, QGeoCoordinate(parsed.latitude, parsed.longitude));
-    emit placeSaved(kind);
-    return true;
 }
 
 void GeoFence::clearPlace(const QString &kind)
@@ -113,14 +98,6 @@ void GeoFence::clearPlace(const QString &kind)
     settings.remove(latitudeKey(kind));
     settings.remove(longitudeKey(kind));
     emit placesChanged();
-}
-
-// Opened through its launcher, as the system's file opener does: Sailjail
-// lets a sandboxed app do that, unlike calling the app over D-Bus.
-bool GeoFence::openMaps()
-{
-    const QString desktopFile = mapsDesktopFile();
-    return !desktopFile.isEmpty() && QDesktopServices::openUrl(QUrl::fromLocalFile(desktopFile));
 }
 
 void GeoFence::check()
@@ -248,11 +225,3 @@ void GeoFence::setLastPlace(const QString &place)
     emit lastPlaceChanged();
 }
 
-// Organic Maps' launcher, whatever the package calls it.
-QString GeoFence::mapsDesktopFile()
-{
-    const QStringList files = QDir(ApplicationsDir)
-                                  .entryList({QStringLiteral("*organic*maps*.desktop")},
-                                             QDir::Files); // not case-sensitive
-    return files.isEmpty() ? QString() : ApplicationsDir + QLatin1Char('/') + files.first();
-}

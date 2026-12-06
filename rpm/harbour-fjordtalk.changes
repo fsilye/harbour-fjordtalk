@@ -4,6 +4,8 @@
 - About me: the explanation under Places for the custom status is gone;
   Settings has it, and now also says that Location must be turned on in
   Sailfish OS.
+- Organic Maps is dropped: places are pinned with "I am here" while you
+  are there.
 
 * Sun Dec 06 2026 Frank Paul Silye 0.10.4-1
 - About me: the custom status is a drop-down menu: In office, Home
