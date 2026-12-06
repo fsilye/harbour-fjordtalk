@@ -9,6 +9,7 @@
 #include <QJsonObject>
 
 #include <algorithm>
+#include <iterator>
 
 namespace {
 
@@ -97,6 +98,21 @@ QString ChannelsModel::errorText() const
     return m_errorText;
 }
 
+QString ChannelsModel::filter() const
+{
+    return m_filter;
+}
+
+void ChannelsModel::setFilter(const QString &filter)
+{
+    const QString trimmed = filter.trimmed();
+    if (trimmed == m_filter)
+        return;
+    m_filter = trimmed;
+    emit filterChanged();
+    setChannels(visibleChats());
+}
+
 void ChannelsModel::setUserId(const QString &userId)
 {
     m_userId = userId;
@@ -105,6 +121,7 @@ void ChannelsModel::setUserId(const QString &userId)
 void ChannelsModel::load(const QString &teamId)
 {
     clear();
+    setFilter(QString());
     m_refreshing = false;
     m_teamId = teamId;
     setBusy(true);
@@ -130,6 +147,12 @@ void ChannelsModel::refresh()
 void ChannelsModel::markViewed(const QString &channelId)
 {
     m_api->post(ViewPath, viewBody(channelId), [](const ApiResponse &) {});
+    for (Channel &channel : m_all) {
+        if (channel.id == channelId) {
+            channel.unreadCount = 0;
+            channel.mentionCount = 0;
+        }
+    }
     const int row = rowOf(channelId);
     if (row >= 0)
         clearUnread(row);
@@ -137,19 +160,17 @@ void ChannelsModel::markViewed(const QString &channelId)
 
 void ChannelsModel::reorder()
 {
-    if (std::is_sorted(m_channels.cbegin(), m_channels.cend(), channelLessThan))
+    if (std::is_sorted(m_all.cbegin(), m_all.cend(), channelLessThan))
         return;
-    beginResetModel();
-    std::sort(m_channels.begin(), m_channels.end(), channelLessThan);
-    limitDirect(m_channels, MaxDirectMessages);
-    endResetModel();
-    emit countChanged();
+    std::sort(m_all.begin(), m_all.end(), channelLessThan);
+    setChannels(visibleChats());
 }
 
 void ChannelsModel::clear()
 {
     ++m_request;
     setBusy(false);
+    m_all.clear();
     setChannels(QVector<Channel>());
     setErrorText(QString());
 }
@@ -170,12 +191,11 @@ void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel>
     if (request != m_request || failed(response))
         return;
     channels = Channel::joinedOnly(channels, response.json.array());
-    std::sort(channels.begin(), channels.end(), channelLessThan);
-    limitDirect(channels, MaxDirectMessages);
     fetchPartnerNames(std::move(channels), request);
 }
 
-// Without the user names the direct messages keep their server names.
+// Without the user names the direct messages keep their server names. All
+// direct messages are named, so the search finds them by name.
 void ChannelsModel::fetchPartnerNames(QVector<Channel> channels, int request)
 {
     m_users->resolve(partnerIds(channels), [this, channels, request]() mutable {
@@ -220,6 +240,25 @@ void ChannelsModel::clearUnread(int row)
     emit dataChanged(changed, changed, {UnreadCountRole, MentionCountRole});
 }
 
+QVector<Channel> ChannelsModel::visibleChats() const
+{
+    QVector<Channel> chats;
+    if (m_filter.isEmpty()) {
+        chats = m_all;
+        limitDirect(chats, MaxDirectMessages);
+        return chats;
+    }
+    std::copy_if(m_all.cbegin(), m_all.cend(), std::back_inserter(chats),
+                 [this](const Channel &channel) { return matches(channel); });
+    return chats;
+}
+
+bool ChannelsModel::matches(const Channel &channel) const
+{
+    return channel.displayName.contains(m_filter, Qt::CaseInsensitive)
+           || (!channel.isDirect() && channel.name.contains(m_filter, Qt::CaseInsensitive));
+}
+
 QString ChannelsModel::sectionTitle(const Channel &channel) const
 {
     switch (channel.category()) {
@@ -248,12 +287,13 @@ bool ChannelsModel::failed(const ApiResponse &response)
 void ChannelsModel::finish(QVector<Channel> channels)
 {
     std::sort(channels.begin(), channels.end(), channelLessThan);
+    m_all = std::move(channels);
     if (m_refreshing) {
         m_refreshing = false;
-        merge(channels);
+        merge(visibleChats());
         return;
     }
-    setChannels(std::move(channels));
+    setChannels(visibleChats());
     setBusy(false);
 }
 

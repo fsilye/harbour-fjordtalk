@@ -20,12 +20,17 @@ struct ApiResponse;
 // messages (the "section" role; at most MaxDirectMessages, most recent). Direct messages are named after the other
 // user and carry their profile picture ("avatarUrl", empty when none).
 // "unreadCount" and "mentionCount" come from the user's channel memberships.
+//
+// "filter" searches the chats: while set, the list holds every chat whose
+// name contains it (case does not matter), all direct messages included,
+// not only the latest MaxDirectMessages.
 class ChannelsModel : public QAbstractListModel
 {
     Q_OBJECT
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
+    Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY filterChanged)
 
 public:
     enum Roles {
@@ -48,6 +53,8 @@ public:
 
     bool busy() const;
     QString errorText() const;
+    QString filter() const;
+    void setFilter(const QString &filter);
 
     // Whose direct messages these are; needed to name them after the partner.
     void setUserId(const QString &userId);
@@ -72,6 +79,7 @@ signals:
     void busyChanged();
     void errorTextChanged();
     void countChanged();
+    void filterChanged();
 
 private:
     void onChannelsReply(const ApiResponse &response, int request);
@@ -82,6 +90,10 @@ private:
     QString sectionTitle(const Channel &channel) const;
     int rowOf(const QString &channelId) const;
     void clearUnread(int row);
+    // What the list shows of m_all: the latest direct messages, or the
+    // chats matching the filter.
+    QVector<Channel> visibleChats() const;
+    bool matches(const Channel &channel) const;
     void finish(QVector<Channel> channels);
     void merge(const QVector<Channel> &channels);
     bool failed(const ApiResponse &response);
@@ -91,7 +103,9 @@ private:
 
     ApiClient *m_api;
     UserDirectory *m_users;
-    QVector<Channel> m_channels;
+    QVector<Channel> m_all;      // every chat of the team, sorted
+    QVector<Channel> m_channels; // the rows shown
+    QString m_filter;
     QString m_teamId;
     QString m_userId;
     QString m_errorText;

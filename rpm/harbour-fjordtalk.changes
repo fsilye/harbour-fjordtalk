@@ -1,3 +1,12 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.9-1
+- Chat list: a search field on top finds channels and direct messages by
+  name, including direct messages beyond the latest 10.
+- About me in the chat list's pulley menu: your profile picture, name,
+  username, nickname, position and e-mail as the server has them, and
+  your status. Pick Online, Away, Do Not Disturb or Offline; it is saved
+  on the server at once and applies on every device you are logged in
+  on. A status changed elsewhere shows up while the page is open.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.8.3-1
 - Cover page 3 now shows the latest @all, @here or @channel (the title
   says which); tapping the cover opens the message.

@@ -48,6 +48,7 @@ public:
     void get(const QString &path, Handler handler);
     void post(const QString &path, const QJsonObject &body, Handler handler);
     void post(const QString &path, const QJsonArray &body, Handler handler);
+    void put(const QString &path, const QJsonObject &body, Handler handler);
     void deleteResource(const QString &path, Handler handler);
     // Uploads one file to a channel (POST /api/v4/files, multipart). The
     // reply's file_infos[0].id is used to attach it to a post.

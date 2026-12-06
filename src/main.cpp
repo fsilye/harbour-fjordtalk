@@ -14,6 +14,7 @@
 #include "models/ChannelsModel.h"
 #include "models/EmojiModel.h"
 #include "models/LatestMention.h"
+#include "models/MyProfile.h"
 #include "models/PostsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
@@ -52,6 +53,7 @@ struct Backend
     PostsModel *posts;
     AttachmentQueue *attachments;
     ChannelInfo *channelInfo;
+    MyProfile *profile;
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
     LatestMention *mention;
@@ -90,6 +92,8 @@ void resetForUser(const Backend &backend)
     backend.typing->stop();
     backend.typing->setUserId(userId);
     backend.channelInfo->setUserId(userId);
+    backend.profile->clear();
+    backend.profile->setUserId(userId);
 }
 
 // QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
@@ -148,6 +152,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
     context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
+    context->setContextProperty(QStringLiteral("myProfile"), backend.profile);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
@@ -181,6 +186,7 @@ int main(int argc, char *argv[])
     PostsModel posts(&api, &users);
     AttachmentQueue attachments(&api);
     ChannelInfo channelInfo(&api, &users);
+    MyProfile profile(&api, &users);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
@@ -195,7 +201,7 @@ int main(int argc, char *argv[])
     TypingWatcher typing(&api, &users);
     UrlHandler urls;
     const Backend backend{&accounts, &session, &teams, &channels, &posts, &attachments,
-                          &channelInfo, &users, &unifiedUnreads, &mention, &allMention,
+                          &channelInfo, &profile, &users, &unifiedUnreads, &mention, &allMention,
                           &keywordMention, &settings, &camera, &emoji, &typing, &urls};
     connectBackend(backend);
 

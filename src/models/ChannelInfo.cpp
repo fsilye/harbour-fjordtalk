@@ -4,6 +4,7 @@
 #include "ChannelInfo.h"
 #include "core/Channel.h"
 #include "core/Markdown.h"
+#include "core/UserDetails.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
@@ -26,22 +27,6 @@ QVariantMap channelDetails(const QJsonObject &channel)
     details.insert(QStringLiteral("createdAt"), QDateTime::fromMSecsSinceEpoch(created));
     details.insert(QStringLiteral("purposeHtml"), Markdown::toStyledText(text(channel, "purpose")));
     details.insert(QStringLiteral("headerHtml"), Markdown::toStyledText(text(channel, "header")));
-    return details;
-}
-
-QString fullName(const QJsonObject &user)
-{
-    const QStringList parts{text(user, "first_name"), text(user, "last_name")};
-    return parts.join(QLatin1Char(' ')).trimmed();
-}
-
-QVariantMap userDetails(const QJsonObject &user)
-{
-    QVariantMap details;
-    details.insert(QStringLiteral("username"), text(user, "username"));
-    details.insert(QStringLiteral("fullName"), fullName(user));
-    details.insert(QStringLiteral("nickname"), text(user, "nickname"));
-    details.insert(QStringLiteral("position"), text(user, "position"));
     return details;
 }
 

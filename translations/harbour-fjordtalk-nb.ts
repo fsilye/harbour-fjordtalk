@@ -198,6 +198,22 @@
         <source>You have not joined any channels in this team yet.</source>
         <translation>Du har ikke blitt med i noen kanaler i dette teamet ennå.</translation>
     </message>
+    <message>
+        <source>Search channels and people</source>
+        <translation>Søk i kanaler og personer</translation>
+    </message>
+    <message>
+        <source>About me</source>
+        <translation>Om meg</translation>
+    </message>
+    <message>
+        <source>No chats found</source>
+        <translation>Ingen chatter funnet</translation>
+    </message>
+    <message>
+        <source>No channel or direct message has a name with &quot;%1&quot;.</source>
+        <translation>Ingen kanal eller direktemelding har et navn med «%1».</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>
@@ -758,6 +774,64 @@
     <message>
         <source>Teams</source>
         <translation>Team</translation>
+    </message>
+</context>
+<context>
+    <name>AboutMePage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>About me</source>
+        <translation>Om meg</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Pålogget</translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation>Borte</translation>
+    </message>
+    <message>
+        <source>Do Not Disturb</source>
+        <translation>Ikke forstyrr</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Frakoblet</translation>
+    </message>
+    <message>
+        <source>Username</source>
+        <translation>Brukernavn</translation>
+    </message>
+    <message>
+        <source>Full name</source>
+        <translation>Fullt navn</translation>
+    </message>
+    <message>
+        <source>Nickname</source>
+        <translation>Kallenavn</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Stilling</translation>
+    </message>
+    <message>
+        <source>Email</source>
+        <translation>E-post</translation>
+    </message>
+</context>
+<context>
+    <name>MyProfile</name>
+    <message>
+        <source>Could not change the status: %1</source>
+        <translation>Kunne ikke endre status: %1</translation>
     </message>
 </context>
 </TS>

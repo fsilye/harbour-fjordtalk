@@ -29,6 +29,7 @@ add_executable(harbour-fjordtalk
     src/core/RichTextHelper.cpp
     src/core/Post.cpp
     src/core/ServerUrl.cpp
+    src/core/UserDetails.cpp
     src/core/Sso.cpp
     src/network/AccountClients.cpp
     src/network/ApiClient.cpp
@@ -44,6 +45,7 @@ add_executable(harbour-fjordtalk
     src/models/ChannelsModel.cpp
     src/models/EmojiModel.cpp
     src/models/LatestMention.cpp
+    src/models/MyProfile.cpp
     src/models/PostsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp
