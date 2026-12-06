@@ -704,7 +704,39 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Custom status</source>
+        <source>Status</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Status from Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Set your status by the working hours and absence in Nextcloud (Personal settings → Availability), checked every 5 minutes. Outside working hours Online becomes Away, and Online again when work starts. While you are absent the custom status is Vacation. Do Not Disturb, Offline, Out sick and your own custom status are never replaced.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logged in as %1 on %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log out of Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now: working hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now: outside working hours</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Now: absent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No working hours are set in Nextcloud.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1056,6 +1088,91 @@
     </message>
     <message>
         <source>Tap the button on the left to choose an emoji.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudLoginPage</name>
+    <message>
+        <source>Copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in to Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud address</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in with the browser</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Client ID and secret</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>An administrator of the Nextcloud server makes them once: Administration settings → Security → OAuth 2.0 clients → Add client, with the name FjordTalk and this redirection URI:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy redirection URI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browser did not return?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy the address the browser could not open (it starts with fjordtalk://) and tap Paste login link.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paste login link</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudAccount</name>
+    <message>
+        <source>Please enter a valid address that starts with https://.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not the reply to the login you started. Please try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud did not allow the login. Please try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud refused the login. Check the client ID and the secret.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The login to Nextcloud is no longer valid. Please log in again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not reach Nextcloud: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudStatus</name>
+    <message>
+        <source>Could not read the working hours from Nextcloud: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

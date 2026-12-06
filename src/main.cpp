@@ -5,6 +5,7 @@
 #include <QtQuick>
 #endif
 
+#include "auth/NextcloudAccount.h"
 #include "auth/Session.h"
 #include "core/EmojiData.h"
 #include "core/RichTextHelper.h"
@@ -25,11 +26,13 @@
 #include "network/ApiClient.h"
 #include "network/AuthorizedNetworkFactory.h"
 #include "network/EmojiCache.h"
+#include "network/NextcloudClient.h"
 #include "network/UserDirectory.h"
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
 #include "platform/GeoFence.h"
 #include "platform/UrlHandler.h"
+#include "sync/NextcloudStatus.h"
 #include "sync/TypingWatcher.h"
 
 #include <QGuiApplication>
@@ -74,6 +77,8 @@ struct Backend
     EmojiModel *emoji;
     TypingWatcher *typing;
     UrlHandler *urls;
+    NextcloudAccount *nextcloud;
+    NextcloudStatus *nextcloudStatus;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -106,6 +111,36 @@ void followLocation(const Backend &backend)
                      [backend]() {
                          if (!backend.settings->geoStatus() && backend.session->loggedIn())
                              backend.customStatus->applyLocation(QString());
+                     });
+}
+
+// Status from Nextcloud (Settings): logging in to Nextcloud turns it on,
+// logging out turns it off, and turning it off takes back what it set.
+void followNextcloud(const Backend &backend)
+{
+    QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.nextcloud,
+                     &NextcloudAccount::completeLogin);
+    QObject::connect(backend.nextcloud, &NextcloudAccount::loginFinished, backend.settings,
+                     [backend]() {
+                         backend.nextcloudStatus->forget();
+                         backend.settings->setNextcloudStatus(true);
+                         backend.nextcloudStatus->check();
+                     });
+    QObject::connect(backend.nextcloud, &NextcloudAccount::loggedOut, backend.settings,
+                     [backend]() {
+                         backend.nextcloudStatus->forget();
+                         backend.settings->setNextcloudStatus(false);
+                     });
+    QObject::connect(backend.settings, &AppSettings::nextcloudStatusChanged,
+                     backend.nextcloudStatus, [backend]() {
+                         if (!backend.settings->nextcloudStatus())
+                             backend.nextcloudStatus->release();
+                     });
+    QObject::connect(backend.session, &Session::accountChanged, backend.nextcloudStatus,
+                     [backend]() {
+                         backend.nextcloudStatus->setUserId(backend.session->userId());
+                         if (backend.settings->nextcloudStatus() && backend.session->loggedIn())
+                             backend.nextcloudStatus->check();
                      });
 }
 
@@ -163,6 +198,7 @@ void connectBackend(const Backend &backend)
                      &Session::completeSso);
     forgetCoverOnLogout(backend);
     followLocation(backend);
+    followNextcloud(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -195,6 +231,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("myProfile"), backend.profile);
     context->setContextProperty(QStringLiteral("customStatus"), backend.customStatus);
     context->setContextProperty(QStringLiteral("geoFence"), backend.geoFence);
+    context->setContextProperty(QStringLiteral("nextcloud"), backend.nextcloud);
+    context->setContextProperty(QStringLiteral("nextcloudStatus"), backend.nextcloudStatus);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
@@ -234,6 +272,9 @@ int main(int argc, char *argv[])
     MyProfile profile(&api, &users);
     CustomStatus customStatus(&api);
     GeoFence geoFence;
+    NextcloudClient nextcloudClient;
+    NextcloudAccount nextcloud(&nextcloudClient);
+    NextcloudStatus nextcloudStatus(&api, &nextcloudClient, &nextcloud, &customStatus);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
@@ -254,7 +295,8 @@ int main(int argc, char *argv[])
                           &files,        &conversion,     &profile,    &customStatus,
                           &geoFence,     &users,          &unifiedUnreads, &mention,
                           &allMention,   &keywordMention, &settings,   &camera,
-                          &emoji,        &typing,         &urls};
+                          &emoji,        &typing,         &urls,       &nextcloud,
+                          &nextcloudStatus};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

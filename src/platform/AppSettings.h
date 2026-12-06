@@ -33,6 +33,10 @@ class AppSettings : public QObject
     // Set the custom status to In office / Home Office by where the phone
     // is (GeoFence, checked every 5 minutes); off by default.
     Q_PROPERTY(bool geoStatus READ geoStatus WRITE setGeoStatus NOTIFY geoStatusChanged)
+    // Set the status by the working hours and absence in Nextcloud
+    // (NextcloudStatus, checked every 5 minutes); off by default.
+    Q_PROPERTY(bool nextcloudStatus READ nextcloudStatus WRITE setNextcloudStatus
+               NOTIFY nextcloudStatusChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -51,6 +55,8 @@ public:
     void setCoverKeywords(bool enabled);
     bool geoStatus() const;
     void setGeoStatus(bool enabled);
+    bool nextcloudStatus() const;
+    void setNextcloudStatus(bool enabled);
 
 signals:
     void unifiedUnreadsChanged();
@@ -60,6 +66,7 @@ signals:
     void coverEveryoneChanged();
     void coverKeywordsChanged();
     void geoStatusChanged();
+    void nextcloudStatusChanged();
 
 private:
     // Stores the flag under key and emits changed, when it changes.
@@ -72,6 +79,7 @@ private:
     bool m_coverEveryone = true;
     bool m_coverKeywords = true;
     bool m_geoStatus = false;
+    bool m_nextcloudStatus = false;
 };
 
 #endif // FJORDTALK_APPSETTINGS_H

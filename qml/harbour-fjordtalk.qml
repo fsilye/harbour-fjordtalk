@@ -220,7 +220,26 @@ ApplicationWindow {
         }
     }
 
-    // The web browser handed back an SSO login: come to the front.
+    // Status from Nextcloud: likewise every 5 minutes (nextcloudStatus).
+    BackgroundJob {
+        id: nextcloudJob
+
+        enabled: settings.nextcloudStatus && nextcloud.loggedIn && session.loggedIn
+        triggeredOnEnable: true
+        frequency: BackgroundJob.FiveMinutes
+        onTriggered: nextcloudStatus.check()
+    }
+
+    Connections {
+        target: nextcloudStatus
+        onFinished: {
+            if (nextcloudJob.running)
+                nextcloudJob.finished()
+        }
+    }
+
+    // The web browser handed back an SSO or Nextcloud login: come to the
+    // front.
     Connections {
         target: urlHandler
         onUrlReceived: app.activate()

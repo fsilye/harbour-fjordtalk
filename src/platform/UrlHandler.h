@@ -8,9 +8,10 @@
 #include <QStringList>
 
 // Receives URLs that the system hands to FjordTalk - the mmauth://callback
-// address the web browser opens at the end of an SSO login.
+// address the web browser opens at the end of an SSO login, and
+// fjordtalk://nextcloud at the end of a Nextcloud login (NextcloudAccount).
 //
-// harbour-fjordtalk.desktop declares MimeType=x-scheme-handler/mmauth and
+// harbour-fjordtalk.desktop declares x-scheme-handler/mmauth and /fjordtalk, and
 // X-Maemo-Service/-Object-Path/-Method, so Sailfish OS calls openUrl() over
 // D-Bus (starting the app through Sailjail's ExecDBus when it is not running).
 class UrlHandler : public QObject

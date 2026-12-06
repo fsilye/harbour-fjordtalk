@@ -2,11 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "CustomStatus.h"
+#include "auth/AccountStore.h"
 #include "core/EmojiData.h"
 #include "network/ApiClient.h"
 
 #include <QDateTime>
 #include <QJsonDocument>
+#include <QSettings>
 #include <QStringList>
 
 namespace {
@@ -43,6 +45,25 @@ bool expired(const QJsonObject &status)
 bool sameStatus(const QJsonObject &a, const QJsonObject &b)
 {
     return textOf(a, "emoji") == textOf(b, "emoji") && textOf(a, "text") == textOf(b, "text");
+}
+
+// The absence that Vacation was set for, per user.
+QString absenceKey(const QString &userId)
+{
+    return QStringLiteral("nextcloudStatus/%1/absence").arg(userId);
+}
+
+QString storedAbsence(const QString &userId)
+{
+    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
+        .value(absenceKey(userId))
+        .toString();
+}
+
+void storeAbsence(const QString &userId, const QString &absence)
+{
+    QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
+        .setValue(absenceKey(userId), absence);
 }
 
 } // namespace
@@ -157,8 +178,8 @@ void CustomStatus::clear()
 void CustomStatus::applyLocation(const QString &place)
 {
     fetchCurrent([this, place]() {
-        if (!locationOwned())
-            return; // Out sick, Vacation or the user's own text
+        if (m_absent || !locationOwned())
+            return; // absent, Out sick, Vacation or the user's own text
         if (place.isEmpty()) {
             if (!m_current.isEmpty())
                 remove();
@@ -170,8 +191,26 @@ void CustomStatus::applyLocation(const QString &place)
     });
 }
 
+void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
+{
+    m_absent = !absence.isEmpty();
+    if (storedAbsence(userId) == absence)
+        return; // done; the user may have chosen otherwise since
+    fetchCurrent([this, userId, absence]() {
+        const auto done = [userId, absence]() { storeAbsence(userId, absence); };
+        const bool onVacation = presetKey() == QLatin1String("vacation");
+        if (!absence.isEmpty() && (onVacation || locationOwned()))
+            put(presetStatus(QStringLiteral("vacation")), done);
+        else if (absence.isEmpty() && onVacation)
+            remove(done);
+        else if (absence.isEmpty())
+            done();
+    });
+}
+
 void CustomStatus::reset()
 {
+    m_absent = false;
     ++m_request;
     m_pending = 0;
     m_userId.clear();
@@ -211,13 +250,13 @@ void CustomStatus::fetchCurrent(std::function<void()> then)
     });
 }
 
-void CustomStatus::put(const QJsonObject &status)
+void CustomStatus::put(const QJsonObject &status, std::function<void()> then)
 {
     const int request = m_request;
     ++m_pending;
     emit busyChanged();
     m_api->put(CustomStatusPath, status,
-               [this, request, status](const ApiResponse &response) {
+               [this, request, status, then](const ApiResponse &response) {
                    if (request != m_request)
                        return;
                    --m_pending;
@@ -228,15 +267,17 @@ void CustomStatus::put(const QJsonObject &status)
                        return;
                    }
                    show(status);
+                   if (then)
+                       then();
                });
 }
 
-void CustomStatus::remove()
+void CustomStatus::remove(std::function<void()> then)
 {
     const int request = m_request;
     ++m_pending;
     emit busyChanged();
-    m_api->deleteResource(CustomStatusPath, [this, request](const ApiResponse &response) {
+    m_api->deleteResource(CustomStatusPath, [this, request, then](const ApiResponse &response) {
         if (request != m_request)
             return;
         --m_pending;
@@ -246,6 +287,8 @@ void CustomStatus::remove()
             return;
         }
         show(QJsonObject());
+        if (then)
+            then();
     });
 }
 

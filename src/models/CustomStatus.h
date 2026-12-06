@@ -25,7 +25,12 @@ struct ApiResponse;
 // to In office and home to Home Office. "office" or "home" sets that
 // preset, "" (elsewhere) clears it - but only while there is no custom
 // status or it is one of those two: Out sick, Vacation or a custom text
-// are never replaced. QML: "customStatus".
+// are never replaced.
+//
+// applyAbsence() is for an absence in Nextcloud (NextcloudStatus): it sets
+// Vacation under the same condition, once per absence, and clears Vacation
+// when the absence is over. The location changes nothing meanwhile.
+// QML: "customStatus".
 class CustomStatus : public QObject
 {
     Q_OBJECT
@@ -59,6 +64,8 @@ public:
 public slots:
     // place: "office", "home" or "" (neither).
     void applyLocation(const QString &place);
+    // absence: names the absence under way; "" when there is none.
+    void applyAbsence(const QString &userId, const QString &absence);
     void reset();
     // The emoji pictures depend on the server; call when it changes.
     void refreshImages();
@@ -73,8 +80,9 @@ private:
     QJsonObject presetStatus(const QString &key) const;
     void fetchCurrent(std::function<void()> then);
     bool locationOwned() const;
-    void put(const QJsonObject &status);
-    void remove();
+    // then runs when the server has accepted the change.
+    void put(const QJsonObject &status, std::function<void()> then = nullptr);
+    void remove(std::function<void()> then = nullptr);
     void show(const QJsonObject &status);
     void setErrorText(const QString &text);
 
@@ -84,6 +92,7 @@ private:
     QString m_errorText;
     int m_request = 0;
     int m_pending = 0;
+    bool m_absent = false;
 };
 
 #endif // FJORDTALK_CUSTOMSTATUS_H

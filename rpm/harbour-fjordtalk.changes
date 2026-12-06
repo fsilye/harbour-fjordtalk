@@ -1,3 +1,10 @@
+* Sun Dec 06 2026 Frank Paul Silye 0.11-1
+- Settings: Status from Nextcloud sets your status by the working hours
+  and absence in Nextcloud. Online becomes Away outside working hours and
+  Online again when work starts; while you are absent the custom status
+  is Vacation.
+- Log in to Nextcloud in the web browser with OAuth 2.0.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.10.6-1
 - Coming back from another app, or tapping the cover, shows the window you
   left instead of Unreads.

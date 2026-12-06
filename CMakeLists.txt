@@ -32,13 +32,16 @@ add_executable(harbour-fjordtalk
     src/core/ServerUrl.cpp
     src/core/UserDetails.cpp
     src/core/Sso.cpp
+    src/core/WorkingHours.cpp
     src/network/AccountClients.cpp
     src/network/ApiClient.cpp
     src/network/AuthorizedNetworkFactory.cpp
     src/network/EmojiCache.cpp
+    src/network/NextcloudClient.cpp
     src/network/UserDirectory.cpp
     src/network/WebSocketClient.cpp
     src/auth/AccountStore.cpp
+    src/auth/NextcloudAccount.cpp
     src/auth/Session.cpp
     src/models/AccountsModel.cpp
     src/models/AttachmentQueue.cpp
@@ -58,6 +61,7 @@ add_executable(harbour-fjordtalk
     src/platform/CameraLauncher.cpp
     src/platform/GeoFence.cpp
     src/platform/UrlHandler.cpp
+    src/sync/NextcloudStatus.cpp
     src/sync/TypingWatcher.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE

@@ -704,8 +704,40 @@
         <translation>Den siste meldingen med et av nøkkelordene du følger (velges i Mattermost under Innstillinger → Varsler → Nøkkelord som utløser varsler). Åpner meldingen.</translation>
     </message>
     <message>
-        <source>Custom status</source>
-        <translation>Egendefinert status</translation>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Status from Nextcloud</source>
+        <translation>Status fra Nextcloud</translation>
+    </message>
+    <message>
+        <source>Set your status by the working hours and absence in Nextcloud (Personal settings → Availability), checked every 5 minutes. Outside working hours Online becomes Away, and Online again when work starts. While you are absent the custom status is Vacation. Do Not Disturb, Offline, Out sick and your own custom status are never replaced.</source>
+        <translation>Sett statusen din etter arbeidstiden og fraværet i Nextcloud (Personlige innstillinger → Tilgjengelighet), sjekket hvert 5. minutt. Utenfor arbeidstiden blir Pålogget til Borte, og Pålogget igjen når arbeidet begynner. Mens du er fraværende, er den egendefinerte statusen Ferie. Ikke forstyrr, Frakoblet, Syk og din egen status blir aldri erstattet.</translation>
+    </message>
+    <message>
+        <source>Logged in as %1 on %2</source>
+        <translation>Logget inn som %1 på %2</translation>
+    </message>
+    <message>
+        <source>Log out of Nextcloud</source>
+        <translation>Logg ut av Nextcloud</translation>
+    </message>
+    <message>
+        <source>Now: working hours</source>
+        <translation>Nå: arbeidstid</translation>
+    </message>
+    <message>
+        <source>Now: outside working hours</source>
+        <translation>Nå: utenfor arbeidstiden</translation>
+    </message>
+    <message>
+        <source>Now: absent</source>
+        <translation>Nå: fraværende</translation>
+    </message>
+    <message>
+        <source>No working hours are set in Nextcloud.</source>
+        <translation>Ingen arbeidstid er satt i Nextcloud.</translation>
     </message>
     <message>
         <source>Custom status by location</source>
@@ -1057,6 +1089,91 @@
     <message>
         <source>Tap the button on the left to choose an emoji.</source>
         <translation>Trykk på knappen til venstre for å velge emoji.</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudLoginPage</name>
+    <message>
+        <source>Copied</source>
+        <translation>Kopiert</translation>
+    </message>
+    <message>
+        <source>Log in to Nextcloud</source>
+        <translation>Logg inn på Nextcloud</translation>
+    </message>
+    <message>
+        <source>Nextcloud address</source>
+        <translation>Nextcloud-adresse</translation>
+    </message>
+    <message>
+        <source>Client ID</source>
+        <translation>Klient-ID</translation>
+    </message>
+    <message>
+        <source>Client secret</source>
+        <translation>Klienthemmelighet</translation>
+    </message>
+    <message>
+        <source>Log in with the browser</source>
+        <translation>Logg inn med nettleseren</translation>
+    </message>
+    <message>
+        <source>Client ID and secret</source>
+        <translation>Klient-ID og hemmelighet</translation>
+    </message>
+    <message>
+        <source>An administrator of the Nextcloud server makes them once: Administration settings → Security → OAuth 2.0 clients → Add client, with the name FjordTalk and this redirection URI:</source>
+        <translation>En administrator av Nextcloud-serveren lager dem én gang: Administrasjonsinnstillinger → Sikkerhet → OAuth 2.0-klienter → Legg til klient, med navnet FjordTalk og denne omdirigeringsadressen:</translation>
+    </message>
+    <message>
+        <source>Copy redirection URI</source>
+        <translation>Kopier omdirigeringsadresse</translation>
+    </message>
+    <message>
+        <source>Browser did not return?</source>
+        <translation>Kom du ikke tilbake fra nettleseren?</translation>
+    </message>
+    <message>
+        <source>Copy the address the browser could not open (it starts with fjordtalk://) and tap Paste login link.</source>
+        <translation>Kopier adressen nettleseren ikke kunne åpne (den begynner med fjordtalk://), og trykk på Lim inn innloggingslenke.</translation>
+    </message>
+    <message>
+        <source>Paste login link</source>
+        <translation>Lim inn innloggingslenke</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudAccount</name>
+    <message>
+        <source>Please enter a valid address that starts with https://.</source>
+        <translation>Skriv inn en gyldig adresse som begynner med https://.</translation>
+    </message>
+    <message>
+        <source>This is not the reply to the login you started. Please try again.</source>
+        <translation>Dette er ikke svaret på innloggingen du startet. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>Nextcloud did not allow the login. Please try again.</source>
+        <translation>Nextcloud tillot ikke innloggingen. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>Nextcloud refused the login. Check the client ID and the secret.</source>
+        <translation>Nextcloud avviste innloggingen. Kontroller klient-ID-en og hemmeligheten.</translation>
+    </message>
+    <message>
+        <source>The login to Nextcloud is no longer valid. Please log in again.</source>
+        <translation>Innloggingen på Nextcloud er ikke lenger gyldig. Logg inn igjen.</translation>
+    </message>
+    <message>
+        <source>Could not reach Nextcloud: %1</source>
+        <translation>Fikk ikke kontakt med Nextcloud: %1</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudStatus</name>
+    <message>
+        <source>Could not read the working hours from Nextcloud: %1</source>
+        <translation>Kunne ikke lese arbeidstiden fra Nextcloud: %1</translation>
     </message>
 </context>
 </TS>

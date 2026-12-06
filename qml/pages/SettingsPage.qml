@@ -11,6 +11,24 @@ import "../components"
 Page {
     id: page
 
+    function nextcloudStateText(state) {
+        switch (state) {
+        case "working": return qsTr("Now: working hours")
+        case "off": return qsTr("Now: outside working hours")
+        case "absent": return qsTr("Now: absent")
+        case "nohours": return qsTr("No working hours are set in Nextcloud.")
+        default: return ""
+        }
+    }
+
+    // Logging in turns it on (main.cpp).
+    function toggleNextcloudStatus() {
+        if (nextcloud.loggedIn)
+            settings.nextcloudStatus = !settings.nextcloudStatus
+        else
+            pageStack.push(Qt.resolvedUrl("NextcloudLoginPage.qml"))
+    }
+
     objectName: "settingsPage" // harbour-fjordtalk.qml waits for it to close
     allowedOrientations: Orientation.All
 
@@ -52,7 +70,42 @@ Page {
             }
 
             SectionHeader {
-                text: qsTr("Custom status")
+                text: qsTr("Status")
+            }
+
+            TextSwitch {
+                text: qsTr("Status from Nextcloud")
+                description: qsTr("Set your status by the working hours and absence in Nextcloud (Personal settings → Availability), checked every 5 minutes. Outside working hours Online becomes Away, and Online again when work starts. While you are absent the custom status is Vacation. Do Not Disturb, Offline, Out sick and your own custom status are never replaced.")
+                checked: settings.nextcloudStatus && nextcloud.loggedIn
+                automaticCheck: false
+                onClicked: page.toggleNextcloudStatus()
+            }
+
+            ParagraphLabel {
+                text: qsTr("Logged in as %1 on %2").arg(nextcloud.userId).arg(nextcloud.server)
+                font.pixelSize: Theme.fontSizeSmall
+                visible: nextcloud.loggedIn
+            }
+
+            ParagraphLabel {
+                text: page.nextcloudStateText(nextcloudStatus.state)
+                font.pixelSize: Theme.fontSizeSmall
+                visible: settings.nextcloudStatus && nextcloud.loggedIn && text.length > 0
+            }
+
+            ErrorLabel {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: nextcloud.errorText.length > 0 ? nextcloud.errorText
+                                                     : nextcloudStatus.errorText
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                preferredWidth: Theme.buttonWidthLarge
+                text: qsTr("Log out of Nextcloud")
+                visible: nextcloud.loggedIn
+                onClicked: nextcloud.logout()
             }
 
             TextSwitch {
