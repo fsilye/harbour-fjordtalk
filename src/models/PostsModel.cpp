@@ -20,6 +20,7 @@ namespace {
 
 const QString CreatePostPath = QStringLiteral("/api/v4/posts");
 const int PageSize = 60;
+const int MaxSince = 1000; // the most the server sends for ?since=
 
 QString postsPath(const QString &channelId)
 {
@@ -45,6 +46,14 @@ QString aroundPath(const Post &post, const QString &side)
 QString postPath(const QString &postId)
 {
     return CreatePostPath + QLatin1Char('/') + postId;
+}
+
+qint64 latestUpdate(const QVector<Post> &posts)
+{
+    qint64 latest = 0;
+    for (const Post &post : posts)
+        latest = qMax(latest, post.updatedAt);
+    return latest;
 }
 
 bool misses(const QVector<Post> &posts, const QString &postId)
@@ -306,7 +315,9 @@ void PostsModel::showEdit(const Post &post)
     m_posts[row].message = post.message;
     m_posts[row].html = post.html;
     m_posts[row].edited = post.edited;
-    emit dataChanged(index(row), index(row), {MessageRole, HtmlRole, SnippetRole, EditedRole});
+    m_posts[row].files = post.files;
+    emit dataChanged(index(row), index(row),
+                     {MessageRole, HtmlRole, SnippetRole, EditedRole, FilesRole});
     emit dataChanged(index(0), index(m_posts.size() - 1), {ReplyToRole});
 }
 
@@ -323,7 +334,7 @@ void PostsModel::remove(const QString &postId)
 }
 
 // The server deletes the replies too.
-void PostsModel::removeRows(const QString &postId)
+bool PostsModel::removeRows(const QString &postId)
 {
     const int before = m_posts.size();
     for (int row = before - 1; row >= 0; --row) {
@@ -334,11 +345,12 @@ void PostsModel::removeRows(const QString &postId)
         endRemoveRows();
     }
     if (m_posts.size() == before)
-        return;
+        return false;
     emit countChanged();
     if (!m_posts.isEmpty())
         emit dataChanged(index(0), index(m_posts.size() - 1),
                          {DayStartRole, GroupStartRole, GroupEndRole});
+    return true;
 }
 
 // Only a thread's first message takes others with it.
@@ -370,6 +382,8 @@ void PostsModel::clear()
 {
     ++m_request;
     setExcerpt(false);
+    m_outdated = false;
+    m_completeTo = 0;
     m_channelId.clear();
     m_focusPostId.clear();
     m_focusAt = 0;
@@ -401,8 +415,12 @@ void PostsModel::show(const QVector<Post> &posts, int request)
         if (request != m_request)
             return;
         setPosts(posts);
+        m_completeTo = latestUpdate(posts);
         setBusy(false);
         showFocus();
+        if (m_outdated)
+            catchUp();
+        m_outdated = false;
     });
 }
 
@@ -428,8 +446,8 @@ void PostsModel::showNewPost(const ApiResponse &response, int request)
     }
     const Post post = Post::fromJson(response.json.object());
     m_users->resolve(QStringList(post.userId), [this, post, request]() {
-        if (request == m_request)
-            addNewest(post);
+        if (request == m_request && rowOfPost(post.id) < 0)
+            insert(post);
     });
 }
 
@@ -453,15 +471,110 @@ QVariantList PostsModel::filesFor(const Post &post) const
     return files;
 }
 
-void PostsModel::addNewest(const Post &post)
+void PostsModel::insert(const Post &post)
 {
-    beginInsertRows(QModelIndex(), 0, 0);
-    m_posts.prepend(post);
+    const auto it = std::find_if(m_posts.cbegin(), m_posts.cend(), [&post](const Post &other) {
+        return !newerThan(other, post);
+    });
+    const int row = static_cast<int>(it - m_posts.cbegin());
+    beginInsertRows(QModelIndex(), row, row);
+    m_posts.insert(row, post);
     endInsertRows();
     emit countChanged();
-    // The previous newest message may no longer end its group.
-    if (m_posts.size() > 1)
-        emit dataChanged(index(1), index(1), {GroupEndRole});
+    // The neighbours may no longer start or end their group or day.
+    const int last = qMin(row + 1, m_posts.size() - 1);
+    emit dataChanged(index(qMax(row - 1, 0)), index(last),
+                     {GroupStartRole, GroupEndRole, DayStartRole});
+}
+
+void PostsModel::takeEvent(const QString &event, const QJsonObject &object)
+{
+    const Post post = Post::fromJson(object);
+    if (post.id.isEmpty() || post.channelId != m_channelId)
+        return;
+    if (m_busy || loadFailed()) {
+        catchUp();
+        return;
+    }
+    if (event == QLatin1String("post_edited"))
+        showEdit(post);
+    else if (event == QLatin1String("posted") && !m_excerpt)
+        receive({post});
+    else if (event == QLatin1String("post_deleted") && removeRows(post.id))
+        emit removed(post.id);
+}
+
+bool PostsModel::loadFailed() const
+{
+    return m_posts.isEmpty() && !m_errorText.isEmpty();
+}
+
+void PostsModel::catchUp()
+{
+    if (m_channelId.isEmpty() || m_excerpt)
+        return;
+    if (m_busy) {
+        m_outdated = true;
+        return;
+    }
+    if (loadFailed()) {
+        load(QString(m_channelId)); // a copy: load() clears it
+        return;
+    }
+    const int request = m_request;
+    m_api->get(sincePath(m_channelId, qMax<qint64>(0, m_completeTo - 1)),
+               [this, request](const ApiResponse &response) {
+                   if (request == m_request && response.ok())
+                       onMissed(response);
+               });
+}
+
+// A full answer may lack some: start again from the latest messages.
+void PostsModel::onMissed(const ApiResponse &response)
+{
+    const QVector<Post> posts = Post::allFromJson(response.json.object());
+    if (posts.size() >= MaxSince) {
+        load(QString(m_channelId));
+        return;
+    }
+    m_completeTo = qMax(m_completeTo, latestUpdate(posts));
+    receive(posts);
+}
+
+void PostsModel::receive(const QVector<Post> &posts)
+{
+    const int request = m_request;
+    m_users->resolve(authorIds(posts), [this, posts, request]() {
+        if (request != m_request)
+            return;
+        int news = 0;
+        for (const Post &post : posts)
+            news += merge(post) ? 1 : 0;
+        if (news > 0)
+            emit arrived();
+    });
+}
+
+// Messages older than those shown, which were only changed, are left out.
+bool PostsModel::merge(const Post &post)
+{
+    if (post.deleted) {
+        if (removeRows(post.id))
+            emit removed(post.id);
+        return false;
+    }
+    const int row = rowOfPost(post.id);
+    if (row < 0) {
+        if (!m_posts.isEmpty() && newerThan(m_posts.last(), post))
+            return false;
+        insert(post);
+        return post.userId != m_userId;
+    }
+    if (m_posts.at(row).updatedAt < post.updatedAt) {
+        m_posts[row] = post;
+        emit dataChanged(index(row), index(row));
+    }
+    return false;
 }
 
 bool PostsModel::sameGroup(int row, int otherRow) const

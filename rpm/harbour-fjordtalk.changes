@@ -1,3 +1,13 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.18-1
+- New messages appear by themselves in an open chat, and messages that are
+  edited or deleted change at once.
+- At the bottom of the chat new messages scroll in. While you read further
+  up, the view stays where it is and a button leads to the new messages.
+- After a lost connection, or when you come back to the app, the messages
+  you missed are fetched.
+- Messages that arrive while you look at the chat count as read, unless you
+  have marked the chat as unread.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.16-1
 - The message menu can save a message, mark the chat as unread from a
   message on, and edit or delete your own messages.

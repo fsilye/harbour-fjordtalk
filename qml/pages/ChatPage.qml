@@ -21,6 +21,10 @@
 // Which actions a message has follows Mattermost Mobile
 // (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
 // Apache-2.0).
+// Live: new, edited and deleted messages show at once (typingWatcher →
+// postsModel). At the bottom of the chat new messages scroll in; further up
+// the view stays and a button leads down to them. What arrives while the
+// chat is on screen counts as read, unless the user marked it as unread.
 // Tapping a reaction under a message adds or takes away the user's own.
 // What is written but not sent stays as a draft, the same on all the
 // user's devices (DraftKeeper, drafts), in the channel or in the thread it
@@ -52,6 +56,17 @@ Page {
     // message, own, hasFiles, saved }.
     property var menuTarget: null
     readonly property var menuActions: messageActions(menuTarget)
+    property int watchTicket
+    readonly property bool appActive: Qt.application.active
+    readonly property bool inUse: appActive && status === PageStatus.Active
+    // The newest message is in view; new ones scroll in.
+    property bool following: true
+    // New messages below what the user is reading.
+    property bool newBelow
+    // Others' messages that the server does not know as read yet.
+    property bool unseen
+    // The user marked the chat as unread: it stays so until opened again.
+    property bool keptUnread
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -110,7 +125,7 @@ Page {
             { text: qsTr("Reply"), run: function() {
                 replyTo(id, message.rootId, message.author, message.snippet) } }
         ].concat(message.own ? [] : [
-            { text: qsTr("Mark as unread"), run: function() { postsModel.markUnread(id) } }
+            { text: qsTr("Mark as unread"), run: function() { markUnread(id) } }
         ], savingActions(message), copyActions(message), message.own ? ownActions(message) : [])
     }
 
@@ -159,9 +174,34 @@ Page {
         Notices.show(confirmation, Notice.Short)
     }
 
+    function showLatest() {
+        listView.positionViewAtBeginning()
+        following = true
+        newBelow = false
+    }
+
+    function noteScrolled() {
+        following = listView.atYEnd
+        if (following)
+            newBelow = false
+    }
+
+    function markSeen() {
+        if (!unseen || !inUse || keptUnread)
+            return
+        unseen = false
+        channelsModel.markViewed(channelId)
+    }
+
+    function markUnread(postId) {
+        keptUnread = true
+        postsModel.markUnread(postId)
+    }
+
     // Brings a message into view (e.g. a shared file's, from ChannelInfoPage).
     function showMessage(postId, postAt) {
         focusPostId = postId
+        following = false
         postsModel.load(channelId, postId, postAt)
     }
 
@@ -172,16 +212,24 @@ Page {
 
     allowedOrientations: Orientation.All
     Component.onCompleted: {
+        following = focusPostId.length === 0
         postsModel.load(channelId, focusPostId, focusAt)
         attachments.reset(channelId)
-        typingWatcher.watch(channelId)
+        watchTicket = typingWatcher.watch(channelId)
         chatInput.setRich(settings.richTextEditor)
         draftKeeper.start()
         savedPosts.refresh()
     }
     Component.onDestruction: {
         cameraLauncher.stopWaiting()
-        typingWatcher.stop()
+        typingWatcher.leave(watchTicket)
+    }
+    onInUseChanged: markSeen()
+    onAppActiveChanged: {
+        if (!appActive)
+            return
+        typingWatcher.wake()
+        postsModel.catchUp()
     }
     onStatusChanged: {
         if (status === PageStatus.Active && !canNavigateForward)
@@ -207,13 +255,17 @@ Page {
         model: postsModel
         // Row 0 is the newest message; it sits at the bottom.
         verticalLayoutDirection: ListView.BottomToTop
+        onMovementEnded: page.noteScrolled()
 
         PullDownMenu {
             busy: postsModel.busy
 
             MenuItem {
                 text: qsTr("Refresh")
-                onClicked: postsModel.load(page.channelId)
+                onClicked: {
+                    page.following = true
+                    postsModel.load(page.channelId)
+                }
             }
         }
 
@@ -253,6 +305,17 @@ Page {
         }
 
         VerticalScrollDecorator {}
+    }
+
+    PillButton {
+        anchors {
+            horizontalCenter: listView.horizontalCenter
+            bottom: listView.bottom
+            bottomMargin: Theme.paddingMedium
+        }
+        text: qsTr("New messages")
+        visible: page.newBelow && !postsModel.excerpt
+        onClicked: page.showLatest()
     }
 
     BusyIndicator {
@@ -327,7 +390,10 @@ Page {
                 preferredWidth: Theme.buttonWidthLarge
                 text: qsTr("Show the latest messages")
                 visible: postsModel.excerpt
-                onClicked: postsModel.load(page.channelId)
+                onClicked: {
+                    page.following = true
+                    postsModel.load(page.channelId)
+                }
             }
 
             // What the next message replies to.
@@ -464,8 +530,15 @@ Page {
             listView.positionViewAtIndex(row, ListView.Center)
             page.flashPostId = page.focusPostId
             flashTimer.restart()
+            page.noteScrolled()
+        }
+        onArrived: {
+            page.newBelow = !page.following || listView.moving
+            page.unseen = true
+            page.markSeen()
         }
         onSent: {
+            page.showLatest()
             chatInput.clear()
             attachments.clear()
             page.notice = ""
@@ -478,6 +551,8 @@ Page {
         }
         // The messages are there now; a draft may reply to one of them.
         onCountChanged: {
+            if (page.following && !listView.moving)
+                page.showLatest()
             if (page.replyTarget && page.replyTarget.author.length === 0)
                 page.showThread(page.replyTarget.rootId)
         }

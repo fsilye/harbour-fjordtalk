@@ -9,7 +9,8 @@ Copyright (c) 2015-present Mattermost, Inc., licensed under the Apache
 License, Version 2.0. FjordTalk is written in C++/QML; the login flow,
 multi-factor authentication, SSO code exchange (PKCE) and the rules for which
 login options to show, the grouping, sorting, favorites and
-muting of the channel list, and the message menu and saved messages follow the
+muting of the channel list, and the message menu, saved messages
+and live messages follow the
 corresponding Mattermost Mobile code. Files that follow a specific Mattermost
 Mobile source file name it in their header.
 

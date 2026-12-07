@@ -123,6 +123,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.createdAt = QDateTime::fromMSecsSinceEpoch(timeValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
     post.deleted = timeValue(object, "delete_at") != 0;
+    post.updatedAt = timeValue(object, "update_at");
     post.edited = timeValue(object, "edit_at") != 0;
     post.replyCount = object.value(QStringLiteral("reply_count")).toInt();
     post.files = PostFile::listFromJson(object);
@@ -130,7 +131,7 @@ Post Post::fromJson(const QJsonObject &object)
     return post;
 }
 
-QVector<Post> Post::listFromJson(const QJsonObject &object)
+QVector<Post> Post::allFromJson(const QJsonObject &object)
 {
     const QJsonArray order = object.value(QStringLiteral("order")).toArray();
     const QJsonObject byId = object.value(QStringLiteral("posts")).toObject();
@@ -138,9 +139,18 @@ QVector<Post> Post::listFromJson(const QJsonObject &object)
     posts.reserve(order.size());
     for (const QJsonValue &id : order) {
         const Post post = fromJson(byId.value(id.toString()).toObject());
-        if (!post.deleted && !post.id.isEmpty())
+        if (!post.id.isEmpty())
             posts.append(post);
     }
+    return posts;
+}
+
+QVector<Post> Post::listFromJson(const QJsonObject &object)
+{
+    QVector<Post> posts = allFromJson(object);
+    posts.erase(std::remove_if(posts.begin(), posts.end(),
+                               [](const Post &post) { return post.deleted; }),
+                posts.end());
     return posts;
 }
 

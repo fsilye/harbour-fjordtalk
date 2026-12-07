@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.16)
+## Features (0.18)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -25,6 +25,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Group messages (direct chats with more than two people): channel info lists the shared files with an icon for each kind (picture, PDF, Markdown, …) - tap one to see its message - and can convert the chat to a private channel (push-up menu).
 - Channel info (swipe left in a chat) lists all members with their profile pictures, administrators first.
 - The chat list keeps itself up to date while it is open: unread counts per channel and direct message, new chats.
+- New messages appear live in the open chat, and edited or deleted ones change at once; what you missed without a connection is fetched when it is back.
 - Shows who is typing in the open chat, and tells the others when you type.
 - Emoji reactions on messages (badges over the bubble's corner; tap to add or remove yours), and a message menu with "React with emoji" and "Reply" (threaded).
 - The message menu also saves a message, marks the chat as unread from a message on, copies the text or a link, and edits or deletes your own messages.

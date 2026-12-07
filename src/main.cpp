@@ -217,6 +217,16 @@ void followDrafts(const Backend &backend)
                      &DraftSync::takeEvent);
 }
 
+// The open chat's connection brings its messages; once it is there (again),
+// what came before that is fetched.
+void followMessages(const Backend &backend)
+{
+    QObject::connect(backend.typing, &TypingWatcher::postEvent, backend.posts,
+                     &PostsModel::takeEvent);
+    QObject::connect(backend.typing, &TypingWatcher::connected, backend.posts,
+                     &PostsModel::catchUp);
+}
+
 // What the message menu changes shows in the lists behind the chat.
 void followMessageActions(const Backend &backend)
 {
@@ -242,6 +252,7 @@ void connectBackend(const Backend &backend)
     followNextcloud(backend);
     followDrafts(backend);
     followMessageActions(backend);
+    followMessages(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.

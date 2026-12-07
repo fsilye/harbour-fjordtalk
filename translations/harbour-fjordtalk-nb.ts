@@ -376,6 +376,10 @@
         <source>Show the latest messages</source>
         <translation>Vis de nyeste meldingene</translation>
     </message>
+    <message>
+        <source>New messages</source>
+        <translation>Nye meldinger</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>

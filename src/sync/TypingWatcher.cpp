@@ -42,10 +42,10 @@ TypingWatcher::TypingWatcher(ApiClient *api, UserDirectory *users, QObject *pare
     m_ping.setInterval(PingSeconds * 1000);
     m_expire.setInterval(1000);
     connect(&m_retry, &QTimer::timeout, this, &TypingWatcher::connectNow);
-    connect(&m_ping, &QTimer::timeout, &m_socket, &WebSocketClient::ping);
+    connect(&m_ping, &QTimer::timeout, this, &TypingWatcher::beat);
     connect(&m_expire, &QTimer::timeout, this, &TypingWatcher::expire);
-    connect(&m_socket, &WebSocketClient::opened, &m_ping,
-            static_cast<void (QTimer::*)()>(&QTimer::start));
+    connect(&m_socket, &WebSocketClient::opened, this, &TypingWatcher::onOpened);
+    connect(&m_socket, &WebSocketClient::activity, this, [this]() { m_alive = true; });
     connect(&m_socket, &WebSocketClient::closed, this, &TypingWatcher::onClosed);
     connect(&m_socket, &WebSocketClient::textReceived, this, &TypingWatcher::onText);
 }
@@ -54,7 +54,6 @@ TypingWatcher::TypingWatcher(ApiClient *api, UserDirectory *users, QObject *pare
 TypingWatcher::~TypingWatcher()
 {
     m_socket.disconnect(this);
-    m_socket.disconnect(&m_ping);
 }
 
 QString TypingWatcher::typingText() const
@@ -80,12 +79,24 @@ void TypingWatcher::setUserId(const QString &userId)
     m_userId = userId;
 }
 
-void TypingWatcher::watch(const QString &channelId)
+int TypingWatcher::watch(const QString &channelId)
 {
     stop();
-    if (channelId.isEmpty() || !m_api->server().isValid())
-        return;
-    m_channelId = channelId;
+    if (!channelId.isEmpty() && m_api->server().isValid()) {
+        m_channelId = channelId;
+        connectNow();
+    }
+    return ++m_ticket;
+}
+
+void TypingWatcher::leave(int ticket)
+{
+    if (ticket == m_ticket)
+        stop();
+}
+
+void TypingWatcher::wake()
+{
     connectNow();
 }
 
@@ -120,7 +131,27 @@ void TypingWatcher::connectNow()
 {
     if (m_channelId.isEmpty())
         return;
+    m_retry.stop();
+    m_alive = false;
+    m_ping.start();
     m_socket.open(socketUrl(m_api->server()), "Bearer " + m_api->token().toUtf8());
+}
+
+void TypingWatcher::onOpened()
+{
+    m_alive = true;
+    emit connected();
+}
+
+// Also ends an attempt to connect that gets no answer.
+void TypingWatcher::beat()
+{
+    if (!m_alive) {
+        m_socket.drop(); // onClosed() follows
+        return;
+    }
+    m_alive = false;
+    m_socket.ping();
 }
 
 // Only while a chat is watched: try again after a moment.
@@ -141,11 +172,18 @@ void TypingWatcher::onText(const QString &text)
         someoneTyping(stringAt(data, "user_id"));
     if (event.startsWith(QLatin1String("draft_")))
         passOnDraft(event, data);
-    if (event != QLatin1String("posted"))
+    if (event.startsWith(QLatin1String("post")))
+        passOnPost(event, embedded(data, "post"));
+}
+
+// posted, post_edited or post_deleted; others have no post.
+void TypingWatcher::passOnPost(const QString &event, const QJsonObject &post)
+{
+    if (stringAt(post, "channel_id") != m_channelId)
         return;
-    const QJsonObject post = embedded(data, "post");
-    if (stringAt(post, "channel_id") == m_channelId)
+    if (event == QLatin1String("posted"))
         stopShowing(stringAt(post, "user_id"));
+    emit postEvent(event, post);
 }
 
 // draft_created, draft_updated or draft_deleted, of any chat.

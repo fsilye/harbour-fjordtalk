@@ -17,6 +17,13 @@ struct ApiResponse;
 // ListView with verticalLayoutDirection: ListView.BottomToTop. send() posts
 // a new message and adds it at the bottom.
 //
+// Live: takeEvent() gets what happens on the server while the chat is open
+// (TypingWatcher), and catchUp() fetches what was missed without a
+// connection. Both may tell about the same message, which is added once.
+// New messages, edits and deletions follow Mattermost Mobile
+// (app/actions/websocket/posts.ts, Copyright (c) 2015-present Mattermost,
+// Inc., Apache-2.0).
+//
 // load() can bring one message into view (focusPostId, e.g. a mention
 // opened from the cover): when it is older than the latest PageSize, all
 // messages since it are loaded instead (?since=). The server sends at most
@@ -107,8 +114,13 @@ public:
     // The chat becomes unread from this message on.
     Q_INVOKABLE void markUnread(const QString &postId);
 
+    // Everything new, changed or deleted since the chat was loaded.
+    Q_INVOKABLE void catchUp();
+
 public slots:
     void clear();
+    // "posted", "post_edited" or "post_deleted", of any chat.
+    void takeEvent(const QString &event, const QJsonObject &object);
 
 signals:
     void busyChanged();
@@ -119,6 +131,8 @@ signals:
     // As sent(), but also when the user has left the chat meanwhile.
     void posted(const QString &channelId, const QString &rootId);
     void focusFound(int row);
+    // New messages by others were added.
+    void arrived();
     void excerptChanged();
     void edited(const QString &postId);
     void editFailed(const QString &message);
@@ -133,7 +147,13 @@ private:
     void fetchAround(const Post &focus, int request);
     void show(const QVector<Post> &posts, int request);
     void showEdit(const Post &post);
-    void removeRows(const QString &postId);
+    bool removeRows(const QString &postId);
+    bool loadFailed() const;
+    void onMissed(const ApiResponse &response);
+    void receive(const QVector<Post> &posts);
+    // Returns whether it is a new message by someone else.
+    bool merge(const Post &post);
+    void insert(const Post &post);
     void setExcerpt(bool excerpt);
     void showFocus();
     void onPostsReply(const ApiResponse &response, int request);
@@ -146,7 +166,6 @@ private:
     bool hasOwnReaction(int row, const QString &emojiName) const;
     void setOwnReaction(int row, const QString &emojiName, bool on);
     void sendReaction(const QString &postId, const QString &emojiName, bool on);
-    void addNewest(const Post &post);
     QString author(const Post &post) const;
     // Row + 1 is the older neighbour, row - 1 the newer one.
     bool sameGroup(int row, int otherRow) const;
@@ -164,10 +183,14 @@ private:
     QString m_errorText;
     QString m_focusPostId;
     qint64 m_focusAt = 0; // 0 once the messages since it were asked for
+    // What catchUp() asks for. Only an answer with everything up to it may
+    // move it: a single message says nothing about those before.
+    qint64 m_completeTo = 0;
     int m_request = 0; // replies for an earlier channel are ignored
     bool m_busy = false;
     bool m_sending = false;
     bool m_excerpt = false;
+    bool m_outdated = false; // something happened during load()
 };
 
 #endif // FJORDTALK_POSTSMODEL_H

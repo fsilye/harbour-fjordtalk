@@ -51,6 +51,7 @@ struct Post
     QString message; // Markdown, as written
     QString html;    // message as Qt StyledText, see Markdown::toStyledText
     QDateTime createdAt;
+    qint64 updatedAt = 0; // ms; also when it got a reaction or was deleted
     bool system = false; // "user joined the channel" and the like
     bool deleted = false;
     bool edited = false; // the text was changed after it was sent
@@ -62,7 +63,9 @@ struct Post
     QString snippet() const;
 
     static Post fromJson(const QJsonObject &object);
-    // A post list ({order, posts}) as posts, newest first, without deleted ones.
+    // A post list ({order, posts}) as posts, newest first.
+    static QVector<Post> allFromJson(const QJsonObject &object);
+    // The same without deleted ones.
     static QVector<Post> listFromJson(const QJsonObject &object);
 };
 
