@@ -242,6 +242,30 @@
         <source>No channel or direct message has a name with &quot;%1&quot;.</source>
         <translation>Ingen kanal eller direktemelding har et navn med «%1».</translation>
     </message>
+    <message>
+        <source>Mute</source>
+        <translation>Demp</translation>
+    </message>
+    <message>
+        <source>Unmute</source>
+        <translation>Opphev demping</translation>
+    </message>
+    <message>
+        <source>Add to favorites</source>
+        <translation>Legg til i favoritter</translation>
+    </message>
+    <message>
+        <source>Remove from favorites</source>
+        <translation>Fjern fra favoritter</translation>
+    </message>
+    <message>
+        <source>Move to category</source>
+        <translation>Flytt til kategori</translation>
+    </message>
+    <message>
+        <source>Could not save the change: %1</source>
+        <translation>Kunne ikke lagre endringen: %1</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>
@@ -1138,6 +1162,28 @@
     <message>
         <source>Could not read the calendars from Nextcloud: %1</source>
         <translation>Kunne ikke lese kalenderne fra Nextcloud: %1</translation>
+    </message>
+</context>
+<context>
+    <name>CategorySync</name>
+    <message>
+        <source>Favorites</source>
+        <translation>Favoritter</translation>
+    </message>
+    <message>
+        <source>Channels</source>
+        <translation>Kanaler</translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation>Direktemeldinger</translation>
+    </message>
+</context>
+<context>
+    <name>MoveToCategoryPage</name>
+    <message>
+        <source>Move to category</source>
+        <translation>Flytt til kategori</translation>
     </message>
 </context>
 </TS>

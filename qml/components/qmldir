@@ -7,6 +7,7 @@ OrSeparator 1.0 OrSeparator.qml
 TeamDelegate 1.0 TeamDelegate.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 ChannelDelegate 1.0 ChannelDelegate.qml
+CategoryHeader 1.0 CategoryHeader.qml
 PostDelegate 1.0 PostDelegate.qml
 Avatar 1.0 Avatar.qml
 CountBadge 1.0 CountBadge.qml

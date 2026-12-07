@@ -32,6 +32,7 @@
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
 #include "platform/UrlHandler.h"
+#include "sync/CategorySync.h"
 #include "sync/DraftSync.h"
 #include "sync/MeetingStatus.h"
 #include "sync/NextcloudStatus.h"
@@ -83,6 +84,7 @@ struct Backend
     NextcloudCalendars *calendars;
     MeetingStatus *meetingStatus;
     DraftSync *drafts;
+    CategorySync *categories;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -157,6 +159,7 @@ void resetForUser(const Backend &backend)
 {
     const QString userId = backend.session->userId();
     backend.users->clear();
+    backend.categories->reset();
     backend.teams->clear();
     backend.channels->clear();
     backend.channels->setUserId(userId);
@@ -253,6 +256,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("nextcloudCalendars"), backend.calendars);
     context->setContextProperty(QStringLiteral("meetingStatus"), backend.meetingStatus);
     context->setContextProperty(QStringLiteral("drafts"), backend.drafts);
+    context->setContextProperty(QStringLiteral("chatCategories"), backend.categories);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
@@ -283,7 +287,8 @@ int main(int argc, char *argv[])
     TeamsModel teams(&api);
     UserDirectory users(&api);
     DraftSync drafts(&api);
-    ChannelsModel channels(&api, &users, &drafts);
+    CategorySync categories(&api);
+    ChannelsModel channels(&api, &users, &drafts, &categories);
     PostsModel posts(&api, &users);
     AttachmentQueue attachments(&api);
     ChannelInfo channelInfo(&api, &users);
@@ -318,7 +323,8 @@ int main(int argc, char *argv[])
                           &users,          &unifiedUnreads, &mention,
                           &allMention,   &keywordMention, &settings,   &camera,
                           &emoji,        &typing,         &urls,       &nextcloud,
-                          &nextcloudStatus, &calendars,   &meetingStatus, &drafts};
+                          &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
+                          &categories};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

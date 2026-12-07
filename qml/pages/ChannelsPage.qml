@@ -2,8 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The chats of one team, in the sections Drafts (with the start of the unsent
-// message), Unreads, Public channels, Private channels and Direct messages,
-// with unread counts. Tapping one marks it as
+// message) and Unreads, then the user's categories as on their other devices:
+// Favorites, their own, Public channels, Private channels and Direct
+// messages. Tapping the header of a category collapses or opens it. Holding
+// a chat opens its menu: favorite, mute, move to another category. Tapping one marks it as
 // viewed and opens its chat history (ChatPage). The search field on top
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
@@ -21,12 +23,44 @@ Page {
     // What is typed in the search bar (in the list header).
     property string searchText
 
+    // The chat whose menu is open: { channelId, name, direct, muted, favorite }.
+    property var menuChat: null
+
     signal closeSearchKeyboard()
 
     function openChat(channelId, channelName, channelType) {
         channelsModel.markViewed(channelId)
         pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
                        { channelId: channelId, channelName: channelName, channelType: channelType })
+    }
+
+    function showChatMenu(channelId, name, type, muted) {
+        closeSearchKeyboard()
+        menuChat = { channelId: channelId, name: name, direct: type === "D" || type === "G",
+                     muted: muted, favorite: chatCategories.isFavorite(channelId) }
+        chatMenu.open()
+    }
+
+    function chatActions(chat) {
+        if (!chat)
+            return []
+        var actions = [chat.muted ? qsTr("Unmute") : qsTr("Mute")]
+        if (chatCategories.available())
+            actions.push(chat.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites"),
+                         qsTr("Move to category"))
+        return actions
+    }
+
+    function runChatAction(index) {
+        var chat = menuChat
+        if (index === 0)
+            channelsModel.setMuted(chat.channelId, !chat.muted)
+        else if (index === 1)
+            chatCategories.toggleFavorite(chat.channelId, chat.direct)
+        else
+            pageStack.push(Qt.resolvedUrl("MoveToCategoryPage.qml"),
+                           { channelId: chat.channelId, channelName: chat.name,
+                             direct: chat.direct })
     }
 
     objectName: "channelsPage" // ChannelInfoPage comes back here after a conversion
@@ -99,8 +133,14 @@ Page {
 
         section {
             property: "section"
-            delegate: SectionHeader {
-                text: section
+            // sectionCollapsed() is asked again when the arrangement changes.
+            delegate: CategoryHeader {
+                text: channelsModel.sectionTitle(section)
+                collapsible: channelsModel.arrangement >= 0
+                             && channelsModel.sectionCollapsible(section)
+                collapsed: channelsModel.arrangement >= 0
+                           && channelsModel.sectionCollapsed(section)
+                onClicked: channelsModel.toggleSection(section)
             }
         }
 
@@ -111,6 +151,10 @@ Page {
             subtitle: model.draft
             unreadCount: model.unreadCount
             mentionCount: model.mentionCount
+            muted: model.muted
+            placeholder: model.placeholder
+            onPressAndHold: page.showChatMenu(model.channelId, model.displayName, model.type,
+                                              model.muted)
             onClicked: {
                 page.closeSearchKeyboard()
                 page.openChat(model.channelId, model.displayName, model.type)
@@ -138,5 +182,21 @@ Page {
         anchors.centerIn: parent
         size: BusyIndicatorSize.Large
         running: channelsModel.busy && listView.count === 0
+    }
+
+    Connections {
+        target: channelsModel
+        onChangeFailed: Notices.show(qsTr("Could not save the change: %1").arg(message),
+                                     Notice.Long)
+    }
+
+    // The menu of a chat that was held.
+    ActionSheet {
+        id: chatMenu
+
+        anchors.fill: parent
+        title: page.menuChat ? page.menuChat.name : ""
+        actions: page.chatActions(page.menuChat)
+        onTriggered: page.runChatAction(index)
     }
 }

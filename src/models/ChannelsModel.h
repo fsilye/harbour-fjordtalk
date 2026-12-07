@@ -11,6 +11,7 @@
 #include <QVector>
 
 class ApiClient;
+class CategorySync;
 class DraftSync;
 class UserDirectory;
 struct ApiResponse;
@@ -18,8 +19,12 @@ struct ApiResponse;
 // The channels of one team the logged-in user is a member of, plus their
 // direct and group messages, grouped into the sections Drafts (everything
 // with an unsent message, its text in "draft"), Unreads (everything else
-// with unread messages), Public channels, Private channels and Direct
-// messages (the "section" role; at most MaxDirectMessages, most recent). Direct messages are named after the other
+// with unread messages) and then the user's categories in their order, as on
+// their other devices (CategorySync): Favorites, their own, Public channels,
+// Private channels and Direct messages (at most MaxDirectMessages, most
+// recent). The "section" role is a key, see sectionTitle(). A collapsed
+// category has one "placeholder" row, which only keeps its header in the
+// list. "muted" chats count as unread only when the user is mentioned. Direct messages are named after the other
 // user and carry their profile picture ("avatarUrl", empty when none).
 // "unreadCount" and "mentionCount" come from the user's channel memberships.
 //
@@ -32,6 +37,8 @@ class ChannelsModel : public QAbstractListModel
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
+    // Counts up when the sections may have changed, for sectionCollapsed().
+    Q_PROPERTY(int arrangement READ arrangement NOTIFY arrangementChanged)
     Q_PROPERTY(QString filter READ filter WRITE setFilter NOTIFY filterChanged)
 
 public:
@@ -44,12 +51,14 @@ public:
         UnreadCountRole,
         MentionCountRole,
         DraftRole,
+        MutedRole,
+        PlaceholderRole,
     };
 
     static constexpr int MaxDirectMessages = 10;
 
     ChannelsModel(ApiClient *api, UserDirectory *users, DraftSync *drafts,
-                  QObject *parent = nullptr);
+                  CategorySync *categories, QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -57,6 +66,7 @@ public:
 
     bool busy() const;
     QString errorText() const;
+    int arrangement() const;
     QString filter() const;
     void setFilter(const QString &filter);
 
@@ -70,6 +80,16 @@ public:
     // Moves viewed chats out of Unreads, and chats in and out of Drafts. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();
+    // The section's heading, whether its header can be tapped, and whether it
+    // is collapsed. While searching nothing is collapsed.
+    Q_INVOKABLE QString sectionTitle(const QString &section) const;
+    Q_INVOKABLE bool sectionCollapsible(const QString &section) const;
+    Q_INVOKABLE bool sectionCollapsed(const QString &section) const;
+    // Collapses or opens it, on all devices. Not at once, since it changes
+    // the header that was tapped.
+    Q_INVOKABLE void toggleSection(const QString &section);
+    // Saved on the server; taken back when that fails (changeFailed).
+    Q_INVOKABLE void setMuted(const QString &channelId, bool muted);
     // Fetches the team's chats again in the background and updates the list
     // in place: unread and mention counts, names, drafts; a new chat (or one that
     // left the list) rebuilds it. No busy state, no error shown - it is
@@ -84,15 +104,21 @@ signals:
     void errorTextChanged();
     void countChanged();
     void filterChanged();
+    void arrangementChanged();
+    void changeFailed(const QString &message);
 
 private:
     void onChannelsReply(const ApiResponse &response, int request);
     void onMembersReply(const ApiResponse &response, QVector<Channel> channels, int request);
-    void fetchDrafts(QVector<Channel> channels, int request);
+    void fetchExtras(const QVector<Channel> &channels, int request);
+    void noteArrangement();
+    void showMuted(const QString &channelId, bool muted);
+    const Channel *chatIn(const QString &section) const;
+    void arrange(QVector<Channel> &channels) const;
+    void replaceRows(const QVector<Channel> &channels);
     void fetchPartnerNames(QVector<Channel> channels, int request);
     QStringList partnerIds(const QVector<Channel> &channels) const;
     void applyPartnerNames(QVector<Channel> &channels) const;
-    QString sectionTitle(const Channel &channel) const;
     int rowOf(const QString &channelId) const;
     void clearUnread(int row);
     // What the list shows of m_all: the latest direct messages, or the
@@ -109,6 +135,7 @@ private:
     ApiClient *m_api;
     UserDirectory *m_users;
     DraftSync *m_drafts;
+    CategorySync *m_categories;
     QVector<Channel> m_all;      // every chat of the team, sorted
     QVector<Channel> m_channels; // the rows shown
     QString m_filter;
@@ -116,6 +143,7 @@ private:
     QString m_userId;
     QString m_errorText;
     int m_request = 0; // replies to an older load() are ignored
+    int m_arrangement = 0;
     bool m_busy = false;
     bool m_refreshing = false; // a refresh() is under way
 };

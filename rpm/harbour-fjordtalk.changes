@@ -1,3 +1,13 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.15-1
+- The chat list has your favorites and your own categories, in the order
+  and with the sorting you chose in Mattermost, on all your devices.
+- Tap a category's header to collapse or open it.
+- Hold a chat to add it to your favorites, move it to another category or
+  mute it.
+- Muted chats are shown faintly, and count as unread only when someone
+  mentions you - also in Unified Unreads and on the cover.
+- The chat list keeps its place when chats come, go or move.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.14-1
 - Drafts: a message you have not sent is kept, with its files, and is the
   same in Mattermost's web and desktop apps and in FjordTalk on your other

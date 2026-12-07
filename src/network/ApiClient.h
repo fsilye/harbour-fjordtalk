@@ -49,6 +49,7 @@ public:
     void post(const QString &path, const QJsonObject &body, Handler handler);
     void post(const QString &path, const QJsonArray &body, Handler handler);
     void put(const QString &path, const QJsonObject &body, Handler handler);
+    void put(const QString &path, const QJsonArray &body, Handler handler);
     void deleteResource(const QString &path, Handler handler);
     // Uploads one file to a channel (POST /api/v4/files, multipart). The
     // reply's file_infos[0].id is used to attach it to a post.
@@ -60,6 +61,7 @@ signals:
 
 private:
     void postJson(const QString &path, const QJsonDocument &body, Handler handler);
+    void putJson(const QString &path, const QJsonDocument &body, Handler handler);
     QNetworkRequest buildRequest(const QString &path) const;
     void track(QNetworkReply *reply, Handler handler, int timeoutMs);
 

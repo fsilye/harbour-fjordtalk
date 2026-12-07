@@ -17,6 +17,8 @@
                                an unsent message.
         unreadCount (int)    - unread messages; 0 for none.
         mentionCount (int)   - unread mentions of the user; highlights the badge.
+        muted (bool)         - shown faintly.
+        placeholder (bool)   - takes no room and shows nothing.
         type (string)        - Mattermost channel type: "O" public, "P" private,
                                "D" direct message, "G" group message.
 
@@ -42,6 +44,8 @@ ListItem {
     property string subtitle
     property int unreadCount
     property int mentionCount
+    property bool muted
+    property bool placeholder
 
     readonly property var icons: ({
         "O": "image://theme/icon-m-chat",
@@ -50,7 +54,10 @@ ListItem {
         "G": "image://theme/icon-m-users"
     })
 
-    contentHeight: Math.max(Theme.itemSizeSmall, texts.height + 2 * Theme.paddingMedium)
+    contentHeight: placeholder ? 0 : Math.max(Theme.itemSizeSmall,
+                                              texts.height + 2 * Theme.paddingMedium)
+    visible: !placeholder
+    opacity: muted ? Theme.opacityHigh * 0.8 : 1.0
 
     HighlightImage {
         id: icon

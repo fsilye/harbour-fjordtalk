@@ -120,7 +120,17 @@ void ApiClient::post(const QString &path, const QJsonObject &body, Handler handl
 
 void ApiClient::put(const QString &path, const QJsonObject &body, Handler handler)
 {
-    const QByteArray payload = QJsonDocument(body).toJson(QJsonDocument::Compact);
+    putJson(path, QJsonDocument(body), std::move(handler));
+}
+
+void ApiClient::put(const QString &path, const QJsonArray &body, Handler handler)
+{
+    putJson(path, QJsonDocument(body), std::move(handler));
+}
+
+void ApiClient::putJson(const QString &path, const QJsonDocument &body, Handler handler)
+{
+    const QByteArray payload = body.toJson(QJsonDocument::Compact);
     track(m_network->put(buildRequest(path), payload), std::move(handler), RequestTimeoutMs);
 }
 

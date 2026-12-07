@@ -34,6 +34,7 @@ add_executable(harbour-fjordtalk
     src/core/RichTextHelper.cpp
     src/core/Post.cpp
     src/core/ServerUrl.cpp
+    src/core/SidebarCategory.cpp
     src/core/UserDetails.cpp
     src/core/Sso.cpp
     src/core/WorkingHours.cpp
@@ -65,6 +66,7 @@ add_executable(harbour-fjordtalk
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
     src/platform/UrlHandler.cpp
+    src/sync/CategorySync.cpp
     src/sync/DraftSync.cpp
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp

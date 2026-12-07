@@ -6,6 +6,8 @@
 #include <QHash>
 #include <QStringList>
 
+#include <array>
+
 namespace {
 
 QString stringValue(const QJsonObject &object, const char *key)
@@ -20,7 +22,18 @@ qint64 numberValue(const QJsonObject &object, const char *key)
 
 bool byName(const Channel &a, const Channel &b)
 {
+    if (a.muted != b.muted)
+        return b.muted;
     return QString::localeAwareCompare(a.displayName.toLower(), b.displayName.toLower()) < 0;
+}
+
+// Drafts, Unreads, then the user's categories; Channels as public, private.
+std::array<int, 3> sectionRank(const Channel &channel)
+{
+    const Channel::Category category = channel.category();
+    if (category == Channel::DraftCategory || category == Channel::UnreadCategory)
+        return {{category, 0, 0}};
+    return {{Channel::PublicCategory, channel.place, channel.ownSection ? 0 : channel.kind()}};
 }
 
 QHash<QString, QJsonObject> membersByChannel(const QJsonArray &members)
@@ -49,12 +62,14 @@ Channel Channel::fromJson(const QJsonObject &object)
 }
 
 // As in Mattermost: unread = the channel's message count minus the count
-// the user had seen when last viewing it.
+// the user had seen when last viewing it. Muted: only mentions are unread.
 void Channel::applyMembership(const QJsonObject &member)
 {
     const qint64 seen = numberValue(member, "msg_count");
-    unreadCount = int(qMax<qint64>(0, totalMessages - seen));
+    const QJsonObject notify = member.value(QStringLiteral("notify_props")).toObject();
+    muted = stringValue(notify, "mark_unread") == QLatin1String("mention");
     mentionCount = member.value(QStringLiteral("mention_count")).toInt();
+    unreadCount = muted ? mentionCount : int(qMax<qint64>(0, totalMessages - seen));
 }
 
 QVector<Channel> Channel::listFromJson(const QJsonArray &array)
@@ -83,11 +98,37 @@ QVector<Channel> Channel::joinedOnly(const QVector<Channel> &channels, const QJs
     return kept;
 }
 
+void Channel::setPlace(int index, const SidebarCategory &category)
+{
+    place = index;
+    position = category.channelIds.indexOf(id);
+    categoryId = category.id;
+    collapsed = category.collapsed;
+    ownSection = index >= 0
+                 && (category.type == SidebarCategory::Favorites
+                     || category.type == SidebarCategory::Custom);
+    sorting = index < 0 && isDirect() ? SidebarCategory::Recent : category.sorting;
+}
+
 Channel::Category Channel::category() const
 {
     if (!draft.isEmpty())
         return DraftCategory;
     return unreadCount > 0 ? UnreadCategory : kind();
+}
+
+QString Channel::section() const
+{
+    const Category shown = category();
+    if (shown == DraftCategory)
+        return QStringLiteral("drafts");
+    if (shown == UnreadCategory)
+        return QStringLiteral("unreads");
+    if (ownSection)
+        return categoryId;
+    if (shown == DirectCategory)
+        return QStringLiteral("direct");
+    return shown == PrivateCategory ? QStringLiteral("private") : QStringLiteral("public");
 }
 
 Channel::Category Channel::kind() const
@@ -115,13 +156,15 @@ QString Channel::partnerId(const QString &ownUserId) const
 
 bool channelLessThan(const Channel &a, const Channel &b)
 {
-    if (a.category() != b.category())
-        return a.category() < b.category();
+    if (sectionRank(a) != sectionRank(b))
+        return sectionRank(a) < sectionRank(b);
     if (a.category() == Channel::DraftCategory && a.draftAt != b.draftAt)
         return a.draftAt > b.draftAt;
     const bool byRecency = a.category() == Channel::UnreadCategory
-                           || a.category() == Channel::DirectCategory;
+                           || a.sorting == SidebarCategory::Recent;
     if (byRecency && a.lastPostAt != b.lastPostAt)
         return a.lastPostAt > b.lastPostAt;
+    if (a.sorting == SidebarCategory::Manual && a.position != b.position)
+        return a.position < b.position;
     return byName(a, b);
 }
