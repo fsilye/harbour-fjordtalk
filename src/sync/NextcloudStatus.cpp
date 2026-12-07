@@ -2,21 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "NextcloudStatus.h"
-#include "auth/AccountStore.h"
+#include "ServerStatuses.h"
 #include "auth/NextcloudAccount.h"
 #include "core/DavXml.h"
-#include "models/CustomStatus.h"
-#include "network/ApiClient.h"
 #include "network/NextcloudClient.h"
 
 #include <QJsonObject>
-#include <QSettings>
 
 namespace {
-
-const QString MyStatusPath = QStringLiteral("/api/v4/users/me/status");
-const QString AwayPeriodKey = QStringLiteral("awayPeriod");
-const QString AwaySetKey = QStringLiteral("awaySet");
 
 const QByteArray AvailabilityQuery = QByteArrayLiteral(
     "<?xml version=\"1.0\" encoding=\"utf-8\"?>"
@@ -51,15 +44,17 @@ QDateTime momentIn(const QJsonObject &object, const char *key)
 
 } // namespace
 
-NextcloudStatus::NextcloudStatus(ApiClient *api, NextcloudClient *client,
-                                 NextcloudAccount *account, CustomStatus *customStatus,
-                                 QObject *parent)
+NextcloudStatus::NextcloudStatus(NextcloudClient *client, NextcloudAccount *account,
+                                 ServerStatuses *servers, QObject *parent)
     : QObject(parent)
-    , m_api(api)
     , m_client(client)
     , m_account(account)
-    , m_customStatus(customStatus)
+    , m_servers(servers)
 {
+    connect(servers, &ServerStatuses::settled, this, [this]() {
+        if (m_applying)
+            finish();
+    });
 }
 
 QString NextcloudStatus::state() const
@@ -72,12 +67,6 @@ QString NextcloudStatus::errorText() const
     return m_errorText;
 }
 
-void NextcloudStatus::setUserId(const QString &userId)
-{
-    m_userId = userId;
-    finish();
-}
-
 void NextcloudStatus::check()
 {
     if (m_checking)
@@ -88,6 +77,12 @@ void NextcloudStatus::check()
         fetchHours();
     else
         apply();
+}
+
+void NextcloudStatus::recheck()
+{
+    finish();
+    check();
 }
 
 void NextcloudStatus::forget()
@@ -104,10 +99,7 @@ void NextcloudStatus::forget()
 void NextcloudStatus::release()
 {
     finish();
-    if (m_userId.isEmpty())
-        return;
-    m_customStatus->applyAbsence(m_userId, QString());
-    applyPresence(QString());
+    m_servers->applyTimeOff(QString(), false);
 }
 
 bool NextcloudStatus::needsFetch() const
@@ -177,16 +169,14 @@ void NextcloudStatus::fetchFailed(const NextcloudReply &reply)
 
 void NextcloudStatus::apply()
 {
-    if (!m_fetched.isValid() || m_userId.isEmpty()) {
+    if (!m_fetched.isValid() || !m_servers->hasServers()) {
         finish();
         return;
     }
     const QDateTime now = QDateTime::currentDateTimeUtc();
     setState(currentState(now));
-    const QString period = offPeriod(now);
-    m_customStatus->applyAbsence(m_userId, m_state == QLatin1String("absent") ? period
-                                                                              : QString());
-    applyPresence(period);
+    m_servers->applyTimeOff(offPeriod(now), m_state == QLatin1String("absent"));
+    finishWhenSettled();
 }
 
 QString NextcloudStatus::currentState(const QDateTime &now) const
@@ -209,76 +199,22 @@ QString NextcloudStatus::offPeriod(const QDateTime &now) const
     return QString();
 }
 
-void NextcloudStatus::applyPresence(const QString &offPeriod)
+// finished() lets the phone sleep, so the servers must have answered first.
+void NextcloudStatus::finishWhenSettled()
 {
-    const bool done = offPeriod.isEmpty() ? !stored(AwaySetKey).toBool()
-                                          : stored(AwayPeriodKey).toString() == offPeriod;
-    if (done) {
+    m_applying = m_servers->busy();
+    if (!m_applying)
         finish();
-        return;
-    }
-    const int check = m_check;
-    m_api->get(MyStatusPath, [this, check, offPeriod](const ApiResponse &response) {
-        if (check == m_check)
-            onPresence(response, offPeriod);
-    });
-}
-
-void NextcloudStatus::onPresence(const ApiResponse &response, const QString &offPeriod)
-{
-    if (!response.ok()) {
-        finish();
-        return;
-    }
-    const QString status = response.json.object().value(QStringLiteral("status")).toString();
-    if (!offPeriod.isEmpty() && status == QLatin1String("online")) {
-        putPresence(QStringLiteral("away"), [this, offPeriod]() {
-            store(AwayPeriodKey, offPeriod);
-            store(AwaySetKey, true);
-        });
-    } else if (offPeriod.isEmpty() && status == QLatin1String("away")) {
-        putPresence(QStringLiteral("online"), [this]() { store(AwaySetKey, false); });
-    } else {
-        if (offPeriod.isEmpty())
-            store(AwaySetKey, false); // the user chose another status meanwhile
-        finish();
-    }
-}
-
-void NextcloudStatus::putPresence(const QString &status, std::function<void()> done)
-{
-    const int check = m_check;
-    const QJsonObject body{{QStringLiteral("user_id"), m_userId},
-                           {QStringLiteral("status"), status}};
-    m_api->put(QStringLiteral("/api/v4/users/%1/status").arg(m_userId), body,
-               [this, check, done](const ApiResponse &response) {
-                   if (check != m_check)
-                       return;
-                   if (response.ok())
-                       done();
-                   finish();
-               });
 }
 
 void NextcloudStatus::finish()
 {
     ++m_check;
+    m_applying = false;
     if (!m_checking)
         return;
     m_checking = false;
     emit finished();
-}
-
-QVariant NextcloudStatus::stored(const QString &key) const
-{
-    return QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
-        .value(QStringLiteral("nextcloudStatus/%1/%2").arg(m_userId, key));
-}
-
-void NextcloudStatus::store(const QString &key, const QVariant &value)
-{
-    QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
-        .setValue(QStringLiteral("nextcloudStatus/%1/%2").arg(m_userId, key), value);
 }
 
 void NextcloudStatus::setState(const QString &state)

@@ -824,8 +824,8 @@
         <translation>I møte fra Nextcloud-kalender</translation>
     </message>
     <message>
-        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others. Only the Mattermost server you are using now is updated.</source>
-        <translation>Sett den egendefinerte statusen til I møte mens du har et møte i Nextcloud-kalenderne du velger under, sjekket hvert 5. minutt. Den forsvinner når møtet er slutt, og På kontoret eller Hjemmekontor kommer tilbake. Heldagshendelser, avlyste hendelser, hendelser merket som ledig og invitasjoner du har avslått, teller ikke. Ferie, Syk og din egen status blir aldri erstattet. Bare tidspunktene for møtene brukes: titler og deltakere blir ikke lagret eller vist til andre. Bare Mattermost-serveren du bruker nå, blir oppdatert.</translation>
+        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
+        <translation>Sett den egendefinerte statusen til I møte mens du har et møte i Nextcloud-kalenderne du velger under, sjekket hvert 5. minutt. Den forsvinner når møtet er slutt, og På kontoret eller Hjemmekontor kommer tilbake. Heldagshendelser, avlyste hendelser, hendelser merket som ledig og invitasjoner du har avslått, teller ikke. Ferie, Syk og din egen status blir aldri erstattet. Bare tidspunktene for møtene brukes: titler og deltakere blir ikke lagret eller vist til andre.</translation>
     </message>
     <message>
         <source>Now: in a meeting until %1</source>
@@ -874,6 +874,10 @@
     <message>
         <source>Checking whether drafts are synced...</source>
         <translation>Sjekker om utkast synkroniseres ...</translation>
+    </message>
+    <message>
+        <source>Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.</source>
+        <translation>Statusen din settes på %1 og vises i alle Mattermost-appene du bruker der. FjordTalk må kjøre, men kan ligge i bakgrunnen.</translation>
     </message>
 </context>
 <context>
@@ -1335,6 +1339,25 @@
     <message>
         <source>Marked as unread</source>
         <translation>Merket som ulest</translation>
+    </message>
+</context>
+<context>
+    <name>AutoAway</name>
+    <message>
+        <source>Could not read the status: %1</source>
+        <translation>Kunne ikke lese statusen: %1</translation>
+    </message>
+    <message>
+        <source>The server does not use statuses.</source>
+        <translation>Serveren bruker ikke statuser.</translation>
+    </message>
+    <message>
+        <source>Could not change the status: %1</source>
+        <translation>Kunne ikke endre statusen: %1</translation>
+    </message>
+    <message>
+        <source>The server did not save the status.</source>
+        <translation>Serveren lagret ikke statusen.</translation>
     </message>
 </context>
 </TS>

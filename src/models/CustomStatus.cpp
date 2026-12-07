@@ -295,74 +295,84 @@ void CustomStatus::refreshImages()
     emit presetsChanged();
 }
 
+// Busy until then() has sent its request, if any: no gap in between.
 void CustomStatus::fetchCurrent(std::function<void()> then)
 {
     const int request = m_request;
-    ++m_pending;
-    emit busyChanged();
+    beginRequest();
     m_api->get(MePath, [this, request, then](const ApiResponse &response) {
         if (request != m_request)
             return;
-        --m_pending;
-        emit busyChanged();
-        if (!response.ok())
-            return;
-        const QJsonObject me = response.json.object();
-        m_userId = textOf(me, "id");
-        const QJsonObject props = me.value(QStringLiteral("props")).toObject();
-        QJsonObject current =
-            QJsonDocument::fromJson(textOf(props, "customStatus").toUtf8()).object();
-        m_expired = expired(current) ? current : QJsonObject();
-        if (expired(current) || (textOf(current, "emoji").isEmpty()
-                                 && textOf(current, "text").isEmpty()))
-            current = QJsonObject();
-        show(current);
-        then();
+        if (response.ok()) {
+            takeUser(response.json.object());
+            then();
+        }
+        endRequest();
     });
+}
+
+void CustomStatus::takeUser(const QJsonObject &me)
+{
+    m_userId = textOf(me, "id");
+    const QJsonObject props = me.value(QStringLiteral("props")).toObject();
+    const QJsonObject current =
+        QJsonDocument::fromJson(textOf(props, "customStatus").toUtf8()).object();
+    m_expired = expired(current) ? current : QJsonObject();
+    const bool none = textOf(current, "emoji").isEmpty() && textOf(current, "text").isEmpty();
+    show(none || expired(current) ? QJsonObject() : current);
 }
 
 void CustomStatus::put(const QJsonObject &status, std::function<void()> then)
 {
     const int request = m_request;
-    ++m_pending;
-    emit busyChanged();
+    beginRequest();
     m_api->put(CustomStatusPath, status,
                [this, request, status, then](const ApiResponse &response) {
                    if (request != m_request)
                        return;
-                   --m_pending;
-                   emit busyChanged();
-                   if (!response.ok()) {
+                   if (response.ok())
+                       accepted(status, then);
+                   else
                        setErrorText(tr("Could not set the custom status: %1")
                                         .arg(response.error.message));
-                       return;
-                   }
-                   m_expired = QJsonObject();
-                   show(status);
-                   if (then)
-                       then();
+                   endRequest();
                });
 }
 
 void CustomStatus::remove(std::function<void()> then)
 {
     const int request = m_request;
-    ++m_pending;
-    emit busyChanged();
+    beginRequest();
     m_api->deleteResource(CustomStatusPath, [this, request, then](const ApiResponse &response) {
         if (request != m_request)
             return;
-        --m_pending;
-        emit busyChanged();
-        if (!response.ok()) {
+        if (response.ok())
+            accepted(QJsonObject(), then);
+        else
             setErrorText(tr("Could not clear the custom status: %1").arg(response.error.message));
-            return;
-        }
-        m_expired = QJsonObject();
-        show(QJsonObject());
-        if (then)
-            then();
+        endRequest();
     });
+}
+
+void CustomStatus::accepted(const QJsonObject &status, const std::function<void()> &then)
+{
+    m_expired = QJsonObject();
+    setErrorText(QString());
+    show(status);
+    if (then)
+        then();
+}
+
+void CustomStatus::beginRequest()
+{
+    ++m_pending;
+    emit busyChanged();
+}
+
+void CustomStatus::endRequest()
+{
+    --m_pending;
+    emit busyChanged();
 }
 
 void CustomStatus::show(const QJsonObject &status)

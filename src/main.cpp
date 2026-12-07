@@ -38,6 +38,7 @@
 #include "sync/MeetingStatus.h"
 #include "sync/NextcloudStatus.h"
 #include "sync/SavedPosts.h"
+#include "sync/ServerStatuses.h"
 #include "sync/TypingWatcher.h"
 
 #include <QGuiApplication>
@@ -89,6 +90,7 @@ struct Backend
     CategorySync *categories;
     SavedPosts *savedPosts;
     SavedMessagesModel *savedMessages;
+    ServerStatuses *serverStatuses;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -121,14 +123,13 @@ void followNextcloudLogin(const Backend &backend)
                      });
 }
 
-void checkNextcloud(const Backend &backend)
+// Another server: one that was just logged in to gets the status at once.
+void recheckNextcloud(const Backend &backend)
 {
-    if (!backend.session->loggedIn())
-        return;
     if (backend.settings->nextcloudStatus())
-        backend.nextcloudStatus->check();
+        backend.nextcloudStatus->recheck();
     if (backend.settings->meetingStatus())
-        backend.meetingStatus->check();
+        backend.meetingStatus->recheck();
 }
 
 // Status from Nextcloud and In a meeting (Settings): turning one off takes
@@ -151,11 +152,8 @@ void followNextcloud(const Backend &backend)
                          if (backend.settings->meetingStatus())
                              backend.meetingStatus->recheck();
                      });
-    QObject::connect(backend.session, &Session::accountChanged, backend.nextcloud, [backend]() {
-        backend.nextcloudStatus->setUserId(backend.session->userId());
-        backend.meetingStatus->setUserId(backend.session->userId());
-        checkNextcloud(backend);
-    });
+    QObject::connect(backend.session, &Session::accountChanged, backend.nextcloud,
+                     [backend]() { recheckNextcloud(backend); });
 }
 
 // A new login (or a logout) starts everything afresh for the new user.
@@ -288,6 +286,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("nextcloudStatus"), backend.nextcloudStatus);
     context->setContextProperty(QStringLiteral("nextcloudCalendars"), backend.calendars);
     context->setContextProperty(QStringLiteral("meetingStatus"), backend.meetingStatus);
+    context->setContextProperty(QStringLiteral("serverStatuses"), backend.serverStatuses);
     context->setContextProperty(QStringLiteral("drafts"), backend.drafts);
     context->setContextProperty(QStringLiteral("chatCategories"), backend.categories);
     context->setContextProperty(QStringLiteral("savedPosts"), backend.savedPosts);
@@ -336,9 +335,10 @@ int main(int argc, char *argv[])
     CustomStatus customStatus(&api);
     NextcloudClient nextcloudClient;
     NextcloudAccount nextcloud(&nextcloudClient);
-    NextcloudStatus nextcloudStatus(&api, &nextcloudClient, &nextcloud, &customStatus);
+    ServerStatuses serverStatuses(&accounts, &api, &customStatus);
+    NextcloudStatus nextcloudStatus(&nextcloudClient, &nextcloud, &serverStatuses);
     NextcloudCalendars calendars(&nextcloudClient, &nextcloud);
-    MeetingStatus meetingStatus(&nextcloudClient, &nextcloud, &calendars, &customStatus);
+    MeetingStatus meetingStatus(&nextcloudClient, &nextcloud, &calendars, &serverStatuses);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
@@ -361,7 +361,7 @@ int main(int argc, char *argv[])
                           &allMention,   &keywordMention, &settings,   &camera,
                           &emoji,        &typing,         &urls,       &nextcloud,
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
-                          &categories,   &savedPosts,     &savedMessages};
+                          &categories,   &savedPosts,     &savedMessages, &serverStatuses};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

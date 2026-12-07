@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "MeetingStatus.h"
+#include "ServerStatuses.h"
 #include "auth/NextcloudAccount.h"
 #include "core/CalendarEvents.h"
 #include "core/DavXml.h"
-#include "models/CustomStatus.h"
 #include "models/NextcloudCalendars.h"
 #include "network/NextcloudClient.h"
 
@@ -37,14 +37,18 @@ QByteArray meetingsQuery(const QDateTime &now)
 } // namespace
 
 MeetingStatus::MeetingStatus(NextcloudClient *client, NextcloudAccount *account,
-                             NextcloudCalendars *calendars, CustomStatus *customStatus,
+                             NextcloudCalendars *calendars, ServerStatuses *servers,
                              QObject *parent)
     : QObject(parent)
     , m_client(client)
     , m_account(account)
     , m_calendars(calendars)
-    , m_customStatus(customStatus)
+    , m_servers(servers)
 {
+    connect(servers, &ServerStatuses::settled, this, [this]() {
+        if (m_applying)
+            finish();
+    });
 }
 
 QString MeetingStatus::state() const
@@ -62,12 +66,6 @@ QString MeetingStatus::errorText() const
     return m_errorText;
 }
 
-void MeetingStatus::setUserId(const QString &userId)
-{
-    m_userId = userId;
-    finish();
-}
-
 void MeetingStatus::check()
 {
     if (m_checking)
@@ -77,7 +75,7 @@ void MeetingStatus::check()
     m_now = QDateTime::currentDateTimeUtc();
     m_latestEnd = QDateTime();
     m_failed = false;
-    if (m_userId.isEmpty() || !m_account->loggedIn())
+    if (!m_servers->hasServers() || !m_account->loggedIn())
         finish();
     else if (m_calendars->chosen().isEmpty())
         apply();
@@ -107,8 +105,7 @@ void MeetingStatus::release()
     finish();
     setState(QString());
     setErrorText(QString());
-    if (!m_userId.isEmpty())
-        m_customStatus->applyMeeting(m_userId, QDateTime());
+    m_servers->applyMeeting(QDateTime());
 }
 
 void MeetingStatus::fetchAddresses()
@@ -184,8 +181,8 @@ void MeetingStatus::apply()
     else
         setState(m_latestEnd.isValid() ? QStringLiteral("meeting") : QStringLiteral("free"),
                  m_latestEnd);
-    m_customStatus->applyMeeting(m_userId, m_latestEnd);
-    finish();
+    m_servers->applyMeeting(m_latestEnd);
+    finishWhenSettled();
 }
 
 void MeetingStatus::fetchFailed(const NextcloudReply &reply)
@@ -198,9 +195,18 @@ void MeetingStatus::fetchFailed(const NextcloudReply &reply)
             tr("Could not read the calendars from Nextcloud: %1").arg(reply.problem()));
 }
 
+// finished() lets the phone sleep, so the servers must have answered first.
+void MeetingStatus::finishWhenSettled()
+{
+    m_applying = m_servers->busy();
+    if (!m_applying)
+        finish();
+}
+
 void MeetingStatus::finish()
 {
     ++m_check;
+    m_applying = false;
     if (!m_checking)
         return;
     m_checking = false;

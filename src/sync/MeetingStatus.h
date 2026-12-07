@@ -8,17 +8,17 @@
 #include <QObject>
 #include <QStringList>
 
-class CustomStatus;
 class NextcloudAccount;
 class NextcloudCalendars;
 class NextcloudClient;
+class ServerStatuses;
 struct NextcloudReply;
 
 // In a meeting from the Nextcloud calendar (Settings): while one of the
 // chosen calendars (NextcloudCalendars) has a meeting now - see
-// CalendarEvents for what counts - the custom status on the active
-// Mattermost server is In a meeting, until the end of the meeting
-// (CustomStatus::applyMeeting). The app calls check() every 5 minutes (a
+// CalendarEvents for what counts - the custom status on every
+// Mattermost server the user is logged in to (ServerStatuses) is In a
+// meeting, until the end of the meeting (CustomStatus::applyMeeting). The app calls check() every 5 minutes (a
 // background job). Only the times of the meetings are used, and nothing of
 // them is saved but the end. QML: "meetingStatus".
 class MeetingStatus : public QObject
@@ -32,17 +32,16 @@ class MeetingStatus : public QObject
 
 public:
     MeetingStatus(NextcloudClient *client, NextcloudAccount *account,
-                  NextcloudCalendars *calendars, CustomStatus *customStatus,
+                  NextcloudCalendars *calendars, ServerStatuses *servers,
                   QObject *parent = nullptr);
 
     QString state() const;
     QDateTime until() const;
     QString errorText() const;
 
-    // The Mattermost user on the active server; "" when logged out.
-    void setUserId(const QString &userId);
     Q_INVOKABLE void check();
-    // Starts over, also when a check is under way (another choice).
+    // Starts over, also when a check is under way (another choice
+    // or server).
     void recheck();
     // Forgets what Nextcloud said (another login, or none).
     void forget();
@@ -52,7 +51,7 @@ public:
 signals:
     void stateChanged();
     void errorTextChanged();
-    // The check is over, whatever the result.
+    // The check is over, whatever the result: the servers have answered.
     void finished();
 
 private:
@@ -62,6 +61,7 @@ private:
     void onMeetings(const NextcloudReply &reply);
     void apply();
     void fetchFailed(const NextcloudReply &reply);
+    void finishWhenSettled();
     void finish();
     void setState(const QString &state, const QDateTime &until = QDateTime());
     void setErrorText(const QString &text);
@@ -69,7 +69,7 @@ private:
     NextcloudClient *m_client;
     NextcloudAccount *m_account;
     NextcloudCalendars *m_calendars;
-    CustomStatus *m_customStatus;
+    ServerStatuses *m_servers;
     QStringList m_addresses; // the user's own, to know a declined invitation
     QString m_state;
     QDateTime m_until;       // invalid: not in a meeting
@@ -78,9 +78,9 @@ private:
     int m_waiting = 0; // calendars that have not answered
     bool m_failed = false;
     bool m_checking = false;
+    bool m_applying = false; // waiting for the Mattermost servers
     bool m_addressesKnown = false;
     int m_check = 0; // replies to an earlier check are ignored
-    QString m_userId;
     QString m_errorText;
 };
 

@@ -8,27 +8,21 @@
 
 #include <QDateTime>
 #include <QObject>
-#include <QVariant>
 
-#include <functional>
-
-class ApiClient;
-class CustomStatus;
 class NextcloudAccount;
 class NextcloudClient;
-struct ApiResponse;
+class ServerStatuses;
 struct NextcloudReply;
 
-// Status from Nextcloud (Settings): sets the Mattermost status on the
-// active server by the user's working hours and absence in Nextcloud
-// (Personal settings → Availability). The app calls check() every 5 minutes
-// (a background job); Nextcloud itself is asked every FetchMinutes.
+// Status from Nextcloud (Settings): sets the Mattermost status on
+// every server the user is logged in to (ServerStatuses) by the user's
+// working hours and absence in Nextcloud (Personal settings → Availability).
+// The app calls check() every 5 minutes (a background job); Nextcloud itself
+// is asked every FetchMinutes.
 //
-// - Outside working hours and while absent: Online becomes Away, once per
-//   such period, so a status the user picks afterwards stays.
-// - Back at work: an Away set here becomes Online again.
+// - Outside working hours and while absent: Away (AutoAway).
 // - While absent the custom status is Vacation (CustomStatus::applyAbsence).
-// Do Not Disturb and Offline are never changed. QML: "nextcloudStatus".
+// QML: "nextcloudStatus".
 class NextcloudStatus : public QObject
 {
     Q_OBJECT
@@ -40,15 +34,15 @@ class NextcloudStatus : public QObject
 public:
     static constexpr int FetchMinutes = 15;
 
-    NextcloudStatus(ApiClient *api, NextcloudClient *client, NextcloudAccount *account,
-                    CustomStatus *customStatus, QObject *parent = nullptr);
+    NextcloudStatus(NextcloudClient *client, NextcloudAccount *account,
+                    ServerStatuses *servers, QObject *parent = nullptr);
 
     QString state() const;
     QString errorText() const;
 
-    // The Mattermost user on the active server; "" when logged out.
-    void setUserId(const QString &userId);
     Q_INVOKABLE void check();
+    // Starts over, also when a check is under way (another server).
+    void recheck();
     // Forgets what Nextcloud said (another login, or none).
     void forget();
     // Takes back the Away and the Vacation set here (turned off).
@@ -57,7 +51,7 @@ public:
 signals:
     void stateChanged();
     void errorTextChanged();
-    // The check is over, whatever the result.
+    // The check is over, whatever the result: the servers have answered.
     void finished();
 
 private:
@@ -70,28 +64,23 @@ private:
     void apply();
     QString currentState(const QDateTime &now) const;
     QString offPeriod(const QDateTime &now) const;
-    void applyPresence(const QString &offPeriod);
-    void onPresence(const ApiResponse &response, const QString &offPeriod);
-    void putPresence(const QString &status, std::function<void()> done);
+    void finishWhenSettled();
     void finish();
-    QVariant stored(const QString &key) const;
-    void store(const QString &key, const QVariant &value);
     void setState(const QString &state);
     void setErrorText(const QString &text);
 
-    ApiClient *m_api;
     NextcloudClient *m_client;
     NextcloudAccount *m_account;
-    CustomStatus *m_customStatus;
+    ServerStatuses *m_servers;
     WorkingHours m_hours;
     QDateTime m_absenceStart; // invalid: not absent
     QDateTime m_absenceEnd;
     QDateTime m_fetched; // invalid: nothing known yet
-    QString m_userId;
     QString m_state;
     QString m_errorText;
     int m_check = 0; // replies to an earlier check are ignored
     bool m_checking = false;
+    bool m_applying = false; // waiting for the Mattermost servers
 };
 
 #endif // FJORDTALK_NEXTCLOUDSTATUS_H

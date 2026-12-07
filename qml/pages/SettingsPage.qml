@@ -150,7 +150,7 @@ Page {
 
             TextSwitch {
                 text: qsTr("In a meeting from Nextcloud calendar")
-                description: qsTr("Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others. Only the Mattermost server you are using now is updated.")
+                description: qsTr("Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.")
                 checked: settings.meetingStatus && nextcloud.loggedIn
                 automaticCheck: false
                 onClicked: page.toggleNextcloud("meetingStatus")
@@ -170,12 +170,6 @@ Page {
                           .arg(customStatus.text)
                     font.pixelSize: Theme.fontSizeSmall
                     visible: customStatus.meetingBlocked
-                }
-
-                ErrorLabel {
-                    x: Theme.horizontalPageMargin
-                    width: parent.width - 2 * Theme.horizontalPageMargin
-                    text: customStatus.errorText
                 }
 
                 Button {
@@ -208,6 +202,20 @@ Page {
                         onClicked: nextcloudCalendars.toggle(model.calendarId)
                     }
                 }
+            }
+
+            ParagraphLabel {
+                text: qsTr("Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.")
+                      .arg(serverStatuses.serverNames)
+                font.pixelSize: Theme.fontSizeSmall
+                visible: nextcloud.loggedIn && session.loggedIn
+                         && (settings.nextcloudStatus || settings.meetingStatus)
+            }
+
+            ErrorLabel {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: nextcloud.loggedIn ? serverStatuses.errorText : ""
             }
 
             ParagraphLabel {

@@ -67,11 +67,13 @@ add_executable(harbour-fjordtalk
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
     src/platform/UrlHandler.cpp
+    src/sync/AutoAway.cpp
     src/sync/CategorySync.cpp
     src/sync/DraftSync.cpp
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
     src/sync/SavedPosts.cpp
+    src/sync/ServerStatuses.cpp
     src/sync/TypingWatcher.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE

@@ -14,9 +14,9 @@
 class ApiClient;
 struct ApiResponse;
 
-// The user's Mattermost custom status on the active server (emoji and
-// text, props.customStatus of /users/me), for About me. setPreset() sets
-// one of the presets - "office" (In office), "home" (Home Office), "sick"
+// The user's Mattermost custom status on one server (emoji and text,
+// props.customStatus of /users/me), for About me. setPreset() sets one of
+// the presets - "office" (In office), "home" (Home Office), "sick"
 // (Out sick), "vacation" (Vacation) - with PUT /users/me/status/custom;
 // clear() removes it (DELETE).
 //
@@ -30,8 +30,12 @@ struct ApiResponse;
 // applyMeeting() is for a meeting in the calendar (MeetingStatus): it sets
 // In a meeting under the same condition, once per meeting, expiring at its
 // end - Mattermost then hides it by itself. Afterwards the In office or
-// Home Office from before comes back. meetingBlocked tells that another status was kept instead.
-// QML: "customStatus".
+// Home Office from before comes back. meetingBlocked tells that another
+// status was kept instead.
+//
+// The server saves it and tells all the user's Mattermost apps.
+// QML: "customStatus", the one on the active server; ServerStatuses has one
+// for each of the others.
 class CustomStatus : public QObject
 {
     Q_OBJECT
@@ -84,6 +88,9 @@ signals:
 private:
     QJsonObject presetStatus(const QString &key) const;
     void fetchCurrent(std::function<void()> then);
+    void takeUser(const QJsonObject &me);
+    void beginRequest();
+    void endRequest();
     QJsonObject meetingStatus(const QDateTime &until) const;
     bool showsMeeting() const;
     void startMeeting(const QString &userId, const QDateTime &until);
@@ -93,6 +100,7 @@ private:
     // then runs when the server has accepted the change.
     void put(const QJsonObject &status, std::function<void()> then = nullptr);
     void remove(std::function<void()> then = nullptr);
+    void accepted(const QJsonObject &status, const std::function<void()> &then);
     void show(const QJsonObject &status);
     void setErrorText(const QString &text);
 

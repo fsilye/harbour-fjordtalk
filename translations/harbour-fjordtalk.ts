@@ -824,7 +824,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others. Only the Mattermost server you are using now is updated.</source>
+        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -873,6 +873,10 @@
     </message>
     <message>
         <source>Checking whether drafts are synced...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1334,6 +1338,25 @@
     <name>harbour-fjordtalk</name>
     <message>
         <source>Marked as unread</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AutoAway</name>
+    <message>
+        <source>Could not read the status: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server does not use statuses.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not change the status: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server did not save the status.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
