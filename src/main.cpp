@@ -31,7 +31,6 @@
 #include "network/UserDirectory.h"
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
-#include "platform/GeoFence.h"
 #include "platform/UrlHandler.h"
 #include "sync/MeetingStatus.h"
 #include "sync/NextcloudStatus.h"
@@ -68,7 +67,6 @@ struct Backend
     ChannelConversion *conversion;
     MyProfile *profile;
     CustomStatus *customStatus;
-    GeoFence *geoFence;
     UserDirectory *users;
     UnifiedUnreadsModel *unifiedUnreads;
     LatestMention *mention;
@@ -94,28 +92,6 @@ void forgetCoverOnLogout(const Backend &backend)
         backend.allMention->clear();
         backend.keywordMention->clear();
     });
-}
-
-// Custom status by location (Settings): the work place is linked to In
-// office, home to Home Office; elsewhere those are cleared. Turning it off
-// clears them too.
-void followLocation(const Backend &backend)
-{
-    QObject::connect(backend.geoFence, &GeoFence::located, backend.customStatus,
-                     [backend](const QString &place) {
-                         if (backend.settings->geoStatus() && backend.session->loggedIn())
-                             backend.customStatus->applyLocation(place);
-                     });
-    // A place just pinned counts at once.
-    QObject::connect(backend.geoFence, &GeoFence::placeSaved, backend.geoFence, [backend]() {
-        if (backend.settings->geoStatus() && backend.session->loggedIn())
-            backend.geoFence->check();
-    });
-    QObject::connect(backend.settings, &AppSettings::geoStatusChanged, backend.customStatus,
-                     [backend]() {
-                         if (!backend.settings->geoStatus() && backend.session->loggedIn())
-                             backend.customStatus->applyLocation(QString());
-                     });
 }
 
 // Logging out of Nextcloud turns off what is set from it (Settings turns it
@@ -227,7 +203,6 @@ void connectBackend(const Backend &backend)
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
     forgetCoverOnLogout(backend);
-    followLocation(backend);
     followNextcloud(backend);
 }
 
@@ -260,7 +235,6 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelConversion"), backend.conversion);
     context->setContextProperty(QStringLiteral("myProfile"), backend.profile);
     context->setContextProperty(QStringLiteral("customStatus"), backend.customStatus);
-    context->setContextProperty(QStringLiteral("geoFence"), backend.geoFence);
     context->setContextProperty(QStringLiteral("nextcloud"), backend.nextcloud);
     context->setContextProperty(QStringLiteral("nextcloudStatus"), backend.nextcloudStatus);
     context->setContextProperty(QStringLiteral("nextcloudCalendars"), backend.calendars);
@@ -303,7 +277,6 @@ int main(int argc, char *argv[])
     ChannelConversion conversion(&api);
     MyProfile profile(&api, &users);
     CustomStatus customStatus(&api);
-    GeoFence geoFence;
     NextcloudClient nextcloudClient;
     NextcloudAccount nextcloud(&nextcloudClient);
     NextcloudStatus nextcloudStatus(&api, &nextcloudClient, &nextcloud, &customStatus);
@@ -327,7 +300,7 @@ int main(int argc, char *argv[])
     const Backend backend{&accounts,     &session,        &teams,      &channels,
                           &posts,        &attachments,    &channelInfo, &members,
                           &files,        &conversion,     &profile,    &customStatus,
-                          &geoFence,     &users,          &unifiedUnreads, &mention,
+                          &users,          &unifiedUnreads, &mention,
                           &allMention,   &keywordMention, &settings,   &camera,
                           &emoji,        &typing,         &urls,       &nextcloud,
                           &nextcloudStatus, &calendars,   &meetingStatus};

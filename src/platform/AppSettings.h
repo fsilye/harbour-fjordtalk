@@ -30,9 +30,6 @@ class AppSettings : public QObject
                NOTIFY coverEveryoneChanged)
     Q_PROPERTY(bool coverKeywords READ coverKeywords WRITE setCoverKeywords
                NOTIFY coverKeywordsChanged)
-    // Set the custom status to In office / Home Office by where the phone
-    // is (GeoFence, checked every 5 minutes); off by default.
-    Q_PROPERTY(bool geoStatus READ geoStatus WRITE setGeoStatus NOTIFY geoStatusChanged)
     // Set the status by the working hours and absence in Nextcloud
     // (NextcloudStatus, checked every 5 minutes); off by default.
     Q_PROPERTY(bool nextcloudStatus READ nextcloudStatus WRITE setNextcloudStatus
@@ -57,8 +54,6 @@ public:
     void setCoverEveryone(bool enabled);
     bool coverKeywords() const;
     void setCoverKeywords(bool enabled);
-    bool geoStatus() const;
-    void setGeoStatus(bool enabled);
     bool nextcloudStatus() const;
     void setNextcloudStatus(bool enabled);
     bool meetingStatus() const;
@@ -71,7 +66,6 @@ signals:
     void coverMentionsChanged();
     void coverEveryoneChanged();
     void coverKeywordsChanged();
-    void geoStatusChanged();
     void nextcloudStatusChanged();
     void meetingStatusChanged();
 
@@ -85,7 +79,6 @@ private:
     bool m_coverMentions = true;
     bool m_coverEveryone = true;
     bool m_coverKeywords = true;
-    bool m_geoStatus = false;
     bool m_nextcloudStatus = false;
     bool m_meetingStatus = false;
 };

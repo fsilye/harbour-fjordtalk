@@ -208,18 +208,6 @@ Page {
             }
 
             SectionHeader {
-                text: qsTr("Custom status")
-            }
-
-            TextSwitch {
-                text: qsTr("Custom status by location")
-                description: qsTr("Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).")
-                checked: settings.geoStatus
-                automaticCheck: false
-                onClicked: settings.geoStatus = !settings.geoStatus
-            }
-
-            SectionHeader {
                 text: qsTr("Cover")
             }
 

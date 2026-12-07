@@ -736,20 +736,8 @@
         <translation>Ingen arbeidstid er satt i Nextcloud.</translation>
     </message>
     <message>
-        <source>Custom status by location</source>
-        <translation>Egendefinert status etter posisjon</translation>
-    </message>
-    <message>
-        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).</source>
-        <translation>Sett den egendefinerte statusen automatisk til På kontoret eller Hjemmekontor når telefonen er innenfor 100 meter fra arbeidsplassen eller hjemmet, sjekket hvert 5. minutt med GPS. Velg stedene i Om meg. Syk, Ferie og din egen status blir aldri erstattet. Posisjon må være slått på i Sailfish OS (Innstillinger → Posisjon).</translation>
-    </message>
-    <message>
         <source>Nextcloud</source>
         <translation>Nextcloud</translation>
-    </message>
-    <message>
-        <source>Custom status</source>
-        <translation>Egendefinert status</translation>
     </message>
     <message>
         <source>In a meeting from Nextcloud calendar</source>
@@ -963,44 +951,12 @@
         <translation>Ingen egendefinert status</translation>
     </message>
     <message>
-        <source>Places for the custom status</source>
-        <translation>Steder for egendefinert status</translation>
-    </message>
-    <message>
-        <source>Last check: at your work place</source>
-        <translation>Siste sjekk: på arbeidsplassen</translation>
-    </message>
-    <message>
-        <source>Last check: at home</source>
-        <translation>Siste sjekk: hjemme</translation>
-    </message>
-    <message>
-        <source>Last check: elsewhere</source>
-        <translation>Siste sjekk: et annet sted</translation>
-    </message>
-    <message>
-        <source>Place saved</source>
-        <translation>Stedet er lagret</translation>
-    </message>
-    <message>
         <source>Clear status</source>
         <translation>Fjern status</translation>
     </message>
     <message>
         <source>Custom...</source>
         <translation>Egendefinert …</translation>
-    </message>
-    <message>
-        <source>Work place → In office</source>
-        <translation>Arbeidsplass → På kontoret</translation>
-    </message>
-    <message>
-        <source>Home → Home Office</source>
-        <translation>Hjemme → Hjemmekontor</translation>
-    </message>
-    <message>
-        <source>Finding your position...</source>
-        <translation>Finner posisjonen din …</translation>
     </message>
 </context>
 <context>
@@ -1076,44 +1032,6 @@
     <message>
         <source>In a meeting</source>
         <translation>I møte</translation>
-    </message>
-</context>
-<context>
-    <name>GeoFence</name>
-    <message>
-        <source>This phone has no positioning.</source>
-        <translation>Denne telefonen har ikke posisjonering.</translation>
-    </message>
-    <message>
-        <source>Could not find the position. Is location turned on? Indoors it can take a while: try again near a window.</source>
-        <translation>Fant ikke posisjonen. Er posisjon slått på? Innendørs kan det ta litt tid: prøv igjen nær et vindu.</translation>
-    </message>
-    <message>
-        <source>FjordTalk may not use the location. Allow it in the phone's Settings → Apps → FjordTalk.</source>
-        <translation>FjordTalk har ikke lov til å bruke posisjonen. Tillat det i telefonens Innstillinger → Apper → FjordTalk.</translation>
-    </message>
-    <message>
-        <source>Location is turned off. Turn it on in the phone's Settings → Location.</source>
-        <translation>Posisjon er slått av. Slå den på i telefonens Innstillinger → Posisjon.</translation>
-    </message>
-    <message>
-        <source>Could not find the position.</source>
-        <translation>Fant ikke posisjonen.</translation>
-    </message>
-</context>
-<context>
-    <name>PlaceSetter</name>
-    <message>
-        <source>Not set</source>
-        <translation>Ikke satt</translation>
-    </message>
-    <message>
-        <source>I am here</source>
-        <translation>Jeg er her</translation>
-    </message>
-    <message>
-        <source>Clear</source>
-        <translation>Fjern</translation>
     </message>
 </context>
 <context>

@@ -12,7 +12,7 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 # Passed by the RPM spec (-DAPP_VERSION=%{version}).
 set(APP_VERSION "dev" CACHE STRING "Application version shown in the app")
 
-find_package(Qt5 COMPONENTS Core DBus Network Positioning Qml Gui Quick LinguistTools REQUIRED)
+find_package(Qt5 COMPONENTS Core DBus Network Qml Gui Quick LinguistTools REQUIRED)
 
 include(FindPkgConfig)
 pkg_search_module(SAILFISH sailfishapp REQUIRED)
@@ -63,7 +63,6 @@ add_executable(harbour-fjordtalk
     src/models/UnifiedUnreadsModel.cpp
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
-    src/platform/GeoFence.cpp
     src/platform/UrlHandler.cpp
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
@@ -82,7 +81,6 @@ target_link_libraries(harbour-fjordtalk
     Qt5::Quick
     Qt5::Network
     Qt5::DBus
-    Qt5::Positioning
     ${SAILFISH_LDFLAGS}
 )
 

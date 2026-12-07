@@ -1,3 +1,8 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.13-1
+- The custom status by location is removed, with the places in About me.
+  FjordTalk no longer asks for access to the location, and deletes the
+  places it had saved. Only Nextcloud sets statuses automatically.
+
 * Sun Dec 06 2026 Frank Paul Silye 0.12.1-1
 - In a meeting: the custom status by location can no longer replace it
   when both are checked at the same time.

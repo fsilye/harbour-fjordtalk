@@ -201,12 +201,6 @@ ApplicationWindow {
         }
     }
 
-    // Custom status by location (geoFence → customStatus, main.cpp).
-    StatusCheck {
-        active: settings.geoStatus && session.loggedIn
-        checker: geoFence
-    }
-
     // Status from Nextcloud.
     StatusCheck {
         active: settings.nextcloudStatus && nextcloud.loggedIn && session.loggedIn

@@ -31,4 +31,3 @@ CoverMention 1.0 CoverMention.qml
 SearchBar 1.0 SearchBar.qml
 MemberDelegate 1.0 MemberDelegate.qml
 FileDelegate 1.0 FileDelegate.qml
-PlaceSetter 1.0 PlaceSetter.qml

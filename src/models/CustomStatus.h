@@ -22,21 +22,15 @@ struct ApiResponse;
 //
 // setCustom() sets any emoji and text the user chose.
 //
-// applyLocation() is for the geofence (GeoFence): the work place is linked
-// to In office and home to Home Office. "office" or "home" sets that
-// preset, "" (elsewhere) clears it - but only while there is no custom
-// status or it is one of those two: Out sick, Vacation or a custom text
-// are never replaced.
-//
 // applyAbsence() is for an absence in Nextcloud (NextcloudStatus): it sets
-// Vacation under the same condition, once per absence, and clears Vacation
-// when the absence is over. The location changes nothing meanwhile.
+// Vacation, once per absence, and clears it when the absence is over - but
+// only while there is no custom status or it is In office or Home Office:
+// Out sick or a custom text are never replaced.
 //
 // applyMeeting() is for a meeting in the calendar (MeetingStatus): it sets
 // In a meeting under the same condition, once per meeting, expiring at its
 // end - Mattermost then hides it by itself. Afterwards the In office or
-// Home Office from before comes back. The location changes nothing
-// meanwhile. meetingBlocked tells that another status was kept instead.
+// Home Office from before comes back. meetingBlocked tells that another status was kept instead.
 // QML: "customStatus".
 class CustomStatus : public QObject
 {
@@ -72,8 +66,6 @@ public:
     Q_INVOKABLE void clear();
 
 public slots:
-    // place: "office", "home" or "" (neither).
-    void applyLocation(const QString &place);
     // absence: names the absence under way; "" when there is none.
     void applyAbsence(const QString &userId, const QString &absence);
     // until: the end of the meeting; invalid when there is none.
@@ -97,7 +89,7 @@ private:
     void startMeeting(const QString &userId, const QDateTime &until);
     void endMeeting(const QString &userId);
     void setMeetingBlocked(bool blocked);
-    bool locationOwned() const;
+    bool replaceable() const;
     // then runs when the server has accepted the change.
     void put(const QJsonObject &status, std::function<void()> then = nullptr);
     void remove(std::function<void()> then = nullptr);
@@ -112,7 +104,6 @@ private:
     int m_request = 0;
     int m_pending = 0;
     bool m_absent = false;
-    bool m_meeting = false; // a meeting is under way
     bool m_meetingBlocked = false;
 };
 

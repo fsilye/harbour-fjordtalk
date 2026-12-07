@@ -14,7 +14,6 @@ const QString CoverUnreadsKey = QStringLiteral("settings/coverUnreads");
 const QString CoverMentionsKey = QStringLiteral("settings/coverMentions");
 const QString CoverEveryoneKey = QStringLiteral("settings/coverEveryone");
 const QString CoverKeywordsKey = QStringLiteral("settings/coverKeywords");
-const QString GeoStatusKey = QStringLiteral("settings/geoStatus");
 const QString NextcloudStatusKey = QStringLiteral("settings/nextcloudStatus");
 const QString MeetingStatusKey = QStringLiteral("settings/meetingStatus");
 
@@ -23,6 +22,15 @@ bool readFlag(const QString &key, bool fallback = false)
     return QSettings(AccountStore::settingsPath(), QSettings::IniFormat)
         .value(key, fallback)
         .toBool();
+}
+
+// Up to 0.12.1 the user's work place and home were saved for a status by
+// location; they must not stay behind on the phone.
+void forgetSavedPlaces()
+{
+    QSettings settings(AccountStore::settingsPath(), QSettings::IniFormat);
+    settings.remove(QStringLiteral("geofence"));
+    settings.remove(QStringLiteral("settings/geoStatus"));
 }
 
 void writeFlag(const QString &key, bool value)
@@ -40,10 +48,10 @@ AppSettings::AppSettings(QObject *parent)
     , m_coverMentions(readFlag(CoverMentionsKey, true))
     , m_coverEveryone(readFlag(CoverEveryoneKey, true))
     , m_coverKeywords(readFlag(CoverKeywordsKey, true))
-    , m_geoStatus(readFlag(GeoStatusKey))
     , m_nextcloudStatus(readFlag(NextcloudStatusKey))
     , m_meetingStatus(readFlag(MeetingStatusKey))
 {
+    forgetSavedPlaces();
 }
 
 void AppSettings::setFlag(bool &flag, const QString &key, bool enabled,
@@ -114,16 +122,6 @@ bool AppSettings::coverKeywords() const
 void AppSettings::setCoverKeywords(bool enabled)
 {
     setFlag(m_coverKeywords, CoverKeywordsKey, enabled, &AppSettings::coverKeywordsChanged);
-}
-
-bool AppSettings::geoStatus() const
-{
-    return m_geoStatus;
-}
-
-void AppSettings::setGeoStatus(bool enabled)
-{
-    setFlag(m_geoStatus, GeoStatusKey, enabled, &AppSettings::geoStatusChanged);
 }
 
 bool AppSettings::nextcloudStatus() const

@@ -182,8 +182,8 @@ void CustomStatus::setCustom(const QString &emoji, const QString &text)
                     {QStringLiteral("text"), trimmed}});
 }
 
-// The location may change In office and Home Office (and nothing).
-bool CustomStatus::locationOwned() const
+// What Nextcloud may replace: nothing, In office and Home Office.
+bool CustomStatus::replaceable() const
 {
     const QString key = presetKey();
     return m_current.isEmpty() || key == QLatin1String("office") || key == QLatin1String("home");
@@ -194,22 +194,6 @@ void CustomStatus::clear()
     remove();
 }
 
-void CustomStatus::applyLocation(const QString &place)
-{
-    fetchCurrent([this, place]() {
-        if (m_absent || m_meeting || !locationOwned())
-            return; // absent, in a meeting, Out sick, Vacation or the user's own text
-        if (place.isEmpty()) {
-            if (!m_current.isEmpty())
-                remove();
-            return;
-        }
-        const QJsonObject wanted = presetStatus(place);
-        if (!sameStatus(m_current, wanted))
-            put(wanted);
-    });
-}
-
 void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
 {
     m_absent = !absence.isEmpty();
@@ -218,7 +202,7 @@ void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
     fetchCurrent([this, userId, absence]() {
         const auto done = [userId, absence]() { store(absenceKey(userId), absence); };
         const bool onVacation = presetKey() == QLatin1String("vacation");
-        if (!absence.isEmpty() && (onVacation || locationOwned()))
+        if (!absence.isEmpty() && (onVacation || replaceable()))
             put(presetStatus(QStringLiteral("vacation")), done);
         else if (absence.isEmpty() && onVacation)
             remove(done);
@@ -229,8 +213,7 @@ void CustomStatus::applyAbsence(const QString &userId, const QString &absence)
 
 void CustomStatus::applyMeeting(const QString &userId, const QDateTime &until)
 {
-    m_meeting = until.isValid(); // at once, so that a location check under way stops
-    if (!m_meeting)
+    if (!until.isValid())
         setMeetingBlocked(false);
     if (stored(meetingKey(userId)) == meetingId(until))
         return; // done; the user may have chosen otherwise since
@@ -245,7 +228,7 @@ void CustomStatus::applyMeeting(const QString &userId, const QDateTime &until)
 void CustomStatus::startMeeting(const QString &userId, const QDateTime &until)
 {
     const bool nextMeeting = showsMeeting();
-    setMeetingBlocked(m_absent || (!nextMeeting && !locationOwned()));
+    setMeetingBlocked(m_absent || (!nextMeeting && !replaceable()));
     if (m_meetingBlocked)
         return;
     const QString before = nextMeeting ? stored(beforeMeetingKey(userId)) : presetKey();
@@ -297,7 +280,6 @@ void CustomStatus::reset()
 {
     m_expired = QJsonObject();
     m_absent = false;
-    m_meeting = false;
     setMeetingBlocked(false);
     ++m_request;
     m_pending = 0;

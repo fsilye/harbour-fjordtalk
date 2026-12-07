@@ -13,8 +13,8 @@
 
     Example:
         StatusCheck {
-            active: settings.geoStatus
-            checker: geoFence
+            active: settings.meetingStatus
+            checker: meetingStatus
         }
 */
 import QtQuick 2.0

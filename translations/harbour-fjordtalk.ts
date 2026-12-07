@@ -736,19 +736,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Custom status by location</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Automatically set your custom status to In office or Home Office when the phone is within 100 metres of your work place or home, checked every 5 minutes with GPS. Pin the places in About me. Out sick, Vacation and your own custom status are never replaced. Location must be turned on in Sailfish OS (Settings → Location).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Nextcloud</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Custom status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -963,43 +951,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Places for the custom status</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Last check: at your work place</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Last check: at home</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Last check: elsewhere</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Place saved</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Clear status</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Custom...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Work place → In office</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Home → Home Office</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Finding your position...</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1075,44 +1031,6 @@
     </message>
     <message>
         <source>In a meeting</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>GeoFence</name>
-    <message>
-        <source>This phone has no positioning.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Could not find the position. Is location turned on? Indoors it can take a while: try again near a window.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>FjordTalk may not use the location. Allow it in the phone's Settings → Apps → FjordTalk.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Location is turned off. Turn it on in the phone's Settings → Location.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Could not find the position.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>PlaceSetter</name>
-    <message>
-        <source>Not set</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>I am here</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clear</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
