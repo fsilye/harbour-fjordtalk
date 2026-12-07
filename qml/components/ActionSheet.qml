@@ -39,6 +39,9 @@ Item {
     property string subtitle
     property var actions: []
     readonly property bool opened: state === "open"
+    // How far it has slid in, 0 to 1. Only this is animated: the panel's height
+    // may still change while it opens, as the actions are new each time.
+    property real shown
 
     signal triggered(int index)
 
@@ -51,7 +54,7 @@ Item {
         state = ""
     }
 
-    visible: dim.opacity > 0
+    visible: shown > 0
     z: 1000
 
     Rectangle {
@@ -59,7 +62,7 @@ Item {
 
         anchors.fill: parent
         color: Theme.rgba(Theme.highlightDimmerColor, 0.7)
-        opacity: 0
+        opacity: root.shown
 
         MouseArea {
             anchors.fill: parent
@@ -72,17 +75,18 @@ Item {
 
         width: parent.width
         height: Math.min(flickable.contentHeight, root.height - Theme.itemSizeExtraSmall)
-        y: parent.height
+        y: root.height - height * root.shown
         color: Qt.tint(Theme.highlightDimmerColor, Theme.rgba(Theme.highlightBackgroundColor, 0.2))
 
         MouseArea {
             anchors.fill: parent // taps on the panel do not close it
         }
 
-        SilicaFlickable {
+        Flickable {
             id: flickable
 
             anchors.fill: parent
+            contentWidth: width
             contentHeight: column.height + 2 * Theme.paddingLarge
             clip: true
             interactive: contentHeight > height
@@ -91,7 +95,7 @@ Item {
                 id: column
 
                 y: Theme.paddingLarge
-                width: parent.width
+                width: flickable.width
 
                 Label {
                     x: Theme.horizontalPageMargin
@@ -137,17 +141,16 @@ Item {
                 }
             }
 
-            VerticalScrollDecorator {}
+            VerticalScrollDecorator { flickable: flickable }
         }
     }
 
     states: State {
         name: "open"
-        PropertyChanges { target: dim; opacity: 1 }
-        PropertyChanges { target: panel; y: root.height - panel.height }
+        PropertyChanges { target: root; shown: 1 }
     }
 
     transitions: Transition {
-        NumberAnimation { properties: "opacity,y"; duration: 200; easing.type: Easing.InOutQuad }
+        NumberAnimation { properties: "shown"; duration: 200; easing.type: Easing.InOutQuad }
     }
 }

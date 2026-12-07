@@ -13,11 +13,11 @@
 // a ListItem ContextMenu, which does not open reliably in this bottom-to-top
 // list): "React with emoji" (the emoji picker, then a reaction), "Reply"
 // (the next message goes into the message's thread; a bar above the input
-// shows what it replies to), "Mark as unread" (others' messages), "Save
-// message" (savedPosts; listed on SavedMessagesPage), "Copy text" (the
-// message as written), "Copy link to message" (its permanent link,
-// postsModel.permalink) and, for the user's own, "Edit" (EditMessagePage)
-// and "Delete" (after a moment to regret it).
+// shows what it replies to), for the user's own messages "Edit"
+// (EditMessagePage) and "Delete" (after a moment to regret it), for others'
+// "Mark as unread", then "Save message" (savedPosts; listed on
+// SavedMessagesPage), "Copy text" (the message as written) and "Copy link to
+// message" (its permanent link, postsModel.permalink).
 // Which actions a message has follows Mattermost Mobile
 // (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
 // Apache-2.0).
@@ -55,7 +55,7 @@ Page {
     // The message whose menu is open: { postId, rootId, author, snippet,
     // message, own, hasFiles, saved }.
     property var menuTarget: null
-    readonly property var menuActions: messageActions(menuTarget)
+    property var menuActions: []
     property int watchTicket
     readonly property bool appActive: Qt.application.active
     readonly property bool inUse: appActive && status === PageStatus.Active
@@ -112,43 +112,49 @@ Page {
 
     function showMessageMenu(message) {
         menuTarget = message
+        menuActions = messageActions(message)
         messageMenu.open()
     }
 
-    // What the menu offers: [{ text, run }].
+    // The names of the actions, see actionText() and runMessageAction().
     function messageActions(message) {
-        if (!message)
-            return []
-        var id = message.postId
-        return [
-            { text: qsTr("React with emoji"), run: function() { reactTo(id) } },
-            { text: qsTr("Reply"), run: function() {
-                replyTo(id, message.rootId, message.author, message.snippet) } }
-        ].concat(message.own ? [] : [
-            { text: qsTr("Mark as unread"), run: function() { markUnread(id) } }
-        ], savingActions(message), copyActions(message), message.own ? ownActions(message) : [])
+        var actions = ["react", "reply"]
+        if (message.own)
+            actions.push("edit", "delete")
+        else
+            actions.push("unread")
+        actions.push(message.saved ? "unsave" : "save", "copyText", "copyLink")
+        return actions
     }
 
-    function savingActions(message) {
-        return [{ text: message.saved ? qsTr("Remove from saved messages") : qsTr("Save message"),
-                  run: function() { savedPosts.setSaved(message.postId, !message.saved) } }]
+    function actionText(action) {
+        switch (action) {
+        case "react": return qsTr("React with emoji")
+        case "reply": return qsTr("Reply")
+        case "edit": return qsTr("Edit")
+        case "delete": return qsTr("Delete")
+        case "unread": return qsTr("Mark as unread")
+        case "save": return qsTr("Save message")
+        case "unsave": return qsTr("Remove from saved messages")
+        case "copyText": return qsTr("Copy text")
+        default: return qsTr("Copy link to message")
+        }
     }
 
-    function copyActions(message) {
-        return [
-            { text: qsTr("Copy text"), run: function() {
-                copy(message.message, qsTr("Text copied")) } },
-            { text: qsTr("Copy link to message"), run: function() {
-                copy(postsModel.permalink(message.postId), qsTr("Link copied")) } }
-        ]
-    }
-
-    // The server has the last word, see EditMessagePage and actionFailed.
-    function ownActions(message) {
-        return [
-            { text: qsTr("Edit"), run: function() { editMessage(message) } },
-            { text: qsTr("Delete"), run: function() { deleteMessage(message.postId) } }
-        ]
+    // Whether the user may edit or delete it is up to the server, see
+    // EditMessagePage and actionFailed.
+    function runMessageAction(action, message) {
+        switch (action) {
+        case "react": return reactTo(message.postId)
+        case "reply": return replyTo(message.postId, message.rootId, message.author, message.snippet)
+        case "edit": return editMessage(message)
+        case "delete": return deleteMessage(message.postId)
+        case "unread": return markUnread(message.postId)
+        case "save": return savedPosts.setSaved(message.postId, true)
+        case "unsave": return savedPosts.setSaved(message.postId, false)
+        case "copyText": return copy(message.message, qsTr("Text copied"))
+        default: return copy(postsModel.permalink(message.postId), qsTr("Link copied"))
+        }
     }
 
     function editMessage(message) {
@@ -576,7 +582,7 @@ Page {
         anchors.fill: parent
         title: page.menuTarget ? page.menuTarget.author : ""
         subtitle: page.menuTarget ? page.menuTarget.snippet : ""
-        actions: page.menuActions.map(function(action) { return action.text })
-        onTriggered: page.menuActions[index].run()
+        actions: page.menuActions.map(page.actionText)
+        onTriggered: page.runMessageAction(page.menuActions[index], page.menuTarget)
     }
 }

@@ -1,3 +1,8 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.18.1-1
+- The message menu is rebuilt so that all its choices show: Edit and Delete
+  (your own messages), Mark as unread (others' messages) and Save message
+  now come right after Reply.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.18-1
 - New messages appear by themselves in an open chat, and messages that are
   edited or deleted change at once.
