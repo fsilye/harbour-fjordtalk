@@ -1,3 +1,12 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.15.5-1
+- Drafts: the last word is kept too when you leave a chat or send before
+  the keyboard has finished it.
+- Drafts follow your own setting for syncing drafts in Mattermost, as the
+  desktop app does.
+- A draft that could not be saved on the server is tried again after half
+  a minute, also while the chat is open.
+- Settings tells whether drafts are synced, and why not.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.15-1
 - The chat list has your favorites and your own categories, in the order
   and with the sorting you chose in Mattermost, on all your devices.

@@ -11,6 +11,8 @@
 
     Properties:
         rich (bool, read-only)  - the rich text editor is on.
+        composing (bool, read-only) - the keyboard holds a word back until it
+                                  is finished; commit() puts it into the text.
         busy (bool)             - a message is being sent; disables sending.
         hasAttachments (bool)   - files are ready to go along; the message
                                   may then be sent without text.
@@ -30,7 +32,9 @@
                                 simple turns the formatting into Markdown).
         insertLink(url, text) - at the cursor.
         insertText(text)      - at the cursor, e.g. an emoji.
-        content()             - the text as it would be sent.
+        content()             - the text as it would be sent, without a word
+                                still held back.
+        commit()              - takes over the word the keyboard holds back.
         setText(text)         - replaces the text; the cursor goes to its end.
         clear()
 
@@ -52,6 +56,7 @@ Column {
     // Set by setRich() only. The button row follows this flag directly, so
     // it shows even if the formatting helper cannot do its part.
     readonly property bool rich: editorState.rich
+    readonly property bool composing: editor.inputMethodComposing
     property bool busy
     property bool hasAttachments
     property bool attachmentsBusy
@@ -59,7 +64,7 @@ Column {
 
     readonly property bool hasText: editor.length > 0
                                     && editor.getText(0, editor.length).trim().length > 0
-    readonly property bool canSend: !busy && !attachmentsBusy && (hasText || hasAttachments)
+    readonly property bool canSend: !busy && !attachmentsBusy && (hasText || composing || hasAttachments)
 
     signal sendRequested(string text)
     signal linkRequested()
@@ -101,16 +106,24 @@ Column {
     }
 
     function requestEmoji() {
+        commit()
         editorState.insertPosition = editor.cursorPosition
         emojiRequested()
     }
 
     function requestLink() {
+        commit()
         editorState.linkPosition = editor.cursorPosition
         linkRequested()
     }
 
+    function commit() {
+        if (composing)
+            Qt.inputMethod.commit()
+    }
+
     function send() {
+        commit()
         if (canSend)
             sendRequested(content())
     }

@@ -807,6 +807,26 @@
         <source>Check now</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Drafts are synced with Mattermost in the web browser and the desktop app. Those save a draft when you leave the channel, not while you write.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drafts stay on this phone: syncing is turned off in your Mattermost settings (Advanced, in the web browser or desktop app).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drafts stay on this phone: the server does not allow synced drafts.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drafts could not be synced: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking whether drafts are synced...</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>

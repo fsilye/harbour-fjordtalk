@@ -77,8 +77,16 @@ Item {
             return
         own.edited = true
         own.touched = true
-        if (!saveTimer.running)
+        if (!inUse)
+            saveNow()
+        else if (!saveTimer.running)
             saveTimer.start()
+    }
+
+    // The user leaves, or the keyboard handed over the last word after that.
+    function saveNow() {
+        save()
+        store.flush()
     }
 
     function save() {
@@ -95,6 +103,7 @@ Item {
     function writeIn(newRootId) {
         if (newRootId === own.rootId)
             return
+        input.commit()
         save()
         var draft = store.find(channelId, newRootId)
         if (draft.text.length > 0) {
@@ -117,7 +126,7 @@ Item {
 
     // Until the user writes something, the latest draft of the chat is shown.
     function follow() {
-        if (own.edited || input.busy || hasUnsavedFiles())
+        if (own.edited || input.busy || input.composing || hasUnsavedFiles())
             return
         var draft = own.touched || own.known.length > 0 ? store.find(channelId, own.rootId)
                                                         : store.latest(channelId)
@@ -137,8 +146,8 @@ Item {
         if (inUse) {
             store.open(channelId)
         } else {
-            save()
-            store.flush()
+            input.commit()
+            saveNow()
         }
     }
 
@@ -163,6 +172,7 @@ Item {
     Connections {
         target: root.input
         onEdited: root.noteEdit()
+        onComposingChanged: root.noteEdit()
     }
 
     // Files are uploaded one by one; each finished one belongs to the draft.

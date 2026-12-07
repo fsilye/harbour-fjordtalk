@@ -18,7 +18,10 @@ namespace {
 
 const QString SavePath = QStringLiteral("/api/v4/drafts");
 const QString TeamsPath = QStringLiteral("/api/v4/users/me/teams");
+const QString SettingPath =
+    QStringLiteral("/api/v4/users/me/preferences/advanced_settings/name/sync_drafts");
 const QString EditedAtKey = QStringLiteral("edited_at"); // only on the phone
+constexpr int NotFound = 404;
 constexpr int NotImplemented = 501; // AllowSyncedDrafts is off
 
 QString teamPath(const QString &teamId)
@@ -30,6 +33,12 @@ QString deletePath(const Draft &draft)
 {
     const QString path = QStringLiteral("/api/v4/users/me/channels/%1/drafts").arg(draft.channelId);
     return draft.rootId.isEmpty() ? path : path + QLatin1Char('/') + draft.rootId;
+}
+
+// No connection or trouble on the server, not a refusal.
+bool worthRetrying(int status)
+{
+    return status == 0 || status >= 500;
 }
 
 QString settingsKey(const QString &userId)
@@ -75,18 +84,77 @@ DraftSync::DraftSync(ApiClient *api, QObject *parent)
     m_pushTimer.setSingleShot(true);
     m_pushTimer.setInterval(PushSeconds * 1000);
     connect(&m_pushTimer, &QTimer::timeout, this, &DraftSync::flush);
+    m_retryTimer.setSingleShot(true);
+    m_retryTimer.setInterval(RetrySeconds * 1000);
+    connect(&m_retryTimer, &QTimer::timeout, this, &DraftSync::flush);
+}
+
+QString DraftSync::state() const
+{
+    if (m_turnedOff)
+        return QStringLiteral("off");
+    if (m_unsupported)
+        return QStringLiteral("unsupported");
+    if (!errorText().isEmpty())
+        return QStringLiteral("failed");
+    return m_fetched ? QStringLiteral("synced") : QString();
+}
+
+QString DraftSync::errorText() const
+{
+    return m_pushError.isEmpty() ? m_fetchError : m_pushError;
 }
 
 void DraftSync::setUserId(const QString &userId)
 {
     ++m_generation;
     m_pushTimer.stop();
+    m_retryTimer.stop();
+    m_fetchError.clear();
+    m_pushError.clear();
+    m_fetched = m_turnedOff = m_askingSetting = false;
     m_entries.clear();
     m_teamId.clear();
     m_openChannelId.clear();
     m_unsupported = false;
     m_userId = userId;
     restore();
+    emit stateChanged();
+    if (!userId.isEmpty())
+        askSetting();
+}
+
+void DraftSync::check()
+{
+    if (m_userId.isEmpty())
+        return;
+    askSetting();
+    fetchForTeam(m_teamId);
+}
+
+// The server only knows the setting when the user has changed it.
+void DraftSync::askSetting()
+{
+    m_askingSetting = true;
+    const int generation = m_generation;
+    m_api->get(SettingPath, [this, generation](const ApiResponse &response) {
+        if (generation != m_generation)
+            return;
+        m_askingSetting = false;
+        const QString value = response.json.object().value(QStringLiteral("value")).toString();
+        if (response.ok() || response.status == NotFound)
+            setTurnedOff(value == QLatin1String("false"));
+        flush();
+    });
+}
+
+// Turned off: only what is kept on the phone is left.
+void DraftSync::setTurnedOff(bool off)
+{
+    m_turnedOff = off;
+    if (off)
+        takeAll(QJsonArray(), m_revision);
+    emit stateChanged();
 }
 
 void DraftSync::fetch(const QString &teamId, std::function<void()> done)
@@ -95,15 +163,22 @@ void DraftSync::fetch(const QString &teamId, std::function<void()> done)
     const int generation = m_generation;
     const int asOf = m_revision;
     m_api->get(teamPath(teamId), [this, done, generation, asOf](const ApiResponse &response) {
-        if (generation == m_generation) {
-            m_unsupported = response.status == NotImplemented;
-            if (response.ok())
-                takeAll(response.json.array(), asOf);
-            flush();
-        }
+        if (generation == m_generation)
+            onFetched(response, asOf);
         if (done)
             done();
     });
+}
+
+void DraftSync::onFetched(const ApiResponse &response, int asOf)
+{
+    m_unsupported = response.status == NotImplemented;
+    m_fetchError = response.ok() ? QString() : response.error.message;
+    m_fetched = m_fetched || response.ok();
+    if (response.ok() && !m_turnedOff)
+        takeAll(response.json.array(), asOf);
+    flush();
+    emit stateChanged();
 }
 
 void DraftSync::applyTo(QVector<Channel> &channels) const
@@ -121,17 +196,17 @@ void DraftSync::open(const QString &channelId)
     const int generation = m_generation;
     m_api->get(QStringLiteral("/api/v4/channels/") + channelId,
                [this, generation](const ApiResponse &response) {
+                   const QString own =
+                       response.json.object().value(QStringLiteral("team_id")).toString();
                    if (generation == m_generation && response.ok())
-                       fetchForChannel(response);
+                       fetchForTeam(own.isEmpty() ? m_teamId : own);
                });
 }
 
 // Drafts can only be asked for by team. A direct message has none; its
 // draft comes with any of them.
-void DraftSync::fetchForChannel(const ApiResponse &response)
+void DraftSync::fetchForTeam(const QString &teamId)
 {
-    const QString own = response.json.object().value(QStringLiteral("team_id")).toString();
-    const QString teamId = own.isEmpty() ? m_teamId : own;
     if (!teamId.isEmpty()) {
         fetch(teamId);
         return;
@@ -140,8 +215,14 @@ void DraftSync::fetchForChannel(const ApiResponse &response)
     m_api->get(TeamsPath, [this, generation](const ApiResponse &teams) {
         const QString first =
             teams.json.array().at(0).toObject().value(QStringLiteral("id")).toString();
-        if (generation == m_generation && !first.isEmpty())
+        if (generation != m_generation)
+            return;
+        if (!first.isEmpty()) {
             fetch(first);
+            return;
+        }
+        m_fetchError = teams.error.message;
+        emit stateChanged();
     });
 }
 
@@ -185,7 +266,7 @@ void DraftSync::edit(const QString &channelId, const QString &rootId, const QStr
 void DraftSync::flush()
 {
     m_pushTimer.stop();
-    if (m_unsupported || m_userId.isEmpty())
+    if (m_unsupported || m_turnedOff || m_askingSetting || m_userId.isEmpty())
         return;
     for (const QString &key : m_entries.keys()) {
         const Entry &entry = m_entries[key];
@@ -210,7 +291,7 @@ void DraftSync::discard(const QString &channelId, const QString &rootId)
 void DraftSync::takeEvent(const QJsonObject &object, bool deleted)
 {
     const Draft draft = Draft::fromJson(object);
-    if (draft.channelId.isEmpty())
+    if (draft.channelId.isEmpty() || m_turnedOff)
         return;
     if (!deleted) {
         if (takeRemote(draft, m_revision))
@@ -333,8 +414,13 @@ void DraftSync::onPushed(const ApiResponse &response, const QString &key, int re
     entry.sending = false;
     if (response.status == NotImplemented)
         m_unsupported = true;
-    if (!response.ok())
+    m_pushError = response.ok() ? QString() : response.error.message;
+    emit stateChanged();
+    if (!response.ok()) {
+        if (!m_unsupported && worthRetrying(response.status))
+            m_retryTimer.start();
         return;
+    }
     const Draft saved = Draft::fromJson(response.json.object());
     if (saved.updatedAt > 0) {
         entry.draft.updatedAt = saved.updatedAt;

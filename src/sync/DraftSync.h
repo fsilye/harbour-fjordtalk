@@ -28,15 +28,27 @@ struct Channel;
 // Changes from other devices come with fetch() (the chat list, every few
 // seconds; opening a chat) and, while a chat is open, live from
 // TypingWatcher. Of two versions the latest wins; a change on its way to
-// the server is never overwritten. QML: "drafts".
+// the server is never overwritten.
+//
+// As Mattermost's web and desktop apps it follows the user's own setting
+// "sync drafts with server" (the preference sync_drafts); turned off, the
+// drafts stay on the phone. QML: "drafts".
 class DraftSync : public QObject
 {
     Q_OBJECT
+    // "synced", "off" (by the user, in Mattermost), "unsupported" (the server
+    // does not allow it), "failed" (see errorText) or "" (not known yet).
+    Q_PROPERTY(QString state READ state NOTIFY stateChanged)
+    Q_PROPERTY(QString errorText READ errorText NOTIFY stateChanged)
 
 public:
     static constexpr int PushSeconds = 3;
+    static constexpr int RetrySeconds = 30;
 
     explicit DraftSync(ApiClient *api, QObject *parent = nullptr);
+
+    QString state() const;
+    QString errorText() const;
 
     // Whose drafts these are. Forgets those of the previous user.
     void setUserId(const QString &userId);
@@ -57,6 +69,8 @@ public:
     Q_INVOKABLE void edit(const QString &channelId, const QString &rootId, const QString &text,
                           const QVariantList &files);
     Q_INVOKABLE void flush();
+    // Asks for the user's setting and the drafts again, for state.
+    Q_INVOKABLE void check();
 
 public slots:
     // The message was sent.
@@ -67,6 +81,7 @@ public slots:
 signals:
     // A draft of the channel changed other than by edit().
     void changed(const QString &channelId);
+    void stateChanged();
 
 private:
     // An empty draft was deleted here; it stays until the next fetch(), so
@@ -85,7 +100,10 @@ private:
     static qint64 timeOf(const Entry &entry);
     const Entry *latestOf(const QString &channelId) const;
     void change(Entry &entry);
-    void fetchForChannel(const ApiResponse &response);
+    void askSetting();
+    void setTurnedOff(bool off);
+    void fetchForTeam(const QString &teamId);
+    void onFetched(const ApiResponse &response, int asOf);
     void takeAll(const QJsonArray &array, int asOf);
     bool takeRemote(const Draft &draft, int asOf);
     QStringList dropMissing(const QStringList &present, int asOf);
@@ -97,11 +115,17 @@ private:
     ApiClient *m_api;
     QHash<QString, Entry> m_entries; // "<channel>/<root>"
     QTimer m_pushTimer;
+    QTimer m_retryTimer;
+    QString m_fetchError;
+    QString m_pushError;
     QString m_userId;
     QString m_teamId; // asked for last
     QString m_openChannelId;
     int m_generation = 0; // answers for an earlier user are ignored
     int m_revision = 0;
+    bool m_fetched = false;
+    bool m_askingSetting = false; // nothing is saved on the server until then
+    bool m_turnedOff = false;     // by the user
     bool m_unsupported = false; // the server does not allow synced drafts
 };
 

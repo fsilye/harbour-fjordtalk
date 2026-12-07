@@ -13,6 +13,21 @@ Page {
 
     property string optionAfterLogin
 
+    function draftsText(state) {
+        switch (state) {
+        case "synced":
+            return qsTr("Drafts are synced with Mattermost in the web browser and the desktop app. Those save a draft when you leave the channel, not while you write.")
+        case "off":
+            return qsTr("Drafts stay on this phone: syncing is turned off in your Mattermost settings (Advanced, in the web browser or desktop app).")
+        case "unsupported":
+            return qsTr("Drafts stay on this phone: the server does not allow synced drafts.")
+        case "failed":
+            return qsTr("Drafts could not be synced: %1").arg(drafts.errorText)
+        default:
+            return qsTr("Checking whether drafts are synced...")
+        }
+    }
+
     function nextcloudStateText(state) {
         switch (state) {
         case "working": return qsTr("Now: working hours")
@@ -52,7 +67,10 @@ Page {
 
     objectName: "settingsPage" // harbour-fjordtalk.qml waits for it to close
     allowedOrientations: Orientation.All
-    Component.onCompleted: loadCalendars()
+    Component.onCompleted: {
+        loadCalendars()
+        drafts.check()
+    }
 
     Connections {
         target: nextcloud
@@ -104,6 +122,12 @@ Page {
                 checked: settings.richTextEditor
                 automaticCheck: false
                 onClicked: settings.richTextEditor = !settings.richTextEditor
+            }
+
+            ParagraphLabel {
+                text: page.draftsText(drafts.state)
+                font.pixelSize: Theme.fontSizeSmall
+                visible: session.loggedIn
             }
 
             SectionHeader {
