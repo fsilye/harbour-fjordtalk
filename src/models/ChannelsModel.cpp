@@ -234,6 +234,15 @@ void ChannelsModel::refresh()
     });
 }
 
+void ChannelsModel::refreshAgain()
+{
+    if (m_busy)
+        return;
+    ++m_request;
+    m_refreshing = false;
+    refresh();
+}
+
 void ChannelsModel::markViewed(const QString &channelId)
 {
     m_api->post(ViewPath, viewBody(channelId), [](const ApiResponse &) {});

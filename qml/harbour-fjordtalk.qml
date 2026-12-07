@@ -184,6 +184,18 @@ ApplicationWindow {
         onOpenRequested: app.openMessage(accountId, channelId, name, type, postId, postAt)
     }
 
+    // From the message menu; the user may have left the chat meanwhile.
+    Connections {
+        target: postsModel
+        onActionFailed: Notices.show(message, Notice.Long)
+        onMarkedUnread: Notices.show(qsTr("Marked as unread"), Notice.Short)
+    }
+
+    Connections {
+        target: savedPosts
+        onFailed: Notices.show(message, Notice.Long)
+    }
+
     Connections {
         target: settings
         onUnifiedUnreadsChanged: app.homeOutdated = session.loggedIn

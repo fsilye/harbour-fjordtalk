@@ -266,6 +266,10 @@
         <source>Could not save the change: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>
@@ -338,6 +342,38 @@
     </message>
     <message>
         <source>Link copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mark as unread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove from saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting the message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting the message and its replies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the latest messages</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -584,6 +620,14 @@
     </message>
     <message>
         <source>Could not change the reaction: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not delete the message: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not mark as unread: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -876,6 +920,10 @@
     </message>
     <message>
         <source>About me</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved messages</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1203,6 +1251,85 @@
     <name>MoveToCategoryPage</name>
     <message>
         <source>Move to category</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PostDelegate</name>
+    <message>
+        <source>Edited</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SavedPosts</name>
+    <message>
+        <source>Could not change the saved messages: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SavedMessagesPage</name>
+    <message>
+        <source>Saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load the saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap a message in a chat and choose Save message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show in chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove from saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>EditMessagePage</name>
+    <message>
+        <source>The message is empty. To remove it, choose Delete in its menu.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edit message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not save the change: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>harbour-fjordtalk</name>
+    <message>
+        <source>Marked as unread</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

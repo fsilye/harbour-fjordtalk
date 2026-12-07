@@ -22,6 +22,7 @@
 #include "models/MyProfile.h"
 #include "models/NextcloudCalendars.h"
 #include "models/PostsModel.h"
+#include "models/SavedMessagesModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
 #include "network/ApiClient.h"
@@ -36,6 +37,7 @@
 #include "sync/DraftSync.h"
 #include "sync/MeetingStatus.h"
 #include "sync/NextcloudStatus.h"
+#include "sync/SavedPosts.h"
 #include "sync/TypingWatcher.h"
 
 #include <QGuiApplication>
@@ -85,6 +87,8 @@ struct Backend
     MeetingStatus *meetingStatus;
     DraftSync *drafts;
     CategorySync *categories;
+    SavedPosts *savedPosts;
+    SavedMessagesModel *savedMessages;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -177,6 +181,8 @@ void resetForUser(const Backend &backend)
     backend.profile->setUserId(userId);
     backend.customStatus->reset();
     backend.drafts->setUserId(userId);
+    backend.savedPosts->setUserId(userId);
+    backend.savedMessages->setUserId(userId);
 }
 
 // QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
@@ -211,6 +217,21 @@ void followDrafts(const Backend &backend)
                      &DraftSync::takeEvent);
 }
 
+// What the message menu changes shows in the lists behind the chat.
+void followMessageActions(const Backend &backend)
+{
+    QObject::connect(backend.posts, &PostsModel::markedUnread, backend.channels,
+                     &ChannelsModel::refreshAgain);
+    QObject::connect(backend.posts, &PostsModel::edited, backend.savedMessages,
+                     &SavedMessagesModel::update);
+    QObject::connect(backend.posts, &PostsModel::removed, backend.savedMessages,
+                     &SavedMessagesModel::update);
+    QObject::connect(backend.savedPosts, &SavedPosts::saved, backend.savedMessages,
+                     &SavedMessagesModel::add);
+    QObject::connect(backend.savedPosts, &SavedPosts::removed, backend.savedMessages,
+                     &SavedMessagesModel::remove);
+}
+
 void connectBackend(const Backend &backend)
 {
     QObject::connect(backend.session, &Session::accountChanged, backend.session,
@@ -220,6 +241,7 @@ void connectBackend(const Backend &backend)
     forgetCoverOnLogout(backend);
     followNextcloud(backend);
     followDrafts(backend);
+    followMessageActions(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -257,6 +279,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("meetingStatus"), backend.meetingStatus);
     context->setContextProperty(QStringLiteral("drafts"), backend.drafts);
     context->setContextProperty(QStringLiteral("chatCategories"), backend.categories);
+    context->setContextProperty(QStringLiteral("savedPosts"), backend.savedPosts);
+    context->setContextProperty(QStringLiteral("savedMessages"), backend.savedMessages);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
     context->setContextProperty(QStringLiteral("latestMention"), backend.mention);
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
@@ -290,6 +314,8 @@ int main(int argc, char *argv[])
     CategorySync categories(&api);
     ChannelsModel channels(&api, &users, &drafts, &categories);
     PostsModel posts(&api, &users);
+    SavedPosts savedPosts(&api);
+    SavedMessagesModel savedMessages(&api, &users);
     AttachmentQueue attachments(&api);
     ChannelInfo channelInfo(&api, &users);
     ChannelMembersModel members(&api, &users);
@@ -324,7 +350,7 @@ int main(int argc, char *argv[])
                           &allMention,   &keywordMention, &settings,   &camera,
                           &emoji,        &typing,         &urls,       &nextcloud,
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
-                          &categories};
+                          &categories,   &savedPosts,     &savedMessages};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

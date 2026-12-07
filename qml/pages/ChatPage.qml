@@ -13,14 +13,22 @@
 // a ListItem ContextMenu, which does not open reliably in this bottom-to-top
 // list): "React with emoji" (the emoji picker, then a reaction), "Reply"
 // (the next message goes into the message's thread; a bar above the input
-// shows what it replies to), "Copy text" (the message as written) and
-// "Copy link to message" (its permanent link, postsModel.permalink).
+// shows what it replies to), "Mark as unread" (others' messages), "Save
+// message" (savedPosts; listed on SavedMessagesPage), "Copy text" (the
+// message as written), "Copy link to message" (its permanent link,
+// postsModel.permalink) and, for the user's own, "Edit" (EditMessagePage)
+// and "Delete" (after a moment to regret it).
+// Which actions a message has follows Mattermost Mobile
+// (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
+// Apache-2.0).
 // Tapping a reaction under a message adds or takes away the user's own.
 // What is written but not sent stays as a draft, the same on all the
 // user's devices (DraftKeeper, drafts), in the channel or in the thread it
 // replies to.
-// Opened with focusPostId (a mention tapped on the cover), the chat scrolls
-// to that message and highlights it for a moment.
+// Opened with focusPostId (a mention tapped on the cover, a saved message),
+// the chat scrolls to that message and highlights it for a moment. When it
+// is so old that only the messages around it are loaded (postsModel.excerpt),
+// a button leads to the latest ones.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.Pickers 1.0
@@ -40,8 +48,10 @@ Page {
     property string notice // camera or upload problems
     // The message being replied to: { rootId, author, snippet }, or null.
     property var replyTarget: null
-    // The message whose menu is open: { postId, rootId, author, snippet }.
+    // The message whose menu is open: { postId, rootId, author, snippet,
+    // message, own, hasFiles, saved }.
     property var menuTarget: null
+    readonly property var menuActions: messageActions(menuTarget)
 
     function attachInfoPage() {
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
@@ -90,21 +100,58 @@ Page {
         messageMenu.open()
     }
 
-    function runMessageAction(index) {
-        var message = menuTarget
-        switch (index) {
-        case 0:
-            reactTo(message.postId)
-            break
-        case 1:
-            replyTo(message.postId, message.rootId, message.author, message.snippet)
-            break
-        case 2:
-            copy(message.message, qsTr("Text copied"))
-            break
-        default:
-            copy(postsModel.permalink(message.postId), qsTr("Link copied"))
-        }
+    // What the menu offers: [{ text, run }].
+    function messageActions(message) {
+        if (!message)
+            return []
+        var id = message.postId
+        return [
+            { text: qsTr("React with emoji"), run: function() { reactTo(id) } },
+            { text: qsTr("Reply"), run: function() {
+                replyTo(id, message.rootId, message.author, message.snippet) } }
+        ].concat(message.own ? [] : [
+            { text: qsTr("Mark as unread"), run: function() { postsModel.markUnread(id) } }
+        ], savingActions(message), copyActions(message), message.own ? ownActions(message) : [])
+    }
+
+    function savingActions(message) {
+        return [{ text: message.saved ? qsTr("Remove from saved messages") : qsTr("Save message"),
+                  run: function() { savedPosts.setSaved(message.postId, !message.saved) } }]
+    }
+
+    function copyActions(message) {
+        return [
+            { text: qsTr("Copy text"), run: function() {
+                copy(message.message, qsTr("Text copied")) } },
+            { text: qsTr("Copy link to message"), run: function() {
+                copy(postsModel.permalink(message.postId), qsTr("Link copied")) } }
+        ]
+    }
+
+    // The server has the last word, see EditMessagePage and actionFailed.
+    function ownActions(message) {
+        return [
+            { text: qsTr("Edit"), run: function() { editMessage(message) } },
+            { text: qsTr("Delete"), run: function() { deleteMessage(message.postId) } }
+        ]
+    }
+
+    function editMessage(message) {
+        pageStack.push(Qt.resolvedUrl("EditMessagePage.qml"),
+                       { postId: message.postId, message: message.message,
+                         hasFiles: message.hasFiles })
+    }
+
+    function deleteMessage(postId) {
+        Remorse.popupAction(page, postsModel.hasReplies(postId)
+                                  ? qsTr("Deleting the message and its replies")
+                                  : qsTr("Deleting the message"),
+                            function() { postsModel.remove(postId) })
+    }
+
+    function stopReplying() {
+        replyTarget = null
+        draftKeeper.writeIn("")
     }
 
     function copy(text, confirmation) {
@@ -130,6 +177,7 @@ Page {
         typingWatcher.watch(channelId)
         chatInput.setRich(settings.richTextEditor)
         draftKeeper.start()
+        savedPosts.refresh()
     }
     Component.onDestruction: {
         cameraLauncher.stopWaiting()
@@ -182,12 +230,16 @@ Page {
             groupEnd: model.groupEnd
             replyTo: model.replyTo
             reactions: model.reactions
+            edited: model.edited
+            saved: savedPosts.revision >= 0 && savedPosts.isSaved(model.postId)
             highlighted: down || model.postId === page.flashPostId
             onClicked: {
                 if (!model.system)
                     page.showMessageMenu({ postId: model.postId, rootId: model.rootId,
                                            author: model.author, snippet: model.snippet,
-                                           message: model.message })
+                                           message: model.message, own: model.own,
+                                           hasFiles: model.files.length > 0,
+                                           saved: savedPosts.isSaved(model.postId) })
             }
             onReactionClicked: postsModel.toggleReaction(model.postId, name)
         }
@@ -270,6 +322,14 @@ Page {
                                              : listView.count > 0 ? postsModel.errorText : ""
             }
 
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                preferredWidth: Theme.buttonWidthLarge
+                text: qsTr("Show the latest messages")
+                visible: postsModel.excerpt
+                onClicked: postsModel.load(page.channelId)
+            }
+
             // What the next message replies to.
             Item {
                 width: parent.width
@@ -316,10 +376,7 @@ Page {
                     anchors.rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
                     anchors.verticalCenter: replyColumn.verticalCenter
                     icon.source: "image://theme/icon-m-clear"
-                    onClicked: {
-                        page.replyTarget = null
-                        draftKeeper.writeIn("")
-                    }
+                    onClicked: page.stopReplying()
                 }
             }
 
@@ -415,6 +472,10 @@ Page {
             page.replyTarget = null
             draftKeeper.messageSent()
         }
+        onRemoved: {
+            if (page.replyTarget && page.replyTarget.rootId === postId)
+                page.stopReplying()
+        }
         // The messages are there now; a draft may reply to one of them.
         onCountChanged: {
             if (page.replyTarget && page.replyTarget.author.length === 0)
@@ -440,8 +501,7 @@ Page {
         anchors.fill: parent
         title: page.menuTarget ? page.menuTarget.author : ""
         subtitle: page.menuTarget ? page.menuTarget.snippet : ""
-        actions: [qsTr("React with emoji"), qsTr("Reply"), qsTr("Copy text"),
-                  qsTr("Copy link to message")]
-        onTriggered: page.runMessageAction(index)
+        actions: page.menuActions.map(function(action) { return action.text })
+        onTriggered: page.menuActions[index].run()
     }
 }

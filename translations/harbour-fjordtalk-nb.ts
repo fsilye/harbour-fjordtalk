@@ -266,6 +266,10 @@
         <source>Could not save the change: %1</source>
         <translation>Kunne ikke lagre endringen: %1</translation>
     </message>
+    <message>
+        <source>Saved messages</source>
+        <translation>Lagrede meldinger</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>
@@ -339,6 +343,38 @@
     <message>
         <source>Link copied</source>
         <translation>Lenken er kopiert</translation>
+    </message>
+    <message>
+        <source>Mark as unread</source>
+        <translation>Merk som ulest</translation>
+    </message>
+    <message>
+        <source>Save message</source>
+        <translation>Lagre melding</translation>
+    </message>
+    <message>
+        <source>Remove from saved messages</source>
+        <translation>Fjern fra lagrede meldinger</translation>
+    </message>
+    <message>
+        <source>Edit</source>
+        <translation>Rediger</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>Slett</translation>
+    </message>
+    <message>
+        <source>Deleting the message</source>
+        <translation>Sletter meldingen</translation>
+    </message>
+    <message>
+        <source>Deleting the message and its replies</source>
+        <translation>Sletter meldingen og svarene på den</translation>
+    </message>
+    <message>
+        <source>Show the latest messages</source>
+        <translation>Vis de nyeste meldingene</translation>
     </message>
 </context>
 <context>
@@ -585,6 +621,14 @@
     <message>
         <source>Could not change the reaction: %1</source>
         <translation>Kunne ikke endre reaksjonen: %1</translation>
+    </message>
+    <message>
+        <source>Could not delete the message: %1</source>
+        <translation>Kunne ikke slette meldingen: %1</translation>
+    </message>
+    <message>
+        <source>Could not mark as unread: %1</source>
+        <translation>Kunne ikke merke som ulest: %1</translation>
     </message>
 </context>
 <context>
@@ -877,6 +921,10 @@
     <message>
         <source>About me</source>
         <translation>Om meg</translation>
+    </message>
+    <message>
+        <source>Saved messages</source>
+        <translation>Lagrede meldinger</translation>
     </message>
 </context>
 <context>
@@ -1204,6 +1252,85 @@
     <message>
         <source>Move to category</source>
         <translation>Flytt til kategori</translation>
+    </message>
+</context>
+<context>
+    <name>PostDelegate</name>
+    <message>
+        <source>Edited</source>
+        <translation>Redigert</translation>
+    </message>
+    <message>
+        <source>Saved</source>
+        <translation>Lagret</translation>
+    </message>
+</context>
+<context>
+    <name>SavedPosts</name>
+    <message>
+        <source>Could not change the saved messages: %1</source>
+        <translation>Kunne ikke endre de lagrede meldingene: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SavedMessagesPage</name>
+    <message>
+        <source>Saved messages</source>
+        <translation>Lagrede meldinger</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Could not load the saved messages</source>
+        <translation>Kunne ikke hente de lagrede meldingene</translation>
+    </message>
+    <message>
+        <source>No saved messages</source>
+        <translation>Ingen lagrede meldinger</translation>
+    </message>
+    <message>
+        <source>Tap a message in a chat and choose Save message.</source>
+        <translation>Trykk på en melding i en samtale og velg Lagre melding.</translation>
+    </message>
+    <message>
+        <source>Show in chat</source>
+        <translation>Vis i samtalen</translation>
+    </message>
+    <message>
+        <source>Remove from saved messages</source>
+        <translation>Fjern fra lagrede meldinger</translation>
+    </message>
+</context>
+<context>
+    <name>EditMessagePage</name>
+    <message>
+        <source>The message is empty. To remove it, choose Delete in its menu.</source>
+        <translation>Meldingen er tom. Velg Slett i menyen for å fjerne den.</translation>
+    </message>
+    <message>
+        <source>Edit message</source>
+        <translation>Rediger melding</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Melding</translation>
+    </message>
+    <message>
+        <source>Save</source>
+        <translation>Lagre</translation>
+    </message>
+    <message>
+        <source>Could not save the change: %1</source>
+        <translation>Kunne ikke lagre endringen: %1</translation>
+    </message>
+</context>
+<context>
+    <name>harbour-fjordtalk</name>
+    <message>
+        <source>Marked as unread</source>
+        <translation>Merket som ulest</translation>
     </message>
 </context>
 </TS>

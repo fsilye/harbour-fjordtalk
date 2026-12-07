@@ -110,13 +110,21 @@ Post Post::fromJson(const QJsonObject &object)
 {
     Post post;
     post.id = stringValue(object, "id");
+    post.channelId = stringValue(object, "channel_id");
     post.userId = stringValue(object, "user_id");
     post.rootId = stringValue(object, "root_id");
     post.message = stringValue(object, "message");
     post.html = Markdown::toStyledText(post.message);
+    // What the user wrote, when the server shows something else (proxied
+    // picture addresses).
+    const QString source = stringValue(object, "message_source");
+    if (!source.isEmpty())
+        post.message = source;
     post.createdAt = QDateTime::fromMSecsSinceEpoch(timeValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
     post.deleted = timeValue(object, "delete_at") != 0;
+    post.edited = timeValue(object, "edit_at") != 0;
+    post.replyCount = object.value(QStringLiteral("reply_count")).toInt();
     post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);
     return post;
@@ -134,6 +142,11 @@ QVector<Post> Post::listFromJson(const QJsonObject &object)
             posts.append(post);
     }
     return posts;
+}
+
+bool newerThan(const Post &a, const Post &b)
+{
+    return a.createdAt > b.createdAt;
 }
 
 QStringList authorIds(const QVector<Post> &posts)

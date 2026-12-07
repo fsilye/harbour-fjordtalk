@@ -61,6 +61,7 @@ add_executable(harbour-fjordtalk
     src/models/MyProfile.cpp
     src/models/NextcloudCalendars.cpp
     src/models/PostsModel.cpp
+    src/models/SavedMessagesModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp
     src/platform/AppSettings.cpp
@@ -70,6 +71,7 @@ add_executable(harbour-fjordtalk
     src/sync/DraftSync.cpp
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
+    src/sync/SavedPosts.cpp
     src/sync/TypingWatcher.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE

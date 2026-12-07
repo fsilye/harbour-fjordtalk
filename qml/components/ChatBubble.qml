@@ -17,7 +17,7 @@
                              shown on top, with an arrow.
         reactions (var)    - [{ name, count, own, imageUrl }]: ReactionBadges
                              over the top right corner, the first on the right.
-        timeText (string)  - e.g. "08:31".
+        timeText (string)  - e.g. "08:31" or "Edited · 08:31".
         own (bool)         - written by the user: highlight color.
         maxWidth (real)    - the widest the bubble may get.
 

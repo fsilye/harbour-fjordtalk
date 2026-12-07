@@ -45,6 +45,7 @@ struct PostReaction
 struct Post
 {
     QString id;
+    QString channelId;
     QString userId;
     QString rootId;  // the thread's first post when this is a reply
     QString message; // Markdown, as written
@@ -52,6 +53,8 @@ struct Post
     QDateTime createdAt;
     bool system = false; // "user joined the channel" and the like
     bool deleted = false;
+    bool edited = false; // the text was changed after it was sent
+    int replyCount = 0;  // in its thread
     QVector<PostFile> files;
     QVector<PostReaction> reactions; // oldest first
 
@@ -62,6 +65,9 @@ struct Post
     // A post list ({order, posts}) as posts, newest first, without deleted ones.
     static QVector<Post> listFromJson(const QJsonObject &object);
 };
+
+// Newest first, as in a channel.
+bool newerThan(const Post &a, const Post &b);
 
 // The distinct authors of the posts.
 QStringList authorIds(const QVector<Post> &posts);

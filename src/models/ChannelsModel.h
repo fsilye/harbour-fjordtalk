@@ -98,6 +98,9 @@ public:
 
 public slots:
     void clear();
+    // Something changed on the server just now: an answer to a refresh()
+    // under way is too old.
+    void refreshAgain();
 
 signals:
     void busyChanged();

@@ -19,8 +19,14 @@ struct ApiResponse;
 //
 // load() can bring one message into view (focusPostId, e.g. a mention
 // opened from the cover): when it is older than the latest PageSize, all
-// messages since it are loaded instead (?since=); focusFound(row) then
-// tells the page where it is.
+// messages since it are loaded instead (?since=). The server sends at most
+// 1000 of them; a message still not among them is loaded with those around
+// it, and "excerpt" tells that the latest messages are missing.
+// focusFound(row) then tells the page where the message is.
+//
+// edit(), remove() and markUnread() are for the message menu. They also
+// work for a chat the user has left meanwhile; actionFailed() tells why
+// the server refused.
 //
 // For chat bubbles, consecutive messages by the same user on the same day,
 // at most GroupGapMinutes apart, form a group: "groupStart" is its oldest
@@ -32,6 +38,7 @@ class PostsModel : public QAbstractListModel
     Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
     Q_PROPERTY(bool sending READ sending NOTIFY sendingChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
+    Q_PROPERTY(bool excerpt READ excerpt NOTIFY excerptChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
@@ -52,6 +59,7 @@ public:
         SnippetRole,
         ReactionsRole,
         MessageRole, // the message as written (Markdown)
+        EditedRole,
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -65,6 +73,7 @@ public:
     bool busy() const;
     bool sending() const;
     QString errorText() const;
+    bool excerpt() const;
 
     // Whose messages are "own" (shown highlighted).
     void setUserId(const QString &userId);
@@ -89,6 +98,14 @@ public:
     // { author, snippet } of a loaded message, for "replying to"; empty
     // when it is not loaded.
     Q_INVOKABLE QVariantMap summary(const QString &postId) const;
+    // Changes the text (Markdown); the files stay. Answered by edited() or
+    // editFailed().
+    Q_INVOKABLE void edit(const QString &postId, const QString &message);
+    // Deletes it for everyone, with its replies.
+    Q_INVOKABLE void remove(const QString &postId);
+    Q_INVOKABLE bool hasReplies(const QString &postId) const;
+    // The chat becomes unread from this message on.
+    Q_INVOKABLE void markUnread(const QString &postId);
 
 public slots:
     void clear();
@@ -102,10 +119,22 @@ signals:
     // As sent(), but also when the user has left the chat meanwhile.
     void posted(const QString &channelId, const QString &rootId);
     void focusFound(int row);
+    void excerptChanged();
+    void edited(const QString &postId);
+    void editFailed(const QString &message);
+    void removed(const QString &postId);
+    void markedUnread();
+    void actionFailed(const QString &message);
 
 private:
     void fetch(const QString &path);
-    bool needsOlder(const QVector<Post> &posts) const;
+    void findFocus();
+    void fetchFocus();
+    void fetchAround(const Post &focus, int request);
+    void show(const QVector<Post> &posts, int request);
+    void showEdit(const Post &post);
+    void removeRows(const QString &postId);
+    void setExcerpt(bool excerpt);
     void showFocus();
     void onPostsReply(const ApiResponse &response, int request);
     void onSendReply(const ApiResponse &response, int request);
@@ -138,6 +167,7 @@ private:
     int m_request = 0; // replies for an earlier channel are ignored
     bool m_busy = false;
     bool m_sending = false;
+    bool m_excerpt = false;
 };
 
 #endif // FJORDTALK_POSTSMODEL_H

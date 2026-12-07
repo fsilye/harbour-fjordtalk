@@ -23,6 +23,8 @@
         groupEnd (bool)     - last (newest) message of a group.
         replyTo (string)    - "author: words" when the message replies to another.
         reactions (var)     - emoji reactions, see ChatBubble.
+        edited (bool)       - changed after it was sent; shown before the time.
+        saved (bool)        - the user has saved it; likewise.
 
     Signals: reactionClicked(string name); clicked() and the menu as ListItem.
 
@@ -55,10 +57,21 @@ ListItem {
     property bool groupEnd: true
     property string replyTo
     property var reactions: []
+    property bool edited
+    property bool saved
 
     signal reactionClicked(string name)
 
     readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
+
+    function timeText() {
+        var parts = [Qt.formatTime(createdAt, Qt.DefaultLocaleShortDate)]
+        if (edited)
+            parts.unshift(qsTr("Edited"))
+        if (saved)
+            parts.unshift(qsTr("Saved"))
+        return parts.join(" · ")
+    }
 
     contentHeight: column.height
 
@@ -119,7 +132,7 @@ ListItem {
                 showAuthor: root.groupStart && !root.own
                 html: root.html
                 files: root.files
-                timeText: Qt.formatTime(root.createdAt, Qt.DefaultLocaleShortDate)
+                timeText: root.timeText()
                 own: root.own
                 replyText: root.replyTo
                 reactions: root.reactions

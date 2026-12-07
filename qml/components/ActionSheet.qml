@@ -6,7 +6,8 @@
     dimmed background: a title (e.g. who wrote a message and its first
     words) and a list of actions. Tapping an action emits triggered(index)
     and closes it; tapping outside just closes it. Put it last in a page,
-    filling the page, so it lies above everything else.
+    filling the page, so it lies above everything else. When the actions do
+    not fit (landscape, large text), it scrolls.
 
     Properties:
         title (string)     - the first line.
@@ -42,6 +43,7 @@ Item {
     signal triggered(int index)
 
     function open() {
+        flickable.contentY = 0
         state = "open"
     }
 
@@ -69,7 +71,7 @@ Item {
         id: panel
 
         width: parent.width
-        height: column.height + 2 * Theme.paddingLarge
+        height: Math.min(flickable.contentHeight, root.height - Theme.itemSizeExtraSmall)
         y: parent.height
         color: Qt.tint(Theme.highlightDimmerColor, Theme.rgba(Theme.highlightBackgroundColor, 0.2))
 
@@ -77,54 +79,65 @@ Item {
             anchors.fill: parent // taps on the panel do not close it
         }
 
-        Column {
-            id: column
+        SilicaFlickable {
+            id: flickable
 
-            y: Theme.paddingLarge
-            width: parent.width
+            anchors.fill: parent
+            contentHeight: column.height + 2 * Theme.paddingLarge
+            clip: true
+            interactive: contentHeight > height
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: root.title
-                truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeSmall
-                color: Theme.highlightColor
-            }
+            Column {
+                id: column
 
-            Label {
-                x: Theme.horizontalPageMargin
-                width: parent.width - 2 * Theme.horizontalPageMargin
-                text: root.subtitle
-                truncationMode: TruncationMode.Fade
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryColor
-                visible: text.length > 0
-            }
-
-            Item {
+                y: Theme.paddingLarge
                 width: parent.width
-                height: Theme.paddingMedium
-            }
 
-            Repeater {
-                model: root.actions
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: root.title
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: Theme.highlightColor
+                }
 
-                BackgroundItem {
-                    width: column.width
-                    onClicked: {
-                        root.close()
-                        root.triggered(index)
-                    }
+                Label {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * Theme.horizontalPageMargin
+                    text: root.subtitle
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                    visible: text.length > 0
+                }
 
-                    Label {
-                        x: Theme.horizontalPageMargin
-                        anchors.verticalCenter: parent.verticalCenter
-                        text: modelData
-                        color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                Item {
+                    width: parent.width
+                    height: Theme.paddingMedium
+                }
+
+                Repeater {
+                    model: root.actions
+
+                    BackgroundItem {
+                        width: column.width
+                        onClicked: {
+                            root.close()
+                            root.triggered(index)
+                        }
+
+                        Label {
+                            x: Theme.horizontalPageMargin
+                            anchors.verticalCenter: parent.verticalCenter
+                            text: modelData
+                            color: parent.highlighted ? Theme.highlightColor : Theme.primaryColor
+                        }
                     }
                 }
             }
+
+            VerticalScrollDecorator {}
         }
     }
 

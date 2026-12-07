@@ -14,6 +14,7 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <memory>
 
 namespace {
 
@@ -31,6 +32,26 @@ QString postsPath(const QString &channelId)
 QString sincePath(const QString &channelId, qint64 since)
 {
     return QStringLiteral("/api/v4/channels/%1/posts?since=%2").arg(channelId).arg(since);
+}
+
+// The messages just "before" or "after" another one.
+QString aroundPath(const Post &post, const QString &side)
+{
+    return QStringLiteral("/api/v4/channels/%1/posts?%2=%3&page=0&per_page=%4")
+        .arg(post.channelId, side, post.id)
+        .arg(PageSize);
+}
+
+QString postPath(const QString &postId)
+{
+    return CreatePostPath + QLatin1Char('/') + postId;
+}
+
+bool misses(const QVector<Post> &posts, const QString &postId)
+{
+    return !postId.isEmpty()
+           && std::none_of(posts.cbegin(), posts.cend(),
+                           [&postId](const Post &post) { return post.id == postId; });
 }
 
 QJsonObject postBody(const QString &channelId, const QString &message)
@@ -77,6 +98,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case SnippetRole: return post.snippet();
     case ReactionsRole: return reactionsFor(post);
     case MessageRole: return post.message;
+    case EditedRole: return post.edited;
     default: return QVariant();
     }
 }
@@ -100,6 +122,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {SnippetRole, "snippet"},
         {ReactionsRole, "reactions"},
         {MessageRole, "message"},
+        {EditedRole, "edited"},
     };
 }
 
@@ -116,6 +139,11 @@ bool PostsModel::sending() const
 QString PostsModel::errorText() const
 {
     return m_errorText;
+}
+
+bool PostsModel::excerpt() const
+{
+    return m_excerpt;
 }
 
 void PostsModel::setUserId(const QString &userId)
@@ -141,11 +169,53 @@ void PostsModel::fetch(const QString &path)
     });
 }
 
-bool PostsModel::needsOlder(const QVector<Post> &posts) const
+// Not in the latest page: first everything since the message, then only
+// what is around it.
+void PostsModel::findFocus()
 {
-    return m_focusAt > 0 && std::none_of(posts.cbegin(), posts.cend(), [this](const Post &post) {
-        return post.id == m_focusPostId;
+    if (m_focusAt > 0) {
+        fetch(sincePath(m_channelId, m_focusAt - 1));
+        m_focusAt = 0;
+        return;
+    }
+    fetchFocus();
+}
+
+// When the message is gone, the chat opens at its latest messages.
+void PostsModel::fetchFocus()
+{
+    const int request = m_request;
+    m_api->get(postPath(m_focusPostId), [this, request](const ApiResponse &response) {
+        if (request != m_request)
+            return;
+        const Post focus = Post::fromJson(response.json.object());
+        if (response.ok() && focus.channelId == m_channelId) {
+            fetchAround(focus, request);
+            return;
+        }
+        m_focusPostId.clear();
+        fetch(postsPath(m_channelId));
     });
+}
+
+void PostsModel::fetchAround(const Post &focus, int request)
+{
+    auto posts = std::make_shared<QVector<Post>>(1, focus);
+    auto waiting = std::make_shared<int>(2);
+    for (const QString &side : {QStringLiteral("before"), QStringLiteral("after")}) {
+        m_api->get(aroundPath(focus, side), [=](const ApiResponse &response) {
+            if (request != m_request)
+                return;
+            const QVector<Post> found = Post::listFromJson(response.json.object());
+            *posts += found;
+            if (side == QLatin1String("after"))
+                setExcerpt(!response.ok() || found.size() >= PageSize);
+            if (--*waiting > 0)
+                return;
+            std::sort(posts->begin(), posts->end(), newerThan);
+            show(*posts, request);
+        });
+    }
 }
 
 void PostsModel::showFocus()
@@ -211,9 +281,95 @@ QVariantMap PostsModel::summary(const QString &postId) const
     return {{QStringLiteral("author"), author(post)}, {QStringLiteral("snippet"), post.snippet()}};
 }
 
+void PostsModel::edit(const QString &postId, const QString &message)
+{
+    const int request = m_request;
+    const QJsonObject patch{{QStringLiteral("id"), postId}, {QStringLiteral("message"), message}};
+    m_api->put(postPath(postId) + QStringLiteral("/patch"), patch,
+               [this, postId, request](const ApiResponse &response) {
+                   if (request != m_request)
+                       return;
+                   if (!response.ok()) {
+                       emit editFailed(response.error.message);
+                       return;
+                   }
+                   showEdit(Post::fromJson(response.json.object()));
+                   emit edited(postId);
+               });
+}
+
+void PostsModel::showEdit(const Post &post)
+{
+    const int row = rowOfPost(post.id);
+    if (row < 0)
+        return;
+    m_posts[row].message = post.message;
+    m_posts[row].html = post.html;
+    m_posts[row].edited = post.edited;
+    emit dataChanged(index(row), index(row), {MessageRole, HtmlRole, SnippetRole, EditedRole});
+    emit dataChanged(index(0), index(m_posts.size() - 1), {ReplyToRole});
+}
+
+void PostsModel::remove(const QString &postId)
+{
+    m_api->deleteResource(postPath(postId), [this, postId](const ApiResponse &response) {
+        if (!response.ok()) {
+            emit actionFailed(tr("Could not delete the message: %1").arg(response.error.message));
+            return;
+        }
+        removeRows(postId);
+        emit removed(postId);
+    });
+}
+
+// The server deletes the replies too.
+void PostsModel::removeRows(const QString &postId)
+{
+    const int before = m_posts.size();
+    for (int row = before - 1; row >= 0; --row) {
+        if (m_posts.at(row).id != postId && m_posts.at(row).rootId != postId)
+            continue;
+        beginRemoveRows(QModelIndex(), row, row);
+        m_posts.remove(row);
+        endRemoveRows();
+    }
+    if (m_posts.size() == before)
+        return;
+    emit countChanged();
+    if (!m_posts.isEmpty())
+        emit dataChanged(index(0), index(m_posts.size() - 1),
+                         {DayStartRole, GroupStartRole, GroupEndRole});
+}
+
+// Only a thread's first message takes others with it.
+bool PostsModel::hasReplies(const QString &postId) const
+{
+    const int row = rowOfPost(postId);
+    if (row < 0 || !m_posts.at(row).rootId.isEmpty())
+        return false;
+    return m_posts.at(row).replyCount > 0
+           || std::any_of(m_posts.cbegin(), m_posts.cend(),
+                          [&](const Post &post) { return post.rootId == postId; });
+}
+
+// Replies count as messages of the chat here, so the server must count
+// them too (collapsed_threads_supported).
+void PostsModel::markUnread(const QString &postId)
+{
+    const QString path = QStringLiteral("/api/v4/users/me/posts/%1/set_unread").arg(postId);
+    const QJsonObject body{{QStringLiteral("collapsed_threads_supported"), false}};
+    m_api->post(path, body, [this](const ApiResponse &response) {
+        if (response.ok())
+            emit markedUnread();
+        else
+            emit actionFailed(tr("Could not mark as unread: %1").arg(response.error.message));
+    });
+}
+
 void PostsModel::clear()
 {
     ++m_request;
+    setExcerpt(false);
     m_channelId.clear();
     m_focusPostId.clear();
     m_focusAt = 0;
@@ -233,11 +389,14 @@ void PostsModel::onPostsReply(const ApiResponse &response, int request)
         return;
     }
     const QVector<Post> posts = Post::listFromJson(response.json.object());
-    if (needsOlder(posts)) {
-        fetch(sincePath(m_channelId, m_focusAt - 1));
-        m_focusAt = 0;
-        return;
-    }
+    if (misses(posts, m_focusPostId))
+        findFocus();
+    else
+        show(posts, request);
+}
+
+void PostsModel::show(const QVector<Post> &posts, int request)
+{
     m_users->resolve(authorIds(posts), [this, posts, request]() {
         if (request != m_request)
             return;
@@ -260,8 +419,13 @@ void PostsModel::onSendReply(const ApiResponse &response, int request)
     showNewPost(response, request);
 }
 
+// An excerpt does not reach to the new message: show the latest instead.
 void PostsModel::showNewPost(const ApiResponse &response, int request)
 {
+    if (m_excerpt) {
+        load(QString(m_channelId)); // a copy: load() clears it
+        return;
+    }
     const Post post = Post::fromJson(response.json.object());
     m_users->resolve(QStringList(post.userId), [this, post, request]() {
         if (request == m_request)
@@ -346,6 +510,14 @@ void PostsModel::setSending(bool sending)
         return;
     m_sending = sending;
     emit sendingChanged();
+}
+
+void PostsModel::setExcerpt(bool excerpt)
+{
+    if (m_excerpt == excerpt)
+        return;
+    m_excerpt = excerpt;
+    emit excerptChanged();
 }
 
 void PostsModel::setErrorText(const QString &text)

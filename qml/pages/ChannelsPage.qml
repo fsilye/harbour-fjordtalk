@@ -10,7 +10,7 @@
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
 // (SearchBar). It is in the list header, below the pulley menu, which has
-// About me (AboutMePage).
+// About me (AboutMePage) and Saved messages (SavedMessagesPage).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -123,6 +123,11 @@ Page {
             MenuItem {
                 text: qsTr("About me")
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutMePage.qml"))
+            }
+
+            MenuItem {
+                text: qsTr("Saved messages")
+                onClicked: pageStack.push(Qt.resolvedUrl("SavedMessagesPage.qml"))
             }
 
             MenuItem {

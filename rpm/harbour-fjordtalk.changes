@@ -1,3 +1,14 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.16-1
+- The message menu can save a message, mark the chat as unread from a
+  message on, and edit or delete your own messages.
+- Saved messages: a page with the messages you have saved on the server, in
+  the pulley menu of Teams and of the chat list. Tap one to see it in its
+  chat, hold it to remove it. They are the same on all your devices.
+- Edited and saved messages are marked next to the time.
+- A chat can be opened at a very old message, also when there are more than
+  a thousand newer ones.
+- Long menus scroll when they do not fit on the screen.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.15.5-1
 - Drafts: the last word is kept too when you leave a chat or send before
   the keyboard has finished it.

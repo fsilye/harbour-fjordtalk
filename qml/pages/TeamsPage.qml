@@ -52,6 +52,11 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Saved messages")
+                onClicked: pageStack.push(Qt.resolvedUrl("SavedMessagesPage.qml"))
+            }
+
+            MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
