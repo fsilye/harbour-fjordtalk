@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.18)
+## Features (0.19)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -22,6 +22,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - About me (pulley menu of Teams and of the chat list): your picture and profile, your custom status (In office, Home Office, Out sick, Vacation), and your status - Online, Away, Do Not Disturb or Offline - which is saved on the server and applies on all your devices.
 - Status from Nextcloud (Settings): your status follows the working hours and absence you set in Nextcloud - Away outside working hours, Online when work starts, and the custom status Vacation while you are absent. You give the address of your Nextcloud server and log in as usual in the web browser, with single sign-on if your workplace uses it. The status is set on every Mattermost server you are logged in to, and shows in all your Mattermost apps there.
 - In a meeting from Nextcloud calendar (Settings): your custom status is In a meeting while you have a meeting in the Nextcloud calendars you choose, until the meeting ends. All-day events, events marked as free and declined invitations do not count, and only the times of the meetings are used.
+- Share files from Nextcloud (Settings, for each Mattermost server): the push-up menu in a chat lets you browse your files in Nextcloud and adds a link to the file or folder you choose to your message, with a password and an expiry date if you like or if the server requires it.
 - Group messages (direct chats with more than two people): channel info lists the shared files with an icon for each kind (picture, PDF, Markdown, …) - tap one to see its message - and can convert the chat to a private channel (push-up menu).
 - Channel info (swipe left in a chat) lists all members with their profile pictures, administrators first.
 - The chat list keeps itself up to date while it is open: unread counts per channel and direct message, new chats.

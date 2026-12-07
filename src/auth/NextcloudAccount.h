@@ -49,6 +49,8 @@ public:
     // CalDAV: the folder with the user's calendars, and the user.
     QString calendarHomePath() const;
     QString principalPath() const;
+    // WebDAV: the user's files, without a "/" at the end.
+    QString filesPath() const;
 
     Q_INVOKABLE void login(const QString &server);
     Q_INVOKABLE void cancelLogin();

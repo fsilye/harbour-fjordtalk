@@ -38,6 +38,10 @@ class AppSettings : public QObject
     // (MeetingStatus, checked every 5 minutes); off by default.
     Q_PROPERTY(bool meetingStatus READ meetingStatus WRITE setMeetingStatus
                NOTIFY meetingStatusChanged)
+    // Share files from Nextcloud in the chats of the active Mattermost
+    // server (setActiveServer); each server has its own, off by default.
+    Q_PROPERTY(bool nextcloudFiles READ nextcloudFiles WRITE setNextcloudFiles
+               NOTIFY nextcloudFilesChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -58,6 +62,13 @@ public:
     void setNextcloudStatus(bool enabled);
     bool meetingStatus() const;
     void setMeetingStatus(bool enabled);
+    bool nextcloudFiles() const;
+    void setNextcloudFiles(bool enabled);
+
+    // accountId: the active account (AccountsModel).
+    void setActiveServer(const QString &accountId);
+    // Turns nextcloudFiles off on all servers (logged out of Nextcloud).
+    void forgetNextcloudFiles();
 
 signals:
     void unifiedUnreadsChanged();
@@ -68,6 +79,7 @@ signals:
     void coverKeywordsChanged();
     void nextcloudStatusChanged();
     void meetingStatusChanged();
+    void nextcloudFilesChanged();
 
 private:
     // Stores the flag under key and emits changed, when it changes.
@@ -81,6 +93,8 @@ private:
     bool m_coverKeywords = true;
     bool m_nextcloudStatus = false;
     bool m_meetingStatus = false;
+    bool m_nextcloudFiles = false;
+    QString m_accountId;
 };
 
 #endif // FJORDTALK_APPSETTINGS_H

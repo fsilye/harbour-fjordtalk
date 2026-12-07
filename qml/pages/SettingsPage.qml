@@ -49,7 +49,7 @@ Page {
         }
     }
 
-    // option: "nextcloudStatus" or "meetingStatus". Without a login, the
+    // option: "nextcloudStatus", "meetingStatus" or "nextcloudFiles". Without a login, the
     // login comes first and then turns it on.
     function toggleNextcloud(option) {
         if (nextcloud.loggedIn) {
@@ -202,6 +202,16 @@ Page {
                         onClicked: nextcloudCalendars.toggle(model.calendarId)
                     }
                 }
+            }
+
+            TextSwitch {
+                text: qsTr("Share files from Nextcloud")
+                description: qsTr("Adds Share from Nextcloud to the menu below the text box in the chats on %1: choose a file or folder in your Nextcloud and send a link to it. This is set for each Mattermost server; change servers to set it for another one.")
+                             .arg(session.accountSiteName)
+                checked: settings.nextcloudFiles && nextcloud.loggedIn
+                automaticCheck: false
+                visible: session.loggedIn
+                onClicked: page.toggleNextcloud("nextcloudFiles")
             }
 
             ParagraphLabel {

@@ -2,22 +2,22 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    FileDelegate - a list row for one shared file: an icon for its kind
+    FileDelegate - a list row for one file or folder: an icon for its kind
     (picture, video, sound, PDF, text/Markdown, document, spreadsheet,
-    presentation, archive, other; Sailfish OS theme icons), its name, and
-    who shared it when. Emits ListItem's clicked() as usual.
+    presentation, archive, folder, other; Sailfish OS theme icons), its name,
+    and a detail (who shared it, or its size) with its time. Emits ListItem's clicked() as usual.
 
     Properties:
         name (string)       - the file name.
-        kind (string)       - as ChannelFilesModel's "kind" (PostFile::kind).
-        author (string)     - who shared it.
-        createdAt (date)    - when.
+        kind (string)       - as PostFile::kind, or "folder".
+        detail (string)     - e.g. who shared it; may be empty.
+        createdAt (date)    - when it was shared or changed.
 
     Example:
         FileDelegate {
             name: model.name
             kind: model.kind
-            author: model.author
+            detail: model.author
             createdAt: model.createdAt
         }
 */
@@ -30,7 +30,7 @@ ListItem {
 
     property string name
     property string kind
-    property string author
+    property string detail
     property date createdAt
 
     readonly property var icons: ({
@@ -42,7 +42,8 @@ ListItem {
         "document": "icon-m-file-document",
         "spreadsheet": "icon-m-file-spreadsheet",
         "presentation": "icon-m-file-presentation",
-        "archive": "icon-m-file-archive-folder"
+        "archive": "icon-m-file-archive-folder",
+        "folder": "icon-m-file-folder"
     })
 
     contentHeight: Math.max(Theme.itemSizeMedium, column.height + 2 * Theme.paddingSmall)
@@ -80,7 +81,7 @@ ListItem {
 
         Label {
             width: parent.width
-            text: (root.author.length > 0 ? root.author + " · " : "")
+            text: (root.detail.length > 0 ? root.detail + " · " : "")
                   + Format.formatDate(root.createdAt, Formatter.DurationElapsed)
             truncationMode: TruncationMode.Fade
             font.pixelSize: Theme.fontSizeExtraSmall

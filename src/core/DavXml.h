@@ -14,7 +14,7 @@
 struct DavResource
 {
     QString href;
-    QHash<QString, QString> texts; // displayname, calendar-data, calendar-availability
+    QHash<QString, QString> texts; // see TextProperties in DavXml.cpp
     QStringList types;             // resourcetype, e.g. "collection", "calendar"
     QStringList components;        // supported-calendar-component-set, e.g. "VEVENT"
     QStringList addresses;         // calendar-user-address-set, e.g. "mailto:..."

@@ -90,6 +90,11 @@ QString NextcloudAccount::principalPath() const
     return QStringLiteral("/remote.php/dav/principals/users/%1/").arg(encoded(m_userId));
 }
 
+QString NextcloudAccount::filesPath() const
+{
+    return QStringLiteral("/remote.php/dav/files/") + encoded(m_userId);
+}
+
 void NextcloudAccount::login(const QString &server)
 {
     cancelLogin();

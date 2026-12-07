@@ -16,6 +16,7 @@ const QString CoverEveryoneKey = QStringLiteral("settings/coverEveryone");
 const QString CoverKeywordsKey = QStringLiteral("settings/coverKeywords");
 const QString NextcloudStatusKey = QStringLiteral("settings/nextcloudStatus");
 const QString MeetingStatusKey = QStringLiteral("settings/meetingStatus");
+const QString NextcloudFilesGroup = QStringLiteral("nextcloudFiles");
 
 bool readFlag(const QString &key, bool fallback = false)
 {
@@ -36,6 +37,11 @@ void forgetSavedPlaces()
 void writeFlag(const QString &key, bool value)
 {
     QSettings(AccountStore::settingsPath(), QSettings::IniFormat).setValue(key, value);
+}
+
+QString nextcloudFilesKey(const QString &accountId)
+{
+    return NextcloudFilesGroup + QLatin1Char('/') + accountId;
 }
 
 } // namespace
@@ -142,4 +148,30 @@ bool AppSettings::meetingStatus() const
 void AppSettings::setMeetingStatus(bool enabled)
 {
     setFlag(m_meetingStatus, MeetingStatusKey, enabled, &AppSettings::meetingStatusChanged);
+}
+
+bool AppSettings::nextcloudFiles() const
+{
+    return m_nextcloudFiles;
+}
+
+void AppSettings::setNextcloudFiles(bool enabled)
+{
+    if (!m_accountId.isEmpty())
+        setFlag(m_nextcloudFiles, nextcloudFilesKey(m_accountId), enabled,
+                &AppSettings::nextcloudFilesChanged);
+}
+
+void AppSettings::setActiveServer(const QString &accountId)
+{
+    m_accountId = accountId;
+    m_nextcloudFiles = !accountId.isEmpty() && readFlag(nextcloudFilesKey(accountId));
+    emit nextcloudFilesChanged();
+}
+
+void AppSettings::forgetNextcloudFiles()
+{
+    QSettings(AccountStore::settingsPath(), QSettings::IniFormat).remove(NextcloudFilesGroup);
+    m_nextcloudFiles = false;
+    emit nextcloudFilesChanged();
 }

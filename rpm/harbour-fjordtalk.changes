@@ -1,3 +1,9 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.19-1
+- Share files from Nextcloud: choose a file or folder in your Nextcloud from
+  the menu below the text box in a chat, and a link to it is added to your
+  message. The link can have a password and an expiry date.
+- Turn it on in Settings, under Nextcloud, for each Mattermost server.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.18.2-1
 - The status and custom status from Nextcloud are set on every Mattermost
   server you are logged in to, not only the one open in FjordTalk, so they

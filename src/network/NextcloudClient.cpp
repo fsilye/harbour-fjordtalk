@@ -15,6 +15,7 @@
 namespace {
 
 const int RequestTimeoutMs = 30000;
+const QString FormType = QStringLiteral("application/x-www-form-urlencoded");
 
 // QUrlQuery leaves "+" as it is, which a form reads as a space.
 QByteArray encodeForm(const NextcloudClient::Form &form)
@@ -28,6 +29,13 @@ QByteArray encodeForm(const NextcloudClient::Form &form)
     return body;
 }
 
+QJsonObject ocsPart(const QByteArray &body, const char *part)
+{
+    const QJsonObject ocs =
+        QJsonDocument::fromJson(body).object().value(QStringLiteral("ocs")).toObject();
+    return ocs.value(QLatin1String(part)).toObject();
+}
+
 } // namespace
 
 QString NextcloudReply::problem() const
@@ -35,11 +43,15 @@ QString NextcloudReply::problem() const
     return errorText.isEmpty() ? QString::number(status) : errorText;
 }
 
+QString NextcloudReply::ocsProblem() const
+{
+    const QString message = ocsPart(body, "meta").value(QStringLiteral("message")).toString();
+    return message.isEmpty() ? problem() : message;
+}
+
 QJsonObject NextcloudReply::ocsData() const
 {
-    const QJsonObject ocs =
-        QJsonDocument::fromJson(body).object().value(QStringLiteral("ocs")).toObject();
-    return ocs.value(QStringLiteral("data")).toObject();
+    return ocsPart(body, "data");
 }
 
 NextcloudClient::NextcloudClient(QObject *parent)
@@ -52,8 +64,7 @@ void NextcloudClient::postForm(const QUrl &server, const QString &path, const Fo
                                Handler handler)
 {
     QNetworkRequest request = buildRequest(server, path, QByteArray());
-    request.setHeader(QNetworkRequest::ContentTypeHeader,
-                      QStringLiteral("application/x-www-form-urlencoded"));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, FormType);
     request.setRawHeader("Accept", "application/json");
     track(m_network->post(request, encodeForm(form)), std::move(handler));
 }
@@ -94,6 +105,14 @@ void NextcloudClient::getOcs(const QUrl &server, const QString &path,
                              const QByteArray &authorization, Handler handler)
 {
     track(m_network->get(buildOcsRequest(server, path, authorization)), std::move(handler));
+}
+
+void NextcloudClient::postOcs(const QUrl &server, const QString &path,
+                              const QByteArray &authorization, const Form &form, Handler handler)
+{
+    QNetworkRequest request = buildOcsRequest(server, path, authorization);
+    request.setHeader(QNetworkRequest::ContentTypeHeader, FormType);
+    track(m_network->post(request, encodeForm(form)), std::move(handler));
 }
 
 void NextcloudClient::deleteOcs(const QUrl &server, const QString &path,

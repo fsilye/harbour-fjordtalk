@@ -380,6 +380,10 @@
         <source>New messages</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Share from Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -879,6 +883,14 @@
         <source>Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Share files from Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Adds Share from Nextcloud to the menu below the text box in the chats on %1: choose a file or folder in your Nextcloud and send a link to it. This is set for each Mattermost server; change servers to set it for another one.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -1357,6 +1369,105 @@
     </message>
     <message>
         <source>The server did not save the status.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFilesPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share this folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a file to share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Up one folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The folder is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudSharePage</name>
+    <message>
+        <source>Never</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>After %n day(s)</source>
+        <translation>
+            <numerusform>After %n day</numerusform>
+            <numerusform>After %n days</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Share file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everyone who has the link can see and download what is in the folder, also what you add later. They cannot change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everyone who has the link can see and download the file. They cannot change it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password (required)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Password (optional)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The password does not go into the message. Give it to the others in another way.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The link expires</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add link to message</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFilesModel</name>
+    <message>
+        <source>Could not read the folder from Nextcloud: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudShare</name>
+    <message>
+        <source>This Nextcloud server does not allow sharing with a link.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nextcloud did not give a link.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not share from Nextcloud: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

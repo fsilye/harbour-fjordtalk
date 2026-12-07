@@ -32,6 +32,8 @@
                                 simple turns the formatting into Markdown).
         insertLink(url, text) - at the cursor.
         insertText(text)      - at the cursor, e.g. an emoji.
+        addLink(url, text)    - at the cursor, in either editor (simple:
+                                as Markdown).
         content()             - the text as it would be sent, without a word
                                 still held back.
         commit()              - takes over the word the keyboard holds back.
@@ -103,6 +105,17 @@ Column {
         editor.insert(position, text)
         editor.cursorPosition = position + text.length
         editor.forceActiveFocus()
+    }
+
+    // Square brackets would end the link's text in Markdown.
+    function addLink(url, text) {
+        var label = text.replace(/\[/g, "(").replace(/\]/g, ")")
+        editorState.linkPosition = editor.cursorPosition
+        editorState.insertPosition = editor.cursorPosition
+        if (rich)
+            insertLink(url, label)
+        else
+            insertText("[" + label + "](" + url + ") ")
     }
 
     function requestEmoji() {

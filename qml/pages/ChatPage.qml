@@ -9,7 +9,9 @@
 // video" (ProCam or the Sailfish OS camera; CameraLauncher) and "Send media
 // or file" (the system picker). Files are uploaded at once but wait as
 // thumbnails above the input (AttachmentQueue) and go out with the text on
-// Send. Tapping a message opens its menu (an ActionSheet over the page, not
+// Send. With the option for it in Settings, the menu also has "Share from
+// Nextcloud" (NextcloudFilesPage), which adds a link to the text. Tapping a
+// message opens its menu (an ActionSheet over the page, not
 // a ListItem ContextMenu, which does not open reliably in this bottom-to-top
 // list): "React with emoji" (the emoji picker, then a reaction), "Reply"
 // (the next message goes into the message's thread; a bar above the input
@@ -214,6 +216,15 @@ Page {
     function askForLink() {
         var dialog = pageStack.push(Qt.resolvedUrl("LinkDialog.qml"))
         dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })
+    }
+
+    function askForNextcloudFile() {
+        chatInput.commit()
+        var files = pageStack.push(Qt.resolvedUrl("NextcloudFilesPage.qml"))
+        files.linkCreated.connect(function(url, name) {
+            chatInput.addLink(url, name)
+            pageStack.pop(page)
+        })
     }
 
     allowedOrientations: Orientation.All
@@ -478,6 +489,12 @@ Page {
             MenuItem {
                 text: settings.richTextEditor ? qsTr("Simple text editor") : qsTr("Rich text editor")
                 onClicked: settings.richTextEditor = !settings.richTextEditor
+            }
+
+            MenuItem {
+                text: qsTr("Share from Nextcloud")
+                visible: settings.nextcloudFiles && nextcloud.loggedIn
+                onClicked: page.askForNextcloudFile()
             }
 
             MenuItem {

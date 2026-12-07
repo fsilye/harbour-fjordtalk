@@ -21,6 +21,8 @@
 #include "models/LatestMention.h"
 #include "models/MyProfile.h"
 #include "models/NextcloudCalendars.h"
+#include "models/NextcloudFilesModel.h"
+#include "models/NextcloudShare.h"
 #include "models/PostsModel.h"
 #include "models/SavedMessagesModel.h"
 #include "models/TeamsModel.h"
@@ -91,6 +93,8 @@ struct Backend
     SavedPosts *savedPosts;
     SavedMessagesModel *savedMessages;
     ServerStatuses *serverStatuses;
+    NextcloudFilesModel *nextcloudFiles;
+    NextcloudShare *nextcloudShare;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -112,6 +116,7 @@ void followNextcloudLogin(const Backend &backend)
                      [backend]() {
                          backend.nextcloudStatus->forget();
                          backend.meetingStatus->forget();
+                         backend.nextcloudFiles->clear();
                      });
     QObject::connect(backend.nextcloud, &NextcloudAccount::loggedOut, backend.nextcloud,
                      [backend]() {
@@ -119,6 +124,8 @@ void followNextcloudLogin(const Backend &backend)
                          backend.meetingStatus->forget();
                          backend.settings->setNextcloudStatus(false);
                          backend.settings->setMeetingStatus(false);
+                         backend.settings->forgetNextcloudFiles();
+                         backend.nextcloudFiles->clear();
                          backend.calendars->clear();
                      });
 }
@@ -181,6 +188,7 @@ void resetForUser(const Backend &backend)
     backend.drafts->setUserId(userId);
     backend.savedPosts->setUserId(userId);
     backend.savedMessages->setUserId(userId);
+    backend.settings->setActiveServer(backend.accounts->activeId());
 }
 
 // QML loads profile pictures with the session token, see AuthorizedNetworkFactory.
@@ -287,6 +295,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("nextcloudCalendars"), backend.calendars);
     context->setContextProperty(QStringLiteral("meetingStatus"), backend.meetingStatus);
     context->setContextProperty(QStringLiteral("serverStatuses"), backend.serverStatuses);
+    context->setContextProperty(QStringLiteral("nextcloudFiles"), backend.nextcloudFiles);
+    context->setContextProperty(QStringLiteral("nextcloudShare"), backend.nextcloudShare);
     context->setContextProperty(QStringLiteral("drafts"), backend.drafts);
     context->setContextProperty(QStringLiteral("chatCategories"), backend.categories);
     context->setContextProperty(QStringLiteral("savedPosts"), backend.savedPosts);
@@ -339,6 +349,8 @@ int main(int argc, char *argv[])
     NextcloudStatus nextcloudStatus(&nextcloudClient, &nextcloud, &serverStatuses);
     NextcloudCalendars calendars(&nextcloudClient, &nextcloud);
     MeetingStatus meetingStatus(&nextcloudClient, &nextcloud, &calendars, &serverStatuses);
+    NextcloudFilesModel nextcloudFiles(&nextcloudClient, &nextcloud);
+    NextcloudShare nextcloudShare(&nextcloudClient, &nextcloud);
     UnifiedUnreadsModel unifiedUnreads(&accounts);
     LatestMention mention(LatestMention::Personal, &accounts);
     LatestMention allMention(LatestMention::Everyone, &accounts);
@@ -361,7 +373,8 @@ int main(int argc, char *argv[])
                           &allMention,   &keywordMention, &settings,   &camera,
                           &emoji,        &typing,         &urls,       &nextcloud,
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
-                          &categories,   &savedPosts,     &savedMessages, &serverStatuses};
+                          &categories,   &savedPosts,     &savedMessages, &serverStatuses,
+                          &nextcloudFiles, &nextcloudShare};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

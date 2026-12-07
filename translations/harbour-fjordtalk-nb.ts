@@ -380,6 +380,10 @@
         <source>New messages</source>
         <translation>Nye meldinger</translation>
     </message>
+    <message>
+        <source>Share from Nextcloud</source>
+        <translation>Del fra Nextcloud</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -879,6 +883,14 @@
         <source>Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.</source>
         <translation>Statusen din settes på %1 og vises i alle Mattermost-appene du bruker der. FjordTalk må kjøre, men kan ligge i bakgrunnen.</translation>
     </message>
+    <message>
+        <source>Share files from Nextcloud</source>
+        <translation>Del filer fra Nextcloud</translation>
+    </message>
+    <message>
+        <source>Adds Share from Nextcloud to the menu below the text box in the chats on %1: choose a file or folder in your Nextcloud and send a link to it. This is set for each Mattermost server; change servers to set it for another one.</source>
+        <translation>Legger til Del fra Nextcloud i menyen under tekstfeltet i chattene på %1: velg en fil eller mappe i Nextcloud og send en lenke til den. Dette settes for hver Mattermost-server; bytt server for å sette det for en annen.</translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -1358,6 +1370,105 @@
     <message>
         <source>The server did not save the status.</source>
         <translation>Serveren lagret ikke statusen.</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFilesPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Oppdater</translation>
+    </message>
+    <message>
+        <source>Share this folder</source>
+        <translation>Del denne mappen</translation>
+    </message>
+    <message>
+        <source>Nextcloud</source>
+        <translation>Nextcloud</translation>
+    </message>
+    <message>
+        <source>Choose a file to share</source>
+        <translation>Velg en fil å dele</translation>
+    </message>
+    <message>
+        <source>Up one folder</source>
+        <translation>Opp en mappe</translation>
+    </message>
+    <message>
+        <source>The folder is empty</source>
+        <translation>Mappen er tom</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudSharePage</name>
+    <message>
+        <source>Never</source>
+        <translation>Aldri</translation>
+    </message>
+    <message numerus="yes">
+        <source>After %n day(s)</source>
+        <translation>
+            <numerusform>Etter %n dag</numerusform>
+            <numerusform>Etter %n dager</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Share folder</source>
+        <translation>Del mappe</translation>
+    </message>
+    <message>
+        <source>Share file</source>
+        <translation>Del fil</translation>
+    </message>
+    <message>
+        <source>Everyone who has the link can see and download what is in the folder, also what you add later. They cannot change it.</source>
+        <translation>Alle som har lenken, kan se og laste ned det som er i mappen, også det du legger til senere. De kan ikke endre det.</translation>
+    </message>
+    <message>
+        <source>Everyone who has the link can see and download the file. They cannot change it.</source>
+        <translation>Alle som har lenken, kan se og laste ned filen. De kan ikke endre den.</translation>
+    </message>
+    <message>
+        <source>Password (required)</source>
+        <translation>Passord (påkrevd)</translation>
+    </message>
+    <message>
+        <source>Password (optional)</source>
+        <translation>Passord (valgfritt)</translation>
+    </message>
+    <message>
+        <source>The password does not go into the message. Give it to the others in another way.</source>
+        <translation>Passordet blir ikke med i meldingen. Gi det til de andre på en annen måte.</translation>
+    </message>
+    <message>
+        <source>The link expires</source>
+        <translation>Lenken utløper</translation>
+    </message>
+    <message>
+        <source>Add link to message</source>
+        <translation>Legg lenken i meldingen</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudFilesModel</name>
+    <message>
+        <source>Could not read the folder from Nextcloud: %1</source>
+        <translation>Kunne ikke lese mappen fra Nextcloud: %1</translation>
+    </message>
+</context>
+<context>
+    <name>NextcloudShare</name>
+    <message>
+        <source>This Nextcloud server does not allow sharing with a link.</source>
+        <translation>Denne Nextcloud-serveren tillater ikke deling med lenke.</translation>
+    </message>
+    <message>
+        <source>Nextcloud did not give a link.</source>
+        <translation>Nextcloud ga ingen lenke.</translation>
+    </message>
+    <message>
+        <source>Could not share from Nextcloud: %1</source>
+        <translation>Kunne ikke dele fra Nextcloud: %1</translation>
     </message>
 </context>
 </TS>

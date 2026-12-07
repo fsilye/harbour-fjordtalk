@@ -34,6 +34,7 @@ add_executable(harbour-fjordtalk
     src/core/RichTextHelper.cpp
     src/core/Post.cpp
     src/core/ServerUrl.cpp
+    src/core/ShareRules.cpp
     src/core/SidebarCategory.cpp
     src/core/UserDetails.cpp
     src/core/Sso.cpp
@@ -60,6 +61,8 @@ add_executable(harbour-fjordtalk
     src/models/LatestMention.cpp
     src/models/MyProfile.cpp
     src/models/NextcloudCalendars.cpp
+    src/models/NextcloudFilesModel.cpp
+    src/models/NextcloudShare.cpp
     src/models/PostsModel.cpp
     src/models/SavedMessagesModel.cpp
     src/models/TeamsModel.cpp

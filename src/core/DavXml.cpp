@@ -8,7 +8,10 @@
 namespace {
 
 const QStringList TextProperties{QStringLiteral("displayname"), QStringLiteral("calendar-data"),
-                                 QStringLiteral("calendar-availability")};
+                                 QStringLiteral("calendar-availability"),
+                                 QStringLiteral("getcontenttype"),
+                                 QStringLiteral("getlastmodified"), QStringLiteral("size"),
+                                 QStringLiteral("permissions")};
 
 QStringList childNames(QXmlStreamReader &reader)
 {

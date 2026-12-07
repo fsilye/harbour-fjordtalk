@@ -212,7 +212,7 @@ Page {
                     width: parent.width
                     name: model.name
                     kind: model.kind
-                    author: model.author
+                    detail: model.author
                     createdAt: model.createdAt
                     visible: index < page.filesShown
                     onClicked: page.showFileMessage(model.postId, model.postAt)
