@@ -28,6 +28,10 @@ struct PostFile
     // "presentation", "archive" or "other"; from the name's extension,
     // else from the MIME type.
     QString kind() const;
+
+    // The files of a post or draft: metadata.files when the server sends
+    // them, else just the file_ids.
+    static QVector<PostFile> listFromJson(const QJsonObject &object);
 };
 
 // One emoji reaction of one user (metadata.reactions).

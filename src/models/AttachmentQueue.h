@@ -6,6 +6,8 @@
 
 #include <QAbstractListModel>
 #include <QStringList>
+#include <QUrl>
+#include <QVariantList>
 #include <QVector>
 
 class ApiClient;
@@ -16,7 +18,7 @@ struct ApiResponse;
 // at once, one after the other (POST /api/v4/files), but only attached to
 // a post when the user presses Send: fileIds() goes with
 // postsModel.send(text, fileIds). Removing one just leaves it unused on the
-// server. At most MaxFiles, as Mattermost allows per post.
+// server. files() and restore() keep them with a draft. At most MaxFiles, as Mattermost allows per post.
 // QML: "attachments".
 class AttachmentQueue : public QAbstractListModel
 {
@@ -54,6 +56,10 @@ public:
     Q_INVOKABLE void add(const QStringList &files);
     Q_INVOKABLE void remove(int key);
     Q_INVOKABLE QStringList fileIds() const;
+    // The uploaded files as [{ id, name, mimeType }].
+    Q_INVOKABLE QVariantList files() const;
+    // Replaces the files with already uploaded ones, given like files().
+    Q_INVOKABLE void restore(const QVariantList &files);
 
 public slots:
     void clear();
@@ -67,7 +73,8 @@ private:
     struct Item
     {
         int key;
-        QString path;
+        QString path; // empty when restored
+        QString name;
         QString mimeType;
         QString fileId; // set once uploaded
         bool failed = false;
@@ -75,6 +82,7 @@ private:
 
     void uploadNext();
     void onUploaded(const ApiResponse &response, int key, int generation);
+    QUrl imageUrl(const Item &item) const;
     int rowOf(int key) const;
 
     ApiClient *m_api;

@@ -8,6 +8,7 @@
 
 #include <QDateTime>
 #include <QHash>
+#include <QJsonObject>
 #include <QObject>
 #include <QTimer>
 
@@ -20,7 +21,8 @@ class UserDirectory;
 // server, and only then: it is closed with stop(). Others are shown for
 // TypingSeconds after their last "typing" event, or until their post
 // arrives; sendTyping() sends the user's "user_typing", at most every
-// SendEverySeconds. A dropped connection is opened again after a moment.
+// SendEverySeconds. The drafts the user writes on other devices come over
+// the same connection (draftEvent, for DraftSync). A dropped connection is opened again after a moment.
 // QML: "typingWatcher".
 class TypingWatcher : public QObject
 {
@@ -46,11 +48,13 @@ public:
 
 signals:
     void typingChanged();
+    void draftEvent(const QJsonObject &draft, bool deleted);
 
 private:
     void connectNow();
     void onClosed();
     void onText(const QString &text);
+    void passOnDraft(const QString &event, const QJsonObject &data);
     void someoneTyping(const QString &userId);
     void stopShowing(const QString &userId);
     void expire();

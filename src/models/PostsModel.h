@@ -86,6 +86,9 @@ public:
     // <server>/_redirect/pl/<postId>, which the server sends on to the
     // message's team and channel.
     Q_INVOKABLE QString permalink(const QString &postId) const;
+    // { author, snippet } of a loaded message, for "replying to"; empty
+    // when it is not loaded.
+    Q_INVOKABLE QVariantMap summary(const QString &postId) const;
 
 public slots:
     void clear();
@@ -96,6 +99,8 @@ signals:
     void errorTextChanged();
     void countChanged();
     void sent();
+    // As sent(), but also when the user has left the chat meanwhile.
+    void posted(const QString &channelId, const QString &rootId);
     void focusFound(int row);
 
 private:

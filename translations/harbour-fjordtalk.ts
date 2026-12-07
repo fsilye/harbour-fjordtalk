@@ -188,6 +188,10 @@
 <context>
     <name>ChannelsModel</name>
     <message>
+        <source>Drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unreads</source>
         <translation type="unfinished"></translation>
     </message>
@@ -278,6 +282,10 @@
     </message>
     <message>
         <source>Rich text editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Replying in a thread</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

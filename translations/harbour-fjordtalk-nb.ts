@@ -188,6 +188,10 @@
 <context>
     <name>ChannelsModel</name>
     <message>
+        <source>Drafts</source>
+        <translation>Utkast</translation>
+    </message>
+    <message>
         <source>Unreads</source>
         <translation>Uleste</translation>
     </message>
@@ -279,6 +283,10 @@
     <message>
         <source>Rich text editor</source>
         <translation>Rik teksteditor</translation>
+    </message>
+    <message>
+        <source>Replying in a thread</source>
+        <translation>Svarer i en tråd</translation>
     </message>
     <message>
         <source>Replying to %1</source>

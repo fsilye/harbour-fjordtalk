@@ -20,6 +20,7 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 add_executable(harbour-fjordtalk
     src/main.cpp
     src/core/ApiError.cpp
+    src/core/Draft.cpp
     src/core/EmojiData.cpp
     src/core/CalendarEvents.cpp
     src/core/Channel.cpp
@@ -64,6 +65,7 @@ add_executable(harbour-fjordtalk
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
     src/platform/UrlHandler.cpp
+    src/sync/DraftSync.cpp
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
     src/sync/TypingWatcher.cpp

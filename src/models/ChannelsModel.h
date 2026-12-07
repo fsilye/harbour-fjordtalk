@@ -11,11 +11,13 @@
 #include <QVector>
 
 class ApiClient;
+class DraftSync;
 class UserDirectory;
 struct ApiResponse;
 
 // The channels of one team the logged-in user is a member of, plus their
-// direct and group messages, grouped into the sections Unreads (everything
+// direct and group messages, grouped into the sections Drafts (everything
+// with an unsent message, its text in "draft"), Unreads (everything else
 // with unread messages), Public channels, Private channels and Direct
 // messages (the "section" role; at most MaxDirectMessages, most recent). Direct messages are named after the other
 // user and carry their profile picture ("avatarUrl", empty when none).
@@ -41,11 +43,13 @@ public:
         AvatarUrlRole,
         UnreadCountRole,
         MentionCountRole,
+        DraftRole,
     };
 
     static constexpr int MaxDirectMessages = 10;
 
-    ChannelsModel(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
+    ChannelsModel(ApiClient *api, UserDirectory *users, DraftSync *drafts,
+                  QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -63,11 +67,11 @@ public:
     // Tells the server the user has viewed the channel and clears its
     // unread count in the list.
     Q_INVOKABLE void markViewed(const QString &channelId);
-    // Moves viewed chats out of Unreads. Call it when the list is shown
+    // Moves viewed chats out of Unreads, and chats in and out of Drafts. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();
     // Fetches the team's chats again in the background and updates the list
-    // in place: unread and mention counts, names; a new chat (or one that
+    // in place: unread and mention counts, names, drafts; a new chat (or one that
     // left the list) rebuilds it. No busy state, no error shown - it is
     // called every few seconds while the list is on screen.
     Q_INVOKABLE void refresh();
@@ -84,6 +88,7 @@ signals:
 private:
     void onChannelsReply(const ApiResponse &response, int request);
     void onMembersReply(const ApiResponse &response, QVector<Channel> channels, int request);
+    void fetchDrafts(QVector<Channel> channels, int request);
     void fetchPartnerNames(QVector<Channel> channels, int request);
     QStringList partnerIds(const QVector<Channel> &channels) const;
     void applyPartnerNames(QVector<Channel> &channels) const;
@@ -103,6 +108,7 @@ private:
 
     ApiClient *m_api;
     UserDirectory *m_users;
+    DraftSync *m_drafts;
     QVector<Channel> m_all;      // every chat of the team, sorted
     QVector<Channel> m_channels; // the rows shown
     QString m_filter;

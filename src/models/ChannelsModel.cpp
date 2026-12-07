@@ -4,6 +4,7 @@
 #include "ChannelsModel.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
+#include "sync/DraftSync.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -32,8 +33,8 @@ QJsonObject viewBody(const QString &channelId)
     return body;
 }
 
-// Keeps the newest `max` read direct messages; unread ones are in Unreads
-// and always kept. Expects the sort order of channelLessThan.
+// Keeps the newest `max` read direct messages; those with a draft or unread
+// messages are in Drafts and Unreads and always kept. Expects the sort order of channelLessThan.
 void limitDirect(QVector<Channel> &channels, int max)
 {
     const auto firstDirect = std::find_if(channels.begin(), channels.end(), [](const Channel &c) {
@@ -44,12 +45,26 @@ void limitDirect(QVector<Channel> &channels, int max)
         channels.resize(keep);
 }
 
+// The same chat in the same section.
+bool sameRow(const Channel &a, const Channel &b)
+{
+    return a.id == b.id && a.category() == b.category();
+}
+
+bool looksTheSame(const Channel &a, const Channel &b)
+{
+    return a.unreadCount == b.unreadCount && a.mentionCount == b.mentionCount
+           && a.displayName == b.displayName && a.draft == b.draft;
+}
+
 } // namespace
 
-ChannelsModel::ChannelsModel(ApiClient *api, UserDirectory *users, QObject *parent)
+ChannelsModel::ChannelsModel(ApiClient *api, UserDirectory *users, DraftSync *drafts,
+                             QObject *parent)
     : QAbstractListModel(parent)
     , m_api(api)
     , m_users(users)
+    , m_drafts(drafts)
 {
 }
 
@@ -71,6 +86,7 @@ QVariant ChannelsModel::data(const QModelIndex &index, int role) const
     case AvatarUrlRole: return m_users->avatarUrl(channel.partnerId(m_userId));
     case UnreadCountRole: return channel.unreadCount;
     case MentionCountRole: return channel.mentionCount;
+    case DraftRole: return channel.draft;
     default: return QVariant();
     }
 }
@@ -85,6 +101,7 @@ QHash<int, QByteArray> ChannelsModel::roleNames() const
         {AvatarUrlRole, "avatarUrl"},
         {UnreadCountRole, "unreadCount"},
         {MentionCountRole, "mentionCount"},
+        {DraftRole, "draft"},
     };
 }
 
@@ -160,10 +177,9 @@ void ChannelsModel::markViewed(const QString &channelId)
 
 void ChannelsModel::reorder()
 {
-    if (std::is_sorted(m_all.cbegin(), m_all.cend(), channelLessThan))
-        return;
+    m_drafts->applyTo(m_all);
     std::sort(m_all.begin(), m_all.end(), channelLessThan);
-    setChannels(visibleChats());
+    merge(visibleChats());
 }
 
 void ChannelsModel::clear()
@@ -191,7 +207,16 @@ void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel>
     if (request != m_request || failed(response))
         return;
     channels = Channel::joinedOnly(channels, response.json.array());
-    fetchPartnerNames(std::move(channels), request);
+    fetchDrafts(std::move(channels), request);
+}
+
+// The list is shown also when the drafts could not be fetched.
+void ChannelsModel::fetchDrafts(QVector<Channel> channels, int request)
+{
+    m_drafts->fetch(m_teamId, [this, channels, request]() {
+        if (request == m_request)
+            fetchPartnerNames(channels, request);
+    });
 }
 
 // Without the user names the direct messages keep their server names. All
@@ -262,6 +287,7 @@ bool ChannelsModel::matches(const Channel &channel) const
 QString ChannelsModel::sectionTitle(const Channel &channel) const
 {
     switch (channel.category()) {
+    case Channel::DraftCategory: return tr("Drafts");
     case Channel::UnreadCategory: return tr("Unreads");
     case Channel::PublicCategory: return tr("Public channels");
     case Channel::PrivateCategory: return tr("Private channels");
@@ -286,6 +312,7 @@ bool ChannelsModel::failed(const ApiResponse &response)
 
 void ChannelsModel::finish(QVector<Channel> channels)
 {
+    m_drafts->applyTo(channels);
     std::sort(channels.begin(), channels.end(), channelLessThan);
     m_all = std::move(channels);
     if (m_refreshing) {
@@ -298,24 +325,19 @@ void ChannelsModel::finish(QVector<Channel> channels)
 }
 
 // The same chats in the same order: only the changed rows are updated, so
-// the list does not jump. Otherwise (a chat came or went, or Unreads
-// changed) the list is replaced.
+// the list does not jump. Otherwise (a chat came or went, or changed
+// section) the list is replaced.
 void ChannelsModel::merge(const QVector<Channel> &channels)
 {
-    bool sameChats = channels.size() == m_channels.size();
-    for (int row = 0; sameChats && row < channels.size(); ++row)
-        sameChats = channels.at(row).id == m_channels.at(row).id;
-    if (!sameChats) {
+    if (!std::equal(channels.cbegin(), channels.cend(), m_channels.cbegin(), m_channels.cend(),
+                    sameRow)) {
         setChannels(channels);
         return;
     }
     for (int row = 0; row < channels.size(); ++row) {
-        const Channel &now = channels.at(row);
-        const Channel &before = m_channels.at(row);
-        if (now.unreadCount == before.unreadCount && now.mentionCount == before.mentionCount
-            && now.displayName == before.displayName)
+        if (looksTheSame(channels.at(row), m_channels.at(row)))
             continue;
-        m_channels[row] = now;
+        m_channels[row] = channels.at(row);
         emit dataChanged(index(row), index(row));
     }
 }

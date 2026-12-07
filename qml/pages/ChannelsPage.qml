@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// The chats of one team, in the sections Unreads, Public channels, Private
-// channels and Direct messages, with unread counts. Tapping one marks it as
+// The chats of one team, in the sections Drafts (with the start of the unsent
+// message), Unreads, Public channels, Private channels and Direct messages,
+// with unread counts. Tapping one marks it as
 // viewed and opens its chat history (ChatPage). The search field on top
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
@@ -31,7 +32,8 @@ Page {
     objectName: "channelsPage" // ChannelInfoPage comes back here after a conversion
     allowedOrientations: Orientation.All
     Component.onCompleted: channelsModel.load(teamId)
-    // Back from a chat: it is read now, so it leaves Unreads.
+    // Back from a chat: it is read now, so it leaves Unreads, and it may have
+    // a draft now.
     onStatusChanged: {
         if (status === PageStatus.Active)
             channelsModel.reorder()
@@ -106,6 +108,7 @@ Page {
             displayName: model.displayName
             type: model.type
             avatarUrl: model.avatarUrl
+            subtitle: model.draft
             unreadCount: model.unreadCount
             mentionCount: model.mentionCount
             onClicked: {

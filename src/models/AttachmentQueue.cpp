@@ -2,13 +2,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "AttachmentQueue.h"
+#include "core/ServerUrl.h"
 #include "network/ApiClient.h"
 
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QMimeDatabase>
-#include <QUrl>
 
 #include <algorithm>
 
@@ -40,8 +40,8 @@ QVariant AttachmentQueue::data(const QModelIndex &index, int role) const
     const Item &item = m_items.at(index.row());
     switch (role) {
     case KeyRole: return item.key;
-    case NameRole: return QFileInfo(item.path).fileName();
-    case UrlRole: return QUrl::fromLocalFile(item.path);
+    case NameRole: return item.name;
+    case UrlRole: return imageUrl(item);
     case ImageRole: return item.mimeType.startsWith(QLatin1String("image/"));
     case VideoRole: return item.mimeType.startsWith(QLatin1String("video/"));
     case UploadedRole: return !item.fileId.isEmpty();
@@ -87,7 +87,8 @@ void AttachmentQueue::add(const QStringList &files)
     QMimeDatabase mimes;
     for (int i = 0; i < count; ++i) {
         const QString path = localPath(files.at(i));
-        m_items.append({m_nextKey++, path, mimes.mimeTypeForFile(path).name(), QString()});
+        m_items.append({m_nextKey++, path, QFileInfo(path).fileName(),
+                        mimes.mimeTypeForFile(path).name(), QString()});
     }
     endInsertRows();
     emit countChanged();
@@ -116,15 +117,38 @@ QStringList AttachmentQueue::fileIds() const
     return ids;
 }
 
-void AttachmentQueue::clear()
+QVariantList AttachmentQueue::files() const
+{
+    QVariantList list;
+    for (const Item &item : m_items) {
+        if (!item.fileId.isEmpty())
+            list.append(QVariantMap{{QStringLiteral("id"), item.fileId},
+                                    {QStringLiteral("name"), item.name},
+                                    {QStringLiteral("mimeType"), item.mimeType}});
+    }
+    return list;
+}
+
+void AttachmentQueue::restore(const QVariantList &files)
 {
     ++m_generation;
     m_uploadingKey = 0;
     beginResetModel();
     m_items.clear();
+    for (const QVariant &value : files) {
+        const QVariantMap file = value.toMap();
+        m_items.append({m_nextKey++, QString(), file.value(QStringLiteral("name")).toString(),
+                        file.value(QStringLiteral("mimeType")).toString(),
+                        file.value(QStringLiteral("id")).toString()});
+    }
     endResetModel();
     emit countChanged();
     emit stateChanged();
+}
+
+void AttachmentQueue::clear()
+{
+    restore(QVariantList());
 }
 
 // One at a time, in the order they were added.
@@ -161,11 +185,20 @@ void AttachmentQueue::onUploaded(const ApiResponse &response, int key, int gener
             item.fileId = infos.at(0).toObject().value(QStringLiteral("id")).toString();
         else
             emit failed(tr("Could not upload %1: %2")
-                            .arg(QFileInfo(item.path).fileName(), response.error.message));
+                            .arg(item.name, response.error.message));
         emit dataChanged(index(row), index(row));
     }
     emit stateChanged();
     uploadNext();
+}
+
+// The file on the phone, or the server's thumbnail of a restored one.
+QUrl AttachmentQueue::imageUrl(const Item &item) const
+{
+    if (!item.path.isEmpty())
+        return QUrl::fromLocalFile(item.path);
+    return ServerUrl::endpoint(m_api->server(),
+                               QStringLiteral("/api/v4/files/%1/thumbnail").arg(item.fileId));
 }
 
 int AttachmentQueue::rowOf(int key) const

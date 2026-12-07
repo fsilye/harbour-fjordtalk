@@ -22,12 +22,16 @@
         linkRequested()            - the link button; answer with insertLink().
         emojiRequested()           - the emoji button; answer with insertText().
         typed()                    - the user changed the text (for "is typing").
+        edited()                   - the text or its formatting changed, other
+                                     than by setText() and clear().
 
     Functions:
         setRich(on)           - switches editors, keeping the text (rich ->
                                 simple turns the formatting into Markdown).
         insertLink(url, text) - at the cursor.
         insertText(text)      - at the cursor, e.g. an emoji.
+        content()             - the text as it would be sent.
+        setText(text)         - replaces the text; the cursor goes to its end.
         clear()
 
     Example:
@@ -61,6 +65,7 @@ Column {
     signal linkRequested()
     signal emojiRequested()
     signal typed()
+    signal edited()
 
     function plainText() {
         return editor.getText(0, editor.length)
@@ -107,11 +112,27 @@ Column {
 
     function send() {
         if (canSend)
-            sendRequested(rich ? markdown() : editor.text)
+            sendRequested(content())
+    }
+
+    function content() {
+        return rich ? markdown() : editor.text
+    }
+
+    function setText(text) {
+        editorState.replacing = true
+        if (rich)
+            helper.setPlainText(text)
+        else
+            editor.text = text
+        editor.cursorPosition = editor.length
+        editorState.replacing = false
     }
 
     function clear() {
+        editorState.replacing = true
         editor.text = ""
+        editorState.replacing = false
     }
 
     spacing: Theme.paddingSmall
@@ -122,6 +143,7 @@ Column {
         property bool rich
         property int linkPosition
         property int insertPosition
+        property bool replacing // by setText() or clear()
     }
 
     RichTextHelper {
@@ -257,6 +279,9 @@ Column {
                     selectedTextColor: Theme.highlightColor
                     onCursorRectangleChanged: flick.ensureVisible(cursorRectangle)
                     onTextChanged: {
+                        if (editorState.replacing)
+                            return
+                        root.edited()
                         if (activeFocus && length > 0)
                             root.typed()
                     }

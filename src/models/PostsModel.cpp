@@ -168,8 +168,13 @@ void PostsModel::send(const QString &message, const QStringList &fileIds, const 
     if (!rootId.isEmpty())
         body.insert(QStringLiteral("root_id"), rootId);
     const int request = m_request;
+    const QString channelId = m_channelId;
     m_api->post(CreatePostPath, body,
-                [this, request](const ApiResponse &response) { onSendReply(response, request); });
+                [this, request, channelId, rootId](const ApiResponse &response) {
+                    if (response.ok())
+                        emit posted(channelId, rootId);
+                    onSendReply(response, request);
+                });
 }
 
 void PostsModel::addReaction(const QString &postId, const QString &emojiName)
@@ -195,6 +200,15 @@ QString PostsModel::permalink(const QString &postId) const
 {
     return ServerUrl::endpoint(m_api->server(), QStringLiteral("/_redirect/pl/") + postId)
         .toString();
+}
+
+QVariantMap PostsModel::summary(const QString &postId) const
+{
+    const int row = rowOfPost(postId);
+    if (row < 0)
+        return QVariantMap();
+    const Post &post = m_posts.at(row);
+    return {{QStringLiteral("author"), author(post)}, {QStringLiteral("snippet"), post.snippet()}};
 }
 
 void PostsModel::clear()

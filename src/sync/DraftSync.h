@@ -1,0 +1,108 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+#ifndef FJORDTALK_DRAFTSYNC_H
+#define FJORDTALK_DRAFTSYNC_H
+
+#include "core/Draft.h"
+
+#include <QHash>
+#include <QObject>
+#include <QTimer>
+#include <QVariantMap>
+
+#include <functional>
+
+class ApiClient;
+struct ApiResponse;
+struct Channel;
+
+// The user's unsent messages on the active server, the same on all devices
+// that use Mattermost's drafts (its web and desktop apps, FjordTalk).
+//
+// edit() keeps the text on the phone at once and saves it on the server
+// within PushSeconds (flush(): now). What the server does not have yet -
+// offline, or because it does not allow synced drafts - stays in
+// settings.conf, per user, and is tried again after the next fetch().
+//
+// Changes from other devices come with fetch() (the chat list, every few
+// seconds; opening a chat) and, while a chat is open, live from
+// TypingWatcher. Of two versions the latest wins; a change on its way to
+// the server is never overwritten. QML: "drafts".
+class DraftSync : public QObject
+{
+    Q_OBJECT
+
+public:
+    static constexpr int PushSeconds = 3;
+
+    explicit DraftSync(ApiClient *api, QObject *parent = nullptr);
+
+    // Whose drafts these are. Forgets those of the previous user.
+    void setUserId(const QString &userId);
+    // The drafts of a team's channels and of all direct messages; done is
+    // called whatever the result. Known drafts of other teams are dropped.
+    void fetch(const QString &teamId, std::function<void()> done = {});
+    // Sets Channel::draft and draftAt.
+    void applyTo(QVector<Channel> &channels) const;
+
+    // A chat is on screen: fetches its drafts. Only its drafts can be
+    // edited, so a page left over from another account changes nothing.
+    Q_INVOKABLE void open(const QString &channelId);
+    // { rootId, text, files: [{ id, name, mimeType }] }; text is empty when
+    // there is none. latest(): of the channel and its threads.
+    Q_INVOKABLE QVariantMap find(const QString &channelId, const QString &rootId) const;
+    Q_INVOKABLE QVariantMap latest(const QString &channelId) const;
+    // An empty text deletes the draft.
+    Q_INVOKABLE void edit(const QString &channelId, const QString &rootId, const QString &text,
+                          const QVariantList &files);
+    Q_INVOKABLE void flush();
+
+public slots:
+    // The message was sent.
+    void discard(const QString &channelId, const QString &rootId);
+    // Another device saved or deleted a draft (TypingWatcher).
+    void takeEvent(const QJsonObject &object, bool deleted);
+
+signals:
+    // A draft of the channel changed other than by edit().
+    void changed(const QString &channelId);
+
+private:
+    // An empty draft was deleted here; it stays until the next fetch(), so
+    // that an older answer does not bring it back.
+    struct Entry
+    {
+        Draft draft;
+        qint64 editedAt = 0; // by the phone's clock
+        int revision = 0;    // m_revision when it last changed here
+        bool unsynced = false;
+        bool sending = false;
+    };
+
+    static QString keyOf(const Draft &draft);
+    static bool accepts(const Entry &entry, qint64 remoteAt, int asOf);
+    static qint64 timeOf(const Entry &entry);
+    const Entry *latestOf(const QString &channelId) const;
+    void change(Entry &entry);
+    void fetchForChannel(const ApiResponse &response);
+    void takeAll(const QJsonArray &array, int asOf);
+    bool takeRemote(const Draft &draft, int asOf);
+    QStringList dropMissing(const QStringList &present, int asOf);
+    void push(const QString &key);
+    void onPushed(const ApiResponse &response, const QString &key, int revision);
+    void restore();
+    void store() const;
+
+    ApiClient *m_api;
+    QHash<QString, Entry> m_entries; // "<channel>/<root>"
+    QTimer m_pushTimer;
+    QString m_userId;
+    QString m_teamId; // asked for last
+    QString m_openChannelId;
+    int m_generation = 0; // answers for an earlier user are ignored
+    int m_revision = 0;
+    bool m_unsupported = false; // the server does not allow synced drafts
+};
+
+#endif // FJORDTALK_DRAFTSYNC_H

@@ -16,9 +16,10 @@
 
 struct Channel
 {
-    // The list sections, in the order they are shown. Channels and direct
-    // messages with unread messages are all in UnreadCategory.
-    enum Category { UnreadCategory, PublicCategory, PrivateCategory, DirectCategory };
+    // The list sections, in the order they are shown. Every chat is in one:
+    // with an unsent message in DraftCategory (unread or not), else with
+    // unread messages in UnreadCategory.
+    enum Category { DraftCategory, UnreadCategory, PublicCategory, PrivateCategory, DirectCategory };
 
     QString id;
     QString name;
@@ -29,6 +30,8 @@ struct Channel
     int unreadCount = 0;      // messages the user has not seen
     int mentionCount = 0;     // of which mention the user
     bool deleted = false;
+    QString draft;      // the start of the unsent message, see DraftSync
+    qint64 draftAt = 0; // when it was written
 
     static Channel fromJson(const QJsonObject &object);
     // A channel list from the REST API, without deleted channels.
@@ -44,7 +47,7 @@ struct Channel
     void applyMembership(const QJsonObject &member);
 
     Category category() const;
-    // The section ignoring unread messages: public, private or direct.
+    // The section ignoring drafts and unread messages: public, private or direct.
     Category kind() const;
     bool isDirect() const;
     // For a direct message: the other user's id (the user's own id for a
@@ -52,7 +55,7 @@ struct Channel
     QString partnerId(const QString &ownUserId) const;
 };
 
-// Section order first; unreads and direct messages most recent first,
+// Section order first; drafts, unreads and direct messages most recent first,
 // channels by name.
 bool channelLessThan(const Channel &a, const Channel &b);
 

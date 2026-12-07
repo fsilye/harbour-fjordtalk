@@ -13,7 +13,8 @@
         displayName (string) - the channel's name, or the other user's name.
         avatarUrl (url)      - profile picture shown instead of the icon;
                                empty for none.
-        subtitle (string)    - optional second line, e.g. server and team.
+        subtitle (string)    - optional second line, e.g. server and team, or
+                               an unsent message.
         unreadCount (int)    - unread messages; 0 for none.
         mentionCount (int)   - unread mentions of the user; highlights the badge.
         type (string)        - Mattermost channel type: "O" public, "P" private,
@@ -100,6 +101,7 @@ ListItem {
         Label {
             width: parent.width
             text: root.subtitle
+            textFormat: Text.PlainText
             truncationMode: TruncationMode.Fade
             font.pixelSize: Theme.fontSizeExtraSmall
             color: root.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor

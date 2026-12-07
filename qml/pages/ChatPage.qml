@@ -16,6 +16,9 @@
 // shows what it replies to), "Copy text" (the message as written) and
 // "Copy link to message" (its permanent link, postsModel.permalink).
 // Tapping a reaction under a message adds or takes away the user's own.
+// What is written but not sent stays as a draft, the same on all the
+// user's devices (DraftKeeper, drafts), in the channel or in the thread it
+// replies to.
 // Opened with focusPostId (a mention tapped on the cover), the chat scrolls
 // to that message and highlights it for a moment.
 import QtQuick 2.0
@@ -65,8 +68,21 @@ Page {
 
     // A reply goes to the thread's first message.
     function replyTo(postId, rootId, author, snippet) {
-        replyTarget = { rootId: rootId.length > 0 ? rootId : postId, author: author,
-                        snippet: snippet }
+        var target = { rootId: rootId.length > 0 ? rootId : postId, author: author,
+                       snippet: snippet }
+        draftKeeper.writeIn(target.rootId)
+        replyTarget = target
+    }
+
+    // A draft in a thread: what it replies to, when that message is loaded.
+    function showThread(rootId) {
+        if (rootId.length === 0) {
+            replyTarget = null
+            return
+        }
+        var message = postsModel.summary(rootId)
+        replyTarget = { rootId: rootId, author: message.author || "",
+                        snippet: message.snippet || "" }
     }
 
     function showMessageMenu(message) {
@@ -113,6 +129,7 @@ Page {
         attachments.reset(channelId)
         typingWatcher.watch(channelId)
         chatInput.setRich(settings.richTextEditor)
+        draftKeeper.start()
     }
     Component.onDestruction: {
         cameraLauncher.stopWaiting()
@@ -274,8 +291,10 @@ Page {
 
                     Label {
                         width: parent.width
-                        text: page.replyTarget ? qsTr("Replying to %1").arg(page.replyTarget.author)
-                                               : ""
+                        text: !page.replyTarget ? ""
+                              : page.replyTarget.author.length > 0
+                                ? qsTr("Replying to %1").arg(page.replyTarget.author)
+                                : qsTr("Replying in a thread")
                         truncationMode: TruncationMode.Fade
                         font.pixelSize: Theme.fontSizeExtraSmall
                         color: Theme.highlightColor
@@ -297,7 +316,10 @@ Page {
                     anchors.rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
                     anchors.verticalCenter: replyColumn.verticalCenter
                     icon.source: "image://theme/icon-m-clear"
-                    onClicked: page.replyTarget = null
+                    onClicked: {
+                        page.replyTarget = null
+                        draftKeeper.writeIn("")
+                    }
                 }
             }
 
@@ -345,6 +367,17 @@ Page {
         }
     }
 
+    DraftKeeper {
+        id: draftKeeper
+
+        store: drafts
+        input: chatInput
+        files: attachments
+        channelId: page.channelId
+        active: page.status === PageStatus.Active
+        onThreadRestored: page.showThread(rootId)
+    }
+
     Connections {
         target: attachments
         onFailed: page.notice = message
@@ -380,6 +413,12 @@ Page {
             attachments.clear()
             page.notice = ""
             page.replyTarget = null
+            draftKeeper.messageSent()
+        }
+        // The messages are there now; a draft may reply to one of them.
+        onCountChanged: {
+            if (page.replyTarget && page.replyTarget.author.length === 0)
+                page.showThread(page.replyTarget.rootId)
         }
     }
 

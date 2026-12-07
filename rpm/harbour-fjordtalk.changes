@@ -1,3 +1,12 @@
+* Mon Dec 07 2026 Frank Paul Silye 0.14-1
+- Drafts: a message you have not sent is kept, with its files, and is the
+  same in Mattermost's web and desktop apps and in FjordTalk on your other
+  phones. Replies in a thread have their own draft.
+- The chat list has the new section Drafts on top, with the start of each
+  unsent message.
+- Without a connection, or when the server does not allow synced drafts,
+  they are kept on the phone.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.13-1
 - The custom status by location is removed, with the places in About me.
   FjordTalk no longer asks for access to the location, and deletes the

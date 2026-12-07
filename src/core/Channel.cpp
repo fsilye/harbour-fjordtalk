@@ -85,6 +85,8 @@ QVector<Channel> Channel::joinedOnly(const QVector<Channel> &channels, const QJs
 
 Channel::Category Channel::category() const
 {
+    if (!draft.isEmpty())
+        return DraftCategory;
     return unreadCount > 0 ? UnreadCategory : kind();
 }
 
@@ -115,6 +117,8 @@ bool channelLessThan(const Channel &a, const Channel &b)
 {
     if (a.category() != b.category())
         return a.category() < b.category();
+    if (a.category() == Channel::DraftCategory && a.draftAt != b.draftAt)
+        return a.draftAt > b.draftAt;
     const bool byRecency = a.category() == Channel::UnreadCategory
                            || a.category() == Channel::DirectCategory;
     if (byRecency && a.lastPostAt != b.lastPostAt)

@@ -8,8 +8,8 @@
     one is marked. Each has a remove button. Scrolls sideways when full.
 
     Properties:
-        model - a list model with the roles key (int), name, url (local
-                file), image, video, uploaded and failed (bool), such as
+        model - a list model with the roles key (int), name, url (of
+                the picture), image, video, uploaded and failed (bool), such as
                 AttachmentQueue.
 
     Signals:

@@ -30,21 +30,6 @@ PostFile fileFromJson(const QJsonObject &object)
     return file;
 }
 
-// metadata.files when the server sends them, else just the file_ids.
-QVector<PostFile> filesFromJson(const QJsonObject &post)
-{
-    QVector<PostFile> files;
-    const QJsonArray infos = post.value(QStringLiteral("metadata")).toObject()
-                                 .value(QStringLiteral("files")).toArray();
-    for (const QJsonValue &info : infos)
-        files.append(fileFromJson(info.toObject()));
-    if (!files.isEmpty())
-        return files;
-    for (const QJsonValue &id : post.value(QStringLiteral("file_ids")).toArray())
-        files.append(PostFile{id.toString(), QString(), QString()});
-    return files;
-}
-
 QVector<PostReaction> reactionsFromJson(const QJsonObject &post)
 {
     QVector<PostReaction> reactions;
@@ -61,6 +46,20 @@ QVector<PostReaction> reactionsFromJson(const QJsonObject &post)
 }
 
 } // namespace
+
+QVector<PostFile> PostFile::listFromJson(const QJsonObject &object)
+{
+    QVector<PostFile> files;
+    const QJsonArray infos = object.value(QStringLiteral("metadata")).toObject()
+                                 .value(QStringLiteral("files")).toArray();
+    for (const QJsonValue &info : infos)
+        files.append(fileFromJson(info.toObject()));
+    if (!files.isEmpty())
+        return files;
+    for (const QJsonValue &id : object.value(QStringLiteral("file_ids")).toArray())
+        files.append(PostFile{id.toString(), QString(), QString()});
+    return files;
+}
 
 QString PostFile::kind() const
 {
@@ -118,7 +117,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.createdAt = QDateTime::fromMSecsSinceEpoch(timeValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
     post.deleted = timeValue(object, "delete_at") != 0;
-    post.files = filesFromJson(object);
+    post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);
     return post;
 }

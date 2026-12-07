@@ -6,7 +6,6 @@
 #include "network/UserDirectory.h"
 
 #include <QJsonDocument>
-#include <QJsonObject>
 #include <QStringList>
 
 namespace {
@@ -23,6 +22,12 @@ QUrl socketUrl(const QUrl &server)
 QString stringAt(const QJsonObject &object, const char *key)
 {
     return object.value(QLatin1String(key)).toString();
+}
+
+// Posts and drafts come as JSON inside a string.
+QJsonObject embedded(const QJsonObject &data, const char *key)
+{
+    return QJsonDocument::fromJson(stringAt(data, key).toUtf8()).object();
 }
 
 } // namespace
@@ -134,11 +139,19 @@ void TypingWatcher::onText(const QString &text)
     const QJsonObject broadcast = message.value(QStringLiteral("broadcast")).toObject();
     if (event == QLatin1String("typing") && stringAt(broadcast, "channel_id") == m_channelId)
         someoneTyping(stringAt(data, "user_id"));
+    if (event.startsWith(QLatin1String("draft_")))
+        passOnDraft(event, data);
     if (event != QLatin1String("posted"))
         return;
-    const QJsonObject post = QJsonDocument::fromJson(stringAt(data, "post").toUtf8()).object();
+    const QJsonObject post = embedded(data, "post");
     if (stringAt(post, "channel_id") == m_channelId)
         stopShowing(stringAt(post, "user_id"));
+}
+
+// draft_created, draft_updated or draft_deleted, of any chat.
+void TypingWatcher::passOnDraft(const QString &event, const QJsonObject &data)
+{
+    emit draftEvent(embedded(data, "draft"), event == QLatin1String("draft_deleted"));
 }
 
 void TypingWatcher::someoneTyping(const QString &userId)
