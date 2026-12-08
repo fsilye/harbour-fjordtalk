@@ -732,27 +732,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>One page with the unread messages of all your servers, sorted into public channels, private channels and direct messages. It is placed to the left of Teams: swipe back to reach it.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Writing messages</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Rich text editor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Format messages as you write them: headings, bold, italic, links and lists, with buttons on top of the text box. Can also be switched in the menu below the text box in a chat.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Cover</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page, and the message button to open what it shows. Tapping the cover itself takes you back to where you were.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -760,15 +740,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The number of unread messages on all your servers. Opens Unified Unreads.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Latest mention of you</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Who mentioned you, where, and the first words. Opens the message.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -776,23 +748,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The latest message to @all, @here or @channel in your most active chats. Opens the message.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Keywords</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Status from Nextcloud</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Set your status by the working hours and absence in Nextcloud (Personal settings → Availability), checked every 5 minutes. Outside working hours Online becomes Away, and Online again when work starts. While you are absent the custom status is Vacation. Do Not Disturb, Offline, Out sick and your own custom status are never replaced.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -828,10 +788,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Now: in a meeting until %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -860,27 +816,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Drafts are synced with Mattermost in the web browser and the desktop app. Those save a draft when you leave the channel, not while you write.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Drafts stay on this phone: syncing is turned off in your Mattermost settings (Advanced, in the web browser or desktop app).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Drafts stay on this phone: the server does not allow synced drafts.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Drafts could not be synced: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Checking whether drafts are synced...</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -888,7 +824,63 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Adds Share from Nextcloud to the menu below the text box in the chats on %1: choose a file or folder in your Nextcloud and send a link to it. This is set for each Mattermost server; change servers to set it for another one.</source>
+        <source>One page with the unread messages of all your servers. Swipe back from Teams to see it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sync drafts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The same drafts in Mattermost in the web browser and desktop app. Off: new drafts stay on this phone. Applies to %1.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server does not allow synced drafts. Drafts stay on this phone.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose what the cover on Home shows. The arrow on the cover goes to the next page.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The number on all your servers.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Who, where and the first words.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From your most active chats.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The latest message with a keyword you follow in Mattermost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your status by working hours and absence in Nextcloud. Absence uses the OCS API and needs Nextcloud 28 or newer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shows In a meeting while you have a meeting in the calendars you choose. Uses CalDAV, not the OCS API.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send a link to a file from the chats on %1. Needs the OCS API and file sharing turned on in Nextcloud.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on an option to log in to Nextcloud.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your status is set on %1 and shows in all your Mattermost apps there. FjordTalk must be running.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1468,6 +1460,13 @@
     </message>
     <message>
         <source>Could not share from Nextcloud: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DraftSync</name>
+    <message>
+        <source>Could not save the choice: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

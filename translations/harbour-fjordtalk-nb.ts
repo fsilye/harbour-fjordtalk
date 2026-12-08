@@ -732,68 +732,28 @@
         <translation>Samlet Uleste</translation>
     </message>
     <message>
-        <source>One page with the unread messages of all your servers, sorted into public channels, private channels and direct messages. It is placed to the left of Teams: swipe back to reach it.</source>
-        <translation>Én side med de uleste meldingene fra alle serverne dine, sortert i offentlige kanaler, private kanaler og direktemeldinger. Den ligger til venstre for Teams: sveip tilbake for å komme dit.</translation>
-    </message>
-    <message>
-        <source>Writing messages</source>
-        <translation>Skrive meldinger</translation>
-    </message>
-    <message>
-        <source>Rich text editor</source>
-        <translation>Rik teksteditor</translation>
-    </message>
-    <message>
-        <source>Format messages as you write them: headings, bold, italic, links and lists, with buttons on top of the text box. Can also be switched in the menu below the text box in a chat.</source>
-        <translation>Formater meldinger mens du skriver: overskrifter, fet, kursiv, lenker og lister, med knapper øverst i tekstfeltet. Kan også slås av og på i menyen under tekstfeltet i en chat.</translation>
-    </message>
-    <message>
         <source>Cover</source>
         <translation>Cover</translation>
-    </message>
-    <message>
-        <source>The pages shown on the app's cover on Home. Tap the arrow on the cover to go to the next page, and the message button to open what it shows. Tapping the cover itself takes you back to where you were.</source>
-        <translation>Sidene som vises på appens cover på Hjem. Trykk på pilen på coveret for å gå til neste side, og på meldingsknappen for å åpne det som vises. Trykker du på selve coveret, kommer du tilbake dit du var.</translation>
     </message>
     <message>
         <source>Unread messages</source>
         <translation>Uleste meldinger</translation>
     </message>
     <message>
-        <source>The number of unread messages on all your servers. Opens Unified Unreads.</source>
-        <translation>Antall uleste meldinger på alle serverne dine. Åpner Unified Unreads.</translation>
-    </message>
-    <message>
         <source>Latest mention of you</source>
         <translation>Siste omtale av deg</translation>
-    </message>
-    <message>
-        <source>Who mentioned you, where, and the first words. Opens the message.</source>
-        <translation>Hvem som nevnte deg, hvor, og de første ordene. Åpner meldingen.</translation>
     </message>
     <message>
         <source>Latest @all, @here or @channel</source>
         <translation>Siste @all, @here eller @channel</translation>
     </message>
     <message>
-        <source>The latest message to @all, @here or @channel in your most active chats. Opens the message.</source>
-        <translation>Den siste meldingen til @all, @here eller @channel i de mest aktive chattene dine. Åpner meldingen.</translation>
-    </message>
-    <message>
         <source>Keywords</source>
         <translation>Nøkkelord</translation>
     </message>
     <message>
-        <source>The latest message with one of the keywords you follow (set in Mattermost under Settings → Notifications → Keywords that trigger notifications). Opens the message.</source>
-        <translation>Den siste meldingen med et av nøkkelordene du følger (velges i Mattermost under Innstillinger → Varsler → Nøkkelord som utløser varsler). Åpner meldingen.</translation>
-    </message>
-    <message>
         <source>Status from Nextcloud</source>
         <translation>Status fra Nextcloud</translation>
-    </message>
-    <message>
-        <source>Set your status by the working hours and absence in Nextcloud (Personal settings → Availability), checked every 5 minutes. Outside working hours Online becomes Away, and Online again when work starts. While you are absent the custom status is Vacation. Do Not Disturb, Offline, Out sick and your own custom status are never replaced.</source>
-        <translation>Sett statusen din etter arbeidstiden og fraværet i Nextcloud (Personlige innstillinger → Tilgjengelighet), sjekket hvert 5. minutt. Utenfor arbeidstiden blir Pålogget til Borte, og Pålogget igjen når arbeidet begynner. Mens du er fraværende, er den egendefinerte statusen Ferie. Ikke forstyrr, Frakoblet, Syk og din egen status blir aldri erstattet.</translation>
     </message>
     <message>
         <source>Logged in as %1 on %2</source>
@@ -828,10 +788,6 @@
         <translation>I møte fra Nextcloud-kalender</translation>
     </message>
     <message>
-        <source>Set your custom status to In a meeting while you have a meeting in the Nextcloud calendars you choose below, checked every 5 minutes. It disappears when the meeting ends, and In office or Home Office comes back. All-day events, cancelled events, events marked as free and invitations you declined do not count. Vacation, Out sick and your own custom status are never replaced. Only the times of the meetings are used: titles and participants are not saved or shown to others.</source>
-        <translation>Sett den egendefinerte statusen til I møte mens du har et møte i Nextcloud-kalenderne du velger under, sjekket hvert 5. minutt. Den forsvinner når møtet er slutt, og På kontoret eller Hjemmekontor kommer tilbake. Heldagshendelser, avlyste hendelser, hendelser merket som ledig og invitasjoner du har avslått, teller ikke. Ferie, Syk og din egen status blir aldri erstattet. Bare tidspunktene for møtene brukes: titler og deltakere blir ikke lagret eller vist til andre.</translation>
-    </message>
-    <message>
         <source>Now: in a meeting until %1</source>
         <translation>Nå: i møte til %1</translation>
     </message>
@@ -860,36 +816,72 @@
         <translation>Sjekk nå</translation>
     </message>
     <message>
-        <source>Drafts are synced with Mattermost in the web browser and the desktop app. Those save a draft when you leave the channel, not while you write.</source>
-        <translation>Utkast synkroniseres med Mattermost i nettleseren og skrivebordsappen. De lagrer et utkast når du forlater kanalen, ikke mens du skriver.</translation>
-    </message>
-    <message>
-        <source>Drafts stay on this phone: syncing is turned off in your Mattermost settings (Advanced, in the web browser or desktop app).</source>
-        <translation>Utkast blir på denne telefonen: synkronisering er slått av i Mattermost-innstillingene dine (Avansert, i nettleseren eller skrivebordsappen).</translation>
-    </message>
-    <message>
-        <source>Drafts stay on this phone: the server does not allow synced drafts.</source>
-        <translation>Utkast blir på denne telefonen: serveren tillater ikke synkroniserte utkast.</translation>
-    </message>
-    <message>
         <source>Drafts could not be synced: %1</source>
         <translation>Utkast kunne ikke synkroniseres: %1</translation>
-    </message>
-    <message>
-        <source>Checking whether drafts are synced...</source>
-        <translation>Sjekker om utkast synkroniseres ...</translation>
-    </message>
-    <message>
-        <source>Your status is set on %1 and shows in all Mattermost apps you use there. FjordTalk must be running, but can be in the background.</source>
-        <translation>Statusen din settes på %1 og vises i alle Mattermost-appene du bruker der. FjordTalk må kjøre, men kan ligge i bakgrunnen.</translation>
     </message>
     <message>
         <source>Share files from Nextcloud</source>
         <translation>Del filer fra Nextcloud</translation>
     </message>
     <message>
-        <source>Adds Share from Nextcloud to the menu below the text box in the chats on %1: choose a file or folder in your Nextcloud and send a link to it. This is set for each Mattermost server; change servers to set it for another one.</source>
-        <translation>Legger til Del fra Nextcloud i menyen under tekstfeltet i chattene på %1: velg en fil eller mappe i Nextcloud og send en lenke til den. Dette settes for hver Mattermost-server; bytt server for å sette det for en annen.</translation>
+        <source>One page with the unread messages of all your servers. Swipe back from Teams to see it.</source>
+        <translation>Én side med uleste meldinger fra alle serverne dine. Sveip tilbake fra Teams for å se den.</translation>
+    </message>
+    <message>
+        <source>Drafts</source>
+        <translation>Utkast</translation>
+    </message>
+    <message>
+        <source>Sync drafts</source>
+        <translation>Synkroniser utkast</translation>
+    </message>
+    <message>
+        <source>The same drafts in Mattermost in the web browser and desktop app. Off: new drafts stay on this phone. Applies to %1.</source>
+        <translation>Samme utkast i Mattermost på nett og skrivebord. Av: nye utkast blir på denne telefonen. Gjelder %1.</translation>
+    </message>
+    <message>
+        <source>The server does not allow synced drafts. Drafts stay on this phone.</source>
+        <translation>Serveren tillater ikke synkroniserte utkast. Utkast blir på denne telefonen.</translation>
+    </message>
+    <message>
+        <source>Choose what the cover on Home shows. The arrow on the cover goes to the next page.</source>
+        <translation>Velg hva coveret på Hjem skal vise. Pilen på coveret går til neste side.</translation>
+    </message>
+    <message>
+        <source>The number on all your servers.</source>
+        <translation>Antall på alle serverne dine.</translation>
+    </message>
+    <message>
+        <source>Who, where and the first words.</source>
+        <translation>Hvem, hvor og de første ordene.</translation>
+    </message>
+    <message>
+        <source>From your most active chats.</source>
+        <translation>Fra de mest aktive chattene dine.</translation>
+    </message>
+    <message>
+        <source>The latest message with a keyword you follow in Mattermost.</source>
+        <translation>Siste melding med et nøkkelord du følger i Mattermost.</translation>
+    </message>
+    <message>
+        <source>Your status by working hours and absence in Nextcloud. Absence uses the OCS API and needs Nextcloud 28 or newer.</source>
+        <translation>Status etter arbeidstid og fravær i Nextcloud. Fravær hentes med OCS-API og krever Nextcloud 28 eller nyere.</translation>
+    </message>
+    <message>
+        <source>Shows In a meeting while you have a meeting in the calendars you choose. Uses CalDAV, not the OCS API.</source>
+        <translation>Viser I møte mens du har et møte i kalenderne du velger. Bruker CalDAV, ikke OCS-API.</translation>
+    </message>
+    <message>
+        <source>Send a link to a file from the chats on %1. Needs the OCS API and file sharing turned on in Nextcloud.</source>
+        <translation>Send lenke til en fil fra chattene på %1. Krever OCS-API og at fildeling er slått på i Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Turn on an option to log in to Nextcloud.</source>
+        <translation>Slå på et valg for å logge inn i Nextcloud.</translation>
+    </message>
+    <message>
+        <source>Your status is set on %1 and shows in all your Mattermost apps there. FjordTalk must be running.</source>
+        <translation>Status settes på %1 og vises i alle Mattermost-appene dine der. FjordTalk må kjøre.</translation>
     </message>
 </context>
 <context>
@@ -1469,6 +1461,13 @@
     <message>
         <source>Could not share from Nextcloud: %1</source>
         <translation>Kunne ikke dele fra Nextcloud: %1</translation>
+    </message>
+</context>
+<context>
+    <name>DraftSync</name>
+    <message>
+        <source>Could not save the choice: %1</source>
+        <translation>Kunne ikke lagre valget: %1</translation>
     </message>
 </context>
 </TS>

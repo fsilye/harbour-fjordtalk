@@ -1,3 +1,12 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.19.2-1
+- Settings is tidied up: shorter descriptions, more space between the
+  options, Cover before Nextcloud, and Log out of Nextcloud at the very end.
+- The Nextcloud options tell what they need on the Nextcloud server.
+- New: Sync drafts can be turned on and off. It is your own setting in
+  Mattermost, so it also applies to the web browser and desktop app.
+- The rich text editor is now only switched in the menu below the text box
+  in a chat.
+
 * Mon Dec 07 2026 Frank Paul Silye 0.19-1
 - Share files from Nextcloud: choose a file or folder in your Nextcloud from
   the menu below the text box in a chat, and a link to it is added to your

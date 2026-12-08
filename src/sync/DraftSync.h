@@ -31,15 +31,21 @@ struct Channel;
 // the server is never overwritten.
 //
 // As Mattermost's web and desktop apps it follows the user's own setting
-// "sync drafts with server" (the preference sync_drafts); turned off, the
-// drafts stay on the phone. QML: "drafts".
+// "sync drafts with server" (the preference sync_drafts), which setSyncing()
+// changes for all of them; turned off, the drafts stay on the phone.
+// QML: "drafts".
 class DraftSync : public QObject
 {
     Q_OBJECT
-    // "synced", "off" (by the user, in Mattermost), "unsupported" (the server
+    // "synced", "off" (by the user), "unsupported" (the server
     // does not allow it), "failed" (see errorText) or "" (not known yet).
     Q_PROPERTY(QString state READ state NOTIFY stateChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY stateChanged)
+    // The user's setting, as far as the server allows it.
+    Q_PROPERTY(bool syncing READ syncing NOTIFY stateChanged)
+    // setSyncing() is under way, or why it failed.
+    Q_PROPERTY(bool savingSetting READ savingSetting NOTIFY stateChanged)
+    Q_PROPERTY(QString settingError READ settingError NOTIFY stateChanged)
 
 public:
     static constexpr int PushSeconds = 3;
@@ -49,6 +55,9 @@ public:
 
     QString state() const;
     QString errorText() const;
+    bool syncing() const;
+    bool savingSetting() const;
+    QString settingError() const;
 
     // Whose drafts these are. Forgets those of the previous user.
     void setUserId(const QString &userId);
@@ -71,6 +80,8 @@ public:
     Q_INVOKABLE void flush();
     // Asks for the user's setting and the drafts again, for state.
     Q_INVOKABLE void check();
+    // Changes the user's setting on the server.
+    Q_INVOKABLE void setSyncing(bool on);
 
 public slots:
     // The message was sent.
@@ -101,6 +112,7 @@ private:
     const Entry *latestOf(const QString &channelId) const;
     void change(Entry &entry);
     void askSetting();
+    void onSettingSaved(const ApiResponse &response, bool on);
     void setTurnedOff(bool off);
     void fetchForTeam(const QString &teamId);
     void onFetched(const ApiResponse &response, int asOf);
@@ -118,13 +130,16 @@ private:
     QTimer m_retryTimer;
     QString m_fetchError;
     QString m_pushError;
+    QString m_settingError;
     QString m_userId;
     QString m_teamId; // asked for last
     QString m_openChannelId;
     int m_generation = 0; // answers for an earlier user are ignored
     int m_revision = 0;
+    int m_settingRevision = 0; // an answer from before a change is ignored
     bool m_fetched = false;
     bool m_askingSetting = false; // nothing is saved on the server until then
+    bool m_savingSetting = false; // likewise
     bool m_turnedOff = false;     // by the user
     bool m_unsupported = false; // the server does not allow synced drafts
 };

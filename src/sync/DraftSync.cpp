@@ -18,11 +18,26 @@ namespace {
 
 const QString SavePath = QStringLiteral("/api/v4/drafts");
 const QString TeamsPath = QStringLiteral("/api/v4/users/me/teams");
-const QString SettingPath =
-    QStringLiteral("/api/v4/users/me/preferences/advanced_settings/name/sync_drafts");
+const QString PreferencesPath = QStringLiteral("/api/v4/users/me/preferences");
+const QString SettingCategory = QStringLiteral("advanced_settings");
+const QString SettingName = QStringLiteral("sync_drafts");
 const QString EditedAtKey = QStringLiteral("edited_at"); // only on the phone
 constexpr int NotFound = 404;
 constexpr int NotImplemented = 501; // AllowSyncedDrafts is off
+
+QString settingPath()
+{
+    return QStringLiteral("%1/%2/name/%3").arg(PreferencesPath, SettingCategory, SettingName);
+}
+
+QJsonArray settingPreference(const QString &userId, bool on)
+{
+    return {QJsonObject{{QStringLiteral("user_id"), userId},
+                        {QStringLiteral("category"), SettingCategory},
+                        {QStringLiteral("name"), SettingName},
+                        {QStringLiteral("value"),
+                         on ? QStringLiteral("true") : QStringLiteral("false")}}};
+}
 
 QString teamPath(const QString &teamId)
 {
@@ -105,6 +120,21 @@ QString DraftSync::errorText() const
     return m_pushError.isEmpty() ? m_fetchError : m_pushError;
 }
 
+bool DraftSync::syncing() const
+{
+    return !m_turnedOff && !m_unsupported;
+}
+
+bool DraftSync::savingSetting() const
+{
+    return m_savingSetting;
+}
+
+QString DraftSync::settingError() const
+{
+    return m_settingError;
+}
+
 void DraftSync::setUserId(const QString &userId)
 {
     ++m_generation;
@@ -112,7 +142,8 @@ void DraftSync::setUserId(const QString &userId)
     m_retryTimer.stop();
     m_fetchError.clear();
     m_pushError.clear();
-    m_fetched = m_turnedOff = m_askingSetting = false;
+    m_settingError.clear();
+    m_fetched = m_turnedOff = m_askingSetting = m_savingSetting = false;
     m_entries.clear();
     m_teamId.clear();
     m_openChannelId.clear();
@@ -137,15 +168,48 @@ void DraftSync::askSetting()
 {
     m_askingSetting = true;
     const int generation = m_generation;
-    m_api->get(SettingPath, [this, generation](const ApiResponse &response) {
+    const int asOf = m_settingRevision;
+    m_api->get(settingPath(), [this, generation, asOf](const ApiResponse &response) {
         if (generation != m_generation)
             return;
         m_askingSetting = false;
         const QString value = response.json.object().value(QStringLiteral("value")).toString();
-        if (response.ok() || response.status == NotFound)
+        if (asOf == m_settingRevision && (response.ok() || response.status == NotFound))
             setTurnedOff(value == QLatin1String("false"));
         flush();
     });
+}
+
+void DraftSync::setSyncing(bool on)
+{
+    if (m_userId.isEmpty() || m_savingSetting || m_unsupported || on == syncing())
+        return;
+    m_savingSetting = true;
+    m_settingError.clear();
+    ++m_settingRevision;
+    emit stateChanged();
+    const int generation = m_generation;
+    m_api->put(PreferencesPath, settingPreference(m_userId, on),
+               [this, generation, on](const ApiResponse &response) {
+                   if (generation == m_generation)
+                       onSettingSaved(response, on);
+               });
+}
+
+// Turned on again, the drafts on the server come back.
+void DraftSync::onSettingSaved(const ApiResponse &response, bool on)
+{
+    ++m_settingRevision;
+    m_savingSetting = false;
+    if (!response.ok()) {
+        m_settingError = tr("Could not save the choice: %1").arg(response.error.message);
+        emit stateChanged();
+        flush();
+        return;
+    }
+    setTurnedOff(!on);
+    if (on)
+        fetchForTeam(m_teamId);
 }
 
 // Turned off: only what is kept on the phone is left.
@@ -266,7 +330,7 @@ void DraftSync::edit(const QString &channelId, const QString &rootId, const QStr
 void DraftSync::flush()
 {
     m_pushTimer.stop();
-    if (m_unsupported || m_turnedOff || m_askingSetting || m_userId.isEmpty())
+    if (!syncing() || m_askingSetting || m_savingSetting || m_userId.isEmpty())
         return;
     for (const QString &key : m_entries.keys()) {
         const Entry &entry = m_entries[key];
