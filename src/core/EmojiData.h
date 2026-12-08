@@ -53,6 +53,10 @@ public:
     // By short name ("thumbsup"); empty when it is not in the set.
     QString imageUrlForName(const QString &name) const;
 
+    // The emojis (indices into emojis()) with a short name that contains the
+    // term, those with one that starts with it first.
+    QVector<int> search(const QString &term) const;
+
     // Replaces :short_names: and Unicode emoji in already HTML-escaped text
     // with <img> tags for Qt StyledText.
     QString toStyledText(const QString &escaped) const;

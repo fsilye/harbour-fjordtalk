@@ -108,7 +108,12 @@ QString EmojiModel::pick(int row)
 {
     if (row < 0 || row >= m_rows.size())
         return QString();
-    const EmojiData::Emoji &emoji = emojiData().emojis().at(m_rows.at(row));
+    return use(m_rows.at(row));
+}
+
+QString EmojiModel::use(int emojiIndex)
+{
+    const EmojiData::Emoji &emoji = emojiData().emojis().at(emojiIndex);
     m_usage[emoji.image] += 1;
     saveUsage();
     if (emoji.text.isEmpty())

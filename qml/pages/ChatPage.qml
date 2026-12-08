@@ -38,6 +38,8 @@
 // What is written but not sent stays as a draft, the same on all the
 // user's devices (DraftKeeper, drafts), in the channel or in the thread it
 // replies to.
+// While "@name", "~channel" or ":emoji" is being written, what it can be is
+// listed right above the input area (suggestions, SuggestionList).
 // Scrolling up loads older messages. A message's replies open on a page of
 // their own: tapping "2 replies" in it, the line in a reply that tells what it
 // replies to, or "Show thread" in the menu pushes this page again, with
@@ -58,6 +60,7 @@ Page {
     property string channelId
     property string channelName
     property string channelType
+    property string teamId // empty when not opened from a team's list
     // Only this thread (its first message's id), and the chat behind it.
     property string threadId
     property var chat: null
@@ -122,6 +125,13 @@ Page {
         picker.picked.connect(chatInput.insertText)
     }
 
+    // For the @name, ~channel or :emoji: being written.
+    function suggest() {
+        if (inUse)
+            suggestions.setChat(channelId, channelType, teamId)
+        suggestions.search(inUse ? chatInput.wordTrigger : "", chatInput.wordTerm)
+    }
+
     function reactTo(postId) {
         var picker = pageStack.push(Qt.resolvedUrl("EmojiPickerPage.qml"))
         picker.picked.connect(function(text, name) { posts.addReaction(postId, name) })
@@ -154,7 +164,7 @@ Page {
         pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
                        { threadId: threadRootId, channelId: channelId,
                          channelName: channelName, channelType: channelType,
-                         focusPostId: focusId, chat: page })
+                         teamId: teamId, focusPostId: focusId, chat: page })
     }
 
     // The message itself, or the thread it is a reply in.
@@ -407,7 +417,10 @@ Page {
         else
             typingWatcher.leave(watchTicket)
     }
-    onInUseChanged: markSeen()
+    onInUseChanged: {
+        markSeen()
+        suggest()
+    }
     onAppActiveChanged: {
         if (!appActive)
             return
@@ -702,6 +715,7 @@ Page {
                                                  page.priority)
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
+                onWordChanged: page.suggest()
                 onTyped: typingWatcher.sendTyping(page.rootId)
             }
 
@@ -760,6 +774,15 @@ Page {
                 onClicked: pageStack.push(filePicker)
             }
         }
+    }
+
+    // Over the messages, so that they do not move while writing.
+    SuggestionList {
+        anchors.bottom: inputArea.top
+        width: parent.width
+        maximumHeight: inputArea.y
+        model: page.inUse ? suggestions : null
+        onChosen: chatInput.complete(suggestions.pick(index))
     }
 
     DraftKeeper {

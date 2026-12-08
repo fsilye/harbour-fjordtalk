@@ -1,3 +1,9 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.27-1
+- Suggestions while you write: type @ for the people in the chat and for @all,
+  @channel and @here, ~ for channels, and : and two letters for emoji. Tap one
+  to put it into your message. In the simple text box and the rich text
+  editor, in chats and threads.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.26.1-1
 - The app no longer freezes at start: the live connections to the servers are
   now encrypted outside the app's main thread, where they could lock each

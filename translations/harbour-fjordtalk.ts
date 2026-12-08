@@ -1816,4 +1816,19 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>SuggestionsModel</name>
+    <message>
+        <source>not in this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifies everyone in this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notifies everyone online in this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

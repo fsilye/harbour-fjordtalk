@@ -27,6 +27,7 @@ add_executable(harbour-fjordtalk
     src/core/CalendarEvents.cpp
     src/core/Channel.cpp
     src/core/ChannelName.cpp
+    src/core/CompletionWord.cpp
     src/core/DavXml.cpp
     src/core/ICalendar.cpp
     src/core/LoginOptions.cpp
@@ -76,6 +77,7 @@ add_executable(harbour-fjordtalk
     src/models/NextcloudShare.cpp
     src/models/PostsModel.cpp
     src/models/SavedMessagesModel.cpp
+    src/models/SuggestionsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp
     src/platform/AppSettings.cpp

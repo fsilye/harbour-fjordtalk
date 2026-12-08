@@ -28,6 +28,7 @@ PostAttachment 1.0 PostAttachment.qml
 AttachmentStrip 1.0 AttachmentStrip.qml
 FormatButton 1.0 FormatButton.qml
 ChatInput 1.0 ChatInput.qml
+SuggestionList 1.0 SuggestionList.qml
 DraftKeeper 1.0 DraftKeeper.qml
 ReactionBadge 1.0 ReactionBadge.qml
 ActionSheet 1.0 ActionSheet.qml

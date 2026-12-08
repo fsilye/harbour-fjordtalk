@@ -11,6 +11,8 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 
+#include <algorithm>
+
 namespace {
 
 const QChar VariationSelector(0xFE0F);
@@ -158,6 +160,22 @@ QString EmojiData::imageUrlForName(const QString &name) const
 {
     const QString image = m_imageByName.value(name);
     return image.isEmpty() ? QString() : imageUrl(image);
+}
+
+QVector<int> EmojiData::search(const QString &term) const
+{
+    const auto starts = [&term](const QString &name) { return name.startsWith(term); };
+    const auto contains = [&term](const QString &name) { return name.contains(term); };
+    QVector<int> first;
+    QVector<int> rest;
+    for (int i = 0; i < m_emojis.size(); ++i) {
+        const QStringList &names = m_emojis.at(i).names;
+        if (std::any_of(names.cbegin(), names.cend(), starts))
+            first.append(i);
+        else if (std::any_of(names.cbegin(), names.cend(), contains))
+            rest.append(i);
+    }
+    return first + rest;
 }
 
 QString EmojiData::toStyledText(const QString &escaped) const

@@ -1,0 +1,109 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+//
+// What is suggested, and in which order, follows Mattermost Mobile
+// (app/components/autocomplete, Copyright (c) 2015-present Mattermost, Inc.,
+// Apache-2.0).
+
+#ifndef FJORDTALK_SUGGESTIONSMODEL_H
+#define FJORDTALK_SUGGESTIONSMODEL_H
+
+#include <QAbstractListModel>
+#include <QJsonArray>
+#include <QJsonObject>
+#include <QTimer>
+#include <QVector>
+
+#include <functional>
+
+class ApiClient;
+class EmojiModel;
+class UserDirectory;
+struct ApiResponse;
+
+// What can complete the word being written in a chat (see CompletionWord):
+// for "@" the people in the chat, @all, @channel and @here (not in a direct
+// message), then people outside it; for "~" channels; for ":" emojis.
+// People and channels come from the server, SearchDelay after the last
+// change; until then the earlier suggestions stay.
+//
+// The rows never change inside search(), which a tap on a suggestion leads
+// to. QML: "suggestions".
+class SuggestionsModel : public QAbstractListModel
+{
+    Q_OBJECT
+    Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
+
+public:
+    enum Roles {
+        KindRole = Qt::UserRole + 1, // "person", "everyone", "public", "private", "emoji"
+        TitleRole,
+        DetailRole,
+        ImageUrlRole, // a person's or emoji's picture, or empty
+    };
+
+    static constexpr int MaxRows = 25; // of each group
+    static constexpr int SearchDelay = 200; // ms
+
+    SuggestionsModel(ApiClient *api, UserDirectory *users, EmojiModel *emoji,
+                     QObject *parent = nullptr);
+
+    int rowCount(const QModelIndex &parent = QModelIndex()) const override;
+    QVariant data(const QModelIndex &index, int role) const override;
+    QHash<int, QByteArray> roleNames() const override;
+
+    // The chat written in. Without its team (the chat was not opened from a
+    // team's list) that is asked for when needed.
+    Q_INVOKABLE void setChat(const QString &channelId, const QString &channelType,
+                             const QString &teamId);
+    // An empty trigger means no suggestions.
+    Q_INVOKABLE void search(const QString &trigger, const QString &term);
+    // What to write for a row, e.g. "@kari"; counts the use of an emoji.
+    Q_INVOKABLE QString pick(int row);
+
+public slots:
+    void clear();
+
+signals:
+    void countChanged();
+
+private:
+    struct Suggestion
+    {
+        QString kind;
+        QString title;
+        QString detail;
+        QString imageUrl;
+        QString text;        // to write
+        int emojiIndex = -1; // into EmojiData::emojis()
+    };
+
+    void run();
+    void searchWithTeam();
+    void findTeam();
+    void findAnyTeam();
+    void ask(const QString &path, std::function<void(const ApiResponse &)> handler);
+    void searchPeople();
+    void searchChannels();
+    void showPeople(const QJsonObject &found);
+    void showChannels(const QJsonArray &found);
+    void showEmojis();
+    QVector<Suggestion> people(const QJsonArray &users, const QString &note) const;
+    QVector<Suggestion> everyone() const;
+    void show(const QVector<Suggestion> &rows);
+
+    ApiClient *m_api;
+    UserDirectory *m_users;
+    EmojiModel *m_emoji;
+    QVector<Suggestion> m_rows;
+    QTimer m_timer;
+    QString m_channelId;
+    QString m_channelType;
+    QString m_teamId;
+    QString m_trigger;
+    QString m_term;
+    QString m_shownTrigger; // what the rows are for
+    int m_request = 0; // replies to an earlier search are ignored
+};
+
+#endif // FJORDTALK_SUGGESTIONSMODEL_H

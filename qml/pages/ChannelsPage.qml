@@ -36,7 +36,8 @@ Page {
     function openChat(channelId, channelName, channelType) {
         channelsModel.markViewed(channelId)
         pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
-                       { channelId: channelId, channelName: channelName, channelType: channelType })
+                       { channelId: channelId, channelName: channelName, channelType: channelType,
+                         teamId: teamId })
     }
 
     function showChatMenu(channelId, name, type, muted) {

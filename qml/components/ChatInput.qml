@@ -13,6 +13,9 @@
         rich (bool, read-only)  - the rich text editor is on.
         composing (bool, read-only) - the keyboard holds a word back until it
                                   is finished; commit() puts it into the text.
+        wordTrigger, wordTerm (string, read-only) - the "@name", "~channel" or
+                                  ":emoji" being written, e.g. "@" and "na";
+                                  both empty when there is none.
         busy (bool)             - a message is being sent; disables sending.
         hasAttachments (bool)   - files are ready to go along; the message
                                   may then be sent without text.
@@ -23,6 +26,8 @@
         sendRequested(string text) - text is Markdown in rich mode.
         linkRequested()            - the link button; answer with insertLink().
         emojiRequested()           - the emoji button; answer with insertText().
+        wordChanged()              - of wordTrigger and wordTerm; suggest
+                                     something, and answer with complete().
         typed()                    - the user changed the text (for "is typing").
         edited()                   - the text or its formatting changed, other
                                      than by setText() and clear().
@@ -34,6 +39,7 @@
         insertText(text)      - at the cursor, e.g. an emoji.
         addLink(url, text)    - at the cursor, in either editor (simple:
                                 as Markdown).
+        complete(text)        - puts text in the place of that word.
         content()             - the text as it would be sent, without a word
                                 still held back.
         commit()              - takes over the word the keyboard holds back.
@@ -59,6 +65,9 @@ Column {
     // it shows even if the formatting helper cannot do its part.
     readonly property bool rich: editorState.rich
     readonly property bool composing: editor.inputMethodComposing
+    // Aliases: a binding would still have the old value in onWordChanged.
+    property alias wordTrigger: word.trigger
+    property alias wordTerm: word.term
     property bool busy
     property bool hasAttachments
     property bool attachmentsBusy
@@ -71,6 +80,7 @@ Column {
     signal sendRequested(string text)
     signal linkRequested()
     signal emojiRequested()
+    signal wordChanged()
     signal typed()
     signal edited()
 
@@ -116,6 +126,13 @@ Column {
             insertLink(url, label)
         else
             insertText("[" + label + "](" + url + ") ")
+    }
+
+    function complete(text) {
+        commit()
+        var position = word.replace(text)
+        if (position >= 0)
+            editor.cursorPosition = position
     }
 
     function requestEmoji() {
@@ -181,6 +198,15 @@ Column {
         selectionEnd: editor.selectionEnd
         baseFontSize: editor.font.pixelSize
         linkColor: Theme.highlightColor
+    }
+
+    CompletionWord {
+        id: word
+
+        document: editor.textDocument
+        cursorPosition: editor.cursorPosition
+        enabled: editor.activeFocus
+        onChanged: root.wordChanged()
     }
 
     // The formatting buttons, one after the other right above the text box;
@@ -303,7 +329,10 @@ Column {
                     color: Theme.primaryColor
                     selectionColor: Theme.rgba(Theme.highlightColor, 0.4)
                     selectedTextColor: Theme.highlightColor
-                    onCursorRectangleChanged: flick.ensureVisible(cursorRectangle)
+                    onCursorRectangleChanged: {
+                        flick.ensureVisible(cursorRectangle)
+                        word.refresh()
+                    }
                     onTextChanged: {
                         if (editorState.replacing)
                             return

@@ -1816,4 +1816,19 @@
         <translation>Åpne</translation>
     </message>
 </context>
+<context>
+    <name>SuggestionsModel</name>
+    <message>
+        <source>not in this chat</source>
+        <translation>ikke i denne chatten</translation>
+    </message>
+    <message>
+        <source>Notifies everyone in this chat</source>
+        <translation>Varsler alle i denne chatten</translation>
+    </message>
+    <message>
+        <source>Notifies everyone online in this chat</source>
+        <translation>Varsler alle pålogget i denne chatten</translation>
+    </message>
+</context>
 </TS>

@@ -7,6 +7,7 @@
 
 #include "auth/NextcloudAccount.h"
 #include "auth/Session.h"
+#include "core/CompletionWord.h"
 #include "core/EmojiData.h"
 #include "core/RichTextHelper.h"
 #include "models/AccountsModel.h"
@@ -27,6 +28,7 @@
 #include "models/NextcloudShare.h"
 #include "models/PostsModel.h"
 #include "models/SavedMessagesModel.h"
+#include "models/SuggestionsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
 #include "network/ApiClient.h"
@@ -108,6 +110,7 @@ struct Backend
     PostsModel *threadPosts; // the thread open on top of the chat
     AttachmentQueue *threadAttachments;
     Notifications *notifications;
+    SuggestionsModel *suggestions;
 
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts}; }
 };
@@ -195,6 +198,7 @@ void resetForUser(const Backend &backend)
     backend.threadAttachments->clear();
     backend.channelInfo->clear();
     backend.members->clear();
+    backend.suggestions->clear();
     backend.files->clear();
     backend.conversion->clear();
     backend.typing->stop();
@@ -343,6 +347,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("notifications"), backend.notifications);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
+    context->setContextProperty(QStringLiteral("suggestions"), backend.suggestions);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -404,6 +409,7 @@ int main(int argc, char *argv[])
     EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
     EmojiData::instance().setCacheFolder(EmojiCache::folder());
     EmojiModel emoji;
+    SuggestionsModel suggestions(&api, &users, &emoji);
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -420,9 +426,11 @@ int main(int argc, char *argv[])
                           &categories,   &savedPosts,     &savedMessages, &serverStatuses,
                           &nextcloudFiles, &nextcloudShare, &downloads,
                           &document,     &scheduledPosts, &features,
-                          &threadPosts,  &threadAttachments, &notifications};
+                          &threadPosts,  &threadAttachments, &notifications,
+                          &suggestions};
     connectBackend(backend);
 
+    qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->engine()->setNetworkAccessManagerFactory(&networkFactory);
