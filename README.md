@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.27)
+## Features (0.28)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -37,7 +37,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - New messages appear live in the open chat, and edited or deleted ones change at once; what you missed without a connection is fetched when it is back.
 - Shows who is typing in the open chat, and tells the others when you type.
 - Emoji reactions on messages (badges over the bubble's corner; tap to add or remove yours), and a message menu with "React with emoji" and "Reply" (threaded).
-- Threads: tap "2 replies" on a message, the line above a reply, or "Show thread" in the message menu to see and answer a thread on its own page. Replies are shown in the chat too.
+- Threads: tap "2 replies" on a message, the line above a reply, or "Read messages threaded" in the message menu to see and answer a thread on its own page; "Back to the chat" leads back. Replies are shown in the chat too.
 - Older messages are loaded as you scroll up.
 - The message menu also saves a message, marks the chat as unread from a message on, copies the text or a link, and edits or deletes your own messages.
 - Saved messages (pulley menu of Teams and of the chat list): the messages you have saved on each server, the same as in Mattermost on your other devices. Tap one to see it in its chat.

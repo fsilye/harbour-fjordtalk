@@ -42,9 +42,9 @@
 // listed right above the input area (suggestions, SuggestionList).
 // Scrolling up loads older messages. A message's replies open on a page of
 // their own: tapping "2 replies" in it, the line in a reply that tells what it
-// replies to, or "Show thread" in the menu pushes this page again, with
+// replies to, or "Read messages threaded" in the menu pushes this page again, with
 // threadId. It then shows only that thread (threadPosts), everything written
-// goes there, and the chat stays open behind it.
+// goes there, and the chat stays open behind it ("Back to the chat" on top).
 // Opened with focusPostId (a mention tapped on the cover, a saved message),
 // the chat scrolls to that message and highlights it for a moment. When it
 // is so old that only the messages around it are loaded (postsModel.excerpt),
@@ -238,7 +238,8 @@ Page {
         var actions = ["react"]
         if (!inThread)
             actions.push("reply")
-        if (!inThread && (message.rootId.length > 0 || message.replyCount > 0))
+        if (!inThread && (message.rootId.length > 0 || message.replyCount > 0
+                          || posts.hasReplies(message.postId)))
             actions.push("thread")
         if (message.own)
             actions.push("edit", "delete")
@@ -254,7 +255,7 @@ Page {
         switch (action) {
         case "react": return qsTr("React with emoji")
         case "reply": return qsTr("Reply")
-        case "thread": return qsTr("Show thread")
+        case "thread": return qsTr("Read messages threaded")
         case "edit": return qsTr("Edit")
         case "delete": return qsTr("Delete")
         case "unread": return qsTr("Mark as unread")
@@ -443,6 +444,40 @@ Page {
         description: page.inThread ? page.channelName : ""
     }
 
+    BackgroundItem {
+        id: backButton
+
+        anchors.top: header.bottom
+        height: visible ? Math.max(Theme.itemSizeExtraSmall, backLabel.height + 2 * Theme.paddingSmall) : 0
+        visible: page.inThread
+        onClicked: pageStack.pop()
+
+        HighlightImage {
+            id: backIcon
+
+            x: Theme.horizontalPageMargin
+            anchors.verticalCenter: parent.verticalCenter
+            source: "image://theme/icon-m-back"
+            highlighted: backButton.highlighted
+            color: Theme.highlightColor
+        }
+
+        Label {
+            id: backLabel
+
+            anchors {
+                left: backIcon.right
+                leftMargin: Theme.paddingMedium
+                right: parent.right
+                rightMargin: Theme.horizontalPageMargin
+                verticalCenter: parent.verticalCenter
+            }
+            text: qsTr("Back to the chat")
+            truncationMode: TruncationMode.Fade
+            color: Theme.highlightColor
+        }
+    }
+
     SilicaListView {
         id: listView
 
@@ -450,7 +485,7 @@ Page {
         readonly property bool nearOldest: contentY - originY < 2 * height
 
         anchors {
-            top: header.bottom
+            top: backButton.bottom
             left: parent.left
             right: parent.right
             bottom: inputArea.top

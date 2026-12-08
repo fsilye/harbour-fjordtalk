@@ -1,3 +1,11 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.28-1
+- "Read messages threaded" in the menu of a message with replies, also of the
+  one that starts the thread, shows all messages of the thread on a page of
+  their own. It was called "Show thread".
+- "Back to the chat" on top of the thread leads back.
+- Fixed: the message that starts a thread did not show how many replies it
+  has, and its menu had no way to the thread.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.27-1
 - Suggestions while you write: type @ for the people in the chat and for @all,
   @channel and @here, ~ for channels, and : and two letters for emoji. Tap one

@@ -465,8 +465,12 @@
         <translation>Nå: %1</translation>
     </message>
     <message>
-        <source>Show thread</source>
-        <translation>Vis tråd</translation>
+        <source>Read messages threaded</source>
+        <translation>Les meldingene trådet</translation>
+    </message>
+    <message>
+        <source>Back to the chat</source>
+        <translation>Tilbake til chatten</translation>
     </message>
     <message>
         <source>Thread</source>

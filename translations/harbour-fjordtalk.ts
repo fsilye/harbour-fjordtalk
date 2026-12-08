@@ -465,7 +465,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Show thread</source>
+        <source>Read messages threaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Back to the chat</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

@@ -25,9 +25,11 @@ const int PageSize = 60;
 const int NotFound = 404;
 const int MaxSince = 1000; // the most the server sends for ?since=
 
+// The server counts the replies (reply_count) only when it is told not to
+// send whole threads along.
 QString postsPath(const QString &channelId)
 {
-    return QStringLiteral("/api/v4/channels/%1/posts?page=0&per_page=%2")
+    return QStringLiteral("/api/v4/channels/%1/posts?page=0&per_page=%2&skipFetchThreads=true")
         .arg(channelId)
         .arg(PageSize);
 }
@@ -35,13 +37,15 @@ QString postsPath(const QString &channelId)
 // Every message since the given time (ms), not limited to a page.
 QString sincePath(const QString &channelId, qint64 since)
 {
-    return QStringLiteral("/api/v4/channels/%1/posts?since=%2").arg(channelId).arg(since);
+    return QStringLiteral("/api/v4/channels/%1/posts?since=%2&skipFetchThreads=true")
+        .arg(channelId)
+        .arg(since);
 }
 
 // The messages just "before" or "after" another one.
 QString aroundPath(const Post &post, const QString &side)
 {
-    return QStringLiteral("/api/v4/channels/%1/posts?%2=%3&page=0&per_page=%4")
+    return QStringLiteral("/api/v4/channels/%1/posts?%2=%3&page=0&per_page=%4&skipFetchThreads=true")
         .arg(post.channelId, side, post.id)
         .arg(PageSize);
 }
