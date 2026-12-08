@@ -995,6 +995,42 @@
         <source>Your status is set on %1 and shows in all your Mattermost apps there. FjordTalk must be running.</source>
         <translation>Status settes på %1 og vises i alle Mattermost-appene dine der. FjordTalk må kjøre.</translation>
     </message>
+    <message>
+        <source>Notifications</source>
+        <translation>Varsler</translation>
+    </message>
+    <message>
+        <source>From all your servers, while FjordTalk is running. Not from muted chats or on Do Not Disturb.</source>
+        <translation>Fra alle serverne dine, mens FjordTalk kjører. Ikke fra dempede chatter eller når du har «Ikke forstyrr».</translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation>Direktemeldinger</translation>
+    </message>
+    <message>
+        <source>Also group messages.</source>
+        <translation>Også gruppemeldinger.</translation>
+    </message>
+    <message>
+        <source>Mentions of you</source>
+        <translation>Når du blir nevnt</translation>
+    </message>
+    <message>
+        <source>@all, @here and @channel</source>
+        <translation>@all, @here og @channel</translation>
+    </message>
+    <message>
+        <source>The keywords you follow in Mattermost.</source>
+        <translation>Nøkkelordene du følger i Mattermost.</translation>
+    </message>
+    <message>
+        <source>Show the text</source>
+        <translation>Vis teksten</translation>
+    </message>
+    <message>
+        <source>Off: only who wrote, not what.</source>
+        <translation>Av: bare hvem som skrev, ikke hva.</translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -1756,6 +1792,28 @@
     <message>
         <source>%1 replies</source>
         <translation>%1 svar</translation>
+    </message>
+</context>
+<context>
+    <name>Notifications</name>
+    <message>
+        <source>New message from %1</source>
+        <translation>Ny melding fra %1</translation>
+    </message>
+    <message>
+        <source>New message</source>
+        <translation>Ny melding</translation>
+    </message>
+    <message>
+        <source>Attachment</source>
+        <translation>Vedlegg</translation>
+    </message>
+</context>
+<context>
+    <name>SystemNotifications</name>
+    <message>
+        <source>Open</source>
+        <translation>Åpne</translation>
     </message>
 </context>
 </TS>

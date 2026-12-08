@@ -90,6 +90,8 @@ Page {
     property int watchTicket
     readonly property bool appActive: Qt.application.active
     readonly property bool inUse: appActive && status === PageStatus.Active
+    // For harbour-fjordtalk.qml: its messages need no notification.
+    readonly property string shownChannelId: inUse ? channelId : ""
     // The newest message is in view; new ones scroll in.
     property bool following: true
     // New messages below what the user is reading.

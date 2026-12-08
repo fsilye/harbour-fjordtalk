@@ -1,3 +1,13 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.26-1
+- Notifications for direct messages, mentions of you, @all, @here and
+  @channel, and your keywords, from all the servers you are logged in to.
+  FjordTalk must be running, for example minimised.
+- Tap a notification to open the message in its chat. It goes away when the
+  chat has been read, also on another device.
+- No notifications from muted chats or on Do Not Disturb.
+- Settings: turn them on or off, choose which kinds you want, and whether the
+  text of the message is shown.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.25-1
 - Threads have their own page: tap "2 replies" on a message, the line above a
   reply, or "Show thread" in the message's menu. What you write there is sent

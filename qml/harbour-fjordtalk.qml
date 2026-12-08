@@ -12,9 +12,11 @@
 //
 // The cover's open button can lead somewhere (CoverPage): Unified Unreads
 // (showUnreadsFromCover) or a mention (openChat with a message to show).
-// The stack is then rebuilt to the home pages with that on top.
+// The stack is then rebuilt to the home pages with that on top. So can a
+// tapped notification (notifications), which may also have started the app.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
+import Nemo.KeepAlive 1.2
 import "pages"
 import "cover"
 import "components"
@@ -25,6 +27,9 @@ ApplicationWindow {
     // A chat to open once the stack has been rebuilt for its server:
     // { channelId, name, type, focusPostId, focusAt }.
     property var pendingChat: null
+    // Its server, when it was asked for before the session was restored.
+    property string pendingAccountId
+    property bool restored
     // Show Unified Unreads once the stack has been rebuilt.
     property bool pendingUnreads
     // Settings changed the pages; rebuild when the user leaves Settings.
@@ -79,12 +84,23 @@ ApplicationWindow {
         session.switchTo(accountId) // accountChanged -> homeTimer -> pushChat
     }
 
-    // From the cover: the chat with the message in view, on top of the home
+    // From the cover or a notification: the chat with the message in view, on top of the home
     // pages of the message's server.
     function openMessage(accountId, channelId, name, type, postId, postAt) {
         pendingChat = { channelId: channelId, name: name, type: type,
                         focusPostId: postId, focusAt: postAt }
-        rebuildFor(accountId)
+        if (restored)
+            rebuildFor(accountId)
+        else
+            pendingAccountId = accountId
+    }
+
+    function restoreSession() {
+        session.restore()
+        restored = true
+        if (pendingAccountId.length > 0)
+            rebuildFor(pendingAccountId)
+        pendingAccountId = ""
     }
 
     function showUnreadsFromCover() {
@@ -138,7 +154,7 @@ ApplicationWindow {
         id: restoreTimer
 
         interval: 0
-        onTriggered: session.restore()
+        onTriggered: app.restoreSession()
     }
 
     Timer {
@@ -182,6 +198,50 @@ ApplicationWindow {
     Connections {
         target: latestKeywordMention
         onOpenRequested: app.openMessage(accountId, channelId, name, type, postId, postAt)
+    }
+
+    Connections {
+        target: notifications
+        onPublished: systemNotifications.publish(notification, quiet)
+        onWithdrawn: systemNotifications.withdraw(key)
+        onOpenRequested: {
+            app.activate()
+            app.openMessage(accountId, channelId, name, type, postId, postAt)
+        }
+    }
+
+    SystemNotifications {
+        id: systemNotifications
+
+        service: "io.github.fsilye.harbour-fjordtalk" // UrlHandler
+        path: "/"
+        iface: "io.github.fsilye.fjordtalk"
+        method: "openMessage"
+        onDismissed: notifications.forget(key)
+    }
+
+    Binding {
+        target: notifications
+        property: "shownChannelId"
+        value: pageStack.currentPage ? pageStack.currentPage.shownChannelId || "" : ""
+    }
+
+    // What was missed while the phone slept or had no connection.
+    StatusCheck {
+        active: settings.notifications && session.loggedIn
+        checker: notifications
+    }
+
+    Connections {
+        target: Qt.application
+        onActiveChanged: {
+            if (Qt.application.active)
+                notifications.check()
+        }
+    }
+
+    KeepAlive {
+        enabled: notifications.busy
     }
 
     // From the message menu; the user may have left the chat meanwhile.

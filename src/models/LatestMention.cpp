@@ -4,11 +4,11 @@
 #include "LatestMention.h"
 #include "AccountsModel.h"
 #include "core/Channel.h"
+#include "core/Mentions.h"
 #include "core/Post.h"
 #include "network/ApiClient.h"
 
 #include <QJsonArray>
-#include <QRegularExpression>
 #include <QTimer>
 
 #include <algorithm>
@@ -37,23 +37,6 @@ QJsonObject searchBody(const QString &terms, bool anyWord)
                        {QStringLiteral("include_deleted_channels"), false},
                        {QStringLiteral("page"), 0},
                        {QStringLiteral("per_page"), SearchPageSize}};
-}
-
-// The user's keywords from the notification settings ("key1,key2"),
-// without the username, which is mentioned anyway.
-QStringList keywordsOf(const QJsonObject &me)
-{
-    const QString username = text(me, "username");
-    const QJsonObject notify = me.value(QStringLiteral("notify_props")).toObject();
-    QStringList keywords;
-    for (const QString &key : text(notify, "mention_keys").split(QLatin1Char(','))) {
-        const QString word = key.trimmed();
-        if (!word.isEmpty() && word.compare(username, Qt::CaseInsensitive) != 0
-            && word.compare(QStringLiteral("@") + username, Qt::CaseInsensitive) != 0)
-            keywords.append(word);
-    }
-    keywords.removeDuplicates();
-    return keywords;
 }
 
 } // namespace
@@ -151,7 +134,7 @@ QStringList LatestMention::mentionWords(const Account &account) const
 {
     switch (m_kind) {
     case Everyone:
-        return {QStringLiteral("@all"), QStringLiteral("@here"), QStringLiteral("@channel")};
+        return Mentions::everyone();
     case Keywords:
         return m_keywords.value(account.id);
     default:
@@ -168,19 +151,9 @@ QString LatestMention::searchTerms(const Account &account) const
     return terms.join(QLatin1Char(' '));
 }
 
-// A mention as a word of its own: not part of an e-mail address or a
-// longer word or username. Case does not matter, as in Mattermost.
 QString LatestMention::mentionIn(const Account &account, const QJsonObject &post) const
 {
-    QStringList words;
-    for (const QString &word : mentionWords(account))
-        words.append(QRegularExpression::escape(word));
-    if (words.isEmpty())
-        return QString();
-    const QRegularExpression mention(
-        QStringLiteral("(^|[^\\w.@-])(%1)(?![\\w-])").arg(words.join(QLatin1Char('|'))),
-        QRegularExpression::CaseInsensitiveOption);
-    return mention.match(text(post, "message")).captured(2);
+    return Mentions::find(mentionWords(account), text(post, "message"));
 }
 
 void LatestMention::fetchKeywords(const Account &account, int generation)
@@ -189,7 +162,7 @@ void LatestMention::fetchKeywords(const Account &account, int generation)
     m_clients.clientFor(account)->get(MePath, [=](const ApiResponse &response) {
         if (generation != m_generation)
             return;
-        const QStringList keywords = keywordsOf(response.json.object());
+        const QStringList keywords = Mentions::keywords(response.json.object());
         m_keywords.insert(account.id, keywords);
         if (!keywords.isEmpty())
             fetchTeams(account, generation);

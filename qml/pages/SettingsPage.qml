@@ -103,6 +103,68 @@ Page {
             }
 
             SectionHeader {
+                text: qsTr("Notifications")
+            }
+
+            TextSwitch {
+                text: qsTr("Notifications")
+                description: qsTr("From all your servers, while FjordTalk is running. Not from muted chats or on Do Not Disturb.")
+                checked: settings.notifications
+                automaticCheck: false
+                onClicked: settings.notifications = !settings.notifications
+            }
+
+            // What belongs to Notifications, indented.
+            Column {
+                x: Theme.paddingLarge
+                width: parent.width - x
+                visible: settings.notifications
+
+                TextSwitch {
+                    width: parent.width
+                    text: qsTr("Direct messages")
+                    description: qsTr("Also group messages.")
+                    checked: settings.notifyDirect
+                    automaticCheck: false
+                    onClicked: settings.notifyDirect = !settings.notifyDirect
+                }
+
+                TextSwitch {
+                    width: parent.width
+                    text: qsTr("Mentions of you")
+                    checked: settings.notifyMentions
+                    automaticCheck: false
+                    onClicked: settings.notifyMentions = !settings.notifyMentions
+                }
+
+                TextSwitch {
+                    width: parent.width
+                    text: qsTr("@all, @here and @channel")
+                    checked: settings.notifyEveryone
+                    automaticCheck: false
+                    onClicked: settings.notifyEveryone = !settings.notifyEveryone
+                }
+
+                TextSwitch {
+                    width: parent.width
+                    text: qsTr("Keywords")
+                    description: qsTr("The keywords you follow in Mattermost.")
+                    checked: settings.notifyKeywords
+                    automaticCheck: false
+                    onClicked: settings.notifyKeywords = !settings.notifyKeywords
+                }
+
+                TextSwitch {
+                    width: parent.width
+                    text: qsTr("Show the text")
+                    description: qsTr("Off: only who wrote, not what.")
+                    checked: settings.notificationText
+                    automaticCheck: false
+                    onClicked: settings.notificationText = !settings.notificationText
+                }
+            }
+
+            SectionHeader {
                 text: qsTr("Drafts")
                 visible: session.loggedIn
             }

@@ -7,8 +7,9 @@
 #include <QObject>
 #include <QStringList>
 
-// Receives URLs that the system hands to FjordTalk - the mmauth://callback
-// address the web browser opens at the end of an SSO login.
+// Receives what the system hands to FjordTalk: the mmauth://callback address
+// the web browser opens at the end of an SSO login, and a tapped notification
+// (openMessage(), see SystemNotifications), also when the app was closed.
 //
 // harbour-fjordtalk.desktop declares MimeType=x-scheme-handler/mmauth and
 // X-Maemo-Service/-Object-Path/-Method, so Sailfish OS calls openUrl() over
@@ -26,9 +27,14 @@ public:
 
 public slots:
     Q_SCRIPTABLE void openUrl(const QStringList &urls);
+    Q_SCRIPTABLE void openMessage(const QString &accountId, const QString &channelId,
+                                  const QString &name, const QString &type,
+                                  const QString &postId, const QString &postAt);
 
 signals:
     void urlReceived(const QString &url);
+    void messageRequested(const QString &accountId, const QString &channelId, const QString &name,
+                          const QString &type, const QString &postId, const QString &postAt);
 };
 
 #endif // FJORDTALK_URLHANDLER_H

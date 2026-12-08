@@ -42,6 +42,7 @@
 #include "sync/DraftSync.h"
 #include "sync/MeetingStatus.h"
 #include "sync/NextcloudStatus.h"
+#include "sync/Notifications.h"
 #include "sync/SavedPosts.h"
 #include "sync/ScheduledPosts.h"
 #include "sync/ServerFeatures.h"
@@ -106,6 +107,7 @@ struct Backend
     ServerFeatures *features;
     PostsModel *threadPosts; // the thread open on top of the chat
     AttachmentQueue *threadAttachments;
+    Notifications *notifications;
 
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts}; }
 };
@@ -278,6 +280,8 @@ void connectBackend(const Backend &backend)
                      [backend]() { resetForUser(backend); });
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
+    QObject::connect(backend.urls, &UrlHandler::messageRequested, backend.notifications,
+                     &Notifications::open);
     forgetCoverOnLogout(backend);
     followNextcloud(backend);
     followDrafts(backend);
@@ -336,6 +340,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("latestAllMention"), backend.allMention);
     context->setContextProperty(QStringLiteral("latestKeywordMention"), backend.keywordMention);
     context->setContextProperty(QStringLiteral("settings"), backend.settings);
+    context->setContextProperty(QStringLiteral("notifications"), backend.notifications);
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
@@ -394,6 +399,7 @@ int main(int argc, char *argv[])
     LatestMention allMention(LatestMention::Everyone, &accounts);
     LatestMention keywordMention(LatestMention::Keywords, &accounts);
     AppSettings settings;
+    Notifications notifications(&accounts, &settings);
     CameraLauncher camera;
     EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
     EmojiData::instance().setCacheFolder(EmojiCache::folder());
@@ -414,7 +420,7 @@ int main(int argc, char *argv[])
                           &categories,   &savedPosts,     &savedMessages, &serverStatuses,
                           &nextcloudFiles, &nextcloudShare, &downloads,
                           &document,     &scheduledPosts, &features,
-                          &threadPosts,  &threadAttachments};
+                          &threadPosts,  &threadAttachments, &notifications};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

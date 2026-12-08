@@ -42,6 +42,21 @@ class AppSettings : public QObject
     // server (setActiveServer); each server has its own, off by default.
     Q_PROPERTY(bool nextcloudFiles READ nextcloudFiles WRITE setNextcloudFiles
                NOTIFY nextcloudFilesChanged)
+    // Notifications (all on by default): at all, for direct messages,
+    // mentions of the user, @all, @here or @channel and the user's keywords,
+    // and whether they show the text of the message. See Notifications.
+    Q_PROPERTY(bool notifications READ notifications WRITE setNotifications
+               NOTIFY notificationsChanged)
+    Q_PROPERTY(bool notifyDirect READ notifyDirect WRITE setNotifyDirect
+               NOTIFY notifyDirectChanged)
+    Q_PROPERTY(bool notifyMentions READ notifyMentions WRITE setNotifyMentions
+               NOTIFY notifyMentionsChanged)
+    Q_PROPERTY(bool notifyEveryone READ notifyEveryone WRITE setNotifyEveryone
+               NOTIFY notifyEveryoneChanged)
+    Q_PROPERTY(bool notifyKeywords READ notifyKeywords WRITE setNotifyKeywords
+               NOTIFY notifyKeywordsChanged)
+    Q_PROPERTY(bool notificationText READ notificationText WRITE setNotificationText
+               NOTIFY notificationTextChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -64,6 +79,18 @@ public:
     void setMeetingStatus(bool enabled);
     bool nextcloudFiles() const;
     void setNextcloudFiles(bool enabled);
+    bool notifications() const;
+    void setNotifications(bool enabled);
+    bool notifyDirect() const;
+    void setNotifyDirect(bool enabled);
+    bool notifyMentions() const;
+    void setNotifyMentions(bool enabled);
+    bool notifyEveryone() const;
+    void setNotifyEveryone(bool enabled);
+    bool notifyKeywords() const;
+    void setNotifyKeywords(bool enabled);
+    bool notificationText() const;
+    void setNotificationText(bool enabled);
 
     // accountId: the active account (AccountsModel).
     void setActiveServer(const QString &accountId);
@@ -80,6 +107,12 @@ signals:
     void nextcloudStatusChanged();
     void meetingStatusChanged();
     void nextcloudFilesChanged();
+    void notificationsChanged();
+    void notifyDirectChanged();
+    void notifyMentionsChanged();
+    void notifyEveryoneChanged();
+    void notifyKeywordsChanged();
+    void notificationTextChanged();
 
 private:
     // Stores the flag under key and emits changed, when it changes.
@@ -94,6 +127,12 @@ private:
     bool m_nextcloudStatus = false;
     bool m_meetingStatus = false;
     bool m_nextcloudFiles = false;
+    bool m_notifications = true;
+    bool m_notifyDirect = true;
+    bool m_notifyMentions = true;
+    bool m_notifyEveryone = true;
+    bool m_notifyKeywords = true;
+    bool m_notificationText = true;
     QString m_accountId;
 };
 

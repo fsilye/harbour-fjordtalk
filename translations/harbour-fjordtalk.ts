@@ -995,6 +995,42 @@
         <source>Your status is set on %1 and shows in all your Mattermost apps there. FjordTalk must be running.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Notifications</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From all your servers, while FjordTalk is running. Not from muted chats or on Do Not Disturb.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Direct messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Also group messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mentions of you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>@all, @here and @channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The keywords you follow in Mattermost.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show the text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Off: only who wrote, not what.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>TeamsPage</name>
@@ -1755,6 +1791,28 @@
     </message>
     <message>
         <source>%1 replies</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Notifications</name>
+    <message>
+        <source>New message from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attachment</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SystemNotifications</name>
+    <message>
+        <source>Open</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

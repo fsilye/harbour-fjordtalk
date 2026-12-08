@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.25)
+## Features (0.26)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -18,6 +18,8 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Read PDF and Markdown documents from a chat in the app: tap one to open it, scroll, and close it with the X in the top right corner. Nothing is loaded from the network but the document itself.
 - Save files from a chat: tap a file to save it to Downloads, and tap it again to open it. For packages (.rpm, .apk) FjordTalk first reminds you to only install what comes from someone you trust. Pictures, PDF and Markdown documents are saved from the message's menu.
 - The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and the message button opens what it shows. Tapping the cover itself takes you back to where you were. Each page can be turned off in Settings.
+- Notifications for direct messages, mentions of you, @all, @here and @channel, and your keywords, from all the servers you are logged in to. Tap one to open the message in its chat. It goes away when you have read the chat, also on another device. Muted chats and Do Not Disturb are respected. Settings has a switch for each kind, for showing the text of the message, and for turning them all off.
+- What notifications need: FjordTalk must be running, for example minimised on Home. While the phone sleeps they can be some minutes late. FjordTalk keeps a connection to each server, which uses some battery, and Mattermost then shows you as Away rather than Offline, and as Online for a few minutes after each new connection, unless you have set your status yourself.
 - Drafts: what you write but do not send is kept and synced with Mattermost's web and desktop apps and with FjordTalk on your other devices (Mattermost's own mobile app keeps its drafts to itself). Syncing can be turned off in Settings; that is your own setting in Mattermost, so it applies to the web and desktop apps too. Chats with a draft are on top of the chat list.
 - Message priority: "Message priority" in the push-up menu in a chat marks your message as important or urgent, when the server has that turned on. Replies have no priority in Mattermost. Others' important and urgent messages have the same label.
 - Scheduled messages: "Schedule message" in the push-up menu in a chat lets the server send your message, with its files, tomorrow or on Monday at nine or at any other time, also when the phone is off. The messages that wait are in the chat list, those scheduled in Mattermost's own apps too; tap one to delete it. This needs Mattermost 10.3 or newer with a license and scheduled messages turned on; otherwise the menu does not have it.

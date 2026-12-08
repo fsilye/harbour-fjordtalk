@@ -16,6 +16,12 @@ const QString CoverEveryoneKey = QStringLiteral("settings/coverEveryone");
 const QString CoverKeywordsKey = QStringLiteral("settings/coverKeywords");
 const QString NextcloudStatusKey = QStringLiteral("settings/nextcloudStatus");
 const QString MeetingStatusKey = QStringLiteral("settings/meetingStatus");
+const QString NotificationsKey = QStringLiteral("settings/notifications");
+const QString NotifyDirectKey = QStringLiteral("settings/notifyDirect");
+const QString NotifyMentionsKey = QStringLiteral("settings/notifyMentions");
+const QString NotifyEveryoneKey = QStringLiteral("settings/notifyEveryone");
+const QString NotifyKeywordsKey = QStringLiteral("settings/notifyKeywords");
+const QString NotificationTextKey = QStringLiteral("settings/notificationText");
 const QString NextcloudFilesGroup = QStringLiteral("nextcloudFiles");
 
 bool readFlag(const QString &key, bool fallback = false)
@@ -56,6 +62,12 @@ AppSettings::AppSettings(QObject *parent)
     , m_coverKeywords(readFlag(CoverKeywordsKey, true))
     , m_nextcloudStatus(readFlag(NextcloudStatusKey))
     , m_meetingStatus(readFlag(MeetingStatusKey))
+    , m_notifications(readFlag(NotificationsKey, true))
+    , m_notifyDirect(readFlag(NotifyDirectKey, true))
+    , m_notifyMentions(readFlag(NotifyMentionsKey, true))
+    , m_notifyEveryone(readFlag(NotifyEveryoneKey, true))
+    , m_notifyKeywords(readFlag(NotifyKeywordsKey, true))
+    , m_notificationText(readFlag(NotificationTextKey, true))
 {
     forgetSavedPlaces();
 }
@@ -174,4 +186,64 @@ void AppSettings::forgetNextcloudFiles()
     QSettings(AccountStore::settingsPath(), QSettings::IniFormat).remove(NextcloudFilesGroup);
     m_nextcloudFiles = false;
     emit nextcloudFilesChanged();
+}
+
+bool AppSettings::notifications() const
+{
+    return m_notifications;
+}
+
+void AppSettings::setNotifications(bool enabled)
+{
+    setFlag(m_notifications, NotificationsKey, enabled, &AppSettings::notificationsChanged);
+}
+
+bool AppSettings::notifyDirect() const
+{
+    return m_notifyDirect;
+}
+
+void AppSettings::setNotifyDirect(bool enabled)
+{
+    setFlag(m_notifyDirect, NotifyDirectKey, enabled, &AppSettings::notifyDirectChanged);
+}
+
+bool AppSettings::notifyMentions() const
+{
+    return m_notifyMentions;
+}
+
+void AppSettings::setNotifyMentions(bool enabled)
+{
+    setFlag(m_notifyMentions, NotifyMentionsKey, enabled, &AppSettings::notifyMentionsChanged);
+}
+
+bool AppSettings::notifyEveryone() const
+{
+    return m_notifyEveryone;
+}
+
+void AppSettings::setNotifyEveryone(bool enabled)
+{
+    setFlag(m_notifyEveryone, NotifyEveryoneKey, enabled, &AppSettings::notifyEveryoneChanged);
+}
+
+bool AppSettings::notifyKeywords() const
+{
+    return m_notifyKeywords;
+}
+
+void AppSettings::setNotifyKeywords(bool enabled)
+{
+    setFlag(m_notifyKeywords, NotifyKeywordsKey, enabled, &AppSettings::notifyKeywordsChanged);
+}
+
+bool AppSettings::notificationText() const
+{
+    return m_notificationText;
+}
+
+void AppSettings::setNotificationText(bool enabled)
+{
+    setFlag(m_notificationText, NotificationTextKey, enabled, &AppSettings::notificationTextChanged);
 }

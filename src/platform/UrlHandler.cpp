@@ -30,3 +30,10 @@ void UrlHandler::openUrl(const QStringList &urls)
     for (const QString &url : urls)
         emit urlReceived(url);
 }
+
+void UrlHandler::openMessage(const QString &accountId, const QString &channelId,
+                             const QString &name, const QString &type, const QString &postId,
+                             const QString &postAt)
+{
+    emit messageRequested(accountId, channelId, name, type, postId, postAt);
+}

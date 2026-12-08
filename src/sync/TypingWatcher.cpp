@@ -5,29 +5,13 @@
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
-#include <QJsonDocument>
 #include <QStringList>
 
 namespace {
 
-QUrl socketUrl(const QUrl &server)
-{
-    QUrl url(server);
-    url.setScheme(url.scheme() == QLatin1String("http") ? QStringLiteral("ws")
-                                                        : QStringLiteral("wss"));
-    url.setPath(url.path() + QStringLiteral("/api/v4/websocket"));
-    return url;
-}
-
 QString stringAt(const QJsonObject &object, const char *key)
 {
     return object.value(QLatin1String(key)).toString();
-}
-
-// Posts and drafts come as JSON inside a string.
-QJsonObject embedded(const QJsonObject &data, const char *key)
-{
-    return QJsonDocument::fromJson(stringAt(data, key).toUtf8()).object();
 }
 
 } // namespace
@@ -37,23 +21,10 @@ TypingWatcher::TypingWatcher(ApiClient *api, UserDirectory *users, QObject *pare
     , m_api(api)
     , m_users(users)
 {
-    m_retry.setSingleShot(true);
-    m_retry.setInterval(RetrySeconds * 1000);
-    m_ping.setInterval(PingSeconds * 1000);
     m_expire.setInterval(1000);
-    connect(&m_retry, &QTimer::timeout, this, &TypingWatcher::connectNow);
-    connect(&m_ping, &QTimer::timeout, this, &TypingWatcher::beat);
     connect(&m_expire, &QTimer::timeout, this, &TypingWatcher::expire);
-    connect(&m_socket, &WebSocketClient::opened, this, &TypingWatcher::onOpened);
-    connect(&m_socket, &WebSocketClient::activity, this, [this]() { m_alive = true; });
-    connect(&m_socket, &WebSocketClient::closed, this, &TypingWatcher::onClosed);
-    connect(&m_socket, &WebSocketClient::textReceived, this, &TypingWatcher::onText);
-}
-
-// The socket must not reach this object while its timers are destroyed.
-TypingWatcher::~TypingWatcher()
-{
-    m_socket.disconnect(this);
+    connect(&m_stream, &EventStream::connected, this, &TypingWatcher::connected);
+    connect(&m_stream, &EventStream::received, this, &TypingWatcher::onEvent);
 }
 
 QString TypingWatcher::typingText() const
@@ -84,7 +55,7 @@ int TypingWatcher::watch(const QString &channelId)
     stop();
     if (!channelId.isEmpty() && m_api->server().isValid()) {
         m_channelId = channelId;
-        connectNow();
+        m_stream.open(m_api->server(), m_api->token());
     }
     return ++m_ticket;
 }
@@ -97,16 +68,14 @@ void TypingWatcher::leave(int ticket)
 
 void TypingWatcher::wake()
 {
-    connectNow();
+    m_stream.reopen();
 }
 
 void TypingWatcher::stop()
 {
     m_channelId.clear();
-    m_retry.stop();
-    m_ping.stop();
     m_expire.stop();
-    m_socket.close();
+    m_stream.close();
     if (!m_typing.isEmpty()) {
         m_typing.clear();
         emit typingChanged();
@@ -116,64 +85,23 @@ void TypingWatcher::stop()
 void TypingWatcher::sendTyping(const QString &parentId)
 {
     const qint64 now = QDateTime::currentMSecsSinceEpoch();
-    if (m_channelId.isEmpty() || !m_socket.isOpen() || now - m_lastSent < SendEverySeconds * 1000)
+    if (m_channelId.isEmpty() || !m_stream.isOpen() || now - m_lastSent < SendEverySeconds * 1000)
         return;
     m_lastSent = now;
-    QJsonObject data{{QStringLiteral("channel_id"), m_channelId},
-                     {QStringLiteral("parent_id"), parentId}};
-    QJsonObject action{{QStringLiteral("action"), QStringLiteral("user_typing")},
-                       {QStringLiteral("seq"), ++m_seq},
-                       {QStringLiteral("data"), data}};
-    m_socket.sendText(QString::fromUtf8(QJsonDocument(action).toJson(QJsonDocument::Compact)));
+    m_stream.send(QStringLiteral("user_typing"),
+                  QJsonObject{{QStringLiteral("channel_id"), m_channelId},
+                              {QStringLiteral("parent_id"), parentId}});
 }
 
-void TypingWatcher::connectNow()
+void TypingWatcher::onEvent(const QString &event, const QJsonObject &data,
+                            const QJsonObject &broadcast)
 {
-    if (m_channelId.isEmpty())
-        return;
-    m_retry.stop();
-    m_alive = false;
-    m_ping.start();
-    m_socket.open(socketUrl(m_api->server()), "Bearer " + m_api->token().toUtf8());
-}
-
-void TypingWatcher::onOpened()
-{
-    m_alive = true;
-    emit connected();
-}
-
-// Also ends an attempt to connect that gets no answer.
-void TypingWatcher::beat()
-{
-    if (!m_alive) {
-        m_socket.drop(); // onClosed() follows
-        return;
-    }
-    m_alive = false;
-    m_socket.ping();
-}
-
-// Only while a chat is watched: try again after a moment.
-void TypingWatcher::onClosed()
-{
-    m_ping.stop();
-    if (!m_channelId.isEmpty())
-        m_retry.start();
-}
-
-void TypingWatcher::onText(const QString &text)
-{
-    const QJsonObject message = QJsonDocument::fromJson(text.toUtf8()).object();
-    const QString event = stringAt(message, "event");
-    const QJsonObject data = message.value(QStringLiteral("data")).toObject();
-    const QJsonObject broadcast = message.value(QStringLiteral("broadcast")).toObject();
     if (event == QLatin1String("typing") && stringAt(broadcast, "channel_id") == m_channelId)
         someoneTyping(stringAt(data, "user_id"));
     if (event.startsWith(QLatin1String("draft_")))
         passOnDraft(event, data);
     if (event.startsWith(QLatin1String("post")))
-        passOnPost(event, embedded(data, "post"));
+        passOnPost(event, EventStream::embedded(data, QStringLiteral("post")).object());
 }
 
 // posted, post_edited or post_deleted; others have no post.
@@ -189,7 +117,8 @@ void TypingWatcher::passOnPost(const QString &event, const QJsonObject &post)
 // draft_created, draft_updated or draft_deleted, of any chat.
 void TypingWatcher::passOnDraft(const QString &event, const QJsonObject &data)
 {
-    emit draftEvent(embedded(data, "draft"), event == QLatin1String("draft_deleted"));
+    emit draftEvent(EventStream::embedded(data, QStringLiteral("draft")).object(),
+                    event == QLatin1String("draft_deleted"));
 }
 
 void TypingWatcher::someoneTyping(const QString &userId)
