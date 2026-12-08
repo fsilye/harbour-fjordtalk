@@ -15,12 +15,14 @@
 #include <QVariantMap>
 
 #include <algorithm>
+#include <iterator>
 #include <memory>
 
 namespace {
 
 const QString CreatePostPath = QStringLiteral("/api/v4/posts");
 const int PageSize = 60;
+const int NotFound = 404;
 const int MaxSince = 1000; // the most the server sends for ?since=
 
 QString postsPath(const QString &channelId)
@@ -47,6 +49,11 @@ QString aroundPath(const Post &post, const QString &side)
 QString postPath(const QString &postId)
 {
     return CreatePostPath + QLatin1Char('/') + postId;
+}
+
+QString threadPath(const QString &rootId)
+{
+    return postPath(rootId) + QStringLiteral("/thread");
 }
 
 qint64 latestUpdate(const QVector<Post> &posts)
@@ -119,6 +126,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case MessageRole: return post.message;
     case EditedRole: return post.edited;
     case PriorityRole: return post.priority;
+    case ReplyCountRole: return post.rootId.isEmpty() ? post.replyCount : 0;
     default: return QVariant();
     }
 }
@@ -144,6 +152,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {MessageRole, "message"},
         {EditedRole, "edited"},
         {PriorityRole, "priority"},
+        {ReplyCountRole, "replyCount"},
     };
 }
 
@@ -167,6 +176,16 @@ bool PostsModel::excerpt() const
     return m_excerpt;
 }
 
+bool PostsModel::hasOlder() const
+{
+    return m_hasOlder;
+}
+
+bool PostsModel::loadingOlder() const
+{
+    return m_loadingOlder;
+}
+
 void PostsModel::setUserId(const QString &userId)
 {
     m_userId = userId;
@@ -179,6 +198,75 @@ void PostsModel::load(const QString &channelId, const QString &focusPostId, doub
     m_focusPostId = focusPostId;
     m_focusAt = static_cast<qint64>(focusAt);
     fetch(postsPath(channelId));
+}
+
+void PostsModel::loadThread(const QString &channelId, const QString &rootId,
+                            const QString &focusPostId)
+{
+    clear();
+    m_channelId = channelId;
+    m_threadId = rootId;
+    m_focusPostId = focusPostId;
+    fetch(threadPath(rootId));
+}
+
+// With copies: loading clears the members first.
+void PostsModel::reload()
+{
+    if (m_threadId.isEmpty())
+        load(QString(m_channelId));
+    else
+        loadThread(QString(m_channelId), QString(m_threadId));
+}
+
+void PostsModel::loadOlder()
+{
+    if (m_busy || m_loadingOlder || !m_hasOlder || m_posts.isEmpty())
+        return;
+    setOlder(true, true);
+    const int request = m_request;
+    m_api->get(aroundPath(m_posts.last(), QStringLiteral("before")),
+               [this, request](const ApiResponse &response) {
+                   if (request == m_request)
+                       onOlder(response, request);
+               });
+}
+
+// Without an answer they can be asked for again.
+void PostsModel::onOlder(const ApiResponse &response, int request)
+{
+    if (!response.ok()) {
+        setOlder(true, false);
+        return;
+    }
+    const QJsonObject object = response.json.object();
+    const bool more = Post::allFromJson(object).size() >= PageSize;
+    const QVector<Post> posts = Post::listFromJson(object);
+    m_users->resolve(authorIds(posts), [this, posts, more, request]() {
+        if (request != m_request)
+            return;
+        setOlder(more, false);
+        append(posts);
+    });
+}
+
+// After the oldest one, which may no longer start its group or day.
+void PostsModel::append(const QVector<Post> &posts)
+{
+    QVector<Post> older;
+    std::copy_if(posts.cbegin(), posts.cend(), std::back_inserter(older),
+                 [this](const Post &post) { return rowOfPost(post.id) < 0; });
+    if (older.isEmpty())
+        return;
+    const int first = m_posts.size();
+    beginInsertRows(QModelIndex(), first, first + older.size() - 1);
+    m_posts += older;
+    endInsertRows();
+    if (first > 0) {
+        emit dataChanged(index(first - 1), index(first - 1), {GroupStartRole, DayStartRole});
+        emit dataChanged(index(0), index(first - 1), {ReplyToRole});
+    }
+    emit countChanged();
 }
 
 void PostsModel::fetch(const QString &path)
@@ -231,6 +319,8 @@ void PostsModel::fetchAround(const Post &focus, int request)
             *posts += found;
             if (side == QLatin1String("after"))
                 setExcerpt(!response.ok() || found.size() >= PageSize);
+            else
+                setOlder(true, false);
             if (--*waiting > 0)
                 return;
             std::sort(posts->begin(), posts->end(), newerThan);
@@ -349,9 +439,11 @@ bool PostsModel::removeRows(const QString &postId)
     for (int row = before - 1; row >= 0; --row) {
         if (m_posts.at(row).id != postId && m_posts.at(row).rootId != postId)
             continue;
+        const Post post = m_posts.at(row);
         beginRemoveRows(QModelIndex(), row, row);
         m_posts.remove(row);
         endRemoveRows();
+        countReply(post, -1);
     }
     if (m_posts.size() == before)
         return false;
@@ -393,7 +485,9 @@ void PostsModel::clear()
     setExcerpt(false);
     m_outdated = false;
     m_completeTo = 0;
+    setOlder(false, false);
     m_channelId.clear();
+    m_threadId.clear();
     m_focusPostId.clear();
     m_focusAt = 0;
     setBusy(false);
@@ -411,11 +505,18 @@ void PostsModel::onPostsReply(const ApiResponse &response, int request)
         setErrorText(response.error.message);
         return;
     }
-    const QVector<Post> posts = Post::listFromJson(response.json.object());
-    if (misses(posts, m_focusPostId))
+    const QJsonObject object = response.json.object();
+    if (!m_threadId.isEmpty()) {
+        show(Post::threadFromJson(object), request);
+        return;
+    }
+    const QVector<Post> posts = Post::listFromJson(object);
+    if (misses(posts, m_focusPostId)) {
         findFocus();
-    else
-        show(posts, request);
+        return;
+    }
+    setOlder(Post::allFromJson(object).size() >= PageSize, false);
+    show(posts, request);
 }
 
 void PostsModel::show(const QVector<Post> &posts, int request)
@@ -450,7 +551,7 @@ void PostsModel::onSendReply(const ApiResponse &response, int request)
 void PostsModel::showNewPost(const ApiResponse &response, int request)
 {
     if (m_excerpt) {
-        load(QString(m_channelId)); // a copy: load() clears it
+        reload();
         return;
     }
     const Post post = Post::fromJson(response.json.object());
@@ -497,12 +598,29 @@ void PostsModel::insert(const Post &post)
     const int last = qMin(row + 1, m_posts.size() - 1);
     emit dataChanged(index(qMax(row - 1, 0)), index(last),
                      {GroupStartRole, GroupEndRole, DayStartRole});
+    countReply(post, 1);
+}
+
+// The first message tells how many replies there are.
+void PostsModel::countReply(const Post &reply, int change)
+{
+    const int row = reply.rootId.isEmpty() ? -1 : rowOfPost(reply.rootId);
+    if (row < 0)
+        return;
+    m_posts[row].replyCount = qMax(0, m_posts.at(row).replyCount + change);
+    emit dataChanged(index(row), index(row), {ReplyCountRole});
+}
+
+bool PostsModel::belongsHere(const Post &post) const
+{
+    return post.channelId == m_channelId
+           && (m_threadId.isEmpty() || post.id == m_threadId || post.rootId == m_threadId);
 }
 
 void PostsModel::takeEvent(const QString &event, const QJsonObject &object)
 {
     const Post post = Post::fromJson(object);
-    if (post.id.isEmpty() || post.channelId != m_channelId)
+    if (post.id.isEmpty() || !belongsHere(post))
         return;
     if (m_busy || loadFailed()) {
         catchUp();
@@ -530,7 +648,11 @@ void PostsModel::catchUp()
         return;
     }
     if (loadFailed()) {
-        load(QString(m_channelId)); // a copy: load() clears it
+        reload();
+        return;
+    }
+    if (!m_threadId.isEmpty()) {
+        catchUpThread();
         return;
     }
     const int request = m_request;
@@ -546,10 +668,43 @@ void PostsModel::onMissed(const ApiResponse &response)
 {
     const QVector<Post> posts = Post::allFromJson(response.json.object());
     if (posts.size() >= MaxSince) {
-        load(QString(m_channelId));
+        reload();
         return;
     }
     m_completeTo = qMax(m_completeTo, latestUpdate(posts));
+    receive(posts);
+}
+
+// The whole thread again: what changed in the chat since its last reply can
+// be far more.
+void PostsModel::catchUpThread()
+{
+    const int request = m_request;
+    m_api->get(threadPath(m_threadId), [this, request](const ApiResponse &response) {
+        if (request != m_request)
+            return;
+        if (response.ok())
+            onThread(response);
+        else if (response.status == NotFound && removeRows(QString(m_threadId)))
+            emit removed(m_threadId);
+    });
+}
+
+// What the server does not send is deleted, unless it came after the answer.
+void PostsModel::onThread(const ApiResponse &response)
+{
+    const QVector<Post> posts = Post::threadFromJson(response.json.object());
+    if (posts.isEmpty())
+        return;
+    QStringList gone;
+    for (const Post &post : m_posts) {
+        if (misses(posts, post.id) && !newerThan(post, posts.first()))
+            gone.append(post.id);
+    }
+    for (const QString &id : gone) {
+        if (removeRows(id))
+            emit removed(id);
+    }
     receive(posts);
 }
 
@@ -643,6 +798,15 @@ void PostsModel::setExcerpt(bool excerpt)
         return;
     m_excerpt = excerpt;
     emit excerptChanged();
+}
+
+void PostsModel::setOlder(bool hasOlder, bool loading)
+{
+    if (m_hasOlder == hasOlder && m_loadingOlder == loading)
+        return;
+    m_hasOlder = hasOlder;
+    m_loadingOlder = loading;
+    emit olderChanged();
 }
 
 void PostsModel::setErrorText(const QString &text)

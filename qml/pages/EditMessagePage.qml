@@ -13,6 +13,7 @@ import "../components"
 Page {
     id: page
 
+    property var posts: postsModel // the model the message is in
     property string postId
     property string message
     property bool hasFiles // the text may then be empty
@@ -32,7 +33,7 @@ Page {
         }
         errorText = ""
         saving = true
-        postsModel.edit(postId, text)
+        posts.edit(postId, text)
     }
 
     allowedOrientations: Orientation.All
@@ -92,7 +93,7 @@ Page {
     }
 
     Connections {
-        target: postsModel
+        target: page.posts
         onEdited: {
             if (postId === page.postId)
                 pageStack.pop()

@@ -50,6 +50,10 @@ public:
 signals:
     void sendingChanged();
     void changed(); // posts()
+    // The server has the message: its draft can go. Comes before scheduled(),
+    // as QML hears a signal before C++ does, and the page then shows the
+    // draft that is left.
+    void accepted(const QString &channelId, const QString &rootId);
     void scheduled(const QString &channelId, const QString &rootId);
     void scheduleFailed(const QString &channelId, const QString &message);
     void removeFailed(const QString &message);

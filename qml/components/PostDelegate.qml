@@ -24,11 +24,12 @@
         groupEnd (bool)     - last (newest) message of a group.
         replyTo (string)    - "author: words" when the message replies to another.
         reactions (var)     - emoji reactions, see ChatBubble.
+        replyCount (int)    - how many replies it has.
         priority (string)   - "important", "urgent" or empty.
         edited (bool)       - changed after it was sent; shown before the time.
         saved (bool)        - the user has saved it; likewise.
 
-    Signals: reactionClicked(string name), fileClicked(var file); clicked() and
+    Signals: reactionClicked(string name), fileClicked(var file), threadClicked(); clicked() and
     the menu as ListItem.
 
     Example:
@@ -61,12 +62,14 @@ ListItem {
     property bool groupEnd: true
     property string replyTo
     property var reactions: []
+    property int replyCount
     property string priority
     property bool edited
     property bool saved
 
     signal reactionClicked(string name)
     signal fileClicked(var file)
+    signal threadClicked()
 
     readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
 
@@ -142,11 +145,13 @@ ListItem {
                 timeText: root.timeText()
                 own: root.own
                 replyText: root.replyTo
+                replyCount: root.replyCount
                 priority: root.priority
                 reactions: root.reactions
                 onLinkActivated: Qt.openUrlExternally(link)
                 onFileClicked: root.fileClicked(file)
                 onReactionClicked: root.reactionClicked(name)
+                onThreadClicked: root.threadClicked()
             }
         }
     }

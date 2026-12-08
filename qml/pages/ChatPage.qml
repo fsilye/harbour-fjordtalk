@@ -38,6 +38,11 @@
 // What is written but not sent stays as a draft, the same on all the
 // user's devices (DraftKeeper, drafts), in the channel or in the thread it
 // replies to.
+// Scrolling up loads older messages. A message's replies open on a page of
+// their own: tapping "2 replies" in it, the line in a reply that tells what it
+// replies to, or "Show thread" in the menu pushes this page again, with
+// threadId. It then shows only that thread (threadPosts), everything written
+// goes there, and the chat stays open behind it.
 // Opened with focusPostId (a mention tapped on the cover, a saved message),
 // the chat scrolls to that message and highlights it for a moment. When it
 // is so old that only the messages around it are loaded (postsModel.excerpt),
@@ -53,6 +58,14 @@ Page {
     property string channelId
     property string channelName
     property string channelType
+    // Only this thread (its first message's id), and the chat behind it.
+    property string threadId
+    property var chat: null
+    readonly property bool inThread: threadId.length > 0
+    readonly property var posts: inThread ? threadPosts : postsModel
+    readonly property var uploads: inThread ? threadAttachments : attachments
+    property bool threadOpen // on top of this chat
+    property bool threadGone // deleted while it was open
     // A message to bring into view, and its time (ms since the epoch).
     property string focusPostId
     property real focusAt
@@ -61,12 +74,17 @@ Page {
     property string notice // camera, upload or download problems
     // The message being replied to: { rootId, author, snippet }, or null.
     property var replyTarget: null
+    // The thread that the next message goes to, or empty.
+    readonly property string rootId: inThread ? threadId : replyTarget ? replyTarget.rootId : ""
+    // What this page waits for, as a thread and its chat share these.
+    property bool awaitingCamera
+    property bool scheduling
     // The message whose menu is open: { postId, rootId, author, snippet,
-    // message, own, files, saved }.
+    // message, own, files, saved, replyCount }.
     property var menuTarget: null
     property var menuActions: []
     // Of the message being written: "important", "urgent" or empty.
-    readonly property string priority: serverFeatures.messagePriority && !replyTarget
+    readonly property string priority: serverFeatures.messagePriority && rootId.length === 0
                                        ? draftKeeper.priority : ""
     readonly property var priorities: ["", "important", "urgent"]
     property int watchTicket
@@ -82,6 +100,8 @@ Page {
     property bool keptUnread
 
     function attachInfoPage() {
+        if (inThread)
+            return
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
                                { channelId: channelId, channelName: channelName,
                                  channelType: channelType })
@@ -92,7 +112,7 @@ Page {
         var files = []
         for (var i = 0; i < content.count; ++i)
             files.push(content.get(i).url.toString())
-        attachments.add(files)
+        uploads.add(files)
     }
 
     function askForEmoji() {
@@ -102,7 +122,7 @@ Page {
 
     function reactTo(postId) {
         var picker = pageStack.push(Qt.resolvedUrl("EmojiPickerPage.qml"))
-        picker.picked.connect(function(text, name) { postsModel.addReaction(postId, name) })
+        picker.picked.connect(function(text, name) { posts.addReaction(postId, name) })
     }
 
     // A reply goes to the thread's first message.
@@ -115,13 +135,47 @@ Page {
 
     // A draft in a thread: what it replies to, when that message is loaded.
     function showThread(rootId) {
-        if (rootId.length === 0) {
+        if (rootId.length === 0 || inThread) {
             replyTarget = null
             return
         }
-        var message = postsModel.summary(rootId)
+        var message = posts.summary(rootId)
         replyTarget = { rootId: rootId, author: message.author || "",
                         snippet: message.snippet || "" }
+    }
+
+    function openThread(threadRootId, focusId) {
+        if (inThread)
+            return
+        draftKeeper.leaveThread(threadRootId)
+        threadOpen = true
+        pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
+                       { threadId: threadRootId, channelId: channelId,
+                         channelName: channelName, channelType: channelType,
+                         focusPostId: focusId, chat: page })
+    }
+
+    // The message itself, or the thread it is a reply in.
+    function openThreadOf(message) {
+        if (message.rootId.length > 0)
+            openThread(message.rootId, message.postId)
+        else
+            openThread(message.postId, "")
+    }
+
+    function loadMessages() {
+        if (inThread)
+            posts.loadThread(channelId, threadId, focusPostId)
+        else
+            posts.load(channelId, focusPostId, focusAt)
+    }
+
+    // Changes made in the thread are in the chat too.
+    function backFromThread() {
+        if (!threadOpen)
+            return
+        threadOpen = false
+        posts.catchUp()
     }
 
     // A tapped file: show it (PDF, Markdown), save it, cancel that, or open it.
@@ -169,7 +223,11 @@ Page {
 
     // The names of the actions, see actionText() and runMessageAction().
     function messageActions(message) {
-        var actions = ["react", "reply"]
+        var actions = ["react"]
+        if (!inThread)
+            actions.push("reply")
+        if (!inThread && (message.rootId.length > 0 || message.replyCount > 0))
+            actions.push("thread")
         if (message.own)
             actions.push("edit", "delete")
         else
@@ -184,6 +242,7 @@ Page {
         switch (action) {
         case "react": return qsTr("React with emoji")
         case "reply": return qsTr("Reply")
+        case "thread": return qsTr("Show thread")
         case "edit": return qsTr("Edit")
         case "delete": return qsTr("Delete")
         case "unread": return qsTr("Mark as unread")
@@ -201,6 +260,7 @@ Page {
         switch (action) {
         case "react": return reactTo(message.postId)
         case "reply": return replyTo(message.postId, message.rootId, message.author, message.snippet)
+        case "thread": return openThreadOf(message)
         case "edit": return editMessage(message)
         case "delete": return deleteMessage(message.postId)
         case "unread": return markUnread(message.postId)
@@ -208,21 +268,21 @@ Page {
         case "save": return savedPosts.setSaved(message.postId, true)
         case "unsave": return savedPosts.setSaved(message.postId, false)
         case "copyText": return copy(message.message, qsTr("Text copied"))
-        default: return copy(postsModel.permalink(message.postId), qsTr("Link copied"))
+        default: return copy(posts.permalink(message.postId), qsTr("Link copied"))
         }
     }
 
     function editMessage(message) {
         pageStack.push(Qt.resolvedUrl("EditMessagePage.qml"),
-                       { postId: message.postId, message: message.message,
+                       { posts: posts, postId: message.postId, message: message.message,
                          hasFiles: message.files.length > 0 })
     }
 
     function deleteMessage(postId) {
-        Remorse.popupAction(page, postsModel.hasReplies(postId)
+        Remorse.popupAction(page, posts.hasReplies(postId)
                                   ? qsTr("Deleting the message and its replies")
                                   : qsTr("Deleting the message"),
-                            function() { postsModel.remove(postId) })
+                            function() { posts.remove(postId) })
     }
 
     function stopReplying() {
@@ -248,7 +308,7 @@ Page {
     }
 
     function markSeen() {
-        if (!unseen || !inUse || keptUnread)
+        if (inThread || !unseen || !inUse || keptUnread)
             return
         unseen = false
         channelsModel.markViewed(channelId)
@@ -256,14 +316,21 @@ Page {
 
     function markUnread(postId) {
         keptUnread = true
-        postsModel.markUnread(postId)
+        if (chat)
+            chat.keptUnread = true
+        posts.markUnread(postId)
+    }
+
+    function loadOlderIfNear() {
+        if (listView.nearOldest)
+            posts.loadOlder()
     }
 
     // Brings a message into view (e.g. a shared file's, from ChannelInfoPage).
     function showMessage(postId, postAt) {
         focusPostId = postId
         following = false
-        postsModel.load(channelId, postId, postAt)
+        posts.load(channelId, postId, postAt)
     }
 
     function askForLink() {
@@ -275,9 +342,9 @@ Page {
     function askForTime() {
         chatInput.commit()
         notice = ""
-        if (attachments.uploading) {
+        if (uploads.uploading) {
             Notices.show(qsTr("The files are still being uploaded"), Notice.Short)
-        } else if (chatInput.content().trim().length === 0 && !attachments.ready) {
+        } else if (chatInput.content().trim().length === 0 && !uploads.ready) {
             Notices.show(qsTr("Write the message first"), Notice.Short)
         } else {
             var dialog = pageStack.push(Qt.resolvedUrl("ScheduleDialog.qml"))
@@ -286,8 +353,9 @@ Page {
     }
 
     function schedule(when) {
-        scheduledPosts.schedule(channelId, replyTarget ? replyTarget.rootId : "",
-                                chatInput.content(), attachments.fileIds(), when.getTime(),
+        scheduling = true
+        scheduledPosts.schedule(channelId, rootId,
+                                chatInput.content(), uploads.fileIds(), when.getTime(),
                                 priority)
     }
 
@@ -302,7 +370,7 @@ Page {
     // The message is on its way, or kept by the server for later.
     function startAfresh() {
         chatInput.clear()
-        attachments.clear()
+        uploads.clear()
         notice = ""
         replyTarget = null
         draftKeeper.messageSent()
@@ -320,38 +388,51 @@ Page {
     allowedOrientations: Orientation.All
     Component.onCompleted: {
         following = focusPostId.length === 0
-        postsModel.load(channelId, focusPostId, focusAt)
-        attachments.reset(channelId)
-        watchTicket = typingWatcher.watch(channelId)
+        loadMessages()
+        uploads.reset(channelId)
+        if (!inThread) // else the chat does it
+            watchTicket = typingWatcher.watch(channelId)
         chatInput.setRich(settings.richTextEditor)
         draftKeeper.start()
         savedPosts.refresh()
         serverFeatures.check()
     }
     Component.onDestruction: {
-        cameraLauncher.stopWaiting()
-        typingWatcher.leave(watchTicket)
+        if (awaitingCamera || !inThread)
+            cameraLauncher.stopWaiting()
+        if (inThread)
+            threadPosts.clear()
+        else
+            typingWatcher.leave(watchTicket)
     }
     onInUseChanged: markSeen()
     onAppActiveChanged: {
         if (!appActive)
             return
-        typingWatcher.wake()
-        postsModel.catchUp()
+        if (!inThread)
+            typingWatcher.wake()
+        posts.catchUp()
     }
     onStatusChanged: {
-        if (status === PageStatus.Active && !canNavigateForward)
+        if (status !== PageStatus.Active)
+            return
+        backFromThread()
+        if (!canNavigateForward)
             attachInfoPage()
     }
 
     PageHeader {
         id: header
 
-        title: page.channelName
+        title: page.inThread ? qsTr("Thread") : page.channelName
+        description: page.inThread ? page.channelName : ""
     }
 
     SilicaListView {
         id: listView
+
+        // Less than two screens of loaded messages are left above.
+        readonly property bool nearOldest: contentY - originY < 2 * height
 
         anchors {
             top: header.bottom
@@ -360,19 +441,35 @@ Page {
             bottom: inputArea.top
         }
         clip: true
-        model: postsModel
+        model: page.posts
         // Row 0 is the newest message; it sits at the bottom.
         verticalLayoutDirection: ListView.BottomToTop
-        onMovementEnded: page.noteScrolled()
+        onMovementEnded: {
+            page.noteScrolled()
+            page.loadOlderIfNear()
+        }
+        onNearOldestChanged: page.loadOlderIfNear()
+
+        // Above the oldest message.
+        footer: Item {
+            width: listView.width
+            height: page.posts.hasOlder ? Theme.itemSizeMedium : 0
+
+            BusyIndicator {
+                anchors.centerIn: parent
+                size: BusyIndicatorSize.Small
+                running: page.posts.loadingOlder
+            }
+        }
 
         PullDownMenu {
-            busy: postsModel.busy
+            busy: page.posts.busy
 
             MenuItem {
                 text: qsTr("Refresh")
                 onClicked: {
                     page.following = true
-                    postsModel.load(page.channelId)
+                    page.posts.reload()
                 }
             }
         }
@@ -389,7 +486,8 @@ Page {
             dayStart: model.dayStart
             groupStart: model.groupStart
             groupEnd: model.groupEnd
-            replyTo: model.replyTo
+            replyTo: page.inThread ? "" : model.replyTo
+            replyCount: page.inThread ? 0 : model.replyCount
             reactions: model.reactions
             priority: model.priority
             edited: model.edited
@@ -401,18 +499,22 @@ Page {
                                            author: model.author, snippet: model.snippet,
                                            message: model.message, own: model.own,
                                            files: model.files,
+                                           replyCount: model.replyCount,
                                            saved: savedPosts.isSaved(model.postId) })
             }
             onFileClicked: page.useFile(file)
-            onReactionClicked: postsModel.toggleReaction(model.postId, name)
+            onThreadClicked: page.openThreadOf({ postId: model.postId, rootId: model.rootId })
+            onReactionClicked: page.posts.toggleReaction(model.postId, name)
         }
 
         ViewPlaceholder {
-            enabled: listView.count === 0 && !postsModel.busy
-            text: postsModel.errorText.length > 0 ? qsTr("Could not load messages")
-                                                  : qsTr("No messages yet")
-            hintText: postsModel.errorText.length > 0 ? postsModel.errorText
-                                                      : qsTr("Write the first message below.")
+            enabled: listView.count === 0 && !page.posts.busy
+            text: page.threadGone ? qsTr("The thread is deleted")
+                  : page.posts.errorText.length > 0 ? qsTr("Could not load messages")
+                                                    : qsTr("No messages yet")
+            hintText: page.threadGone ? ""
+                      : page.posts.errorText.length > 0 ? page.posts.errorText
+                                                        : qsTr("Write the first message below.")
         }
 
         VerticalScrollDecorator {}
@@ -425,14 +527,14 @@ Page {
             bottomMargin: Theme.paddingMedium
         }
         text: qsTr("New messages")
-        visible: page.newBelow && !postsModel.excerpt
+        visible: page.newBelow && !page.posts.excerpt
         onClicked: page.showLatest()
     }
 
     BusyIndicator {
         anchors.centerIn: listView
         size: BusyIndicatorSize.Large
-        running: postsModel.busy && listView.count === 0
+        running: page.posts.busy && listView.count === 0
     }
 
     // The input area. Pushing it up opens the menu below it, at the very
@@ -447,6 +549,7 @@ Page {
         }
         height: inputColumn.height
         contentHeight: height
+        visible: !page.threadGone
 
         Rectangle {
             anchors.fill: parent
@@ -484,26 +587,26 @@ Page {
 
             AttachmentStrip {
                 width: parent.width
-                model: attachments
-                visible: attachments.count > 0
-                onRemoveRequested: attachments.remove(key)
+                model: page.uploads
+                visible: page.uploads.count > 0
+                onRemoveRequested: page.uploads.remove(key)
             }
 
             ErrorLabel {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
                 text: page.notice.length > 0 ? page.notice
-                                             : listView.count > 0 ? postsModel.errorText : ""
+                                             : listView.count > 0 ? page.posts.errorText : ""
             }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 preferredWidth: Theme.buttonWidthLarge
                 text: qsTr("Show the latest messages")
-                visible: postsModel.excerpt
+                visible: page.posts.excerpt
                 onClicked: {
                     page.following = true
-                    postsModel.load(page.channelId)
+                    page.posts.reload()
                 }
             }
 
@@ -590,15 +693,14 @@ Page {
                 id: chatInput
 
                 width: parent.width
-                busy: postsModel.sending || scheduledPosts.sending
-                hasAttachments: attachments.ready
-                attachmentsBusy: attachments.uploading
-                onSendRequested: postsModel.send(text, attachments.fileIds(),
-                                                 page.replyTarget ? page.replyTarget.rootId : "",
+                busy: page.posts.sending || scheduledPosts.sending
+                hasAttachments: page.uploads.ready
+                attachmentsBusy: page.uploads.uploading
+                onSendRequested: page.posts.send(text, page.uploads.fileIds(), page.rootId,
                                                  page.priority)
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
-                onTyped: typingWatcher.sendTyping(page.replyTarget ? page.replyTarget.rootId : "")
+                onTyped: typingWatcher.sendTyping(page.rootId)
             }
 
             Item {
@@ -608,7 +710,7 @@ Page {
         }
 
         PushUpMenu {
-            busy: attachments.uploading
+            busy: page.uploads.uploading
 
             MenuItem {
                 text: settings.richTextEditor ? qsTr("Simple text editor") : qsTr("Rich text editor")
@@ -624,7 +726,7 @@ Page {
 
             MenuItem {
                 text: qsTr("Message priority")
-                visible: serverFeatures.messagePriority && !page.replyTarget
+                visible: serverFeatures.messagePriority && page.rootId.length === 0
                 enabled: !chatInput.busy
                 onClicked: priorityMenu.open()
             }
@@ -639,19 +741,20 @@ Page {
                 text: qsTr("Take a photo or video")
                 onClicked: {
                     page.notice = ""
+                    page.awaitingCamera = true
                     cameraLauncher.openCamera()
                 }
             }
 
             MenuItem {
                 text: qsTr("Send media")
-                enabled: attachments.count < 10
+                enabled: page.uploads.count < 10
                 onClicked: pageStack.push(mediaPicker)
             }
 
             MenuItem {
                 text: qsTr("Send file")
-                enabled: attachments.count < 10
+                enabled: page.uploads.count < 10
                 onClicked: pageStack.push(filePicker)
             }
         }
@@ -662,35 +765,45 @@ Page {
 
         store: drafts
         input: chatInput
-        files: attachments
+        files: page.uploads
         channelId: page.channelId
+        threadId: page.threadId
         active: page.status === PageStatus.Active
         onThreadRestored: page.showThread(rootId)
     }
 
     Connections {
-        target: attachments
+        target: page.uploads
         onFailed: page.notice = message
     }
 
     Connections {
         target: scheduledPosts
         onScheduled: {
-            if (channelId !== page.channelId)
+            if (!page.scheduling)
                 return
+            page.scheduling = false
             page.startAfresh()
             Notices.show(qsTr("The message is scheduled"), Notice.Short)
         }
         onScheduleFailed: {
-            if (channelId === page.channelId)
-                page.notice = qsTr("Could not schedule the message: %1").arg(message)
+            if (!page.scheduling)
+                return
+            page.scheduling = false
+            page.notice = qsTr("Could not schedule the message: %1").arg(message)
         }
     }
 
     Connections {
         target: fileDownloads
-        onSaved: Notices.show(qsTr("%1 is in Downloads").arg(name), Notice.Short)
-        onFailed: page.notice = message
+        onSaved: {
+            if (!page.threadOpen) // else the thread tells
+                Notices.show(qsTr("%1 is in Downloads").arg(name), Notice.Short)
+        }
+        onFailed: {
+            if (!page.threadOpen)
+                page.notice = message
+        }
     }
 
     Connections {
@@ -700,8 +813,24 @@ Page {
 
     Connections {
         target: cameraLauncher
-        onFailed: page.notice = message
-        onCapturesFound: attachments.add(files)
+        onFailed: {
+            if (page.awaitingCamera)
+                page.notice = message
+            page.awaitingCamera = false
+        }
+        onCapturesFound: {
+            if (page.awaitingCamera)
+                page.uploads.add(files)
+            page.awaitingCamera = false
+        }
+    }
+
+    // Once the list knows how high the new messages are.
+    Timer {
+        id: olderTimer
+
+        interval: 100
+        onTriggered: page.loadOlderIfNear()
     }
 
     Timer {
@@ -712,7 +841,7 @@ Page {
     }
 
     Connections {
-        target: postsModel
+        target: page.posts
         onFocusFound: {
             listView.positionViewAtIndex(row, ListView.Center)
             page.flashPostId = page.focusPostId
@@ -729,6 +858,7 @@ Page {
             page.startAfresh()
         }
         onRemoved: {
+            page.threadGone = page.threadGone || postId === page.threadId
             if (page.replyTarget && page.replyTarget.rootId === postId)
                 page.stopReplying()
         }
@@ -738,6 +868,7 @@ Page {
                 page.showLatest()
             if (page.replyTarget && page.replyTarget.author.length === 0)
                 page.showThread(page.replyTarget.rootId)
+            olderTimer.restart()
         }
     }
 

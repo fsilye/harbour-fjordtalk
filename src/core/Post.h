@@ -72,6 +72,8 @@ struct Post
     static QVector<Post> allFromJson(const QJsonObject &object);
     // The same without deleted ones.
     static QVector<Post> listFromJson(const QJsonObject &object);
+    // A thread (/posts/{id}/thread), newest first, whatever "order" says.
+    static QVector<Post> threadFromJson(const QJsonObject &object);
 };
 
 // Newest first, as in a channel.

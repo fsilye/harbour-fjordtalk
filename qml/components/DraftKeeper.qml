@@ -12,6 +12,8 @@
         input (ChatInput)  - where the message is written.
         files (object)     - the message's files, such as AttachmentQueue.
         channelId (string) - the chat.
+        threadId (string)  - only write in this thread; empty: in the chat, and in
+                             threads with writeIn().
         active (bool)      - the chat is on screen; turning it off saves.
         priority (string)  - the message's priority, kept with the draft (not
                              in a thread, which has none). Set it when the
@@ -26,6 +28,8 @@
         start()        - call it once, when the chat opens.
         writeIn(root)  - the user replies in a thread, or no longer (""). Its
                          own draft comes up; without one the text moves there.
+        leaveThread(root) - call it before the thread opens on a page of its own:
+                         a draft for it is saved and moves there.
         messageSent()  - call it after the input has been cleared.
 
     Example:
@@ -46,6 +50,7 @@ Item {
     property var input
     property var files
     property string channelId
+    property string threadId
     property bool active
     property string priority
     readonly property string rootId: own.rootId
@@ -54,7 +59,7 @@ Item {
     signal threadRestored(string rootId)
 
     function start() {
-        show(store.latest(channelId))
+        show(threadId.length > 0 ? store.find(channelId, threadId) : store.latest(channelId))
         store.open(channelId)
         own.started = true
     }
@@ -124,19 +129,28 @@ Item {
         store.edit(channelId, oldRootId, "", [], "")
     }
 
+    function leaveThread(threadRootId) {
+        input.commit()
+        saveNow()
+        own.touched = true
+        if (own.rootId === threadRootId && !hasUnsavedFiles())
+            show(store.find(channelId, ""))
+    }
+
     function messageSent() {
         saveTimer.stop()
         own.edited = false
         own.touched = true
-        show(store.find(channelId, ""))
+        show(store.find(channelId, threadId))
     }
 
     // Until the user writes something, the latest draft of the chat is shown.
     function follow() {
         if (own.edited || input.busy || input.composing || hasUnsavedFiles())
             return
-        var draft = own.touched || own.known.length > 0 ? store.find(channelId, own.rootId)
-                                                        : store.latest(channelId)
+        var draft = own.touched || own.known.length > 0 || threadId.length > 0
+                    ? store.find(channelId, own.rootId)
+                    : store.latest(channelId)
         if (signature(draft) !== own.known)
             show(draft)
     }

@@ -16,6 +16,7 @@
         downloads (var)    - by file id, see PostAttachment's download.
         replyText (string) - "author: words" of the message this replies to;
                              shown on top, with an arrow.
+        replyCount (int)   - how many replies it has; shown below the text.
         priority (string)  - "important" or "urgent": a PriorityLabel on top.
         reactions (var)    - [{ name, count, own, imageUrl }]: ReactionBadges
                              over the top right corner, the first on the right.
@@ -27,6 +28,7 @@
         linkActivated(string link)
         fileClicked(var file)
         reactionClicked(string name)
+        threadClicked()    - the line about the replies, or what it replies to.
 
     reactionOverlap (real, read-only): how far the reactions stick out above
     the bubble; leave that much room above it.
@@ -50,6 +52,7 @@ Rectangle {
     property var files: []
     property var downloads: ({})
     property string replyText
+    property int replyCount
     property string priority
     property var reactions: []
     property string timeText
@@ -63,10 +66,12 @@ Rectangle {
     signal linkActivated(string link)
     signal fileClicked(var file)
     signal reactionClicked(string name)
+    signal threadClicked()
 
     width: Math.max(message.visible ? Math.ceil(message.contentWidth) : 0, timeLabel.width, attachments.width,
                     authorLabel.visible ? authorLabel.width : 0,
                     replyLabel.visible ? replyLabel.width : 0,
+                    repliesLabel.visible ? repliesLabel.width : 0,
                     priorityLabel.visible ? priorityLabel.width : 0,
                     reactionRow.visible ? reactionRow.width : 0) + 2 * padding
     height: content.height + 2 * padding
@@ -109,6 +114,11 @@ Rectangle {
             font.italic: true
             color: Theme.secondaryColor
             visible: root.replyText.length > 0
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.threadClicked()
+            }
         }
 
         Column {
@@ -143,6 +153,25 @@ Rectangle {
             color: Theme.primaryColor
             visible: text.length > 0
             onLinkActivated: root.linkActivated(link)
+        }
+
+        Label {
+            id: repliesLabel
+
+            width: Math.min(implicitWidth, root.textMaxWidth)
+            height: implicitHeight + Theme.paddingMedium // easier to hit
+            verticalAlignment: Text.AlignVCenter
+            text: "\u21A9 " + (root.replyCount === 1 ? qsTr("1 reply")
+                                                     : qsTr("%1 replies").arg(root.replyCount))
+            truncationMode: TruncationMode.Fade
+            font.pixelSize: Theme.fontSizeExtraSmall
+            color: Theme.highlightColor
+            visible: root.replyCount > 0
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.threadClicked()
+            }
         }
 
         Label {

@@ -464,6 +464,18 @@
         <source>Now: %1</source>
         <translation>Nå: %1</translation>
     </message>
+    <message>
+        <source>Show thread</source>
+        <translation>Vis tråd</translation>
+    </message>
+    <message>
+        <source>Thread</source>
+        <translation>Tråd</translation>
+    </message>
+    <message>
+        <source>The thread is deleted</source>
+        <translation>Tråden er slettet</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -1733,6 +1745,17 @@
     <message>
         <source>IMPORTANT</source>
         <translation>VIKTIG</translation>
+    </message>
+</context>
+<context>
+    <name>ChatBubble</name>
+    <message>
+        <source>1 reply</source>
+        <translation>1 svar</translation>
+    </message>
+    <message>
+        <source>%1 replies</source>
+        <translation>%1 svar</translation>
     </message>
 </context>
 </TS>

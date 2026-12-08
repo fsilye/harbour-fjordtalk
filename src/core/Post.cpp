@@ -170,6 +170,18 @@ QVector<Post> Post::listFromJson(const QJsonObject &object)
     return posts;
 }
 
+QVector<Post> Post::threadFromJson(const QJsonObject &object)
+{
+    QVector<Post> posts;
+    for (const QJsonValue &value : object.value(QStringLiteral("posts")).toObject()) {
+        const Post post = fromJson(value.toObject());
+        if (!post.id.isEmpty() && !post.deleted)
+            posts.append(post);
+    }
+    std::sort(posts.begin(), posts.end(), newerThan);
+    return posts;
+}
+
 bool newerThan(const Post &a, const Post &b)
 {
     return a.createdAt > b.createdAt;

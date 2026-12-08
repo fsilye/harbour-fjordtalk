@@ -1,3 +1,11 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.25-1
+- Threads have their own page: tap "2 replies" on a message, the line above a
+  reply, or "Show thread" in the message's menu. What you write there is sent
+  to the thread. Replies are still shown in the chat too.
+- Older messages are loaded as you scroll up in a chat.
+- A message that was saved as a draft no longer stays in the text box after
+  it has been scheduled.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.24-1
 - Messages with emoji no longer make the chat calculate their width in
   circles.

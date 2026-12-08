@@ -464,6 +464,18 @@
         <source>Now: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Show thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thread</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The thread is deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -1732,6 +1744,17 @@
     </message>
     <message>
         <source>IMPORTANT</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatBubble</name>
+    <message>
+        <source>1 reply</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 replies</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

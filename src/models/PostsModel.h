@@ -31,6 +31,13 @@ struct ApiResponse;
 // it, and "excerpt" tells that the latest messages are missing.
 // focusFound(row) then tells the page where the message is.
 //
+// loadOlder() adds the PageSize messages before the oldest one, as long as
+// hasOlder says there may be some.
+//
+// loadThread() shows one thread instead: its first message and all replies.
+// The app has a model of its own for it (QML: "threadPosts"), as the chat
+// stays open behind the thread.
+//
 // edit(), remove() and markUnread() are for the message menu. They also
 // work for a chat the user has left meanwhile; actionFailed() tells why
 // the server refused.
@@ -46,6 +53,8 @@ class PostsModel : public QAbstractListModel
     Q_PROPERTY(bool sending READ sending NOTIFY sendingChanged)
     Q_PROPERTY(QString errorText READ errorText NOTIFY errorTextChanged)
     Q_PROPERTY(bool excerpt READ excerpt NOTIFY excerptChanged)
+    Q_PROPERTY(bool hasOlder READ hasOlder NOTIFY olderChanged)
+    Q_PROPERTY(bool loadingOlder READ loadingOlder NOTIFY olderChanged)
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
 
 public:
@@ -68,6 +77,7 @@ public:
         MessageRole, // the message as written (Markdown)
         EditedRole,
         PriorityRole,
+        ReplyCountRole, // of a thread's first message
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -82,6 +92,8 @@ public:
     bool sending() const;
     QString errorText() const;
     bool excerpt() const;
+    bool hasOlder() const;
+    bool loadingOlder() const;
 
     // Whose messages are "own" (shown highlighted).
     void setUserId(const QString &userId);
@@ -90,6 +102,11 @@ public:
     // for QML).
     Q_INVOKABLE void load(const QString &channelId, const QString &focusPostId = QString(),
                           double focusAt = 0);
+    Q_INVOKABLE void loadThread(const QString &channelId, const QString &rootId,
+                                const QString &focusPostId = QString());
+    // The same chat or thread again, from its latest messages.
+    Q_INVOKABLE void reload();
+    Q_INVOKABLE void loadOlder();
     // Posts the message with the already uploaded files (see
     // AttachmentQueue); either may be empty, not both.
     // rootId: the post this replies to in a thread (its thread's first post).
@@ -137,6 +154,7 @@ signals:
     // New messages by others were added.
     void arrived();
     void excerptChanged();
+    void olderChanged();
     void edited(const QString &postId);
     void editFailed(const QString &message);
     void removed(const QString &postId);
@@ -153,6 +171,13 @@ private:
     bool removeRows(const QString &postId);
     bool loadFailed() const;
     void onMissed(const ApiResponse &response);
+    void catchUpThread();
+    void onThread(const ApiResponse &response);
+    void onOlder(const ApiResponse &response, int request);
+    void append(const QVector<Post> &posts);
+    void setOlder(bool hasOlder, bool loading);
+    bool belongsHere(const Post &post) const;
+    void countReply(const Post &reply, int change);
     void receive(const QVector<Post> &posts);
     // Returns whether it is a new message by someone else.
     bool merge(const Post &post);
@@ -182,6 +207,7 @@ private:
     UserDirectory *m_users;
     QVector<Post> m_posts;
     QString m_channelId;
+    QString m_threadId; // only this thread; empty: the whole chat
     QString m_userId;
     QString m_errorText;
     QString m_focusPostId;
@@ -193,6 +219,8 @@ private:
     bool m_busy = false;
     bool m_sending = false;
     bool m_excerpt = false;
+    bool m_hasOlder = false;
+    bool m_loadingOlder = false;
     bool m_outdated = false; // something happened during load()
 };
 

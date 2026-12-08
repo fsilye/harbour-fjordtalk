@@ -192,6 +192,12 @@ ApplicationWindow {
     }
 
     Connections {
+        target: threadPosts
+        onActionFailed: Notices.show(message, Notice.Long)
+        onMarkedUnread: Notices.show(qsTr("Marked as unread"), Notice.Short)
+    }
+
+    Connections {
         target: savedPosts
         onFailed: Notices.show(message, Notice.Long)
     }

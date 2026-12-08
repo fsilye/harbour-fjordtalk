@@ -104,6 +104,10 @@ struct Backend
     DocumentView *document;
     ScheduledPosts *scheduledPosts;
     ServerFeatures *features;
+    PostsModel *threadPosts; // the thread open on top of the chat
+    AttachmentQueue *threadAttachments;
+
+    QVector<PostsModel *> allPosts() const { return {posts, threadPosts}; }
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -181,9 +185,12 @@ void resetForUser(const Backend &backend)
     backend.teams->clear();
     backend.channels->clear();
     backend.channels->setUserId(userId);
-    backend.posts->clear();
-    backend.posts->setUserId(userId);
+    for (PostsModel *posts : backend.allPosts()) {
+        posts->clear();
+        posts->setUserId(userId);
+    }
     backend.attachments->clear();
+    backend.threadAttachments->clear();
     backend.channelInfo->clear();
     backend.members->clear();
     backend.files->clear();
@@ -229,8 +236,9 @@ void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji,
 // connection tells about drafts from other devices.
 void followDrafts(const Backend &backend)
 {
-    QObject::connect(backend.posts, &PostsModel::posted, backend.drafts, &DraftSync::discard);
-    QObject::connect(backend.scheduledPosts, &ScheduledPosts::scheduled, backend.drafts,
+    for (PostsModel *posts : backend.allPosts())
+        QObject::connect(posts, &PostsModel::posted, backend.drafts, &DraftSync::discard);
+    QObject::connect(backend.scheduledPosts, &ScheduledPosts::accepted, backend.drafts,
                      &DraftSync::discard);
     QObject::connect(backend.typing, &TypingWatcher::draftEvent, backend.drafts,
                      &DraftSync::takeEvent);
@@ -240,21 +248,24 @@ void followDrafts(const Backend &backend)
 // what came before that is fetched.
 void followMessages(const Backend &backend)
 {
-    QObject::connect(backend.typing, &TypingWatcher::postEvent, backend.posts,
-                     &PostsModel::takeEvent);
-    QObject::connect(backend.typing, &TypingWatcher::connected, backend.posts,
-                     &PostsModel::catchUp);
+    for (PostsModel *posts : backend.allPosts()) {
+        QObject::connect(backend.typing, &TypingWatcher::postEvent, posts,
+                         &PostsModel::takeEvent);
+        QObject::connect(backend.typing, &TypingWatcher::connected, posts, &PostsModel::catchUp);
+    }
 }
 
 // What the message menu changes shows in the lists behind the chat.
 void followMessageActions(const Backend &backend)
 {
-    QObject::connect(backend.posts, &PostsModel::markedUnread, backend.channels,
-                     &ChannelsModel::refreshAgain);
-    QObject::connect(backend.posts, &PostsModel::edited, backend.savedMessages,
-                     &SavedMessagesModel::update);
-    QObject::connect(backend.posts, &PostsModel::removed, backend.savedMessages,
-                     &SavedMessagesModel::update);
+    for (PostsModel *posts : backend.allPosts()) {
+        QObject::connect(posts, &PostsModel::markedUnread, backend.channels,
+                         &ChannelsModel::refreshAgain);
+        QObject::connect(posts, &PostsModel::edited, backend.savedMessages,
+                         &SavedMessagesModel::update);
+        QObject::connect(posts, &PostsModel::removed, backend.savedMessages,
+                         &SavedMessagesModel::update);
+    }
     QObject::connect(backend.savedPosts, &SavedPosts::saved, backend.savedMessages,
                      &SavedMessagesModel::add);
     QObject::connect(backend.savedPosts, &SavedPosts::removed, backend.savedMessages,
@@ -297,6 +308,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
     context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
+    context->setContextProperty(QStringLiteral("threadPosts"), backend.threadPosts);
+    context->setContextProperty(QStringLiteral("threadAttachments"), backend.threadAttachments);
     context->setContextProperty(QStringLiteral("fileDownloads"), backend.downloads);
     context->setContextProperty(QStringLiteral("documentView"), backend.document);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
@@ -358,6 +371,8 @@ int main(int argc, char *argv[])
     SavedPosts savedPosts(&api);
     SavedMessagesModel savedMessages(&api, &users);
     AttachmentQueue attachments(&api);
+    PostsModel threadPosts(&api, &users);
+    AttachmentQueue threadAttachments(&api);
     FileDownloads downloads(&api);
     DocumentView document(&api, SailfishApp::pathTo(QStringLiteral("pdf")).toLocalFile());
     ChannelInfo channelInfo(&api, &users);
@@ -398,7 +413,8 @@ int main(int argc, char *argv[])
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
                           &categories,   &savedPosts,     &savedMessages, &serverStatuses,
                           &nextcloudFiles, &nextcloudShare, &downloads,
-                          &document,     &scheduledPosts, &features};
+                          &document,     &scheduledPosts, &features,
+                          &threadPosts,  &threadAttachments};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

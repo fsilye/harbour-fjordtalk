@@ -101,6 +101,7 @@ void ScheduledPosts::onScheduled(const ApiResponse &response, const QString &cha
 {
     if (response.ok()) {
         ++m_edits;
+        emit accepted(channelId, rootId);
         emit scheduled(channelId, rootId);
         fetchNow();
     } else {
