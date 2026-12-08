@@ -444,6 +444,26 @@
         <source>Could not schedule the message: %1</source>
         <translation>Kunne ikke planlegge meldingen: %1</translation>
     </message>
+    <message>
+        <source>Message priority</source>
+        <translation>Meldingsprioritet</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Important</source>
+        <translation>Viktig</translation>
+    </message>
+    <message>
+        <source>Urgent</source>
+        <translation>Haster</translation>
+    </message>
+    <message>
+        <source>Now: %1</source>
+        <translation>Nå: %1</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -1702,6 +1722,17 @@
     <message>
         <source>attachment</source>
         <translation>vedlegg</translation>
+    </message>
+</context>
+<context>
+    <name>PriorityLabel</name>
+    <message>
+        <source>URGENT</source>
+        <translation>HASTER</translation>
+    </message>
+    <message>
+        <source>IMPORTANT</source>
+        <translation>VIKTIG</translation>
     </message>
 </context>
 </TS>

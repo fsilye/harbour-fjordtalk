@@ -43,6 +43,7 @@
 #include "sync/NextcloudStatus.h"
 #include "sync/SavedPosts.h"
 #include "sync/ScheduledPosts.h"
+#include "sync/ServerFeatures.h"
 #include "sync/ServerStatuses.h"
 #include "sync/TypingWatcher.h"
 
@@ -101,6 +102,7 @@ struct Backend
     FileDownloads *downloads;
     DocumentView *document;
     ScheduledPosts *scheduledPosts;
+    ServerFeatures *features;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -193,6 +195,7 @@ void resetForUser(const Backend &backend)
     backend.customStatus->reset();
     backend.drafts->setUserId(userId);
     backend.savedPosts->setUserId(userId);
+    backend.features->setUserId(userId);
     backend.scheduledPosts->setUserId(userId);
     backend.savedMessages->setUserId(userId);
     backend.settings->setActiveServer(backend.accounts->activeId());
@@ -221,8 +224,8 @@ void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji,
     QObject::connect(cache, &EmojiCache::finished, emoji, &EmojiModel::refreshImages);
 }
 
-// A sent or scheduled message is no longer a draft; the open chat's connection tells
-// about drafts from other devices.
+// A sent or scheduled message is no longer a draft; the open chat's
+// connection tells about drafts from other devices.
 void followDrafts(const Backend &backend)
 {
     QObject::connect(backend.posts, &PostsModel::posted, backend.drafts, &DraftSync::discard);
@@ -311,6 +314,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("drafts"), backend.drafts);
     context->setContextProperty(QStringLiteral("chatCategories"), backend.categories);
     context->setContextProperty(QStringLiteral("scheduledPosts"), backend.scheduledPosts);
+    context->setContextProperty(QStringLiteral("serverFeatures"), backend.features);
     context->setContextProperty(QStringLiteral("savedPosts"), backend.savedPosts);
     context->setContextProperty(QStringLiteral("savedMessages"), backend.savedMessages);
     context->setContextProperty(QStringLiteral("unifiedUnreads"), backend.unifiedUnreads);
@@ -344,7 +348,8 @@ int main(int argc, char *argv[])
     UserDirectory users(&api);
     DraftSync drafts(&api);
     CategorySync categories(&api);
-    ScheduledPosts scheduledPosts(&api);
+    ServerFeatures features(&api);
+    ScheduledPosts scheduledPosts(&api, &features);
     ChannelsModel channels(&api, &users, &drafts, &categories, &scheduledPosts);
     PostsModel posts(&api, &users);
     SavedPosts savedPosts(&api);
@@ -390,7 +395,7 @@ int main(int argc, char *argv[])
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
                           &categories,   &savedPosts,     &savedMessages, &serverStatuses,
                           &nextcloudFiles, &nextcloudShare, &downloads,
-                          &document,     &scheduledPosts};
+                          &document,     &scheduledPosts, &features};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

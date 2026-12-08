@@ -3,6 +3,7 @@
 
 #include "Post.h"
 #include "Markdown.h"
+#include "PostPriority.h"
 
 #include <QHash>
 #include <QJsonArray>
@@ -140,6 +141,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.updatedAt = numberValue(object, "update_at");
     post.edited = numberValue(object, "edit_at") != 0;
     post.replyCount = object.value(QStringLiteral("reply_count")).toInt();
+    post.priority = PostPriority::read(object.value(QStringLiteral("metadata")).toObject());
     post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);
     return post;

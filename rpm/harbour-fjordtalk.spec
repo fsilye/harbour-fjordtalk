@@ -4,7 +4,7 @@
 Name:       harbour-fjordtalk
 
 Summary:    Mattermost client for Sailfish OS
-Version:    0.22
+Version:    0.23
 Release:    1
 License:    Apache-2.0
 URL:        https://github.com/fsilye/harbour-fjordtalk

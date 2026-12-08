@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.22)
+## Features (0.23)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -19,6 +19,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Save files from a chat: tap a file to save it to Downloads, and tap it again to open it. For packages (.rpm, .apk) FjordTalk first reminds you to only install what comes from someone you trust. Pictures, PDF and Markdown documents are saved from the message's menu.
 - The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and the message button opens what it shows. Tapping the cover itself takes you back to where you were. Each page can be turned off in Settings.
 - Drafts: what you write but do not send is kept and synced with Mattermost's web and desktop apps and with FjordTalk on your other devices (Mattermost's own mobile app keeps its drafts to itself). Syncing can be turned off in Settings; that is your own setting in Mattermost, so it applies to the web and desktop apps too. Chats with a draft are on top of the chat list.
+- Message priority: "Message priority" in the push-up menu in a chat marks your message as important or urgent, when the server has that turned on. Replies have no priority in Mattermost. Others' important and urgent messages have the same label.
 - Scheduled messages: "Schedule message" in the push-up menu in a chat lets the server send your message, with its files, tomorrow or on Monday at nine or at any other time, also when the phone is off. The messages that wait are in the chat list, those scheduled in Mattermost's own apps too; tap one to delete it. This needs Mattermost 10.3 or newer with a license and scheduled messages turned on; otherwise the menu does not have it.
 - Favorites, categories and muted chats are the same as in Mattermost on your other devices. Tap a category's header to collapse or open it; hold a chat to make it a favorite, mute it or move it to another category. (New categories are made in Mattermost's web or desktop app.)
 - Search the chat list: the search bar on top (with a search button) finds channels and direct messages by name.

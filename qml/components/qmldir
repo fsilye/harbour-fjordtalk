@@ -9,6 +9,7 @@ ParagraphLabel 1.0 ParagraphLabel.qml
 ChannelDelegate 1.0 ChannelDelegate.qml
 CategoryHeader 1.0 CategoryHeader.qml
 PostDelegate 1.0 PostDelegate.qml
+PriorityLabel 1.0 PriorityLabel.qml
 Avatar 1.0 Avatar.qml
 CountBadge 1.0 CountBadge.qml
 DaySeparator 1.0 DaySeparator.qml

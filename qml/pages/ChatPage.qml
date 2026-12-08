@@ -10,7 +10,9 @@
 // "Send file" (the system pickers; the latter for any file). Files are uploaded at once but wait as
 // thumbnails above the input (AttachmentQueue) and go out with the text on
 // Send. When the server has scheduled messages (scheduledPosts), the menu has
-// "Schedule message" (ScheduleDialog). With the option for it in Settings, the
+// "Schedule message" (ScheduleDialog), and when it has message priority,
+// "Message priority" (not for replies); a chosen one is shown above the input.
+// With the option for it in Settings, the
 // menu also has "Share from Nextcloud" (NextcloudFilesPage), which adds a link
 // to the text. Tapping a
 // message opens its menu (an ActionSheet over the page, not
@@ -63,6 +65,10 @@ Page {
     // message, own, files, saved }.
     property var menuTarget: null
     property var menuActions: []
+    // Of the message being written: "important", "urgent" or empty.
+    readonly property string priority: serverFeatures.messagePriority && !replyTarget
+                                       ? draftKeeper.priority : ""
+    readonly property var priorities: ["", "important", "urgent"]
     property int watchTicket
     readonly property bool appActive: Qt.application.active
     readonly property bool inUse: appActive && status === PageStatus.Active
@@ -281,7 +287,16 @@ Page {
 
     function schedule(when) {
         scheduledPosts.schedule(channelId, replyTarget ? replyTarget.rootId : "",
-                                chatInput.content(), attachments.fileIds(), when.getTime())
+                                chatInput.content(), attachments.fileIds(), when.getTime(),
+                                priority)
+    }
+
+    function priorityText(name) {
+        switch (name) {
+        case "important": return qsTr("Important")
+        case "urgent": return qsTr("Urgent")
+        default: return qsTr("Standard")
+        }
     }
 
     // The message is on its way, or kept by the server for later.
@@ -311,7 +326,7 @@ Page {
         chatInput.setRich(settings.richTextEditor)
         draftKeeper.start()
         savedPosts.refresh()
-        scheduledPosts.check()
+        serverFeatures.check()
     }
     Component.onDestruction: {
         cameraLauncher.stopWaiting()
@@ -376,6 +391,7 @@ Page {
             groupEnd: model.groupEnd
             replyTo: model.replyTo
             reactions: model.reactions
+            priority: model.priority
             edited: model.edited
             saved: savedPosts.revision >= 0 && savedPosts.isSaved(model.postId)
             highlighted: down || model.postId === page.flashPostId
@@ -541,6 +557,35 @@ Page {
                 }
             }
 
+            // The chosen priority; tap it to change it.
+            Item {
+                width: parent.width
+                height: visible ? clearPriority.height : 0
+                visible: page.priority.length > 0
+
+                PriorityLabel {
+                    x: Theme.horizontalPageMargin
+                    anchors.verticalCenter: parent.verticalCenter
+                    priority: page.priority
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: !chatInput.busy
+                    onClicked: priorityMenu.open()
+                }
+
+                IconButton {
+                    id: clearPriority
+
+                    anchors.right: parent.right
+                    anchors.rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
+                    icon.source: "image://theme/icon-m-clear"
+                    enabled: !chatInput.busy
+                    onClicked: draftKeeper.priority = ""
+                }
+            }
+
             ChatInput {
                 id: chatInput
 
@@ -549,7 +594,8 @@ Page {
                 hasAttachments: attachments.ready
                 attachmentsBusy: attachments.uploading
                 onSendRequested: postsModel.send(text, attachments.fileIds(),
-                                                 page.replyTarget ? page.replyTarget.rootId : "")
+                                                 page.replyTarget ? page.replyTarget.rootId : "",
+                                                 page.priority)
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
                 onTyped: typingWatcher.sendTyping(page.replyTarget ? page.replyTarget.rootId : "")
@@ -571,9 +617,16 @@ Page {
 
             MenuItem {
                 text: qsTr("Schedule message")
-                visible: scheduledPosts.enabled
+                visible: serverFeatures.scheduledMessages
                 enabled: !chatInput.busy
                 onClicked: page.askForTime()
+            }
+
+            MenuItem {
+                text: qsTr("Message priority")
+                visible: serverFeatures.messagePriority && !page.replyTarget
+                enabled: !chatInput.busy
+                onClicked: priorityMenu.open()
             }
 
             MenuItem {
@@ -709,6 +762,16 @@ Page {
             nameFilters: ["*"]
             onAccepted: page.attachSelected(selectedContent)
         }
+    }
+
+    ActionSheet {
+        id: priorityMenu
+
+        anchors.fill: parent
+        title: qsTr("Message priority")
+        subtitle: qsTr("Now: %1").arg(page.priorityText(page.priority))
+        actions: page.priorities.map(page.priorityText)
+        onTriggered: draftKeeper.priority = page.priorities[index]
     }
 
     // The menu of a tapped message.

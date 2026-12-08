@@ -19,9 +19,10 @@ struct Draft
     QString rootId;  // the thread's first post; empty: the channel itself
     QString message; // Markdown
     QVector<PostFile> files;
+    QString priority; // see PostPriority; of a channel's draft only
     qint64 updatedAt = 0; // by the server's clock; 0: never saved there
-    // As received: what FjordTalk does not show (priority, props) is sent
-    // back as it was, since saving a draft replaces all of it.
+    // As received: what FjordTalk does not show (props, the rest of the
+    // priority) is sent back as it was, since saving a draft replaces all of it.
     QJsonObject source;
 
     static Draft fromJson(const QJsonObject &object);
@@ -33,6 +34,8 @@ struct Draft
 
     // Mattermost keeps no draft without text, also when it has files.
     bool isEmpty() const;
+    // Nothing of it is left for the next draft in the same place.
+    void clear();
     bool sameContent(const Draft &other) const;
     // The start of the text on one line, for the chat list.
     QString preview() const;

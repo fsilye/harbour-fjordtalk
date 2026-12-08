@@ -10,8 +10,8 @@ License, Version 2.0. FjordTalk is written in C++/QML; the login flow,
 multi-factor authentication, SSO code exchange (PKCE) and the rules for which
 login options to show, the grouping, sorting, favorites and
 muting of the channel list, and the message menu, saved messages,
-live messages, scheduled messages and the saving of files follow the
-corresponding Mattermost Mobile code. Files that follow a specific Mattermost
+live messages, scheduled messages, message priority and the saving of files
+follow the corresponding Mattermost Mobile code. Files that follow a specific Mattermost
 Mobile source file name it in their header.
 
 The emoji data in emoji/emoji.json (names, categories, codes) is taken from

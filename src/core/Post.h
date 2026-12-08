@@ -59,6 +59,7 @@ struct Post
     bool system = false; // "user joined the channel" and the like
     bool deleted = false;
     bool edited = false; // the text was changed after it was sent
+    QString priority;    // see PostPriority
     int replyCount = 0;  // in its thread
     QVector<PostFile> files;
     QVector<PostReaction> reactions; // oldest first

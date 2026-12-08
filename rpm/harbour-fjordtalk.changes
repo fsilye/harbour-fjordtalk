@@ -1,3 +1,10 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.23-1
+- Message priority: "Message priority" in the menu below the text box marks
+  the message as important or urgent. Shown only for servers that have it
+  turned on, and not for replies, which have no priority in Mattermost.
+- Important and urgent messages have a label in the chat.
+- The priority is kept with drafts and scheduled messages.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.22-1
 - Scheduled messages: "Schedule message" in the menu below the text box sends
   the message at the time you choose, also when the phone is off. Shown only

@@ -70,13 +70,13 @@ public:
     // A chat is on screen: fetches its drafts. Only its drafts can be
     // edited, so a page left over from another account changes nothing.
     Q_INVOKABLE void open(const QString &channelId);
-    // { rootId, text, files: [{ id, name, mimeType }] }; text is empty when
+    // { rootId, text, files: [{ id, name, mimeType }], priority }; text is empty when
     // there is none. latest(): of the channel and its threads.
     Q_INVOKABLE QVariantMap find(const QString &channelId, const QString &rootId) const;
     Q_INVOKABLE QVariantMap latest(const QString &channelId) const;
     // An empty text deletes the draft.
     Q_INVOKABLE void edit(const QString &channelId, const QString &rootId, const QString &text,
-                          const QVariantList &files);
+                          const QVariantList &files, const QString &priority);
     Q_INVOKABLE void flush();
     // Asks for the user's setting and the drafts again, for state.
     Q_INVOKABLE void check();

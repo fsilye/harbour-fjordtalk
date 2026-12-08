@@ -13,6 +13,9 @@
         files (object)     - the message's files, such as AttachmentQueue.
         channelId (string) - the chat.
         active (bool)      - the chat is on screen; turning it off saves.
+        priority (string)  - the message's priority, kept with the draft (not
+                             in a thread, which has none). Set it when the
+                             user chooses one; a draft shown sets it too.
         rootId (string, read-only) - the thread written in, or empty.
 
     Signals:
@@ -44,6 +47,7 @@ Item {
     property var files
     property string channelId
     property bool active
+    property string priority
     readonly property string rootId: own.rootId
     readonly property bool inUse: active && Qt.application.active
 
@@ -60,16 +64,19 @@ Item {
         own.rootId = draft.rootId
         input.setText(draft.text)
         files.restore(draft.files)
-        own.known = signature(draft.text, draft.files)
+        priority = draft.priority
+        own.known = signature(draft)
         own.edited = false
         own.showing = false
         threadRestored(draft.rootId)
     }
 
     // Tells whether a draft is the one in the input.
-    function signature(text, list) {
-        return text.length > 0 ? JSON.stringify([text, list.map(function(file) { return file.id })])
-                               : ""
+    function signature(draft) {
+        if (draft.text.length === 0)
+            return ""
+        return JSON.stringify([draft.text, draft.files.map(function(file) { return file.id }),
+                               draft.priority])
     }
 
     function noteEdit() {
@@ -94,10 +101,10 @@ Item {
         if (!own.edited)
             return
         own.edited = false
-        var text = input.content()
-        var list = files.files()
-        own.known = signature(text, list)
-        store.edit(channelId, own.rootId, text, list)
+        var draft = { text: input.content(), files: files.files(),
+                      priority: own.rootId.length > 0 ? "" : priority }
+        own.known = signature(draft)
+        store.edit(channelId, own.rootId, draft.text, draft.files, draft.priority)
     }
 
     function writeIn(newRootId) {
@@ -114,7 +121,7 @@ Item {
         own.rootId = newRootId
         noteEdit()
         save()
-        store.edit(channelId, oldRootId, "", [])
+        store.edit(channelId, oldRootId, "", [], "")
     }
 
     function messageSent() {
@@ -130,7 +137,7 @@ Item {
             return
         var draft = own.touched || own.known.length > 0 ? store.find(channelId, own.rootId)
                                                         : store.latest(channelId)
-        if (signature(draft.text, draft.files) !== own.known)
+        if (signature(draft) !== own.known)
             show(draft)
     }
 
@@ -138,6 +145,8 @@ Item {
     function hasUnsavedFiles() {
         return files.uploading || (files.count > 0 && own.known.length === 0)
     }
+
+    onPriorityChanged: noteEdit()
 
     // Back in front: what was written on another device meanwhile.
     onInUseChanged: {

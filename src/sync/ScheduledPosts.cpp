@@ -2,14 +2,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "ScheduledPosts.h"
+#include "ServerFeatures.h"
+#include "core/PostPriority.h"
 #include "network/ApiClient.h"
 
 #include <algorithm>
 
 namespace {
 
-const QString ConfigPath = QStringLiteral("/api/v4/config/client?format=old");
-const QString LicensePath = QStringLiteral("/api/v4/license/client?format=old");
 const QString SchedulePath = QStringLiteral("/api/v4/posts/schedule");
 
 QString listPath(const QString &teamId)
@@ -17,22 +17,14 @@ QString listPath(const QString &teamId)
     return QStringLiteral("/api/v4/posts/scheduled/team/%1?includeDirectChannels=true").arg(teamId);
 }
 
-bool isOn(const ApiResponse &response, const char *key)
-{
-    return response.json.object().value(QLatin1String(key)).toString() == QLatin1String("true");
-}
-
 } // namespace
 
-ScheduledPosts::ScheduledPosts(ApiClient *api, QObject *parent)
+ScheduledPosts::ScheduledPosts(ApiClient *api, ServerFeatures *features, QObject *parent)
     : QObject(parent)
     , m_api(api)
+    , m_features(features)
 {
-}
-
-bool ScheduledPosts::enabled() const
-{
-    return m_enabled;
+    connect(features, &ServerFeatures::changed, this, &ScheduledPosts::fetchNow);
 }
 
 bool ScheduledPosts::sending() const
@@ -51,41 +43,8 @@ void ScheduledPosts::setUserId(const QString &userId)
     m_userId = userId;
     m_teamId.clear();
     m_removing = 0;
-    m_known = false;
-    m_checking = false;
-    setEnabled(false);
     setSending(false);
     setPosts(QVector<ScheduledPost>());
-}
-
-void ScheduledPosts::check()
-{
-    if (m_known || m_checking || m_userId.isEmpty())
-        return;
-    m_checking = true;
-    const int generation = m_generation;
-    m_api->get(ConfigPath, [this, generation](const ApiResponse &response) {
-        if (generation != m_generation)
-            return;
-        if (response.ok() && isOn(response, "ScheduledPosts")) {
-            checkLicense(generation);
-            return;
-        }
-        m_checking = false;
-        m_known = response.ok();
-    });
-}
-
-void ScheduledPosts::checkLicense(int generation)
-{
-    m_api->get(LicensePath, [this, generation](const ApiResponse &response) {
-        if (generation != m_generation)
-            return;
-        m_checking = false;
-        m_known = response.ok();
-        setEnabled(response.ok() && isOn(response, "IsLicensed"));
-        fetchNow();
-    });
 }
 
 void ScheduledPosts::fetch(const QString &teamId)
@@ -95,16 +54,14 @@ void ScheduledPosts::fetch(const QString &teamId)
         m_teamId = teamId;
         setPosts(QVector<ScheduledPost>());
     }
-    if (m_known)
-        fetchNow();
-    else
-        check(); // and then fetchNow()
+    fetchNow();
+    m_features->check(); // when not known yet; then fetchNow()
 }
 
 // Without an answer the list stays as it was.
 void ScheduledPosts::fetchNow()
 {
-    if (!m_enabled || m_teamId.isEmpty())
+    if (!m_features->scheduledMessages() || m_teamId.isEmpty())
         return;
     const int generation = m_generation;
     const int edits = m_edits;
@@ -115,17 +72,20 @@ void ScheduledPosts::fetchNow()
 }
 
 void ScheduledPosts::schedule(const QString &channelId, const QString &rootId,
-                              const QString &message, const QStringList &fileIds, double at)
+                              const QString &message, const QStringList &fileIds, double at,
+                              const QString &priority)
 {
     if (m_sending || (message.trimmed().isEmpty() && fileIds.isEmpty()))
         return;
     setSending(true);
-    const QJsonObject body{{QStringLiteral("user_id"), m_userId},
-                           {QStringLiteral("channel_id"), channelId},
-                           {QStringLiteral("root_id"), rootId},
-                           {QStringLiteral("message"), message},
-                           {QStringLiteral("file_ids"), QJsonArray::fromStringList(fileIds)},
-                           {QStringLiteral("scheduled_at"), at}};
+    QJsonObject body{{QStringLiteral("user_id"), m_userId},
+                     {QStringLiteral("channel_id"), channelId},
+                     {QStringLiteral("root_id"), rootId},
+                     {QStringLiteral("message"), message},
+                     {QStringLiteral("file_ids"), QJsonArray::fromStringList(fileIds)},
+                     {QStringLiteral("scheduled_at"), at}};
+    if (!priority.isEmpty())
+        body.insert(QStringLiteral("priority"), PostPriority::changed(body, priority));
     const int generation = m_generation;
     m_api->post(SchedulePath, body,
                 [this, generation, channelId, rootId](const ApiResponse &response) {
@@ -177,14 +137,6 @@ void ScheduledPosts::onRemoved(const ApiResponse &response)
     if (!response.ok())
         emit removeFailed(response.error.message);
     fetchNow();
-}
-
-void ScheduledPosts::setEnabled(bool enabled)
-{
-    if (m_enabled == enabled)
-        return;
-    m_enabled = enabled;
-    emit enabledChanged();
 }
 
 void ScheduledPosts::setSending(bool sending)

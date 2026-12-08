@@ -24,6 +24,7 @@
         groupEnd (bool)     - last (newest) message of a group.
         replyTo (string)    - "author: words" when the message replies to another.
         reactions (var)     - emoji reactions, see ChatBubble.
+        priority (string)   - "important", "urgent" or empty.
         edited (bool)       - changed after it was sent; shown before the time.
         saved (bool)        - the user has saved it; likewise.
 
@@ -60,6 +61,7 @@ ListItem {
     property bool groupEnd: true
     property string replyTo
     property var reactions: []
+    property string priority
     property bool edited
     property bool saved
 
@@ -140,6 +142,7 @@ ListItem {
                 timeText: root.timeText()
                 own: root.own
                 replyText: root.replyTo
+                priority: root.priority
                 reactions: root.reactions
                 onLinkActivated: Qt.openUrlExternally(link)
                 onFileClicked: root.fileClicked(file)

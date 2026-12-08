@@ -3,6 +3,7 @@
 
 #include "PostsModel.h"
 #include "core/EmojiData.h"
+#include "core/PostPriority.h"
 #include "core/ServerUrl.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
@@ -63,11 +64,20 @@ bool misses(const QVector<Post> &posts, const QString &postId)
                            [&postId](const Post &post) { return post.id == postId; });
 }
 
-QJsonObject postBody(const QString &channelId, const QString &message)
+QJsonObject postBody(const QString &channelId, const QString &message, const QStringList &fileIds,
+                     const QString &rootId, const QString &priority)
 {
     QJsonObject body;
     body.insert(QStringLiteral("channel_id"), channelId);
     body.insert(QStringLiteral("message"), message);
+    if (!fileIds.isEmpty())
+        body.insert(QStringLiteral("file_ids"), QJsonArray::fromStringList(fileIds));
+    if (!rootId.isEmpty())
+        body.insert(QStringLiteral("root_id"), rootId);
+    if (!priority.isEmpty())
+        body.insert(QStringLiteral("metadata"),
+                    QJsonObject{{QStringLiteral("priority"),
+                                 PostPriority::changed(QJsonObject(), priority)}});
     return body;
 }
 
@@ -108,6 +118,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case ReactionsRole: return reactionsFor(post);
     case MessageRole: return post.message;
     case EditedRole: return post.edited;
+    case PriorityRole: return post.priority;
     default: return QVariant();
     }
 }
@@ -132,6 +143,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {ReactionsRole, "reactions"},
         {MessageRole, "message"},
         {EditedRole, "edited"},
+        {PriorityRole, "priority"},
     };
 }
 
@@ -235,17 +247,14 @@ void PostsModel::showFocus()
         emit focusFound(row);
 }
 
-void PostsModel::send(const QString &message, const QStringList &fileIds, const QString &rootId)
+void PostsModel::send(const QString &message, const QStringList &fileIds, const QString &rootId,
+                      const QString &priority)
 {
     if (m_sending || m_channelId.isEmpty() || (message.trimmed().isEmpty() && fileIds.isEmpty()))
         return;
     setSending(true);
     setErrorText(QString());
-    QJsonObject body = postBody(m_channelId, message);
-    if (!fileIds.isEmpty())
-        body.insert(QStringLiteral("file_ids"), QJsonArray::fromStringList(fileIds));
-    if (!rootId.isEmpty())
-        body.insert(QStringLiteral("root_id"), rootId);
+    const QJsonObject body = postBody(m_channelId, message, fileIds, rootId, priority);
     const int request = m_request;
     const QString channelId = m_channelId;
     m_api->post(CreatePostPath, body,

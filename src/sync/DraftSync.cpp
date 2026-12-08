@@ -87,7 +87,8 @@ QVariantMap toQml(const Draft &draft)
                                  {QStringLiteral("mimeType"), file.mimeType}});
     return {{QStringLiteral("rootId"), draft.rootId},
             {QStringLiteral("text"), draft.message},
-            {QStringLiteral("files"), files}};
+            {QStringLiteral("files"), files},
+            {QStringLiteral("priority"), draft.priority}};
 }
 
 } // namespace
@@ -307,7 +308,7 @@ QVariantMap DraftSync::latest(const QString &channelId) const
 }
 
 void DraftSync::edit(const QString &channelId, const QString &rootId, const QString &text,
-                     const QVariantList &files)
+                     const QVariantList &files, const QString &priority)
 {
     if (channelId.isEmpty() || channelId != m_openChannelId)
         return;
@@ -318,6 +319,7 @@ void DraftSync::edit(const QString &channelId, const QString &rootId, const QStr
     entry.draft.rootId = rootId;
     entry.draft.message = text;
     entry.draft.files = filesFromQml(files);
+    entry.draft.priority = priority;
     if (entry.draft.sameContent(before) || (entry.draft.isEmpty() && before.isEmpty()))
         return;
     change(entry);
@@ -344,8 +346,7 @@ void DraftSync::discard(const QString &channelId, const QString &rootId)
     const auto it = m_entries.find(makeKey(channelId, rootId));
     if (it == m_entries.end() || it->draft.isEmpty())
         return;
-    it->draft.message.clear();
-    it->draft.files.clear();
+    it->draft.clear();
     change(*it);
     store();
     flush();

@@ -67,6 +67,7 @@ public:
         ReactionsRole,
         MessageRole, // the message as written (Markdown)
         EditedRole,
+        PriorityRole,
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -92,8 +93,10 @@ public:
     // Posts the message with the already uploaded files (see
     // AttachmentQueue); either may be empty, not both.
     // rootId: the post this replies to in a thread (its thread's first post).
+    // priority: see PostPriority; the server takes none in threads.
     Q_INVOKABLE void send(const QString &message, const QStringList &fileIds = QStringList(),
-                          const QString &rootId = QString());
+                          const QString &rootId = QString(),
+                          const QString &priority = QString());
     // The user's reaction with this emoji (short name) on the post: added
     // when missing; toggleReaction also takes it away when there.
     Q_INVOKABLE void addReaction(const QString &postId, const QString &emojiName);

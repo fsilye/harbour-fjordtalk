@@ -16,6 +16,7 @@
         downloads (var)    - by file id, see PostAttachment's download.
         replyText (string) - "author: words" of the message this replies to;
                              shown on top, with an arrow.
+        priority (string)  - "important" or "urgent": a PriorityLabel on top.
         reactions (var)    - [{ name, count, own, imageUrl }]: ReactionBadges
                              over the top right corner, the first on the right.
         timeText (string)  - e.g. "08:31" or "Edited · 08:31".
@@ -49,6 +50,7 @@ Rectangle {
     property var files: []
     property var downloads: ({})
     property string replyText
+    property string priority
     property var reactions: []
     property string timeText
     property bool own
@@ -65,6 +67,7 @@ Rectangle {
     width: Math.max(message.visible ? message.width : 0, timeLabel.width, attachments.width,
                     authorLabel.visible ? authorLabel.width : 0,
                     replyLabel.visible ? replyLabel.width : 0,
+                    priorityLabel.visible ? priorityLabel.width : 0,
                     reactionRow.visible ? reactionRow.width : 0) + 2 * padding
     height: content.height + 2 * padding
     radius: Theme.paddingLarge
@@ -88,6 +91,12 @@ Rectangle {
             font.bold: true
             color: Theme.secondaryHighlightColor
             visible: root.showAuthor
+        }
+
+        PriorityLabel {
+            id: priorityLabel
+
+            priority: root.priority
         }
 
         Label {
