@@ -1,3 +1,7 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.20.1-1
+- The chat list: profile pictures are a little smaller and no longer overlap
+  with large text, and there is more space between the chats.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.20-1
 - Send any file, such as an .rpm package: "Send file" in the menu below the
   text box in a chat. FjordTalk now asks for access to Documents and

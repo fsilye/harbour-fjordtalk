@@ -54,7 +54,12 @@ ListItem {
         "G": "image://theme/icon-m-users"
     })
 
+    // A picture fills its square, the icons do not: smaller, they look alike.
+    readonly property real pictureSize: icon.width * 0.8
+
+    // The same for all rows, with air between two pictures.
     contentHeight: placeholder ? 0 : Math.max(Theme.itemSizeSmall,
+                                              pictureSize + 2 * Theme.paddingMedium,
                                               texts.height + 2 * Theme.paddingMedium)
     visible: !placeholder
     opacity: muted ? Theme.opacityHigh * 0.8 : 1.0
@@ -82,7 +87,7 @@ ListItem {
 
         anchors.centerIn: icon
         source: root.avatarUrl
-        size: icon.width
+        size: root.pictureSize
     }
 
     Column {
