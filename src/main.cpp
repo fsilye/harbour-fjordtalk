@@ -36,6 +36,7 @@
 #include "network/UserDirectory.h"
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
+#include "platform/FreezeWatcher.h"
 #include "platform/UrlHandler.h"
 #include "sync/CategorySync.h"
 #include "sync/DraftSync.h"
@@ -339,6 +340,8 @@ int main(int argc, char *argv[])
     app->setApplicationName(QStringLiteral("harbour-fjordtalk"));
     app->setApplicationVersion(QStringLiteral(APP_VERSION));
 
+    FreezeWatcher freezes(FreezeWatcher::defaultLogPath());
+    freezes.start();
     ApiClient api;
     AuthorizedNetworkFactory networkFactory; // must outlive the view's engine
     shareCredentials(&api, &networkFactory);

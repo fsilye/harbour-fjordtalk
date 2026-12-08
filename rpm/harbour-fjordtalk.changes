@@ -1,3 +1,10 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.24-1
+- Messages with emoji no longer make the chat calculate their width in
+  circles.
+- Very long lines with many * or _ no longer hold up the app.
+- When the app does not respond for 10 seconds, it writes where it stopped to
+  freeze.log, so that the cause can be found.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.23-1
 - Message priority: "Message priority" in the menu below the text box marks
   the message as important or urgent. Shown only for servers that have it

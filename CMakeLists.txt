@@ -77,6 +77,7 @@ add_executable(harbour-fjordtalk
     src/models/UnifiedUnreadsModel.cpp
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
+    src/platform/FreezeWatcher.cpp
     src/platform/UrlHandler.cpp
     src/sync/AutoAway.cpp
     src/sync/CategorySync.cpp
@@ -93,6 +94,8 @@ target_include_directories(harbour-fjordtalk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src
     ${SAILFISH_INCLUDE_DIRS}
 )
+# The names of our functions in the call stacks of FreezeWatcher.
+set_target_properties(harbour-fjordtalk PROPERTIES ENABLE_EXPORTS ON)
 target_compile_definitions(harbour-fjordtalk PRIVATE
     APP_VERSION="${APP_VERSION}"
     QT_NO_CAST_FROM_ASCII

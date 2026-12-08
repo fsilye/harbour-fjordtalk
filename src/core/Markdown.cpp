@@ -10,6 +10,9 @@
 namespace {
 
 const QString Fence = QStringLiteral("```");
+// The time for emphasis grows with the square of the length: a line of this
+// length takes a few milliseconds, one as long as a whole message seconds.
+const int MaxEmphasisLength = 4000;
 const QChar Backtick = QLatin1Char('`');
 
 QString code(const QString &text)
@@ -22,6 +25,8 @@ QString code(const QString &text)
 // Bold, italic and strikethrough in already escaped text.
 QString emphasis(QString text)
 {
+    if (text.size() > MaxEmphasisLength)
+        return text;
     static const QRegularExpression bold(QStringLiteral("(\\*\\*|__)(?!\\s)(.+?)(?<!\\s)\\1"));
     static const QRegularExpression strike(QStringLiteral("~~(?!\\s)(.+?)(?<!\\s)~~"));
     static const QRegularExpression italic(

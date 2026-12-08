@@ -64,7 +64,7 @@ Rectangle {
     signal fileClicked(var file)
     signal reactionClicked(string name)
 
-    width: Math.max(message.visible ? message.width : 0, timeLabel.width, attachments.width,
+    width: Math.max(message.visible ? Math.ceil(message.contentWidth) : 0, timeLabel.width, attachments.width,
                     authorLabel.visible ? authorLabel.width : 0,
                     replyLabel.visible ? replyLabel.width : 0,
                     priorityLabel.visible ? priorityLabel.width : 0,
@@ -128,10 +128,14 @@ Rectangle {
             }
         }
 
+        // Always as wide as the bubble may get, and the bubble as wide as the
+        // lines turn out. A width that follows implicitWidth goes in circles:
+        // both change when emoji pictures are loaded and lines wrap.
         Label {
             id: message
 
-            width: Math.min(implicitWidth, root.textMaxWidth)
+            width: root.textMaxWidth
+            horizontalAlignment: Text.AlignLeft
             text: root.html
             textFormat: Text.StyledText
             wrapMode: Text.Wrap
