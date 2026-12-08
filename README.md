@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.28)
+## Features (0.29)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -36,6 +36,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - The chat list keeps itself up to date while it is open: unread counts per channel and direct message, new chats.
 - New messages appear live in the open chat, and edited or deleted ones change at once; what you missed without a connection is fetched when it is back.
 - Shows who is typing in the open chat, and tells the others when you type.
+- AI agents: when the server has [Mattermost Agents](https://github.com/mattermost/mattermost-plugin-agents), they are on top of the chat list. Tap them to write with an agent; its name and language model are above the conversation. Swipe left to see all the agents you may use, with the language model of each, and choose another one. In Mattermost the administrator gives each agent its model, so you choose the model by choosing the agent. The answer appears as it is written; "Stop" ends it and "Regenerate" writes it anew. "New conversation" is in the push-up menu; earlier conversations are in the direct chat with the agent. What you write is sent to the AI service the administrator has chosen; FjordTalk itself has no AI and no keys. When an agent asks for approval to use a tool, give it in Mattermost's web or desktop app for now.
 - Emoji reactions on messages (badges over the bubble's corner; tap to add or remove yours), and a message menu with "React with emoji" and "Reply" (threaded).
 - Threads: tap "2 replies" on a message, the line above a reply, or "Read messages threaded" in the message menu to see and answer a thread on its own page; "Back to the chat" leads back. Replies are shown in the chat too.
 - Older messages are loaded as you scroll up.

@@ -11,6 +11,8 @@
 #include "core/EmojiData.h"
 #include "core/RichTextHelper.h"
 #include "models/AccountsModel.h"
+#include "models/AgentChat.h"
+#include "models/AgentsModel.h"
 #include "models/AttachmentQueue.h"
 #include "models/ChannelConversion.h"
 #include "models/ChannelFilesModel.h"
@@ -40,6 +42,7 @@
 #include "platform/CameraLauncher.h"
 #include "platform/FreezeWatcher.h"
 #include "platform/UrlHandler.h"
+#include "sync/AgentAnswers.h"
 #include "sync/CategorySync.h"
 #include "sync/DraftSync.h"
 #include "sync/MeetingStatus.h"
@@ -111,8 +114,13 @@ struct Backend
     AttachmentQueue *threadAttachments;
     Notifications *notifications;
     SuggestionsModel *suggestions;
+    AgentsModel *agents;
+    AgentAnswers *agentAnswers;
+    PostsModel *agentPosts; // the conversation with an agent
+    AgentChat *agentChat;
 
-    QVector<PostsModel *> allPosts() const { return {posts, threadPosts}; }
+    QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
+    QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -194,6 +202,9 @@ void resetForUser(const Backend &backend)
         posts->clear();
         posts->setUserId(userId);
     }
+    backend.agentAnswers->clear();
+    backend.agentChat->setUserId(userId);
+    backend.agents->setUserId(userId);
     backend.attachments->clear();
     backend.threadAttachments->clear();
     backend.channelInfo->clear();
@@ -242,7 +253,7 @@ void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji,
 // connection tells about drafts from other devices.
 void followDrafts(const Backend &backend)
 {
-    for (PostsModel *posts : backend.allPosts())
+    for (PostsModel *posts : backend.chatPosts())
         QObject::connect(posts, &PostsModel::posted, backend.drafts, &DraftSync::discard);
     QObject::connect(backend.scheduledPosts, &ScheduledPosts::accepted, backend.drafts,
                      &DraftSync::discard);
@@ -259,6 +270,19 @@ void followMessages(const Backend &backend)
                          &PostsModel::takeEvent);
         QObject::connect(backend.typing, &TypingWatcher::connected, posts, &PostsModel::catchUp);
     }
+}
+
+// What an agent writes comes over the open chat's connection too.
+void followAgents(const Backend &backend)
+{
+    QObject::connect(backend.typing, &TypingWatcher::agentEvent, backend.agentAnswers,
+                     &AgentAnswers::takeEvent);
+    QObject::connect(backend.typing, &TypingWatcher::postEvent, backend.agentAnswers,
+                     &AgentAnswers::takePost);
+    QObject::connect(backend.typing, &TypingWatcher::connected, backend.agentAnswers,
+                     &AgentAnswers::reconnected);
+    QObject::connect(backend.typing, &TypingWatcher::connected, backend.agentChat,
+                     &AgentChat::checkAnswer);
 }
 
 // What the message menu changes shows in the lists behind the chat.
@@ -291,6 +315,7 @@ void connectBackend(const Backend &backend)
     followDrafts(backend);
     followMessageActions(backend);
     followMessages(backend);
+    followAgents(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -348,6 +373,10 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("cameraLauncher"), backend.camera);
     context->setContextProperty(QStringLiteral("emojiModel"), backend.emoji);
     context->setContextProperty(QStringLiteral("suggestions"), backend.suggestions);
+    context->setContextProperty(QStringLiteral("agentsModel"), backend.agents);
+    context->setContextProperty(QStringLiteral("agentAnswers"), backend.agentAnswers);
+    context->setContextProperty(QStringLiteral("agentPosts"), backend.agentPosts);
+    context->setContextProperty(QStringLiteral("agentChat"), backend.agentChat);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -410,6 +439,10 @@ int main(int argc, char *argv[])
     EmojiData::instance().setCacheFolder(EmojiCache::folder());
     EmojiModel emoji;
     SuggestionsModel suggestions(&api, &users, &emoji);
+    AgentsModel agents(&api);
+    AgentAnswers agentAnswers(&api);
+    PostsModel agentPosts(&api, &users);
+    AgentChat agentChat(&api, &agents, &agentPosts, &agentAnswers);
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -427,7 +460,8 @@ int main(int argc, char *argv[])
                           &nextcloudFiles, &nextcloudShare, &downloads,
                           &document,     &scheduledPosts, &features,
                           &threadPosts,  &threadAttachments, &notifications,
-                          &suggestions};
+                          &suggestions,  &agents,         &agentAnswers, &agentPosts,
+                          &agentChat};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

@@ -11,7 +11,9 @@
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
 // (SearchBar). It is in the list header, below the pulley menu, which has
-// About me (AboutMePage) and Saved messages (SavedMessagesPage).
+// About me (AboutMePage) and Saved messages (SavedMessagesPage). Below the
+// search field is the way to the AI agents (AgentPage), when the server has
+// any.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -31,6 +33,9 @@ Page {
     // channelId, name, type }; channelId is empty when the chat is unknown.
     property var menuScheduled: null
 
+    // The list is not scrolled down.
+    readonly property bool atTop: listView.contentY <= listView.originY + Theme.itemSizeLarge
+
     signal closeSearchKeyboard()
 
     function openChat(channelId, channelName, channelType) {
@@ -38,6 +43,16 @@ Page {
         pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
                        { channelId: channelId, channelName: channelName, channelType: channelType,
                          teamId: teamId })
+    }
+
+    function openAgent() {
+        closeSearchKeyboard()
+        pageStack.push(Qt.resolvedUrl("AgentPage.qml"))
+    }
+
+    function agentText() {
+        var llm = agentsModel.chosenLlm
+        return agentsModel.chosenName + (llm.length > 0 ? " · " + llm : "")
     }
 
     function showChatMenu(channelId, name, type, muted) {
@@ -93,7 +108,10 @@ Page {
 
     objectName: "channelsPage" // ChannelInfoPage comes back here after a conversion
     allowedOrientations: Orientation.All
-    Component.onCompleted: channelsModel.load(teamId)
+    Component.onCompleted: {
+        channelsModel.load(teamId)
+        agentsModel.load()
+    }
     // Back from a chat: it is read now, so it leaves Unreads, and it may have
     // a draft now.
     onStatusChanged: {
@@ -110,6 +128,13 @@ Page {
         triggeredOnStart: true
         running: page.status === PageStatus.Active && Qt.application.active
         onTriggered: channelsModel.refresh()
+    }
+
+    Timer {
+        id: showTop
+
+        interval: 1
+        onTriggered: listView.positionViewAtBeginning()
     }
 
     SilicaListView {
@@ -142,6 +167,18 @@ Page {
                     target: page
                     onCloseSearchKeyboard: searchBar.closeKeyboard()
                 }
+            }
+
+            AgentDelegate {
+                name: qsTr("Agents")
+                detail: page.agentText()
+                visible: agentsModel.count > 0 && page.searchText.length === 0
+                // The list would else keep its place and hide the row.
+                onVisibleChanged: {
+                    if (visible && page.atTop)
+                        showTop.restart()
+                }
+                onClicked: page.openAgent()
             }
         }
 

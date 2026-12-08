@@ -56,6 +56,8 @@ signals:
     void typingChanged();
     void draftEvent(const QJsonObject &draft, bool deleted);
     void postEvent(const QString &event, const QJsonObject &post);
+    // An AI agent's answer is being written, see AgentAnswers.
+    void agentEvent(const QJsonObject &data);
     void connected();
 
 private:

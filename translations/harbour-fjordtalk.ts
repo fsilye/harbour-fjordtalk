@@ -298,6 +298,10 @@
         <source>Could not delete the scheduled message: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Agents</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>
@@ -1812,6 +1816,10 @@
         <source>Attachment</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Is writing an answer</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SystemNotifications</name>
@@ -1832,6 +1840,101 @@
     </message>
     <message>
         <source>Notifies everyone online in this chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgentsModel</name>
+    <message>
+        <source>Could not save the choice: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgentChat</name>
+    <message>
+        <source>Could not open the chat: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgentAnswers</name>
+    <message>
+        <source>This answer has no text.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Using a tool...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The agent waits for your approval or your answer. Give it in Mattermost&apos;s web or desktop app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Thinking...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not stop the answer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not write a new answer: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgentsPage</name>
+    <message>
+        <source>Choose agent and model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your administrator decides which language model each agent uses. Each agent has a conversation of its own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>AgentPage</name>
+    <message>
+        <source>Text copied</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ask %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What you write is sent to the AI service that your administrator has chosen. Check important answers: they can be wrong.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Regenerate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write to the agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New conversation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose agent and model</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

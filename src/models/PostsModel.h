@@ -78,6 +78,7 @@ public:
         EditedRole,
         PriorityRole,
         ReplyCountRole, // of a thread's first message
+        AgentRole,      // an AI agent's answer, see AgentAnswers
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -104,6 +105,10 @@ public:
                           double focusAt = 0);
     Q_INVOKABLE void loadThread(const QString &channelId, const QString &rootId,
                                 const QString &focusPostId = QString());
+    // An empty thread, which the next message starts (threadStarted()).
+    void startThread(const QString &channelId);
+    // The newest message, or one without an id.
+    Post latest() const;
     // The same chat or thread again, from its latest messages.
     Q_INVOKABLE void reload();
     Q_INVOKABLE void loadOlder();
@@ -150,6 +155,7 @@ signals:
     void sent();
     // As sent(), but also when the user has left the chat meanwhile.
     void posted(const QString &channelId, const QString &rootId);
+    void threadStarted(const QString &rootId);
     void focusFound(int row);
     // New messages by others were added.
     void arrived();
@@ -208,6 +214,7 @@ private:
     QVector<Post> m_posts;
     QString m_channelId;
     QString m_threadId; // only this thread; empty: the whole chat
+    bool m_newThread = false; // see startThread()
     QString m_userId;
     QString m_errorText;
     QString m_focusPostId;

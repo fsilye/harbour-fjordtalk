@@ -18,6 +18,7 @@
 namespace {
 
 const int RequestTimeoutMs = 30000;
+const int ActionTimeoutMs = 5 * 60 * 1000;
 const int UploadTimeoutMs = 10 * 60 * 1000;
 const QString FilesPath = QStringLiteral("/api/v4/files");
 
@@ -125,6 +126,11 @@ void ApiClient::get(const QString &path, Handler handler)
 void ApiClient::post(const QString &path, const QJsonObject &body, Handler handler)
 {
     postJson(path, QJsonDocument(body), std::move(handler));
+}
+
+void ApiClient::postEmpty(const QString &path, Handler handler)
+{
+    track(m_network->post(buildRequest(path), QByteArray()), std::move(handler), ActionTimeoutMs);
 }
 
 void ApiClient::put(const QString &path, const QJsonObject &body, Handler handler)

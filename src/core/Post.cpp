@@ -22,6 +22,20 @@ qint64 numberValue(const QJsonObject &object, const char *key)
     return static_cast<qint64>(object.value(QLatin1String(key)).toDouble());
 }
 
+// Post types and props as in Mattermost Mobile (app/products/agents/
+// constants.ts, Copyright (c) 2015-present Mattermost, Inc., Apache-2.0). An
+// answer is "edited" when it is finished, which tells nothing.
+void readAgent(Post *post, const QJsonObject &object)
+{
+    const QString type = stringValue(object, "type");
+    const QJsonObject props = object.value(QStringLiteral("props")).toObject();
+    post->agent = type == QLatin1String("custom_llmbot")
+                  || type == QLatin1String("custom_llm_postback");
+    post->regenerable = post->agent && !props.contains(QStringLiteral("no_regen"));
+    post->conversationId = stringValue(props, "conversation_id");
+    post->edited = post->edited && !post->agent;
+}
+
 PostFile fileFromJson(const QJsonObject &object)
 {
     PostFile file;
@@ -144,6 +158,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.priority = PostPriority::read(object.value(QStringLiteral("metadata")).toObject());
     post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);
+    readAgent(&post, object);
     return post;
 }
 

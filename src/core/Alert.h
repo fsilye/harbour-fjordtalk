@@ -24,6 +24,7 @@ struct Alert
     QString authorId;
     QString author;
     QString text;         // the first words; empty for only files
+    bool answering = false; // an AI agent has begun to write
     qint64 createdAt = 0; // ms
 
     static Alert fromPost(const QJsonObject &post);

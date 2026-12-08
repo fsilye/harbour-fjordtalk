@@ -48,6 +48,9 @@ public:
     void get(const QString &path, Handler handler);
     void post(const QString &path, const QJsonObject &body, Handler handler);
     void post(const QString &path, const QJsonArray &body, Handler handler);
+    // Without a body, for actions that take none. The server may reply only
+    // when the action is done, so there is more time for it.
+    void postEmpty(const QString &path, Handler handler);
     void put(const QString &path, const QJsonObject &body, Handler handler);
     void put(const QString &path, const QJsonArray &body, Handler handler);
     void deleteResource(const QString &path, Handler handler);

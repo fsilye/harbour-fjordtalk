@@ -527,7 +527,8 @@ Page {
         delegate: PostDelegate {
             author: model.author
             avatarUrl: model.avatarUrl
-            html: model.html
+            html: model.agent && agentAnswers.revision >= 0
+                  ? agentAnswers.show(model.postId, model.html) : model.html
             files: model.files
             downloads: fileDownloads.states
             createdAt: model.createdAt

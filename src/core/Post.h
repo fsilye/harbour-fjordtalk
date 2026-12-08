@@ -61,6 +61,9 @@ struct Post
     bool edited = false; // the text was changed after it was sent
     QString priority;    // see PostPriority
     int replyCount = 0;  // in its thread
+    bool agent = false;  // an AI agent's answer, see AgentAnswers
+    bool regenerable = false;   // the agent can write it anew
+    QString conversationId;     // with the agent; empty on older servers
     QVector<PostFile> files;
     QVector<PostReaction> reactions; // oldest first
 

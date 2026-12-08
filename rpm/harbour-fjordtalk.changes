@@ -1,3 +1,16 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.29-1
+- Agents: when the server has Mattermost Agents (AI), they are on top of the
+  chat list. Tap them to write with the agent you have chosen. Its name and
+  language model are shown above the conversation.
+- Swipe left in the conversation to see all the agents you may use, with the
+  language model of each, and choose another one. The choice is the same in
+  Mattermost's own apps.
+- The answer appears as it is written, also in the direct chat with an agent.
+  "Stop" ends it and "Regenerate" writes it anew. "New conversation" is in the
+  push-up menu.
+- When an agent waits for your approval or answer, FjordTalk says so; give it
+  in Mattermost's web or desktop app.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.28-1
 - "Read messages threaded" in the menu of a message with replies, also of the
   one that starts the thread, shows all messages of the thread on a page of

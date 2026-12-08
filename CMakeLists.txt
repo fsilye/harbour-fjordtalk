@@ -19,6 +19,7 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 
 add_executable(harbour-fjordtalk
     src/main.cpp
+    src/core/Agent.cpp
     src/core/Alert.cpp
     src/core/ApiError.cpp
     src/core/DownloadName.cpp
@@ -60,6 +61,8 @@ add_executable(harbour-fjordtalk
     src/auth/NextcloudAccount.cpp
     src/auth/Session.cpp
     src/models/AccountsModel.cpp
+    src/models/AgentChat.cpp
+    src/models/AgentsModel.cpp
     src/models/AttachmentQueue.cpp
     src/models/ChannelConversion.cpp
     src/models/CustomStatus.cpp
@@ -85,6 +88,7 @@ add_executable(harbour-fjordtalk
     src/platform/FreezeWatcher.cpp
     src/platform/UrlHandler.cpp
     src/sync/AccountAlerts.cpp
+    src/sync/AgentAnswers.cpp
     src/sync/AutoAway.cpp
     src/sync/CategorySync.cpp
     src/sync/DraftSync.cpp

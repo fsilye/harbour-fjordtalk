@@ -130,6 +130,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case MessageRole: return post.message;
     case EditedRole: return post.edited;
     case PriorityRole: return post.priority;
+    case AgentRole: return post.agent;
     case ReplyCountRole: return post.rootId.isEmpty() ? post.replyCount : 0;
     default: return QVariant();
     }
@@ -157,6 +158,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {EditedRole, "edited"},
         {PriorityRole, "priority"},
         {ReplyCountRole, "replyCount"},
+        {AgentRole, "agent"},
     };
 }
 
@@ -214,9 +216,23 @@ void PostsModel::loadThread(const QString &channelId, const QString &rootId,
     fetch(threadPath(rootId));
 }
 
+void PostsModel::startThread(const QString &channelId)
+{
+    clear();
+    m_channelId = channelId;
+    m_newThread = true;
+}
+
+Post PostsModel::latest() const
+{
+    return m_posts.value(0);
+}
+
 // With copies: loading clears the members first.
 void PostsModel::reload()
 {
+    if (m_newThread)
+        return;
     if (m_threadId.isEmpty())
         load(QString(m_channelId));
     else
@@ -419,6 +435,8 @@ void PostsModel::showEdit(const Post &post)
     m_posts[row].html = post.html;
     m_posts[row].edited = post.edited;
     m_posts[row].files = post.files;
+    m_posts[row].regenerable = post.regenerable;
+    m_posts[row].conversationId = post.conversationId;
     emit dataChanged(index(row), index(row),
                      {MessageRole, HtmlRole, SnippetRole, EditedRole, FilesRole});
     emit dataChanged(index(0), index(m_posts.size() - 1), {ReplyToRole});
@@ -492,6 +510,7 @@ void PostsModel::clear()
     setOlder(false, false);
     m_channelId.clear();
     m_threadId.clear();
+    m_newThread = false;
     m_focusPostId.clear();
     m_focusAt = 0;
     setBusy(false);
@@ -559,9 +578,19 @@ void PostsModel::showNewPost(const ApiResponse &response, int request)
         return;
     }
     const Post post = Post::fromJson(response.json.object());
-    m_users->resolve(QStringList(post.userId), [this, post, request]() {
-        if (request == m_request && rowOfPost(post.id) < 0)
+    const bool first = m_newThread;
+    if (first) {
+        m_newThread = false;
+        m_threadId = post.id;
+        emit threadStarted(post.id);
+    }
+    m_users->resolve(QStringList(post.userId), [this, post, request, first]() {
+        if (request != m_request)
+            return;
+        if (rowOfPost(post.id) < 0)
             insert(post);
+        if (first) // a reply may have been faster
+            catchUp();
     });
 }
 
@@ -617,7 +646,7 @@ void PostsModel::countReply(const Post &reply, int change)
 
 bool PostsModel::belongsHere(const Post &post) const
 {
-    return post.channelId == m_channelId
+    return post.channelId == m_channelId && !m_newThread
            && (m_threadId.isEmpty() || post.id == m_threadId || post.rootId == m_threadId);
 }
 
@@ -645,7 +674,7 @@ bool PostsModel::loadFailed() const
 
 void PostsModel::catchUp()
 {
-    if (m_channelId.isEmpty() || m_excerpt)
+    if (m_channelId.isEmpty() || m_newThread || m_excerpt)
         return;
     if (m_busy) {
         m_outdated = true;

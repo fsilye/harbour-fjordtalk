@@ -298,6 +298,10 @@
         <source>Could not delete the scheduled message: %1</source>
         <translation>Kunne ikke slette den planlagte meldingen: %1</translation>
     </message>
+    <message>
+        <source>Agents</source>
+        <translation>Agenter</translation>
+    </message>
 </context>
 <context>
     <name>ChatInput</name>
@@ -1812,6 +1816,10 @@
         <source>Attachment</source>
         <translation>Vedlegg</translation>
     </message>
+    <message>
+        <source>Is writing an answer</source>
+        <translation>Skriver et svar</translation>
+    </message>
 </context>
 <context>
     <name>SystemNotifications</name>
@@ -1833,6 +1841,101 @@
     <message>
         <source>Notifies everyone online in this chat</source>
         <translation>Varsler alle pålogget i denne chatten</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsModel</name>
+    <message>
+        <source>Could not save the choice: %1</source>
+        <translation>Kunne ikke lagre valget: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AgentChat</name>
+    <message>
+        <source>Could not open the chat: %1</source>
+        <translation>Kunne ikke åpne samtalen: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AgentAnswers</name>
+    <message>
+        <source>This answer has no text.</source>
+        <translation>Dette svaret har ingen tekst.</translation>
+    </message>
+    <message>
+        <source>Using a tool...</source>
+        <translation>Bruker et verktøy ...</translation>
+    </message>
+    <message>
+        <source>The agent waits for your approval or your answer. Give it in Mattermost&apos;s web or desktop app.</source>
+        <translation>Agenten venter på din godkjenning eller ditt svar. Gi det i Mattermosts nett- eller skrivebordsapp.</translation>
+    </message>
+    <message>
+        <source>Stopping...</source>
+        <translation>Stopper ...</translation>
+    </message>
+    <message>
+        <source>Thinking...</source>
+        <translation>Tenker ...</translation>
+    </message>
+    <message>
+        <source>Could not stop the answer: %1</source>
+        <translation>Kunne ikke stoppe svaret: %1</translation>
+    </message>
+    <message>
+        <source>Could not write a new answer: %1</source>
+        <translation>Kunne ikke skrive et nytt svar: %1</translation>
+    </message>
+</context>
+<context>
+    <name>AgentsPage</name>
+    <message>
+        <source>Choose agent and model</source>
+        <translation>Velg agent og modell</translation>
+    </message>
+    <message>
+        <source>Your administrator decides which language model each agent uses. Each agent has a conversation of its own.</source>
+        <translation>Administratoren bestemmer hvilken språkmodell hver agent bruker. Hver agent har sin egen samtale.</translation>
+    </message>
+</context>
+<context>
+    <name>AgentPage</name>
+    <message>
+        <source>Text copied</source>
+        <translation>Teksten er kopiert</translation>
+    </message>
+    <message>
+        <source>Could not load messages</source>
+        <translation>Kunne ikke laste meldinger</translation>
+    </message>
+    <message>
+        <source>Ask %1</source>
+        <translation>Spør %1</translation>
+    </message>
+    <message>
+        <source>What you write is sent to the AI service that your administrator has chosen. Check important answers: they can be wrong.</source>
+        <translation>Det du skriver, sendes til KI-tjenesten som administratoren har valgt. Sjekk viktige svar: De kan være feil.</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Regenerate</source>
+        <translation>Lag nytt svar</translation>
+    </message>
+    <message>
+        <source>Write to the agent</source>
+        <translation>Skriv til agenten</translation>
+    </message>
+    <message>
+        <source>New conversation</source>
+        <translation>Ny samtale</translation>
+    </message>
+    <message>
+        <source>Choose agent and model</source>
+        <translation>Velg agent og modell</translation>
     </message>
 </context>
 </TS>

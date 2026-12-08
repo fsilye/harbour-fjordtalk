@@ -19,6 +19,7 @@ Alert Alert::fromPost(const QJsonObject &object)
                        .value(QStringLiteral("override_username"))
                        .toString();
     alert.text = post.snippet();
+    alert.answering = post.agent && post.message.isEmpty();
     alert.createdAt = post.createdAt.toMSecsSinceEpoch();
     return alert;
 }

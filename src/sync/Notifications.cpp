@@ -222,7 +222,8 @@ QString Notifications::body(const Alert &alert) const
     const bool named = alert.channelType != QLatin1String("D"); // else the summary says who
     if (!m_settings->notificationText())
         return named ? tr("New message from %1").arg(alert.author) : tr("New message");
-    const QString text = alert.text.isEmpty() ? tr("Attachment") : alert.text;
+    const QString text = alert.answering ? tr("Is writing an answer")
+                         : alert.text.isEmpty() ? tr("Attachment") : alert.text;
     return named ? alert.author + QStringLiteral(": ") + text : text;
 }
 

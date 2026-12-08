@@ -9,7 +9,7 @@
     color set in "color" / "highlightColor".
 
     Properties:
-        name (string)           - "server" or "team".
+        name (string)           - "server", "team", "agent", ...; see qml/images.
         size (real)             - width and height; defaults to Theme.iconSizeMedium.
         highlighted (bool)      - use highlightColor.
         color (color)           - normal tint; defaults to Theme.primaryColor.
