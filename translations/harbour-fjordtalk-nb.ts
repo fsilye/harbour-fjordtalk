@@ -75,6 +75,10 @@
         <source>Could not upload %1: %2</source>
         <translation>Kunne ikke laste opp %1: %2</translation>
     </message>
+    <message>
+        <source>%1 is too large: %2. The server takes files up to %3.</source>
+        <translation>%1 er for stor: %2. Serveren tar imot filer på opptil %3.</translation>
+    </message>
 </context>
 <context>
     <name>BrowserLoginPage</name>
@@ -301,10 +305,6 @@
         <translation>Ta bilde eller video</translation>
     </message>
     <message>
-        <source>Send media or file</source>
-        <translation>Send media eller fil</translation>
-    </message>
-    <message>
         <source>Simple text editor</source>
         <translation>Enkel teksteditor</translation>
     </message>
@@ -383,6 +383,22 @@
     <message>
         <source>Share from Nextcloud</source>
         <translation>Del fra Nextcloud</translation>
+    </message>
+    <message>
+        <source>Send media</source>
+        <translation>Send media</translation>
+    </message>
+    <message>
+        <source>Send file</source>
+        <translation>Send fil</translation>
+    </message>
+    <message>
+        <source>Save to Downloads</source>
+        <translation>Lagre i Nedlastinger</translation>
+    </message>
+    <message>
+        <source>%1 is in Downloads</source>
+        <translation>%1 ligger i Nedlastinger</translation>
     </message>
 </context>
 <context>
@@ -604,16 +620,24 @@
 <context>
     <name>PostAttachment</name>
     <message>
-        <source>Video: %1</source>
-        <translation>Video: %1</translation>
-    </message>
-    <message>
-        <source>File: %1</source>
-        <translation>Fil: %1</translation>
-    </message>
-    <message>
         <source>attachment</source>
         <translation>vedlegg</translation>
+    </message>
+    <message>
+        <source>Saving: %1 · tap to cancel</source>
+        <translation>Lagrer: %1 · trykk for å avbryte</translation>
+    </message>
+    <message>
+        <source>In Downloads · tap to open</source>
+        <translation>I Nedlastinger · trykk for å åpne</translation>
+    </message>
+    <message>
+        <source>%1 · tap to save</source>
+        <translation>%1 · trykk for å lagre</translation>
+    </message>
+    <message>
+        <source>Tap to save</source>
+        <translation>Trykk for å lagre</translation>
     </message>
 </context>
 <context>
@@ -1468,6 +1492,55 @@
     <message>
         <source>Could not save the choice: %1</source>
         <translation>Kunne ikke lagre valget: %1</translation>
+    </message>
+</context>
+<context>
+    <name>FileDownload</name>
+    <message>
+        <source>The server does not answer.</source>
+        <translation>Serveren svarer ikke.</translation>
+    </message>
+    <message>
+        <source>Cannot write to Downloads.</source>
+        <translation>Kan ikke skrive til Nedlastinger.</translation>
+    </message>
+    <message>
+        <source>Cannot write to Downloads. Is the phone full?</source>
+        <translation>Kan ikke skrive til Nedlastinger. Er telefonen full?</translation>
+    </message>
+    <message>
+        <source>The file did not arrive in full.</source>
+        <translation>Hele filen kom ikke fram.</translation>
+    </message>
+    <message>
+        <source>Unexpected answer from the server (%1).</source>
+        <translation>Uventet svar fra serveren (%1).</translation>
+    </message>
+</context>
+<context>
+    <name>FileDownloads</name>
+    <message>
+        <source>Could not save %1: %2</source>
+        <translation>Kunne ikke lagre %1: %2</translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened from here. It is in Downloads.</source>
+        <translation>%1 kan ikke åpnes herfra. Den ligger i Nedlastinger.</translation>
+    </message>
+</context>
+<context>
+    <name>OpenPackageDialog</name>
+    <message>
+        <source>Open</source>
+        <translation>Åpne</translation>
+    </message>
+    <message>
+        <source>Open the package?</source>
+        <translation>Åpne pakken?</translation>
+    </message>
+    <message>
+        <source>Only install packages from someone you trust.</source>
+        <translation>Installer bare pakker fra noen du stoler på.</translation>
     </message>
 </context>
 </TS>

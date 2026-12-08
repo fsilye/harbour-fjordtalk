@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.19)
+## Features (0.20)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -14,7 +14,8 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Drafts, Unreads, Favorites, your own categories, Public channels, Private channels and Direct messages, with the number of unread messages.
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
-- Attach pictures, videos and files from the push-up menu in a chat (Sailfish OS' own picker), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
+- Attach pictures, videos and any other file, such as an .rpm package, from the push-up menu in a chat (Sailfish OS' own pickers), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
+- Save files from a chat: tap a file to save it to Downloads, and tap it again to open it. For packages (.rpm, .apk) FjordTalk first reminds you to only install what comes from someone you trust. Pictures are saved from the message's menu.
 - The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and the message button opens what it shows. Tapping the cover itself takes you back to where you were. Each page can be turned off in Settings.
 - Drafts: what you write but do not send is kept and synced with Mattermost's web and desktop apps and with FjordTalk on your other devices (Mattermost's own mobile app keeps its drafts to itself). Syncing can be turned off in Settings; that is your own setting in Mattermost, so it applies to the web and desktop apps too. Chats with a draft are on top of the chat list.
 - Favorites, categories and muted chats are the same as in Mattermost on your other devices. Tap a category's header to collapse or open it; hold a chat to make it a favorite, mute it or move it to another category. (New categories are made in Mattermost's web or desktop app.)

@@ -20,12 +20,13 @@ struct PostFile
     QString id;
     QString name;
     QString mimeType;
+    qint64 size = 0; // in bytes; 0 when unknown
 
     bool isImage() const { return mimeType.startsWith(QLatin1String("image/")); }
     bool isVideo() const { return mimeType.startsWith(QLatin1String("video/")); }
     // What kind of file it is, for its icon: "image", "video", "audio",
     // "pdf", "text" (plain text, Markdown), "document", "spreadsheet",
-    // "presentation", "archive" or "other"; from the name's extension,
+    // "presentation", "archive", "rpm", "apk" or "other"; from the name's extension,
     // else from the MIME type.
     QString kind() const;
 

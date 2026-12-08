@@ -15,6 +15,7 @@
         avatarUrl (url)     - the writer's profile picture; empty for none.
         html (string)       - the message as Qt StyledText.
         files (var)         - attached files (PostsModel's "files" role).
+        downloads (var)     - by file id, see PostAttachment's download.
         createdAt (date)    - when it was sent.
         own (bool)          - written by the logged-in user.
         system (bool)       - a system message.
@@ -26,7 +27,8 @@
         edited (bool)       - changed after it was sent; shown before the time.
         saved (bool)        - the user has saved it; likewise.
 
-    Signals: reactionClicked(string name); clicked() and the menu as ListItem.
+    Signals: reactionClicked(string name), fileClicked(var file); clicked() and
+    the menu as ListItem.
 
     Example:
         delegate: PostDelegate {
@@ -49,6 +51,7 @@ ListItem {
     property string avatarUrl
     property string html
     property var files: []
+    property var downloads: ({})
     property var createdAt
     property bool own
     property bool system
@@ -61,6 +64,7 @@ ListItem {
     property bool saved
 
     signal reactionClicked(string name)
+    signal fileClicked(var file)
 
     readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
 
@@ -132,11 +136,13 @@ ListItem {
                 showAuthor: root.groupStart && !root.own
                 html: root.html
                 files: root.files
+                downloads: root.downloads
                 timeText: root.timeText()
                 own: root.own
                 replyText: root.replyTo
                 reactions: root.reactions
                 onLinkActivated: Qt.openUrlExternally(link)
+                onFileClicked: root.fileClicked(file)
                 onReactionClicked: root.reactionClicked(name)
             }
         }

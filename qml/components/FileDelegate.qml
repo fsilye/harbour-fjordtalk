@@ -3,9 +3,8 @@
 
 /*!
     FileDelegate - a list row for one file or folder: an icon for its kind
-    (picture, video, sound, PDF, text/Markdown, document, spreadsheet,
-    presentation, archive, folder, other; Sailfish OS theme icons), its name,
-    and a detail (who shared it, or its size) with its time. Emits ListItem's clicked() as usual.
+    (FileIcon), its name, and a detail (who shared it, or its size) with its
+    time. Emits ListItem's clicked() as usual.
 
     Properties:
         name (string)       - the file name.
@@ -23,7 +22,6 @@
 */
 import QtQuick 2.0
 import Sailfish.Silica 1.0
-import "." // the FontScale singleton needs an explicit import
 
 ListItem {
     id: root
@@ -33,32 +31,15 @@ ListItem {
     property string detail
     property date createdAt
 
-    readonly property var icons: ({
-        "image": "icon-m-file-image",
-        "video": "icon-m-file-video",
-        "audio": "icon-m-file-audio",
-        "pdf": "icon-m-file-pdf",
-        "text": "icon-m-file-note",
-        "document": "icon-m-file-document",
-        "spreadsheet": "icon-m-file-spreadsheet",
-        "presentation": "icon-m-file-presentation",
-        "archive": "icon-m-file-archive-folder",
-        "folder": "icon-m-file-folder"
-    })
-
     contentHeight: Math.max(Theme.itemSizeMedium, column.height + 2 * Theme.paddingSmall)
 
-    Image {
+    FileIcon {
         id: icon
 
         x: Theme.horizontalPageMargin
-        width: Theme.iconSizeMedium * Math.min(FontScale.factor, 1.5)
-        height: width
         anchors.verticalCenter: parent.verticalCenter
-        sourceSize.width: width
-        sourceSize.height: height
-        source: "image://theme/" + (root.icons[root.kind] || "icon-m-file-other")
-                + (root.highlighted ? "?" + Theme.highlightColor : "")
+        kind: root.kind
+        highlighted: root.highlighted
     }
 
     Column {

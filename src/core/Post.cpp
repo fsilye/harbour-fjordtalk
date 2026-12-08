@@ -16,7 +16,7 @@ QString stringValue(const QJsonObject &object, const char *key)
     return object.value(QLatin1String(key)).toString();
 }
 
-qint64 timeValue(const QJsonObject &object, const char *key)
+qint64 numberValue(const QJsonObject &object, const char *key)
 {
     return static_cast<qint64>(object.value(QLatin1String(key)).toDouble());
 }
@@ -27,6 +27,7 @@ PostFile fileFromJson(const QJsonObject &object)
     file.id = stringValue(object, "id");
     file.name = stringValue(object, "name");
     file.mimeType = stringValue(object, "mime_type");
+    file.size = numberValue(object, "size");
     return file;
 }
 
@@ -38,7 +39,7 @@ QVector<PostReaction> reactionsFromJson(const QJsonObject &post)
     for (const QJsonValue &value : list) {
         const QJsonObject reaction = value.toObject();
         reactions.append({stringValue(reaction, "emoji_name"), stringValue(reaction, "user_id"),
-                          timeValue(reaction, "create_at")});
+                          numberValue(reaction, "create_at")});
     }
     std::sort(reactions.begin(), reactions.end(),
               [](const PostReaction &a, const PostReaction &b) { return a.createAt < b.createAt; });
@@ -57,7 +58,7 @@ QVector<PostFile> PostFile::listFromJson(const QJsonObject &object)
     if (!files.isEmpty())
         return files;
     for (const QJsonValue &id : object.value(QStringLiteral("file_ids")).toArray())
-        files.append(PostFile{id.toString(), QString(), QString()});
+        files.append(PostFile{id.toString(), QString(), QString(), 0});
     return files;
 }
 
@@ -84,6 +85,8 @@ QString PostFile::kind() const
         {QStringLiteral("gz"), QStringLiteral("archive")},
         {QStringLiteral("tar"), QStringLiteral("archive")},
         {QStringLiteral("7z"), QStringLiteral("archive")},
+        {QStringLiteral("rpm"), QStringLiteral("rpm")},
+        {QStringLiteral("apk"), QStringLiteral("apk")},
     };
     const QString extension = name.section(QLatin1Char('.'), -1).toLower();
     if (name.contains(QLatin1Char('.')) && byExtension.contains(extension))
@@ -120,11 +123,11 @@ Post Post::fromJson(const QJsonObject &object)
     const QString source = stringValue(object, "message_source");
     if (!source.isEmpty())
         post.message = source;
-    post.createdAt = QDateTime::fromMSecsSinceEpoch(timeValue(object, "create_at"));
+    post.createdAt = QDateTime::fromMSecsSinceEpoch(numberValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
-    post.deleted = timeValue(object, "delete_at") != 0;
-    post.updatedAt = timeValue(object, "update_at");
-    post.edited = timeValue(object, "edit_at") != 0;
+    post.deleted = numberValue(object, "delete_at") != 0;
+    post.updatedAt = numberValue(object, "update_at");
+    post.edited = numberValue(object, "edit_at") != 0;
     post.replyCount = object.value(QStringLiteral("reply_count")).toInt();
     post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);

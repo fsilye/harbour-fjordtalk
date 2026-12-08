@@ -1,3 +1,15 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.20-1
+- Send any file, such as an .rpm package: "Send file" in the menu below the
+  text box in a chat. FjordTalk now asks for access to Documents and
+  Downloads.
+- Save files from a chat: tap a file to save it to Downloads. Its size and
+  progress are shown; tap again to cancel. Pictures are saved from the
+  message's menu ("Save to Downloads").
+- Tap a saved file to open it. Packages (.rpm, .apk) come with a warning
+  first.
+- A file larger than the server allows is refused before it is uploaded.
+- Files with a quotation mark in their name can be sent.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.19.2-1
 - Settings is tidied up: shorter descriptions, more space between the
   options, Cover before Nextcloud, and Log out of Nextcloud at the very end.

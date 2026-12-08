@@ -8,16 +8,26 @@
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonObject>
+#include <QLocale>
 #include <QMimeDatabase>
 
 #include <algorithm>
 
 namespace {
 
+const QString ConfigPath = QStringLiteral("/api/v4/config/client?format=old");
+
 QString localPath(const QString &file)
 {
     const QUrl url(file);
     return url.isLocalFile() ? url.toLocalFile() : file;
+}
+
+QString megabytes(qint64 bytes)
+{
+    const double value = bytes / (1024.0 * 1024.0);
+    const bool whole = qAbs(value - qRound64(value)) < 0.05;
+    return QStringLiteral("%1 MB").arg(QLocale().toString(value, 'f', whole ? 0 : 1));
 }
 
 } // namespace
@@ -73,26 +83,68 @@ void AttachmentQueue::reset(const QString &channelId)
 {
     clear();
     m_channelId = channelId;
+    fetchLimit();
 }
 
 void AttachmentQueue::add(const QStringList &files)
 {
-    const int room = MaxFiles - m_items.size();
-    if (files.size() > room)
-        emit failed(tr("At most %1 files can go with one message.").arg(MaxFiles));
-    const int count = qMax(0, qMin(room, files.size()));
-    if (count == 0)
-        return;
-    beginInsertRows(QModelIndex(), m_items.size(), m_items.size() + count - 1);
+    QStringList problems;
+    QStringList paths = withoutTooLarge(files, &problems);
+    const int room = qMax(0, MaxFiles - m_items.size());
+    if (paths.size() > room)
+        problems.append(tr("At most %1 files can go with one message.").arg(MaxFiles));
+    if (!problems.isEmpty())
+        emit failed(problems.join(QLatin1Char('\n')));
+    paths = paths.mid(0, room);
+    if (!paths.isEmpty())
+        append(paths);
+}
+
+// Local paths of the files that the server takes.
+QStringList AttachmentQueue::withoutTooLarge(const QStringList &files,
+                                             QStringList *problems) const
+{
+    QStringList paths;
+    for (const QString &file : files) {
+        const QFileInfo info(localPath(file));
+        if (m_maxFileSize > 0 && info.size() > m_maxFileSize)
+            problems->append(tr("%1 is too large: %2. The server takes files up to %3.")
+                                 .arg(info.fileName(), megabytes(info.size()),
+                                      megabytes(m_maxFileSize)));
+        else
+            paths.append(info.filePath());
+    }
+    return paths;
+}
+
+void AttachmentQueue::append(const QStringList &paths)
+{
+    beginInsertRows(QModelIndex(), m_items.size(), m_items.size() + paths.size() - 1);
     QMimeDatabase mimes;
-    for (int i = 0; i < count; ++i) {
-        const QString path = localPath(files.at(i));
+    for (const QString &path : paths)
         m_items.append({m_nextKey++, path, QFileInfo(path).fileName(),
                         mimes.mimeTypeForFile(path).name(), QString()});
-    }
     endInsertRows();
     emit countChanged();
     uploadNext();
+}
+
+// Once per server; again with the next chat when it did not answer.
+void AttachmentQueue::fetchLimit()
+{
+    const QUrl server = m_api->server();
+    if (server == m_limitServer)
+        return;
+    m_limitServer = server;
+    m_maxFileSize = 0;
+    m_api->get(ConfigPath, [this, server](const ApiResponse &response) {
+        if (server != m_limitServer)
+            return;
+        m_maxFileSize = response.json.object().value(QStringLiteral("MaxFileSize"))
+                            .toString().toLongLong();
+        if (!response.ok())
+            m_limitServer.clear();
+    });
 }
 
 void AttachmentQueue::remove(int key)

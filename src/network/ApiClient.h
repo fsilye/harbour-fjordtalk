@@ -54,6 +54,9 @@ public:
     // Uploads one file to a channel (POST /api/v4/files, multipart). The
     // reply's file_infos[0].id is used to attach it to a post.
     void uploadFile(const QString &channelId, const QString &filePath, Handler handler);
+    // The content of a file (GET /api/v4/files/{id}), to read while it comes
+    // (see FileDownload). The caller owns the reply and its timeout.
+    QNetworkReply *download(const QString &fileId);
 
 signals:
     // The server or the token changed (see AuthorizedNetworkFactory).

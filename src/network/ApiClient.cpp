@@ -30,13 +30,22 @@ QHttpPart textPart(const QString &name, const QString &value)
     return part;
 }
 
+// For between quotes in a header.
+QString quotable(QString text)
+{
+    return text.replace(QLatin1Char('\\'), QStringLiteral("\\\\"))
+        .replace(QLatin1Char('"'), QStringLiteral("\\\""))
+        .replace(QLatin1Char('\n'), QLatin1Char(' '))
+        .replace(QLatin1Char('\r'), QLatin1Char(' '));
+}
+
 QHttpPart filePart(QFile *file)
 {
     const QFileInfo info(*file);
     QHttpPart part;
     part.setHeader(QNetworkRequest::ContentDispositionHeader,
                    QStringLiteral("form-data; name=\"files\"; filename=\"%1\"")
-                       .arg(info.fileName()));
+                       .arg(quotable(info.fileName())));
     part.setHeader(QNetworkRequest::ContentTypeHeader,
                    QMimeDatabase().mimeTypeForFile(info).name());
     part.setBodyDevice(file);
@@ -169,6 +178,13 @@ void ApiClient::uploadFile(const QString &channelId, const QString &filePath, Ha
     QNetworkReply *reply = m_network->post(request, form);
     form->setParent(reply);
     track(reply, std::move(handler), UploadTimeoutMs);
+}
+
+QNetworkReply *ApiClient::download(const QString &fileId)
+{
+    QNetworkRequest request = buildRequest(FilesPath + QLatin1Char('/') + fileId);
+    request.setRawHeader("Accept", "*/*");
+    return m_network->get(request);
 }
 
 QNetworkRequest ApiClient::buildRequest(const QString &path) const

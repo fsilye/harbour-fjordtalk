@@ -6,8 +6,8 @@
 // a three-line text box with a send button, or the rich text editor. Swipe
 // left for ChannelInfoPage. Push up on the input area for the menu at the
 // very bottom of the screen: the rich text editor on/off, "Take a photo or
-// video" (ProCam or the Sailfish OS camera; CameraLauncher) and "Send media
-// or file" (the system picker). Files are uploaded at once but wait as
+// video" (ProCam or the Sailfish OS camera; CameraLauncher), "Send media" and
+// "Send file" (the system pickers; the latter for any file). Files are uploaded at once but wait as
 // thumbnails above the input (AttachmentQueue) and go out with the text on
 // Send. With the option for it in Settings, the menu also has "Share from
 // Nextcloud" (NextcloudFilesPage), which adds a link to the text. Tapping a
@@ -27,6 +27,8 @@
 // postsModel). At the bottom of the chat new messages scroll in; further up
 // the view stays and a button leads down to them. What arrives while the
 // chat is on screen counts as read, unless the user marked it as unread.
+// Tapping a file saves it to Downloads, and then opens it (fileDownloads);
+// pictures are saved from the message's menu.
 // Tapping a reaction under a message adds or takes away the user's own.
 // What is written but not sent stays as a draft, the same on all the
 // user's devices (DraftKeeper, drafts), in the channel or in the thread it
@@ -51,11 +53,11 @@ Page {
     property real focusAt
     // The message highlighted for a moment after it was brought into view.
     property string flashPostId
-    property string notice // camera or upload problems
+    property string notice // camera, upload or download problems
     // The message being replied to: { rootId, author, snippet }, or null.
     property var replyTarget: null
     // The message whose menu is open: { postId, rootId, author, snippet,
-    // message, own, hasFiles, saved }.
+    // message, own, files, saved }.
     property var menuTarget: null
     property var menuActions: []
     property int watchTicket
@@ -77,6 +79,7 @@ Page {
     }
 
     function attachSelected(content) {
+        notice = ""
         var files = []
         for (var i = 0; i < content.count; ++i)
             files.push(content.get(i).url.toString())
@@ -112,6 +115,39 @@ Page {
                         snippet: message.snippet || "" }
     }
 
+    // A tapped file: save it, cancel that, or open it.
+    function useFile(file) {
+        notice = ""
+        var download = fileDownloads.states[file.id]
+        if (download && download.busy)
+            fileDownloads.cancel(file.id)
+        else if (fileDownloads.isSaved(file.id))
+            openFile(file)
+        else
+            fileDownloads.save(file.id, file.name, file.size)
+    }
+
+    function openFile(file) {
+        if (!fileDownloads.isPackage(file.id)) {
+            fileDownloads.open(file.id)
+            return
+        }
+        var dialog = pageStack.push(Qt.resolvedUrl("OpenPackageDialog.qml"),
+                                    { fileName: file.name })
+        dialog.accepted.connect(function() { fileDownloads.open(file.id) })
+    }
+
+    function unsavedFiles(files) {
+        return files.filter(function(file) { return !fileDownloads.isSaved(file.id) })
+    }
+
+    function saveFiles(files) {
+        notice = ""
+        unsavedFiles(files).forEach(function(file) {
+            fileDownloads.save(file.id, file.name, file.size)
+        })
+    }
+
     function showMessageMenu(message) {
         menuTarget = message
         menuActions = messageActions(message)
@@ -125,6 +161,8 @@ Page {
             actions.push("edit", "delete")
         else
             actions.push("unread")
+        if (unsavedFiles(message.files).length > 0)
+            actions.push("saveFiles")
         actions.push(message.saved ? "unsave" : "save", "copyText", "copyLink")
         return actions
     }
@@ -136,6 +174,7 @@ Page {
         case "edit": return qsTr("Edit")
         case "delete": return qsTr("Delete")
         case "unread": return qsTr("Mark as unread")
+        case "saveFiles": return qsTr("Save to Downloads")
         case "save": return qsTr("Save message")
         case "unsave": return qsTr("Remove from saved messages")
         case "copyText": return qsTr("Copy text")
@@ -152,6 +191,7 @@ Page {
         case "edit": return editMessage(message)
         case "delete": return deleteMessage(message.postId)
         case "unread": return markUnread(message.postId)
+        case "saveFiles": return saveFiles(message.files)
         case "save": return savedPosts.setSaved(message.postId, true)
         case "unsave": return savedPosts.setSaved(message.postId, false)
         case "copyText": return copy(message.message, qsTr("Text copied"))
@@ -162,7 +202,7 @@ Page {
     function editMessage(message) {
         pageStack.push(Qt.resolvedUrl("EditMessagePage.qml"),
                        { postId: message.postId, message: message.message,
-                         hasFiles: message.hasFiles })
+                         hasFiles: message.files.length > 0 })
     }
 
     function deleteMessage(postId) {
@@ -291,6 +331,7 @@ Page {
             avatarUrl: model.avatarUrl
             html: model.html
             files: model.files
+            downloads: fileDownloads.states
             createdAt: model.createdAt
             own: model.own
             system: model.system
@@ -307,9 +348,10 @@ Page {
                     page.showMessageMenu({ postId: model.postId, rootId: model.rootId,
                                            author: model.author, snippet: model.snippet,
                                            message: model.message, own: model.own,
-                                           hasFiles: model.files.length > 0,
+                                           files: model.files,
                                            saved: savedPosts.isSaved(model.postId) })
             }
+            onFileClicked: page.useFile(file)
             onReactionClicked: postsModel.toggleReaction(model.postId, name)
         }
 
@@ -506,9 +548,15 @@ Page {
             }
 
             MenuItem {
-                text: qsTr("Send media or file")
+                text: qsTr("Send media")
                 enabled: attachments.count < 10
                 onClicked: pageStack.push(mediaPicker)
+            }
+
+            MenuItem {
+                text: qsTr("Send file")
+                enabled: attachments.count < 10
+                onClicked: pageStack.push(filePicker)
             }
         }
     }
@@ -526,6 +574,12 @@ Page {
 
     Connections {
         target: attachments
+        onFailed: page.notice = message
+    }
+
+    Connections {
+        target: fileDownloads
+        onSaved: Notices.show(qsTr("%1 is in Downloads").arg(name), Notice.Short)
         onFailed: page.notice = message
     }
 
@@ -587,7 +641,19 @@ Page {
         id: mediaPicker
 
         MultiContentPickerDialog {
-            title: qsTr("Send media or file")
+            title: qsTr("Send media")
+            onAccepted: page.attachSelected(selectedContent)
+        }
+    }
+
+    // Any file in the folders the app may read (Documents, Downloads,
+    // Pictures, Videos), such as an .rpm package.
+    Component {
+        id: filePicker
+
+        MultiFilePickerDialog {
+            title: qsTr("Send file")
+            nameFilters: ["*"]
             onAccepted: page.attachSelected(selectedContent)
         }
     }

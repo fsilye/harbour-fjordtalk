@@ -18,6 +18,7 @@
 #include "models/ChannelMembersModel.h"
 #include "models/ChannelsModel.h"
 #include "models/EmojiModel.h"
+#include "models/FileDownloads.h"
 #include "models/LatestMention.h"
 #include "models/MyProfile.h"
 #include "models/NextcloudCalendars.h"
@@ -95,6 +96,7 @@ struct Backend
     ServerStatuses *serverStatuses;
     NextcloudFilesModel *nextcloudFiles;
     NextcloudShare *nextcloudShare;
+    FileDownloads *downloads;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -284,6 +286,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelsModel"), backend.channels);
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
     context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
+    context->setContextProperty(QStringLiteral("fileDownloads"), backend.downloads);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("channelMembers"), backend.members);
     context->setContextProperty(QStringLiteral("channelFiles"), backend.files);
@@ -337,6 +340,7 @@ int main(int argc, char *argv[])
     SavedPosts savedPosts(&api);
     SavedMessagesModel savedMessages(&api, &users);
     AttachmentQueue attachments(&api);
+    FileDownloads downloads(&api);
     ChannelInfo channelInfo(&api, &users);
     ChannelMembersModel members(&api, &users);
     ChannelFilesModel files(&api, &users);
@@ -374,7 +378,7 @@ int main(int argc, char *argv[])
                           &emoji,        &typing,         &urls,       &nextcloud,
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
                           &categories,   &savedPosts,     &savedMessages, &serverStatuses,
-                          &nextcloudFiles, &nextcloudShare};
+                          &nextcloudFiles, &nextcloudShare, &downloads};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

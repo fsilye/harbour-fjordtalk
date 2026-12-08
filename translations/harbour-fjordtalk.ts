@@ -75,6 +75,10 @@
         <source>Could not upload %1: %2</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>%1 is too large: %2. The server takes files up to %3.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>BrowserLoginPage</name>
@@ -301,10 +305,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Send media or file</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Simple text editor</source>
         <translation type="unfinished"></translation>
     </message>
@@ -382,6 +382,22 @@
     </message>
     <message>
         <source>Share from Nextcloud</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send media</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to Downloads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 is in Downloads</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -604,15 +620,23 @@
 <context>
     <name>PostAttachment</name>
     <message>
-        <source>Video: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>File: %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>attachment</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving: %1 · tap to cancel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>In Downloads · tap to open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · tap to save</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap to save</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1467,6 +1491,55 @@
     <name>DraftSync</name>
     <message>
         <source>Could not save the choice: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileDownload</name>
+    <message>
+        <source>The server does not answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot write to Downloads.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot write to Downloads. Is the phone full?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file did not arrive in full.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unexpected answer from the server (%1).</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>FileDownloads</name>
+    <message>
+        <source>Could not save %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened from here. It is in Downloads.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>OpenPackageDialog</name>
+    <message>
+        <source>Open</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the package?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only install packages from someone you trust.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

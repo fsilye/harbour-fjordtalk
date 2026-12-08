@@ -20,6 +20,7 @@ pkg_search_module(SAILFISH sailfishapp REQUIRED)
 add_executable(harbour-fjordtalk
     src/main.cpp
     src/core/ApiError.cpp
+    src/core/DownloadName.cpp
     src/core/Draft.cpp
     src/core/EmojiData.cpp
     src/core/CalendarEvents.cpp
@@ -43,6 +44,7 @@ add_executable(harbour-fjordtalk
     src/network/ApiClient.cpp
     src/network/AuthorizedNetworkFactory.cpp
     src/network/EmojiCache.cpp
+    src/network/FileDownload.cpp
     src/network/NextcloudClient.cpp
     src/network/UserDirectory.cpp
     src/network/WebSocketClient.cpp
@@ -58,6 +60,7 @@ add_executable(harbour-fjordtalk
     src/models/ChannelMembersModel.cpp
     src/models/ChannelsModel.cpp
     src/models/EmojiModel.cpp
+    src/models/FileDownloads.cpp
     src/models/LatestMention.cpp
     src/models/MyProfile.cpp
     src/models/NextcloudCalendars.cpp

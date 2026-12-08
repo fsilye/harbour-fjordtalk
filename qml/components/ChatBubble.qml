@@ -13,6 +13,7 @@
         showAuthor (bool)  - show the author (first message of a group).
         html (string)      - the message as Qt StyledText.
         files (var)        - attached files (PostAttachment), shown above the text.
+        downloads (var)    - by file id, see PostAttachment's download.
         replyText (string) - "author: words" of the message this replies to;
                              shown on top, with an arrow.
         reactions (var)    - [{ name, count, own, imageUrl }]: ReactionBadges
@@ -23,6 +24,7 @@
 
     Signals:
         linkActivated(string link)
+        fileClicked(var file)
         reactionClicked(string name)
 
     reactionOverlap (real, read-only): how far the reactions stick out above
@@ -45,6 +47,7 @@ Rectangle {
     property bool showAuthor
     property string html
     property var files: []
+    property var downloads: ({})
     property string replyText
     property var reactions: []
     property string timeText
@@ -56,6 +59,7 @@ Rectangle {
     readonly property real reactionOverlap: reactionRow.visible ? reactionRow.height / 2 : 0
 
     signal linkActivated(string link)
+    signal fileClicked(var file)
     signal reactionClicked(string name)
 
     width: Math.max(message.visible ? message.width : 0, timeLabel.width, attachments.width,
@@ -108,7 +112,9 @@ Rectangle {
 
                 PostAttachment {
                     file: modelData
+                    download: root.downloads[modelData.id]
                     maxWidth: root.textMaxWidth
+                    onClicked: root.fileClicked(modelData)
                 }
             }
         }

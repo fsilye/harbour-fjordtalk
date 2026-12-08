@@ -18,7 +18,9 @@ struct ApiResponse;
 // at once, one after the other (POST /api/v4/files), but only attached to
 // a post when the user presses Send: fileIds() goes with
 // postsModel.send(text, fileIds). Removing one just leaves it unused on the
-// server. files() and restore() keep them with a draft. At most MaxFiles, as Mattermost allows per post.
+// server. files() and restore() keep them with a draft. At most MaxFiles, as
+// Mattermost allows per post, and none larger than the server takes
+// (MaxFileSize in its client config).
 // QML: "attachments".
 class AttachmentQueue : public QAbstractListModel
 {
@@ -80,6 +82,9 @@ private:
         bool failed = false;
     };
 
+    void fetchLimit();
+    QStringList withoutTooLarge(const QStringList &files, QStringList *problems) const;
+    void append(const QStringList &paths);
     void uploadNext();
     void onUploaded(const ApiResponse &response, int key, int generation);
     QUrl imageUrl(const Item &item) const;
@@ -88,6 +93,8 @@ private:
     ApiClient *m_api;
     QVector<Item> m_items;
     QString m_channelId;
+    QUrl m_limitServer;      // the server m_maxFileSize is from
+    qint64 m_maxFileSize = 0; // 0: not known, the server tells
     int m_nextKey = 1;
     int m_uploadingKey = 0; // 0: none
     int m_generation = 0;   // replies from before reset()/clear() are ignored
