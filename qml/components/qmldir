@@ -32,6 +32,10 @@ ActionSheet 1.0 ActionSheet.qml
 CoverMention 1.0 CoverMention.qml
 SearchBar 1.0 SearchBar.qml
 MemberDelegate 1.0 MemberDelegate.qml
+DocumentHeader 1.0 DocumentHeader.qml
+DocumentStatus 1.0 DocumentStatus.qml
+DocumentBlock 1.0 DocumentBlock.qml
+DocumentTable 1.0 DocumentTable.qml
 FileIcon 1.0 FileIcon.qml
 FileDelegate 1.0 FileDelegate.qml
 SavedMessageDelegate 1.0 SavedMessageDelegate.qml

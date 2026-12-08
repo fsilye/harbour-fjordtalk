@@ -102,6 +102,17 @@ QString PostFile::kind() const
     return QStringLiteral("other");
 }
 
+QString PostFile::viewer() const
+{
+    const QString extension = name.section(QLatin1Char('.'), -1).toLower();
+    if (extension == QLatin1String("pdf") || mimeType == QLatin1String("application/pdf"))
+        return QStringLiteral("pdf");
+    if (extension == QLatin1String("md") || extension == QLatin1String("markdown")
+        || mimeType.startsWith(QLatin1String("text/markdown")))
+        return QStringLiteral("markdown");
+    return QString();
+}
+
 QString Post::snippet() const
 {
     const int MaxLength = 80;

@@ -17,6 +17,7 @@
 #include "models/CustomStatus.h"
 #include "models/ChannelMembersModel.h"
 #include "models/ChannelsModel.h"
+#include "models/DocumentView.h"
 #include "models/EmojiModel.h"
 #include "models/FileDownloads.h"
 #include "models/LatestMention.h"
@@ -97,6 +98,7 @@ struct Backend
     NextcloudFilesModel *nextcloudFiles;
     NextcloudShare *nextcloudShare;
     FileDownloads *downloads;
+    DocumentView *document;
 };
 
 // Logging out of a server can take away what the cover shows; the next
@@ -287,6 +289,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("postsModel"), backend.posts);
     context->setContextProperty(QStringLiteral("attachments"), backend.attachments);
     context->setContextProperty(QStringLiteral("fileDownloads"), backend.downloads);
+    context->setContextProperty(QStringLiteral("documentView"), backend.document);
     context->setContextProperty(QStringLiteral("channelInfo"), backend.channelInfo);
     context->setContextProperty(QStringLiteral("channelMembers"), backend.members);
     context->setContextProperty(QStringLiteral("channelFiles"), backend.files);
@@ -341,6 +344,7 @@ int main(int argc, char *argv[])
     SavedMessagesModel savedMessages(&api, &users);
     AttachmentQueue attachments(&api);
     FileDownloads downloads(&api);
+    DocumentView document(&api, SailfishApp::pathTo(QStringLiteral("pdf")).toLocalFile());
     ChannelInfo channelInfo(&api, &users);
     ChannelMembersModel members(&api, &users);
     ChannelFilesModel files(&api, &users);
@@ -378,7 +382,8 @@ int main(int argc, char *argv[])
                           &emoji,        &typing,         &urls,       &nextcloud,
                           &nextcloudStatus, &calendars,   &meetingStatus, &drafts,
                           &categories,   &savedPosts,     &savedMessages, &serverStatuses,
-                          &nextcloudFiles, &nextcloudShare, &downloads};
+                          &nextcloudFiles, &nextcloudShare, &downloads,
+                          &document};
     connectBackend(backend);
 
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");

@@ -5,11 +5,12 @@
     PostAttachment - one file attached to a chat message: a picture as a
     thumbnail, anything else (or a picture whose thumbnail cannot be loaded)
     as an icon with its name, and below that its size and what a tap does:
-    save it, cancel that, or open it. A picture has that line only while it
+    show it, save it, cancel that, or open it. A picture has that line only while it
     is being saved and after that; the picture itself takes no taps.
 
     Properties:
-        file (var)      - { name, size (bytes, 0: unknown), kind, image (bool),
+        file (var)      - { name, size (bytes, 0: unknown), kind, viewer (empty
+                          when the app cannot show it), image (bool),
                           thumbnail (url) }, as PostsModel's "files" role
                           gives them.
         download (var)  - { busy, received (bytes), path }, as in
@@ -46,9 +47,12 @@ Item {
         if (download && download.busy)
             return qsTr("Saving: %1 · tap to cancel").arg(progressText())
         if (download)
-            return qsTr("In Downloads · tap to open")
-        return file.size > 0 ? qsTr("%1 · tap to save").arg(Format.formatFileSize(file.size))
-                             : qsTr("Tap to save")
+            return file.viewer ? qsTr("In Downloads · tap to read")
+                               : qsTr("In Downloads · tap to open")
+        if (!(file.size > 0))
+            return file.viewer ? qsTr("Tap to read") : qsTr("Tap to save")
+        return (file.viewer ? qsTr("%1 · tap to read") : qsTr("%1 · tap to save"))
+            .arg(Format.formatFileSize(file.size))
     }
 
     function progressText() {

@@ -63,6 +63,28 @@ QString linksAndEmphasis(const QString &text)
     return out + plain(text.mid(pos));
 }
 
+QString blockLine(const QString &line)
+{
+    static const QRegularExpression heading(QStringLiteral("^#{1,6}\\s+(.*)$"));
+    static const QRegularExpression quote(QStringLiteral("^>\\s?(.*)$"));
+    static const QRegularExpression item(QStringLiteral("^\\s*[-*+]\\s+(.*)$"));
+    QRegularExpressionMatch match = heading.match(line);
+    if (match.hasMatch())
+        return QStringLiteral("<b>") + Markdown::inlineText(match.captured(1)) + QStringLiteral("</b>");
+    match = quote.match(line);
+    if (match.hasMatch())
+        return QString(QChar(0x258E)) + QStringLiteral(" <i>") + Markdown::inlineText(match.captured(1))
+            + QStringLiteral("</i>");
+    match = item.match(line);
+    if (match.hasMatch())
+        return QString(QChar(0x2022)) + QLatin1Char(' ') + Markdown::inlineText(match.captured(1));
+    return Markdown::inlineText(line);
+}
+
+} // namespace
+
+namespace Markdown {
+
 // `code` spans are kept as written; an unmatched backtick stays visible.
 QString inlineText(const QString &text)
 {
@@ -78,28 +100,6 @@ QString inlineText(const QString &text)
     }
     return out;
 }
-
-QString blockLine(const QString &line)
-{
-    static const QRegularExpression heading(QStringLiteral("^#{1,6}\\s+(.*)$"));
-    static const QRegularExpression quote(QStringLiteral("^>\\s?(.*)$"));
-    static const QRegularExpression item(QStringLiteral("^\\s*[-*+]\\s+(.*)$"));
-    QRegularExpressionMatch match = heading.match(line);
-    if (match.hasMatch())
-        return QStringLiteral("<b>") + inlineText(match.captured(1)) + QStringLiteral("</b>");
-    match = quote.match(line);
-    if (match.hasMatch())
-        return QString(QChar(0x258E)) + QStringLiteral(" <i>") + inlineText(match.captured(1))
-            + QStringLiteral("</i>");
-    match = item.match(line);
-    if (match.hasMatch())
-        return QString(QChar(0x2022)) + QLatin1Char(' ') + inlineText(match.captured(1));
-    return inlineText(line);
-}
-
-} // namespace
-
-namespace Markdown {
 
 QString toStyledText(const QString &markdown)
 {

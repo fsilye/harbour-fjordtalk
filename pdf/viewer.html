@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<!--
+Copyright (c) 2026 Frank Paul Silye
+SPDX-License-Identifier: Apache-2.0
+
+Shows a PDF document, one page below the other, with Mozilla's PDF.js.
+PdfPageWriter replaces the lines with two @ signs by PDF.js and the document:
+everything is in one file, as a local page may not load others. The policy
+below also keeps the document from loading anything from the network, and
+from running code of its own.
+-->
+<html>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: blob:; img-src data: blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=5">
+<style>
+body { margin: 0; background: #404040; color: #e0e0e0; font-family: sans-serif; }
+.page { position: relative; margin: 0 0 4px; background: white; overflow: hidden; }
+.page canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.number { margin: 0 0 12px; text-align: center; font-size: 13px; }
+#message { margin: 40px 20px; text-align: center; font-size: 18px; }
+#message:empty { display: none; }
+</style>
+</head>
+<body>
+<div id="message"></div>
+<div id="pages"></div>
+<script>
+@@library@@
+</script>
+<script>
+@@worker@@
+</script>
+<script>
+// texts: { failed, password }; chunks: the document, each part in base64.
+var texts = {};
+var chunks = [];
+@@document@@
+</script>
+<script>
+"use strict";
+
+var Sharpness = 1.5;       // finer than the screen, for zooming in
+var MaxPixels = 8000000;   // of one page
+var pdf = null;
+var queue = Promise.resolve(); // one page at a time
+
+function showMessage(text) {
+    document.getElementById("message").textContent = text;
+}
+
+function documentBytes() {
+    var parts = chunks.map(atob);
+    chunks = [];
+    var length = parts.reduce(function(sum, part) { return sum + part.length; }, 0);
+    var bytes = new Uint8Array(length);
+    var pos = 0;
+    parts.forEach(function(part) {
+        for (var i = 0; i < part.length; ++i)
+            bytes[pos++] = part.charCodeAt(i);
+    });
+    return bytes;
+}
+
+function setShape(element, page) {
+    var size = page.getViewport({ scale: 1 });
+    element.style.paddingBottom = (100 * size.height / size.width) + "%";
+}
+
+// All pages get the first one's shape until they are drawn.
+function addPage(number, firstPage, observer) {
+    var element = document.createElement("div");
+    element.className = "page";
+    element.number = number;
+    setShape(element, firstPage);
+    var label = document.createElement("div");
+    label.className = "number";
+    label.textContent = number + " / " + pdf.numPages;
+    document.getElementById("pages").appendChild(element);
+    document.getElementById("pages").appendChild(label);
+    observer.observe(element);
+}
+
+function scaleFor(page) {
+    var size = page.getViewport({ scale: 1 });
+    var wanted = window.innerWidth / size.width * (window.devicePixelRatio || 1) * Sharpness;
+    return Math.min(wanted, Math.sqrt(MaxPixels / (size.width * size.height)));
+}
+
+function paint(element, page) {
+    setShape(element, page);
+    var viewport = page.getViewport({ scale: scaleFor(page) });
+    var canvas = document.createElement("canvas");
+    canvas.width = Math.floor(viewport.width);
+    canvas.height = Math.floor(viewport.height);
+    return page.render({ canvasContext: canvas.getContext("2d", { alpha: false }),
+                         viewport: viewport }).promise.then(function() {
+        if (element.wanted)
+            element.appendChild(canvas);
+        page.cleanup();
+    });
+}
+
+function draw(element) {
+    if (!element.wanted || element.firstChild)
+        return undefined;
+    return pdf.getPage(element.number).then(function(page) { return paint(element, page); });
+}
+
+// Only the pages near the screen are kept, whatever the document's length.
+function follow(entries) {
+    entries.forEach(function(entry) {
+        var element = entry.target;
+        element.wanted = entry.isIntersecting;
+        if (element.wanted)
+            queue = queue.then(function() { return draw(element); }).catch(function() {});
+        else if (element.firstChild)
+            element.removeChild(element.firstChild);
+    });
+}
+
+function showDocument(loaded) {
+    pdf = loaded;
+    var observer = new IntersectionObserver(follow, { rootMargin: "100% 0px" });
+    return pdf.getPage(1).then(function(firstPage) {
+        for (var number = 1; number <= pdf.numPages; ++number)
+            addPage(number, firstPage, observer);
+    });
+}
+
+function showFailure(error) {
+    showMessage(error && error.name === "PasswordException" ? texts.password : texts.failed);
+}
+
+try {
+    pdfjsLib.getDocument({ data: documentBytes(), isEvalSupported: false, enableXfa: false,
+                           isOffscreenCanvasSupported: false, useSystemFonts: true })
+        .promise.then(showDocument).catch(showFailure);
+} catch (error) {
+    showFailure(error);
+}
+</script>
+</body>
+</html>

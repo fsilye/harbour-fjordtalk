@@ -639,6 +639,18 @@
         <source>Tap to save</source>
         <translation>Trykk for å lagre</translation>
     </message>
+    <message>
+        <source>In Downloads · tap to read</source>
+        <translation>I Nedlastinger · trykk for å lese</translation>
+    </message>
+    <message>
+        <source>Tap to read</source>
+        <translation>Trykk for å lese</translation>
+    </message>
+    <message>
+        <source>%1 · tap to read</source>
+        <translation>%1 · trykk for å lese</translation>
+    </message>
 </context>
 <context>
     <name>PostsModel</name>
@@ -1501,12 +1513,12 @@
         <translation>Serveren svarer ikke.</translation>
     </message>
     <message>
-        <source>Cannot write to Downloads.</source>
-        <translation>Kan ikke skrive til Nedlastinger.</translation>
+        <source>Cannot write the file.</source>
+        <translation>Kan ikke skrive filen.</translation>
     </message>
     <message>
-        <source>Cannot write to Downloads. Is the phone full?</source>
-        <translation>Kan ikke skrive til Nedlastinger. Er telefonen full?</translation>
+        <source>Cannot write the file. Is the phone full?</source>
+        <translation>Kan ikke skrive filen. Er telefonen full?</translation>
     </message>
     <message>
         <source>The file did not arrive in full.</source>
@@ -1541,6 +1553,29 @@
     <message>
         <source>Only install packages from someone you trust.</source>
         <translation>Installer bare pakker fra noen du stoler på.</translation>
+    </message>
+</context>
+<context>
+    <name>DocumentView</name>
+    <message>
+        <source>The document is too large to be shown here. Save it to Downloads from the message's menu instead.</source>
+        <translation>Dokumentet er for stort til å vises her. Lagre det heller i Nedlastinger fra menyen til meldingen.</translation>
+    </message>
+    <message>
+        <source>The document cannot be shown.</source>
+        <translation>Dokumentet kan ikke vises.</translation>
+    </message>
+    <message>
+        <source>The document has a password. Save it to Downloads from the message's menu and open it in another app.</source>
+        <translation>Dokumentet har et passord. Lagre det i Nedlastinger fra menyen til meldingen, og åpne det i en annen app.</translation>
+    </message>
+    <message>
+        <source>The document cannot be shown. Is the phone full?</source>
+        <translation>Dokumentet kan ikke vises. Er telefonen full?</translation>
+    </message>
+    <message>
+        <source>The document is empty.</source>
+        <translation>Dokumentet er tomt.</translation>
     </message>
 </context>
 </TS>

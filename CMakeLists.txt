@@ -30,6 +30,8 @@ add_executable(harbour-fjordtalk
     src/core/ICalendar.cpp
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
+    src/core/MarkdownDocument.cpp
+    src/core/PdfPageWriter.cpp
     src/core/Pkce.cpp
     src/core/RandomBytes.cpp
     src/core/RichTextHelper.cpp
@@ -59,6 +61,7 @@ add_executable(harbour-fjordtalk
     src/models/ChannelInfo.cpp
     src/models/ChannelMembersModel.cpp
     src/models/ChannelsModel.cpp
+    src/models/DocumentView.cpp
     src/models/EmojiModel.cpp
     src/models/FileDownloads.cpp
     src/models/LatestMention.cpp
@@ -106,6 +109,7 @@ add_custom_target(translations ALL DEPENDS ${QmFiles})
 install(TARGETS harbour-fjordtalk RUNTIME DESTINATION bin)
 install(DIRECTORY qml DESTINATION share/harbour-fjordtalk)
 install(DIRECTORY emoji DESTINATION share/harbour-fjordtalk)
+install(DIRECTORY pdf DESTINATION share/harbour-fjordtalk)
 install(FILES ${QmFiles} DESTINATION share/harbour-fjordtalk/translations)
 install(FILES LICENSE NOTICE DESTINATION share/harbour-fjordtalk)
 install(FILES harbour-fjordtalk.desktop DESTINATION share/applications)

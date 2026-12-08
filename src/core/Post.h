@@ -30,6 +30,9 @@ struct PostFile
     // else from the MIME type.
     QString kind() const;
 
+    // How the app can show it: "pdf", "markdown" or empty.
+    QString viewer() const;
+
     // The files of a post or draft: metadata.files when the server sends
     // them, else just the file_ids.
     static QVector<PostFile> listFromJson(const QJsonObject &object);

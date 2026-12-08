@@ -45,7 +45,7 @@ void FileDownload::start()
     m_stalled.start();
     QDir().mkpath(m_folder);
     if (!m_file.open())
-        QTimer::singleShot(0, this, [this]() { fail(tr("Cannot write to Downloads.")); });
+        QTimer::singleShot(0, this, [this]() { fail(tr("Cannot write the file.")); });
 }
 
 QString FileDownload::partPattern()
@@ -66,7 +66,7 @@ void FileDownload::takeBytes()
     m_stalled.start();
     const QByteArray bytes = m_reply->readAll();
     if (m_file.write(bytes) != bytes.size()) {
-        fail(tr("Cannot write to Downloads. Is the phone full?"));
+        fail(tr("Cannot write the file. Is the phone full?"));
         return;
     }
     m_received += bytes.size();
@@ -90,7 +90,7 @@ void FileDownload::save()
 {
     const QString path = DownloadName::freePath(m_folder, m_name);
     if (!m_file.flush() || !m_file.rename(path)) {
-        fail(tr("Cannot write to Downloads. Is the phone full?"));
+        fail(tr("Cannot write the file. Is the phone full?"));
         return;
     }
     m_file.setAutoRemove(false);

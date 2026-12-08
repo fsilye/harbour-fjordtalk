@@ -639,6 +639,18 @@
         <source>Tap to save</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>In Downloads · tap to read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap to read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 · tap to read</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>PostsModel</name>
@@ -1501,11 +1513,11 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cannot write to Downloads.</source>
+        <source>Cannot write the file.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Cannot write to Downloads. Is the phone full?</source>
+        <source>Cannot write the file. Is the phone full?</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -1540,6 +1552,29 @@
     </message>
     <message>
         <source>Only install packages from someone you trust.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>DocumentView</name>
+    <message>
+        <source>The document is too large to be shown here. Save it to Downloads from the message's menu instead.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document cannot be shown.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document has a password. Save it to Downloads from the message's menu and open it in another app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document cannot be shown. Is the phone full?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The document is empty.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

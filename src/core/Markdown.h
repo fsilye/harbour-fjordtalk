@@ -16,6 +16,9 @@ namespace Markdown {
 
 QString toStyledText(const QString &markdown);
 
+// One line without "#", "> " or "- " in front: emphasis, code, links, emoji.
+QString inlineText(const QString &text);
+
 } // namespace Markdown
 
 #endif // FJORDTALK_MARKDOWN_H

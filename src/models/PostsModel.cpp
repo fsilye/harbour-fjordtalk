@@ -451,7 +451,7 @@ void PostsModel::showNewPost(const ApiResponse &response, int request)
     });
 }
 
-// For QML: id, name, size, kind, image / video, and the thumbnail and preview addresses
+// For QML: id, name, size, kind, viewer, image / video, and the thumbnail and preview addresses
 // (loaded with the session token, see AuthorizedNetworkFactory).
 QVariantList PostsModel::filesFor(const Post &post) const
 {
@@ -464,6 +464,7 @@ QVariantList PostsModel::filesFor(const Post &post) const
         map.insert(QStringLiteral("name"), file.name);
         map.insert(QStringLiteral("size"), static_cast<double>(file.size));
         map.insert(QStringLiteral("kind"), file.kind());
+        map.insert(QStringLiteral("viewer"), file.viewer());
         map.insert(QStringLiteral("image"), file.isImage() || file.mimeType.isEmpty());
         map.insert(QStringLiteral("video"), file.isVideo());
         map.insert(QStringLiteral("thumbnail"), base + file.id + QStringLiteral("/thumbnail"));

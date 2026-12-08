@@ -27,7 +27,8 @@
 // postsModel). At the bottom of the chat new messages scroll in; further up
 // the view stays and a button leads down to them. What arrives while the
 // chat is on screen counts as read, unless the user marked it as unread.
-// Tapping a file saves it to Downloads, and then opens it (fileDownloads);
+// Tapping a PDF or Markdown file shows it (PdfPage, MarkdownPage). Other files
+// are saved to Downloads, and then opened (fileDownloads); documents and
 // pictures are saved from the message's menu.
 // Tapping a reaction under a message adds or takes away the user's own.
 // What is written but not sent stays as a draft, the same on all the
@@ -115,12 +116,16 @@ Page {
                         snippet: message.snippet || "" }
     }
 
-    // A tapped file: save it, cancel that, or open it.
+    // A tapped file: show it (PDF, Markdown), save it, cancel that, or open it.
     function useFile(file) {
         notice = ""
         var download = fileDownloads.states[file.id]
         if (download && download.busy)
             fileDownloads.cancel(file.id)
+        else if (file.viewer)
+            pageStack.push(Qt.resolvedUrl(file.viewer === "pdf" ? "PdfPage.qml"
+                                                                : "MarkdownPage.qml"),
+                           { file: file })
         else if (fileDownloads.isSaved(file.id))
             openFile(file)
         else
