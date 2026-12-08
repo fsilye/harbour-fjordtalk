@@ -1,3 +1,11 @@
+* Tue Dec 08 2026 Frank Paul Silye 0.22-1
+- Scheduled messages: "Schedule message" in the menu below the text box sends
+  the message at the time you choose, also when the phone is off. Shown only
+  for servers that have scheduled messages turned on (Mattermost 10.3 or newer
+  with a license).
+- The chat list has the section Scheduled messages. Tap a message there to
+  delete it or to open its chat.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.21-1
 - Read PDF and Markdown documents in the app: tap one in a chat. Scroll
   through it, pinch to zoom in a PDF, and close it with the X in the top

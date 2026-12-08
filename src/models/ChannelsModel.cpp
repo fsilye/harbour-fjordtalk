@@ -6,6 +6,7 @@
 #include "network/UserDirectory.h"
 #include "sync/CategorySync.h"
 #include "sync/DraftSync.h"
+#include "sync/ScheduledPosts.h"
 
 #include <QJsonArray>
 #include <QJsonObject>
@@ -99,10 +100,11 @@ QVector<Channel> collapse(const QVector<Channel> &channels)
     return rows;
 }
 
-// The same chat in the same section.
+// The same chat, or scheduled message, in the same section.
 bool sameRow(const Channel &a, const Channel &b)
 {
-    return a.id == b.id && a.shownIn == b.shownIn && a.placeholder == b.placeholder;
+    return a.id == b.id && a.shownIn == b.shownIn && a.placeholder == b.placeholder
+           && a.scheduledId == b.scheduledId;
 }
 
 bool looksTheSame(const Channel &a, const Channel &b)
@@ -115,14 +117,17 @@ bool looksTheSame(const Channel &a, const Channel &b)
 } // namespace
 
 ChannelsModel::ChannelsModel(ApiClient *api, UserDirectory *users, DraftSync *drafts,
-                             CategorySync *categories, QObject *parent)
+                             CategorySync *categories, ScheduledPosts *scheduled,
+                             QObject *parent)
     : QAbstractListModel(parent)
     , m_api(api)
     , m_users(users)
     , m_drafts(drafts)
     , m_categories(categories)
+    , m_scheduled(scheduled)
 {
     connect(categories, &CategorySync::changed, this, &ChannelsModel::reorder);
+    connect(scheduled, &ScheduledPosts::changed, this, &ChannelsModel::reorder);
     connect(categories, &CategorySync::failed, this, &ChannelsModel::changeFailed);
 }
 
@@ -147,6 +152,7 @@ QVariant ChannelsModel::data(const QModelIndex &index, int role) const
     case DraftRole: return channel.draft;
     case MutedRole: return channel.muted;
     case PlaceholderRole: return channel.placeholder;
+    case ScheduledIdRole: return channel.scheduledId;
     default: return QVariant();
     }
 }
@@ -164,6 +170,7 @@ QHash<int, QByteArray> ChannelsModel::roleNames() const
         {DraftRole, "draft"},
         {MutedRole, "muted"},
         {PlaceholderRole, "placeholder"},
+        {ScheduledIdRole, "scheduledId"},
     };
 }
 
@@ -330,7 +337,8 @@ void ChannelsModel::onMembersReply(const ApiResponse &response, QVector<Channel>
 }
 
 // The drafts and the categories, both at once. The list is shown also when
-// they could not be fetched.
+// they could not be fetched. The scheduled messages follow when they are
+// there.
 void ChannelsModel::fetchExtras(const QVector<Channel> &channels, int request)
 {
     auto waiting = std::make_shared<int>(2);
@@ -340,6 +348,7 @@ void ChannelsModel::fetchExtras(const QVector<Channel> &channels, int request)
     };
     m_drafts->fetch(m_teamId, done);
     m_categories->fetch(m_teamId, done);
+    m_scheduled->fetch(m_teamId);
 }
 
 // Without the user names the direct messages keep their server names. All
@@ -374,7 +383,7 @@ void ChannelsModel::applyPartnerNames(QVector<Channel> &channels) const
 int ChannelsModel::rowOf(const QString &channelId) const
 {
     for (int row = 0; row < m_channels.size(); ++row) {
-        if (m_channels.at(row).id == channelId)
+        if (m_channels.at(row).id == channelId && m_channels.at(row).scheduledId.isEmpty())
             return row;
     }
     return -1;
@@ -395,12 +404,46 @@ QVector<Channel> ChannelsModel::visibleChats() const
         chats = m_all;
         rememberSections(chats);
         limitDirect(chats, MaxDirectMessages);
-        return collapse(chats);
+        chats = collapse(chats);
+        addScheduled(chats);
+        return chats;
     }
     std::copy_if(m_all.cbegin(), m_all.cend(), std::back_inserter(chats),
                  [this](const Channel &channel) { return matches(channel); });
     rememberSections(chats);
     return chats;
+}
+
+// After the drafts. While the chats are not there yet, nothing is.
+void ChannelsModel::addScheduled(QVector<Channel> &rows) const
+{
+    if (m_all.isEmpty())
+        return;
+    int row = 0;
+    while (row < rows.size() && rows.at(row).shownIn == QLatin1String("drafts"))
+        ++row;
+    for (const ScheduledPost &post : m_scheduled->posts())
+        rows.insert(row++, scheduledRow(post));
+}
+
+// The user may have left the chat since.
+Channel ChannelsModel::scheduledRow(const ScheduledPost &post) const
+{
+    const auto chat = std::find_if(m_all.cbegin(), m_all.cend(), [&post](const Channel &channel) {
+        return channel.id == post.channelId;
+    });
+    Channel row;
+    row.displayName = tr("Unknown chat");
+    if (chat != m_all.cend()) {
+        row.id = chat->id;
+        row.name = chat->name;
+        row.displayName = chat->displayName;
+        row.type = chat->type;
+    }
+    row.draft = post.summary();
+    row.shownIn = QStringLiteral("scheduled");
+    row.scheduledId = post.id;
+    return row;
 }
 
 bool ChannelsModel::matches(const Channel &channel) const
@@ -413,6 +456,7 @@ QString ChannelsModel::sectionTitle(const QString &section) const
 {
     static const QHash<QString, const char *> titles{
         {QStringLiteral("drafts"), QT_TR_NOOP("Drafts")},
+        {QStringLiteral("scheduled"), QT_TR_NOOP("Scheduled messages")},
         {QStringLiteral("unreads"), QT_TR_NOOP("Unreads")},
         {QStringLiteral("public"), QT_TR_NOOP("Public channels")},
         {QStringLiteral("private"), QT_TR_NOOP("Private channels")},

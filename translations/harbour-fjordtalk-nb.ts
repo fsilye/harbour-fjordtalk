@@ -211,6 +211,14 @@
         <source>Direct messages</source>
         <translation>Direktemeldinger</translation>
     </message>
+    <message>
+        <source>Scheduled messages</source>
+        <translation>Planlagte meldinger</translation>
+    </message>
+    <message>
+        <source>Unknown chat</source>
+        <translation>Ukjent chat</translation>
+    </message>
 </context>
 <context>
     <name>ChannelsPage</name>
@@ -273,6 +281,22 @@
     <message>
         <source>Saved messages</source>
         <translation>Lagrede meldinger</translation>
+    </message>
+    <message>
+        <source>Delete scheduled message</source>
+        <translation>Slett planlagt melding</translation>
+    </message>
+    <message>
+        <source>Open the chat</source>
+        <translation>Åpne chatten</translation>
+    </message>
+    <message>
+        <source>Deleting the scheduled message</source>
+        <translation>Sletter den planlagte meldingen</translation>
+    </message>
+    <message>
+        <source>Could not delete the scheduled message: %1</source>
+        <translation>Kunne ikke slette den planlagte meldingen: %1</translation>
     </message>
 </context>
 <context>
@@ -399,6 +423,26 @@
     <message>
         <source>%1 is in Downloads</source>
         <translation>%1 ligger i Nedlastinger</translation>
+    </message>
+    <message>
+        <source>Schedule message</source>
+        <translation>Planlegg melding</translation>
+    </message>
+    <message>
+        <source>The files are still being uploaded</source>
+        <translation>Filene lastes fortsatt opp</translation>
+    </message>
+    <message>
+        <source>Write the message first</source>
+        <translation>Skriv meldingen først</translation>
+    </message>
+    <message>
+        <source>The message is scheduled</source>
+        <translation>Meldingen er planlagt</translation>
+    </message>
+    <message>
+        <source>Could not schedule the message: %1</source>
+        <translation>Kunne ikke planlegge meldingen: %1</translation>
     </message>
 </context>
 <context>
@@ -1576,6 +1620,88 @@
     <message>
         <source>The document is empty.</source>
         <translation>Dokumentet er tomt.</translation>
+    </message>
+</context>
+<context>
+    <name>ScheduleDialog</name>
+    <message>
+        <source>Schedule</source>
+        <translation>Planlegg</translation>
+    </message>
+    <message>
+        <source>Schedule message</source>
+        <translation>Planlegg melding</translation>
+    </message>
+    <message>
+        <source>Tomorrow at %1</source>
+        <translation>I morgen kl. %1</translation>
+    </message>
+    <message>
+        <source>Monday at %1</source>
+        <translation>Mandag kl. %1</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Dato</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Klokkeslett</translation>
+    </message>
+    <message>
+        <source>Choose a time that has not passed.</source>
+        <translation>Velg et tidspunkt som ikke har passert.</translation>
+    </message>
+    <message>
+        <source>The server sends the message, also when the phone is off. Until then it is in the chat list, where you can delete it.</source>
+        <translation>Serveren sender meldingen, også når telefonen er av. Fram til da ligger den i chatlisten, der du kan slette den.</translation>
+    </message>
+</context>
+<context>
+    <name>ScheduledPost</name>
+    <message>
+        <source>Weekly, next %1 %2</source>
+        <translation>Ukentlig, neste %1 %2</translation>
+    </message>
+    <message>
+        <source>Today %1</source>
+        <translation>I dag %1</translation>
+    </message>
+    <message>
+        <source>Tomorrow %1</source>
+        <translation>I morgen %1</translation>
+    </message>
+    <message>
+        <source>Not sent: the channel is archived</source>
+        <translation>Ikke sendt: kanalen er arkivert</translation>
+    </message>
+    <message>
+        <source>Not sent: the channel is gone</source>
+        <translation>Ikke sendt: kanalen finnes ikke lenger</translation>
+    </message>
+    <message>
+        <source>Not sent: you may not write in the channel</source>
+        <translation>Ikke sendt: du kan ikke skrive i kanalen</translation>
+    </message>
+    <message>
+        <source>Not sent: you are not in the channel</source>
+        <translation>Ikke sendt: du er ikke med i kanalen</translation>
+    </message>
+    <message>
+        <source>Not sent: the thread is deleted</source>
+        <translation>Ikke sendt: tråden er slettet</translation>
+    </message>
+    <message>
+        <source>Already sent, can be deleted</source>
+        <translation>Allerede sendt, kan slettes</translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation>Ikke sendt</translation>
+    </message>
+    <message>
+        <source>attachment</source>
+        <translation>vedlegg</translation>
     </message>
 </context>
 </TS>

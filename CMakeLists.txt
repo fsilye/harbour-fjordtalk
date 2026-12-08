@@ -36,6 +36,7 @@ add_executable(harbour-fjordtalk
     src/core/RandomBytes.cpp
     src/core/RichTextHelper.cpp
     src/core/Post.cpp
+    src/core/ScheduledPost.cpp
     src/core/ServerUrl.cpp
     src/core/ShareRules.cpp
     src/core/SidebarCategory.cpp
@@ -82,6 +83,7 @@ add_executable(harbour-fjordtalk
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
     src/sync/SavedPosts.cpp
+    src/sync/ScheduledPosts.cpp
     src/sync/ServerStatuses.cpp
     src/sync/TypingWatcher.cpp
 )

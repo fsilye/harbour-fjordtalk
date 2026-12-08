@@ -5,13 +5,13 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.21)
+## Features (0.22)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
 - Single sign-on (OAuth 2.0 / SAML): GitLab, Google, Entra ID (Office 365), OpenID Connect and SAML, using the same PKCE code exchange as Mattermost Mobile. The buttons, and whether SSO opens in the Sailfish OS web browser or inside the app, come from the server's settings.
 - Follows the system text size (Normal, Large, Huge, Gigantic).
-- After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Drafts, Unreads, Favorites, your own categories, Public channels, Private channels and Direct messages, with the number of unread messages.
+- After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Drafts, Scheduled messages, Unreads, Favorites, your own categories, Public channels, Private channels and Direct messages, with the number of unread messages.
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
 - Attach pictures, videos and any other file, such as an .rpm package, from the push-up menu in a chat (Sailfish OS' own pickers), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
@@ -19,6 +19,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Save files from a chat: tap a file to save it to Downloads, and tap it again to open it. For packages (.rpm, .apk) FjordTalk first reminds you to only install what comes from someone you trust. Pictures, PDF and Markdown documents are saved from the message's menu.
 - The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and the message button opens what it shows. Tapping the cover itself takes you back to where you were. Each page can be turned off in Settings.
 - Drafts: what you write but do not send is kept and synced with Mattermost's web and desktop apps and with FjordTalk on your other devices (Mattermost's own mobile app keeps its drafts to itself). Syncing can be turned off in Settings; that is your own setting in Mattermost, so it applies to the web and desktop apps too. Chats with a draft are on top of the chat list.
+- Scheduled messages: "Schedule message" in the push-up menu in a chat lets the server send your message, with its files, tomorrow or on Monday at nine or at any other time, also when the phone is off. The messages that wait are in the chat list, those scheduled in Mattermost's own apps too; tap one to delete it. This needs Mattermost 10.3 or newer with a license and scheduled messages turned on; otherwise the menu does not have it.
 - Favorites, categories and muted chats are the same as in Mattermost on your other devices. Tap a category's header to collapse or open it; hold a chat to make it a favorite, mute it or move it to another category. (New categories are made in Mattermost's web or desktop app.)
 - Search the chat list: the search bar on top (with a search button) finds channels and direct messages by name.
 - About me (pulley menu of Teams and of the chat list): your picture and profile, your custom status (In office, Home Office, Out sick, Vacation), and your status - Online, Away, Do Not Disturb or Offline - which is saved on the server and applies on all your devices.

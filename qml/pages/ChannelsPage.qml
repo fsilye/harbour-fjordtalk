@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The chats of one team, in the sections Drafts (with the start of the unsent
-// message) and Unreads, then the user's categories as on their other devices:
-// Favorites, their own, Public channels, Private channels and Direct
-// messages. Tapping the header of a category collapses or opens it. Holding
+// message), Scheduled messages (tapping or holding one opens its menu: show
+// the chat, delete it) and Unreads, then the user's categories as on their
+// other devices: Favorites, their own, Public channels, Private channels and
+// Direct messages. Tapping the header of a category collapses or opens it. Holding
 // a chat opens its menu: favorite, mute, move to another category. Tapping one marks it as
 // viewed and opens its chat history (ChatPage). The search field on top
 // filters the chats by name (channelsModel.filter), all direct messages
@@ -25,6 +26,10 @@ Page {
 
     // The chat whose menu is open: { channelId, name, direct, muted, favorite }.
     property var menuChat: null
+
+    // The scheduled message whose menu is open: { scheduledId, summary,
+    // channelId, name, type }; channelId is empty when the chat is unknown.
+    property var menuScheduled: null
 
     signal closeSearchKeyboard()
 
@@ -61,6 +66,28 @@ Page {
             pageStack.push(Qt.resolvedUrl("MoveToCategoryPage.qml"),
                            { channelId: chat.channelId, channelName: chat.name,
                              direct: chat.direct })
+    }
+
+    function showScheduledMenu(message) {
+        closeSearchKeyboard()
+        menuScheduled = message
+        scheduledMenu.open()
+    }
+
+    function scheduledActions(message) {
+        var actions = [qsTr("Delete scheduled message")]
+        if (message && message.channelId.length > 0)
+            actions.push(qsTr("Open the chat"))
+        return actions
+    }
+
+    function runScheduledAction(index) {
+        var message = menuScheduled
+        if (index === 0)
+            Remorse.popupAction(page, qsTr("Deleting the scheduled message"),
+                                function() { scheduledPosts.remove(message.scheduledId) })
+        else
+            openChat(message.channelId, message.name, message.type)
     }
 
     objectName: "channelsPage" // ChannelInfoPage comes back here after a conversion
@@ -150,6 +177,15 @@ Page {
         }
 
         delegate: ChannelDelegate {
+            function showMenu() {
+                if (model.scheduledId.length > 0)
+                    page.showScheduledMenu({ scheduledId: model.scheduledId, summary: model.draft,
+                                             channelId: model.channelId, name: model.displayName,
+                                             type: model.type })
+                else
+                    page.showChatMenu(model.channelId, model.displayName, model.type, model.muted)
+            }
+
             displayName: model.displayName
             type: model.type
             avatarUrl: model.avatarUrl
@@ -158,9 +194,12 @@ Page {
             mentionCount: model.mentionCount
             muted: model.muted
             placeholder: model.placeholder
-            onPressAndHold: page.showChatMenu(model.channelId, model.displayName, model.type,
-                                              model.muted)
+            onPressAndHold: showMenu()
             onClicked: {
+                if (model.scheduledId.length > 0) {
+                    showMenu()
+                    return
+                }
                 page.closeSearchKeyboard()
                 page.openChat(model.channelId, model.displayName, model.type)
             }
@@ -193,6 +232,23 @@ Page {
         target: channelsModel
         onChangeFailed: Notices.show(qsTr("Could not save the change: %1").arg(message),
                                      Notice.Long)
+    }
+
+    Connections {
+        target: scheduledPosts
+        onRemoveFailed: Notices.show(qsTr("Could not delete the scheduled message: %1").arg(message),
+                                     Notice.Long)
+    }
+
+    // The menu of a scheduled message.
+    ActionSheet {
+        id: scheduledMenu
+
+        anchors.fill: parent
+        title: page.menuScheduled ? page.menuScheduled.name : ""
+        subtitle: page.menuScheduled ? page.menuScheduled.summary : ""
+        actions: page.scheduledActions(page.menuScheduled)
+        onTriggered: page.runScheduledAction(index)
     }
 
     // The menu of a chat that was held.

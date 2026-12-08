@@ -211,6 +211,14 @@
         <source>Direct messages</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Scheduled messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown chat</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ChannelsPage</name>
@@ -272,6 +280,22 @@
     </message>
     <message>
         <source>Saved messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Delete scheduled message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the chat</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting the scheduled message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not delete the scheduled message: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -398,6 +422,26 @@
     </message>
     <message>
         <source>%1 is in Downloads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Schedule message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The files are still being uploaded</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write the message first</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The message is scheduled</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not schedule the message: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1575,6 +1619,88 @@
     </message>
     <message>
         <source>The document is empty.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScheduleDialog</name>
+    <message>
+        <source>Schedule</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Schedule message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tomorrow at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monday at %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a time that has not passed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server sends the message, also when the phone is off. Until then it is in the chat list, where you can delete it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ScheduledPost</name>
+    <message>
+        <source>Weekly, next %1 %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Today %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tomorrow %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not sent: the channel is archived</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not sent: the channel is gone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not sent: you may not write in the channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not sent: you are not in the channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not sent: the thread is deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Already sent, can be deleted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not sent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>attachment</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

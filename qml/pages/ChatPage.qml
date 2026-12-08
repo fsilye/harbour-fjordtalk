@@ -9,8 +9,10 @@
 // video" (ProCam or the Sailfish OS camera; CameraLauncher), "Send media" and
 // "Send file" (the system pickers; the latter for any file). Files are uploaded at once but wait as
 // thumbnails above the input (AttachmentQueue) and go out with the text on
-// Send. With the option for it in Settings, the menu also has "Share from
-// Nextcloud" (NextcloudFilesPage), which adds a link to the text. Tapping a
+// Send. When the server has scheduled messages (scheduledPosts), the menu has
+// "Schedule message" (ScheduleDialog). With the option for it in Settings, the
+// menu also has "Share from Nextcloud" (NextcloudFilesPage), which adds a link
+// to the text. Tapping a
 // message opens its menu (an ActionSheet over the page, not
 // a ListItem ContextMenu, which does not open reliably in this bottom-to-top
 // list): "React with emoji" (the emoji picker, then a reaction), "Reply"
@@ -263,6 +265,34 @@ Page {
         dialog.accepted.connect(function() { chatInput.insertLink(dialog.url, dialog.linkText) })
     }
 
+    // The message as it is when the time has been chosen.
+    function askForTime() {
+        chatInput.commit()
+        notice = ""
+        if (attachments.uploading) {
+            Notices.show(qsTr("The files are still being uploaded"), Notice.Short)
+        } else if (chatInput.content().trim().length === 0 && !attachments.ready) {
+            Notices.show(qsTr("Write the message first"), Notice.Short)
+        } else {
+            var dialog = pageStack.push(Qt.resolvedUrl("ScheduleDialog.qml"))
+            dialog.accepted.connect(function() { schedule(dialog.when) })
+        }
+    }
+
+    function schedule(when) {
+        scheduledPosts.schedule(channelId, replyTarget ? replyTarget.rootId : "",
+                                chatInput.content(), attachments.fileIds(), when.getTime())
+    }
+
+    // The message is on its way, or kept by the server for later.
+    function startAfresh() {
+        chatInput.clear()
+        attachments.clear()
+        notice = ""
+        replyTarget = null
+        draftKeeper.messageSent()
+    }
+
     function askForNextcloudFile() {
         chatInput.commit()
         var files = pageStack.push(Qt.resolvedUrl("NextcloudFilesPage.qml"))
@@ -281,6 +311,7 @@ Page {
         chatInput.setRich(settings.richTextEditor)
         draftKeeper.start()
         savedPosts.refresh()
+        scheduledPosts.check()
     }
     Component.onDestruction: {
         cameraLauncher.stopWaiting()
@@ -514,7 +545,7 @@ Page {
                 id: chatInput
 
                 width: parent.width
-                busy: postsModel.sending
+                busy: postsModel.sending || scheduledPosts.sending
                 hasAttachments: attachments.ready
                 attachmentsBusy: attachments.uploading
                 onSendRequested: postsModel.send(text, attachments.fileIds(),
@@ -536,6 +567,13 @@ Page {
             MenuItem {
                 text: settings.richTextEditor ? qsTr("Simple text editor") : qsTr("Rich text editor")
                 onClicked: settings.richTextEditor = !settings.richTextEditor
+            }
+
+            MenuItem {
+                text: qsTr("Schedule message")
+                visible: scheduledPosts.enabled
+                enabled: !chatInput.busy
+                onClicked: page.askForTime()
             }
 
             MenuItem {
@@ -583,6 +621,20 @@ Page {
     }
 
     Connections {
+        target: scheduledPosts
+        onScheduled: {
+            if (channelId !== page.channelId)
+                return
+            page.startAfresh()
+            Notices.show(qsTr("The message is scheduled"), Notice.Short)
+        }
+        onScheduleFailed: {
+            if (channelId === page.channelId)
+                page.notice = qsTr("Could not schedule the message: %1").arg(message)
+        }
+    }
+
+    Connections {
         target: fileDownloads
         onSaved: Notices.show(qsTr("%1 is in Downloads").arg(name), Notice.Short)
         onFailed: page.notice = message
@@ -621,11 +673,7 @@ Page {
         }
         onSent: {
             page.showLatest()
-            chatInput.clear()
-            attachments.clear()
-            page.notice = ""
-            page.replyTarget = null
-            draftKeeper.messageSent()
+            page.startAfresh()
         }
         onRemoved: {
             if (page.replyTarget && page.replyTarget.rootId === postId)

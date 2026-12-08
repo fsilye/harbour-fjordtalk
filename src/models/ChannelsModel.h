@@ -13,12 +13,16 @@
 class ApiClient;
 class CategorySync;
 class DraftSync;
+class ScheduledPosts;
 class UserDirectory;
 struct ApiResponse;
+struct ScheduledPost;
 
 // The channels of one team the logged-in user is a member of, plus their
 // direct and group messages, grouped into the sections Drafts (everything
-// with an unsent message, its text in "draft"), Unreads (everything else
+// with an unsent message, its text in "draft"), Scheduled messages (a row for
+// each, with "scheduledId" and a summary in "draft"; their chats are in the
+// list as well), Unreads (everything else
 // with unread messages) and then the user's categories in their order, as on
 // their other devices (CategorySync): Favorites, their own, Public channels,
 // Private channels and Direct messages (at most MaxDirectMessages, most
@@ -53,12 +57,14 @@ public:
         DraftRole,
         MutedRole,
         PlaceholderRole,
+        ScheduledIdRole, // empty: the row is a chat
     };
 
     static constexpr int MaxDirectMessages = 10;
 
     ChannelsModel(ApiClient *api, UserDirectory *users, DraftSync *drafts,
-                  CategorySync *categories, QObject *parent = nullptr);
+                  CategorySync *categories, ScheduledPosts *scheduled,
+                  QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -128,6 +134,8 @@ private:
     // chats matching the filter.
     QVector<Channel> visibleChats() const;
     bool matches(const Channel &channel) const;
+    void addScheduled(QVector<Channel> &rows) const;
+    Channel scheduledRow(const ScheduledPost &post) const;
     void finish(QVector<Channel> channels);
     void merge(const QVector<Channel> &channels);
     bool failed(const ApiResponse &response);
@@ -139,6 +147,7 @@ private:
     UserDirectory *m_users;
     DraftSync *m_drafts;
     CategorySync *m_categories;
+    ScheduledPosts *m_scheduled;
     QVector<Channel> m_all;      // every chat of the team, sorted
     QVector<Channel> m_channels; // the rows shown
     QString m_filter;

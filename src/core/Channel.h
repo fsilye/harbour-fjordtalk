@@ -46,6 +46,10 @@ struct Channel
     bool ownSection = false; // Favorites or one of the user's own categories
     SidebarCategory::Sorting sorting = SidebarCategory::ByName;
 
+    // A row for one scheduled message in this chat (the chat itself has its
+    // own row): its id, see ScheduledPosts; "draft" then sums it up.
+    QString scheduledId;
+
     // A collapsed category's only row: there to show its header.
     bool placeholder = false;
     // The section() the list shows it in; it stays there after being read
