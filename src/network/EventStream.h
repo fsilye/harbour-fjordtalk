@@ -4,18 +4,23 @@
 #ifndef FJORDTALK_EVENTSTREAM_H
 #define FJORDTALK_EVENTSTREAM_H
 
-#include "network/WebSocketClient.h"
-
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QObject>
 #include <QTimer>
 #include <QUrl>
 
+class WebSocketClient;
+
 // A server's live events (Mattermost's WebSocket, /api/v4/websocket), from
 // open() to close(). A dropped connection is opened again after a moment,
 // also one that only looks open: the server must have answered since the
 // last ping. connected() tells that something may have been missed.
+//
+// The socket lives in a thread of its own, shared by all streams. Never do a
+// TLS handshake on the main thread: in Qt 5.6 it takes a lock that a network
+// request may hold while it waits for the main thread, and the app freezes.
+// For the same reason the main thread must never wait for that thread.
 class EventStream : public QObject
 {
     Q_OBJECT
@@ -48,15 +53,23 @@ public:
 signals:
     void connected();
     void received(const QString &event, const QJsonObject &data, const QJsonObject &broadcast);
+    // To the socket in its thread:
+    void openRequested(const QUrl &url, const QByteArray &authorization);
+    void textRequested(const QString &text);
+    void pingRequested();
 
 private:
+    void createSocket();
+    void dropSocket();
     void onOpened();
     void onClosed();
     void onText(const QString &text);
     void beat();
     void heard();
 
-    WebSocketClient m_socket;
+    WebSocketClient *m_socket = nullptr; // one per attempt to connect
+    int m_attempt = 0; // what an earlier socket still reports is ignored
+    bool m_open = false;
     QTimer m_retry;
     QTimer m_ping;
     QUrl m_server; // empty: closed

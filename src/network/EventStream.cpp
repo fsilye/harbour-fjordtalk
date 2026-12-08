@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "EventStream.h"
+#include "WebSocketClient.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
+#include <QThread>
 
 namespace {
 
@@ -16,6 +19,28 @@ QUrl socketUrl(const QUrl &server)
     return url;
 }
 
+QThread *s_socketThread = nullptr;
+
+// When the app ends. Not for long: see the rule in EventStream.h.
+void stopSocketThread()
+{
+    const unsigned long PatienceMs = 1000;
+    s_socketThread->quit();
+    if (s_socketThread->wait(PatienceMs))
+        delete s_socketThread;
+    s_socketThread = nullptr;
+}
+
+QThread *socketThread()
+{
+    if (!s_socketThread) {
+        s_socketThread = new QThread;
+        s_socketThread->start();
+        qAddPostRoutine(stopSocketThread);
+    }
+    return s_socketThread;
+}
+
 } // namespace
 
 EventStream::EventStream(QObject *parent)
@@ -25,16 +50,11 @@ EventStream::EventStream(QObject *parent)
     m_ping.setInterval(PingSeconds * 1000);
     connect(&m_retry, &QTimer::timeout, this, &EventStream::reopen);
     connect(&m_ping, &QTimer::timeout, this, &EventStream::beat);
-    connect(&m_socket, &WebSocketClient::opened, this, &EventStream::onOpened);
-    connect(&m_socket, &WebSocketClient::activity, this, &EventStream::heard);
-    connect(&m_socket, &WebSocketClient::closed, this, &EventStream::onClosed);
-    connect(&m_socket, &WebSocketClient::textReceived, this, &EventStream::onText);
 }
 
-// The socket must not reach this object while its timers are destroyed.
 EventStream::~EventStream()
 {
-    m_socket.disconnect(this);
+    dropSocket();
 }
 
 void EventStream::setLongestRetry(int seconds)
@@ -55,7 +75,7 @@ void EventStream::close()
     m_server.clear();
     m_retry.stop();
     m_ping.stop();
-    m_socket.close();
+    dropSocket();
 }
 
 void EventStream::reopen()
@@ -65,12 +85,49 @@ void EventStream::reopen()
     m_retry.stop();
     m_alive = false;
     m_ping.start();
-    m_socket.open(socketUrl(m_server), "Bearer " + m_token.toUtf8());
+    createSocket();
+    emit openRequested(socketUrl(m_server), "Bearer " + m_token.toUtf8());
+}
+
+void EventStream::createSocket()
+{
+    dropSocket();
+    m_socket = new WebSocketClient;
+    m_socket->moveToThread(socketThread());
+    connect(this, &EventStream::openRequested, m_socket, &WebSocketClient::open);
+    connect(this, &EventStream::textRequested, m_socket, &WebSocketClient::sendText);
+    connect(this, &EventStream::pingRequested, m_socket, &WebSocketClient::ping);
+    const int attempt = m_attempt;
+    const auto ifCurrent = [this, attempt](void (EventStream::*handler)()) {
+        return [this, attempt, handler]() {
+            if (attempt == m_attempt)
+                (this->*handler)();
+        };
+    };
+    connect(m_socket, &WebSocketClient::opened, this, ifCurrent(&EventStream::onOpened));
+    connect(m_socket, &WebSocketClient::activity, this, ifCurrent(&EventStream::heard));
+    connect(m_socket, &WebSocketClient::closed, this, ifCurrent(&EventStream::onClosed));
+    connect(m_socket, &WebSocketClient::textReceived, this, [this, attempt](const QString &text) {
+        if (attempt == m_attempt)
+            onText(text);
+    });
+}
+
+// It ends in its own thread; nothing here waits for that.
+void EventStream::dropSocket()
+{
+    ++m_attempt;
+    m_open = false;
+    if (!m_socket)
+        return;
+    disconnect(this, nullptr, m_socket, nullptr);
+    m_socket->deleteLater();
+    m_socket = nullptr;
 }
 
 bool EventStream::isOpen() const
 {
-    return m_socket.isOpen();
+    return m_open;
 }
 
 void EventStream::send(const QString &action, const QJsonObject &data)
@@ -78,7 +135,7 @@ void EventStream::send(const QString &action, const QJsonObject &data)
     const QJsonObject message{{QStringLiteral("action"), action},
                               {QStringLiteral("seq"), ++m_seq},
                               {QStringLiteral("data"), data}};
-    m_socket.sendText(QString::fromUtf8(QJsonDocument(message).toJson(QJsonDocument::Compact)));
+    emit textRequested(QString::fromUtf8(QJsonDocument(message).toJson(QJsonDocument::Compact)));
 }
 
 QJsonDocument EventStream::embedded(const QJsonObject &data, const QString &key)
@@ -97,7 +154,7 @@ bool EventStream::probe()
     const qint64 silence = QDateTime::currentMSecsSinceEpoch() - m_lastHeard;
     m_alive = false;
     m_ping.start();
-    m_socket.ping();
+    emit pingRequested();
     return silence > 3 * PingSeconds * 1000;
 }
 
@@ -109,6 +166,7 @@ void EventStream::heard()
 
 void EventStream::onOpened()
 {
+    m_open = true;
     heard();
     m_wait = RetrySeconds;
     emit connected();
@@ -116,6 +174,7 @@ void EventStream::onOpened()
 
 void EventStream::onClosed()
 {
+    m_open = false;
     m_ping.stop();
     if (m_server.isEmpty())
         return;
@@ -136,9 +195,10 @@ void EventStream::onText(const QString &text)
 void EventStream::beat()
 {
     if (!m_alive) {
-        m_socket.drop(); // onClosed() follows
+        dropSocket(); // a dead one cannot say goodbye
+        onClosed();
         return;
     }
     m_alive = false;
-    m_socket.ping();
+    emit pingRequested();
 }

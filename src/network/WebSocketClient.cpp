@@ -60,6 +60,7 @@ QByteArray lengthField(quint64 length, bool masked)
 
 WebSocketClient::WebSocketClient(QObject *parent)
     : QObject(parent)
+    , m_socket(this) // a child moves to the other thread too
 {
     connect(&m_socket, &QSslSocket::encrypted, this, &WebSocketClient::onTransportReady);
     connect(&m_socket, &QSslSocket::readyRead, this, &WebSocketClient::onReadyRead);
@@ -97,16 +98,6 @@ void WebSocketClient::close()
         sendFrame(Close, QByteArray());
     m_open = false;
     m_socket.disconnectFromHost();
-}
-
-void WebSocketClient::drop()
-{
-    fail();
-}
-
-bool WebSocketClient::isOpen() const
-{
-    return m_open;
 }
 
 void WebSocketClient::sendText(const QString &text)

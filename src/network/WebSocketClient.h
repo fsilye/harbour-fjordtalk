@@ -14,6 +14,7 @@
 // messages in either direction (fragmented ones are joined), ping/pong and
 // close. FjordTalk has its own because Qt WebSockets is not part of the
 // Sailfish OS platform apps can rely on.
+// It must live outside the main thread, see EventStream.
 class WebSocketClient : public QObject
 {
     Q_OBJECT
@@ -25,9 +26,6 @@ public:
     // ws:// or wss:// URL; authorization is the Authorization header value.
     void open(const QUrl &url, const QByteArray &authorization);
     void close();
-    // Cuts the connection at once (a dead one cannot say goodbye); closed() follows.
-    void drop();
-    bool isOpen() const;
     void sendText(const QString &text);
     void ping();
 
