@@ -61,6 +61,7 @@ add_executable(harbour-fjordtalk
     src/auth/AccountStore.cpp
     src/auth/NextcloudAccount.cpp
     src/auth/Session.cpp
+    src/models/PeopleSearch.cpp
     src/models/AccountsModel.cpp
     src/models/AgentChat.cpp
     src/models/AgentsModel.cpp
@@ -101,6 +102,7 @@ add_executable(harbour-fjordtalk
     src/sync/ScheduledPosts.cpp
     src/sync/ServerFeatures.cpp
     src/sync/Rewriter.cpp
+    src/sync/ChatStarter.cpp
     src/sync/ServerStatuses.cpp
     src/sync/Summaries.cpp
     src/sync/TypingWatcher.cpp

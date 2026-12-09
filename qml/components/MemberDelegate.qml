@@ -10,6 +10,8 @@
         username (string)   - shown as "@username".
         fullName (string)   - second line; hidden when empty.
         avatarUrl (url)     - the profile picture; empty for none.
+        chosen (bool)       - highlighted, with a check mark on the right, for
+                              choosing people.
 
     Example:
         delegate: MemberDelegate {
@@ -28,9 +30,11 @@ ListItem {
     property string username
     property string fullName
     property string avatarUrl
+    property bool chosen
 
     readonly property real pictureSize: Theme.iconSizeMedium * Math.min(FontScale.factor, 1.5)
 
+    highlighted: down || chosen
     contentHeight: Math.max(Theme.itemSizeMedium, column.height + 2 * Theme.paddingSmall)
 
     Item {
@@ -62,8 +66,8 @@ ListItem {
         anchors {
             left: picture.right
             leftMargin: Theme.paddingMedium
-            right: parent.right
-            rightMargin: Theme.horizontalPageMargin
+            right: check.visible ? check.left : parent.right
+            rightMargin: check.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
             verticalCenter: parent.verticalCenter
         }
 
@@ -82,5 +86,17 @@ ListItem {
             color: root.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
             visible: text.length > 0
         }
+    }
+
+    Image {
+        id: check
+
+        anchors {
+            right: parent.right
+            rightMargin: Theme.horizontalPageMargin
+            verticalCenter: parent.verticalCenter
+        }
+        source: "image://theme/icon-m-acknowledge?" + Theme.highlightColor
+        visible: root.chosen
     }
 }

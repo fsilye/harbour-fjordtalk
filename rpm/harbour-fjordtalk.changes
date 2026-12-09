@@ -1,3 +1,10 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.35-1
+- New message: the chat list's pulley menu starts a direct message with
+  anyone on the server, or a group message with up to seven people. The
+  team's people are listed at first; search by username or name. An
+  existing chat with the same people is opened instead of a new one, and
+  the chat shows up in your chat list on all your devices.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.34-1
 - Sharper pictures: a picture in a chat is now loaded from the server's
   preview (up to 1920 pixels wide) at the size it is shown, instead of the

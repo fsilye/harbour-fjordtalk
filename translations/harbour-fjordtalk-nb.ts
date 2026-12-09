@@ -223,6 +223,10 @@
 <context>
     <name>ChannelsPage</name>
     <message>
+        <source>New message</source>
+        <translation>Ny melding</translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation>Oppdater</translation>
     </message>
@@ -2235,6 +2239,48 @@
     <message>
         <source>Could not load the picture</source>
         <translation>Kunne ikke laste bildet</translation>
+    </message>
+</context>
+<context>
+    <name>NewChatPage</name>
+    <message>
+        <source>A group message can have at most %1 other people.</source>
+        <translation>En gruppemelding kan ha høyst %1 andre personer.</translation>
+    </message>
+    <message>
+        <source>Start group message</source>
+        <translation>Start gruppemelding</translation>
+    </message>
+    <message>
+        <source>Start direct message</source>
+        <translation>Start direktemelding</translation>
+    </message>
+    <message>
+        <source>New message</source>
+        <translation>Ny melding</translation>
+    </message>
+    <message>
+        <source>Search people</source>
+        <translation>Søk etter personer</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>Bot</translation>
+    </message>
+    <message>
+        <source>Could not find people</source>
+        <translation>Kunne ikke finne personer</translation>
+    </message>
+    <message>
+        <source>Nobody found</source>
+        <translation>Ingen funnet</translation>
+    </message>
+</context>
+<context>
+    <name>ChatStarter</name>
+    <message>
+        <source>Could not start the chat: %1</source>
+        <translation>Kunne ikke starte chatten: %1</translation>
     </message>
 </context>
 </TS>

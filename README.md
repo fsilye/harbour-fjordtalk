@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.34)
+## Features (0.35)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -13,6 +13,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Follows the system text size (Normal, Large, Huge, Gigantic).
 - After logging in: a list of all teams you belong to. Tap a team to see the channels you are a member of and your 10 most recent direct messages, grouped into Drafts, Scheduled messages, Unreads, Favorites, your own categories, Public channels, Private channels and Direct messages, with the number of unread messages.
 - Swipe left in a chat for information about the channel or the person you are chatting with.
+- New message (pulley menu of the chat list): search for anyone on the server, choose one person for a direct message or up to seven for a group message, and start the chat. If you already have a chat with the same people, that one opens.
 - Profile pictures next to the names of users who have uploaded one.
 - Attach pictures, videos and any other file, such as an .rpm package, from the push-up menu in a chat (Sailfish OS' own pickers), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
 - Pictures in a chat are sharp: they are loaded from the server's preview at the size they are shown. Tap one to see it on the whole screen, pinch or tap twice to zoom, and pull down to save it to Downloads.

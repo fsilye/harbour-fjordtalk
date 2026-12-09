@@ -223,6 +223,10 @@
 <context>
     <name>ChannelsPage</name>
     <message>
+        <source>New message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2234,6 +2238,48 @@
     </message>
     <message>
         <source>Could not load the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>NewChatPage</name>
+    <message>
+        <source>A group message can have at most %1 other people.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start group message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start direct message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>New message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search people</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not find people</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Nobody found</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChatStarter</name>
+    <message>
+        <source>Could not start the chat: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
