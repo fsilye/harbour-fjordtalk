@@ -130,7 +130,17 @@ Page {
             return
         pageStack.pushAttached(Qt.resolvedUrl("ChannelInfoPage.qml"),
                                { channelId: channelId, channelName: channelName,
-                                 channelType: channelType })
+                                 channelType: channelType, teamId: teamId })
+    }
+
+    // The writer of a message: in a direct message the info page on the
+    // right tells about them already; elsewhere their profile.
+    function showAuthor(userId) {
+        if (channelType === "D" && !inThread && canNavigateForward)
+            pageStack.navigateForward()
+        else
+            pageStack.push(Qt.resolvedUrl("UserProfilePage.qml"),
+                           { userId: userId, teamId: teamId })
     }
 
     function attachSelected(content) {
@@ -688,6 +698,7 @@ Page {
             onPictureClicked: pageStack.push(Qt.resolvedUrl("ImageViewerPage.qml"), { file: file })
             onThreadClicked: page.openThreadOf({ postId: model.postId, rootId: model.rootId })
             onReactionClicked: page.posts.toggleReaction(model.postId, name)
+            onAuthorClicked: page.showAuthor(model.authorId)
         }
 
         ViewPlaceholder {

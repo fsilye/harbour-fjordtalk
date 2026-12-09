@@ -141,22 +141,6 @@
         <translation>Direktemelding</translation>
     </message>
     <message>
-        <source>Username</source>
-        <translation>Brukernavn</translation>
-    </message>
-    <message>
-        <source>Full name</source>
-        <translation>Fullt navn</translation>
-    </message>
-    <message>
-        <source>Nickname</source>
-        <translation>Kallenavn</translation>
-    </message>
-    <message>
-        <source>Position</source>
-        <translation>Stilling</translation>
-    </message>
-    <message>
         <source>Members</source>
         <translation>Medlemmer</translation>
     </message>
@@ -2405,6 +2389,65 @@
     <message>
         <source>Could not leave the channel: %1</source>
         <translation>Kunne ikke forlate kanalen: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PersonDetails</name>
+    <message>
+        <source>Username</source>
+        <translation>Brukernavn</translation>
+    </message>
+    <message>
+        <source>Full name</source>
+        <translation>Fullt navn</translation>
+    </message>
+    <message>
+        <source>Nickname</source>
+        <translation>Kallenavn</translation>
+    </message>
+    <message>
+        <source>Position</source>
+        <translation>Stilling</translation>
+    </message>
+    <message>
+        <source>Local time</source>
+        <translation>Lokal tid</translation>
+    </message>
+    <message>
+        <source>Account</source>
+        <translation>Konto</translation>
+    </message>
+    <message>
+        <source>Bot</source>
+        <translation>Bot</translation>
+    </message>
+</context>
+<context>
+    <name>UserProfilePage</name>
+    <message>
+        <source>You</source>
+        <translation>Deg</translation>
+    </message>
+    <message>
+        <source>Send message</source>
+        <translation>Send melding</translation>
+    </message>
+</context>
+<context>
+    <name>UserProfile</name>
+    <message numerus="yes">
+        <source>%n hour(s) ahead</source>
+        <translation>
+            <numerusform>%n time foran</numerusform>
+            <numerusform>%n timer foran</numerusform>
+        </translation>
+    </message>
+    <message numerus="yes">
+        <source>%n hour(s) behind</source>
+        <translation>
+            <numerusform>%n time bak</numerusform>
+            <numerusform>%n timer bak</numerusform>
+        </translation>
     </message>
 </context>
 </TS>

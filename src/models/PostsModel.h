@@ -82,6 +82,7 @@ public:
         AskedRole,      // an agent's answer that the user asked for
         RegenerableRole,
         ReminderRole,   // {agent, agentName, targetId} or empty, see AgentReminder
+        AuthorIdRole,   // the author's user id
     };
 
     static constexpr int GroupGapMinutes = 10;

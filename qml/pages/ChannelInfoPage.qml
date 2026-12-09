@@ -2,13 +2,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Information about a channel (type, members, created, purpose, header) or,
-// for a direct message, about the other user. A channel or group message
-// also lists all its members with their profile pictures, under the
-// headings Administrators and Members (channelMembers). A group message
-// (a direct chat with more than two people) also lists its Shared files
-// (channelFiles) after the members: the newest 5, with "Show more" at the
-// bottom for 10 more at a time; an icon per kind of file - tapping one shows its
-// message in the chat - and has a push-up menu at the bottom to convert it
+// for a direct message, about the other user (PersonDetails, with their
+// local time). A channel or group message also lists all its members with
+// their profile pictures, under the headings Administrators and Members
+// (channelMembers); tapping one opens UserProfilePage. A direct or group
+// message (a direct chat with more than two people) also lists its Shared
+// files (channelFiles) after the members: the newest 5, with "Show more" at
+// the bottom for 10 more at a time; an icon per kind of file - tapping one
+// shows its message in the chat. A group message has a push-up menu at the
+// bottom to convert it
 // to a private channel (ConvertToChannelDialog, channelConversion). A public
 // or private channel other than the team's default one has "Leave channel"
 // in the push-up menu (channelActions); then it goes back to the chat list.
@@ -24,6 +26,7 @@ Page {
     property string channelId
     property string channelName
     property string channelType
+    property string teamId
 
     readonly property bool isDirect: channelType === "D"
     readonly property bool isGroup: channelType === "G"
@@ -33,6 +36,8 @@ Page {
     property bool leaving
     readonly property bool leavable: channelsModel.count >= 0 && channelsModel.leavable(channelId)
     readonly property var details: channelInfo.details
+    readonly property bool hasFiles: isGroup || isDirect
+    property date now: new Date()
 
     function typeText(type) {
         switch (type) {
@@ -93,7 +98,7 @@ Page {
         else
             channelMembers.load(channelId)
         filesShown = filesShownFirst
-        if (isGroup)
+        if (hasFiles)
             channelFiles.load(channelId)
         else
             channelFiles.clear()
@@ -120,30 +125,14 @@ Page {
                 anchors.horizontalCenter: parent.horizontalCenter
                 source: page.details.avatarUrl || ""
                 size: Theme.itemSizeHuge * Math.min(FontScale.factor, 1.5)
+                visible: !page.isDirect
             }
 
-            DetailItem {
-                label: qsTr("Username")
-                value: "@" + page.details.username
-                visible: page.isDirect && !!page.details.username
-            }
-
-            DetailItem {
-                label: qsTr("Full name")
-                value: page.details.fullName || ""
-                visible: page.isDirect && !!page.details.fullName
-            }
-
-            DetailItem {
-                label: qsTr("Nickname")
-                value: page.details.nickname || ""
-                visible: page.isDirect && !!page.details.nickname
-            }
-
-            DetailItem {
-                label: qsTr("Position")
-                value: page.details.position || ""
-                visible: page.isDirect && !!page.details.position
+            PersonDetails {
+                width: parent.width
+                details: page.details
+                localTime: page.now ? userProfile.localTime(page.details.timeZone || "") : ""
+                visible: page.isDirect
             }
 
             DetailItem {
@@ -208,20 +197,22 @@ Page {
             username: model.username
             fullName: model.fullName
             avatarUrl: model.avatarUrl
+            onClicked: pageStack.push(Qt.resolvedUrl("UserProfilePage.qml"),
+                                      { userId: model.userId, teamId: page.teamId })
         }
 
-        // After the members: the shared files of a group message, the newest
+        // After the members: the shared files of a group or direct message, the newest
         // filesShownFirst at first, filesShownMore more per "Show more".
         footer: Column {
             width: listView.width
 
             SectionHeader {
                 text: qsTr("Shared files")
-                visible: page.isGroup
+                visible: page.hasFiles
             }
 
             Repeater {
-                model: page.isGroup ? channelFiles : null
+                model: page.hasFiles ? channelFiles : null
 
                 FileDelegate {
                     width: parent.width
@@ -241,12 +232,12 @@ Page {
                                         : qsTr("No files shared yet")
                 color: Theme.secondaryHighlightColor
                 font.pixelSize: Theme.fontSizeSmall
-                visible: page.isGroup && channelFiles.count === 0
+                visible: page.hasFiles && channelFiles.count === 0
             }
 
             BackgroundItem {
                 width: parent.width
-                visible: page.isGroup && channelFiles.count > page.filesShown
+                visible: page.hasFiles && channelFiles.count > page.filesShown
                 onClicked: page.filesShown += page.filesShownMore
 
                 Label {
@@ -280,6 +271,14 @@ Page {
         }
 
         VerticalScrollDecorator {}
+    }
+
+    // The other user's local time, kept current while the page is shown.
+    Timer {
+        interval: 30000
+        repeat: true
+        running: page.isDirect && page.status === PageStatus.Active && Qt.application.active
+        onTriggered: page.now = new Date()
     }
 
     Connections {

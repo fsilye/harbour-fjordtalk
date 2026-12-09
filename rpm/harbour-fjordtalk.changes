@@ -1,3 +1,11 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.38-1
+- Profiles: tap a name or profile picture in a chat, or a member in
+  Channel info, to see the person's picture, username, full name,
+  nickname, position and local time, with "Send message" to open or start
+  a direct message with them.
+- Direct messages: the info page (swipe left) also shows the other
+  person's local time and the files you have shared.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.37-1
 - Notifications as set in Mattermost: a new switch in Settings →
   Notifications makes FjordTalk follow your mobile push notification

@@ -92,6 +92,8 @@ public:
     // A public or private channel the user may leave: not the team's
     // default channel (town-square), which every member stays in.
     Q_INVOKABLE bool leavable(const QString &channelId) const;
+    // The user's direct message with someone, when they have one; else empty.
+    Q_INVOKABLE QString directChannelWith(const QString &userId) const;
     // Moves viewed chats out of Unreads, and chats in and out of Drafts. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();

@@ -23,6 +23,7 @@ SystemNotifications 1.0 SystemNotifications.qml
 LineIcon 1.0 LineIcon.qml
 Glow 1.0 Glow.qml
 PageHint 1.0 PageHint.qml
+PersonDetails 1.0 PersonDetails.qml
 ServerAddressField 1.0 ServerAddressField.qml
 PillButton 1.0 PillButton.qml
 AppBrand 1.0 AppBrand.qml

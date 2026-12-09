@@ -18,6 +18,16 @@ QString fullName(const QJsonObject &user)
     return parts.join(QLatin1Char(' ')).trimmed();
 }
 
+// The time zone the user's clients use.
+QString timeZone(const QJsonObject &user)
+{
+    const QJsonObject zone = user.value(QStringLiteral("timezone")).toObject();
+    const bool automatic = text(zone, "useAutomaticTimezone") != QLatin1String("false");
+    const QString chosen = text(zone, automatic ? "automaticTimezone" : "manualTimezone");
+    return chosen.isEmpty() ? text(zone, automatic ? "manualTimezone" : "automaticTimezone")
+                            : chosen;
+}
+
 } // namespace
 
 QVariantMap userDetails(const QJsonObject &user)
@@ -28,5 +38,7 @@ QVariantMap userDetails(const QJsonObject &user)
     details.insert(QStringLiteral("nickname"), text(user, "nickname"));
     details.insert(QStringLiteral("position"), text(user, "position"));
     details.insert(QStringLiteral("email"), text(user, "email"));
+    details.insert(QStringLiteral("timeZone"), timeZone(user));
+    details.insert(QStringLiteral("bot"), user.value(QStringLiteral("is_bot")).toBool());
     return details;
 }

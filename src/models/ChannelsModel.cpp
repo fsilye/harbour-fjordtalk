@@ -294,6 +294,14 @@ bool ChannelsModel::leavable(const QString &channelId) const
            && it->name != QLatin1String("town-square");
 }
 
+QString ChannelsModel::directChannelWith(const QString &userId) const
+{
+    const auto it = std::find_if(m_all.cbegin(), m_all.cend(), [this, &userId](const Channel &c) {
+        return c.type == QLatin1String("D") && c.partnerId(m_userId) == userId;
+    });
+    return it == m_all.cend() ? QString() : it->id;
+}
+
 void ChannelsModel::reorder()
 {
     arrange(m_all);

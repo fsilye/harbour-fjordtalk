@@ -34,6 +34,7 @@
 
     Signals: reactionClicked(string name), fileClicked(var file),
     pictureClicked(var file), threadClicked(),
+    authorClicked() (the name or profile picture, to see the profile),
     loopIn() (from the reminder); clicked() and the menu as ListItem.
 
     Example:
@@ -77,6 +78,7 @@ ListItem {
     signal fileClicked(var file)
     signal pictureClicked(var file)
     signal threadClicked()
+    signal authorClicked()
     signal loopIn()
 
     readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
@@ -145,6 +147,12 @@ ListItem {
                 anchors.bottom: bubble.bottom
                 source: root.groupEnd && !root.own ? root.avatarUrl : ""
                 size: root.avatarSize
+
+                MouseArea {
+                    anchors.fill: parent
+                    enabled: root.groupEnd && !root.own
+                    onClicked: root.authorClicked()
+                }
             }
 
             ChatBubble {
@@ -171,6 +179,7 @@ ListItem {
                 onPictureHeld: root.clicked(null)
                 onReactionClicked: root.reactionClicked(name)
                 onThreadClicked: root.threadClicked()
+                onAuthorClicked: root.authorClicked()
             }
         }
     }

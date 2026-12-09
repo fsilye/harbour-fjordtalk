@@ -63,6 +63,7 @@ add_executable(harbour-fjordtalk
     src/auth/Session.cpp
     src/models/PeopleSearch.cpp
     src/models/ChannelDirectory.cpp
+    src/models/UserProfile.cpp
     src/models/AccountsModel.cpp
     src/models/AgentChat.cpp
     src/models/AgentsModel.cpp

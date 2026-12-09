@@ -31,6 +31,7 @@
         pictureHeld()      - a picture, held: as a tap on the message.
         reactionClicked(string name)
         threadClicked()    - the line about the replies, or what it replies to.
+        authorClicked()    - the author's name, to see their profile.
 
     reactionOverlap (real, read-only): how far the reactions stick out above
     the bubble; leave that much room above it.
@@ -71,6 +72,7 @@ Rectangle {
     signal pictureHeld()
     signal reactionClicked(string name)
     signal threadClicked()
+    signal authorClicked()
 
     width: Math.max(message.visible ? Math.ceil(message.contentWidth) : 0, timeLabel.width, attachments.width,
                     authorLabel.visible ? authorLabel.width : 0,
@@ -100,6 +102,11 @@ Rectangle {
             font.bold: true
             color: Theme.secondaryHighlightColor
             visible: root.showAuthor
+
+            MouseArea {
+                anchors.fill: parent
+                onClicked: root.authorClicked()
+            }
         }
 
         PriorityLabel {

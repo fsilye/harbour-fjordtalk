@@ -114,6 +114,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     switch (role) {
     case IdRole: return post.id;
     case AuthorRole: return author(post);
+    case AuthorIdRole: return post.userId;
     case HtmlRole: return post.html;
     case CreatedAtRole: return post.createdAt;
     case OwnRole: return post.userId == m_userId;
@@ -165,6 +166,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {AskedRole, "asked"},
         {RegenerableRole, "regenerable"},
         {ReminderRole, "reminder"},
+        {AuthorIdRole, "authorId"},
     };
 }
 

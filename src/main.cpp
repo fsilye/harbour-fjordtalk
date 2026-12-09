@@ -33,6 +33,7 @@
 #include "models/SkillsModel.h"
 #include "models/PeopleSearch.h"
 #include "models/ChannelDirectory.h"
+#include "models/UserProfile.h"
 #include "models/SuggestionsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
@@ -132,6 +133,7 @@ struct Backend
     ChatStarter *chatStarter;
     ChannelDirectory *directory;
     ChannelActions *channelActions;
+    UserProfile *userProfile;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -226,6 +228,7 @@ void resetForUser(const Backend &backend)
     backend.chatStarter->setUserId(userId);
     backend.directory->clear();
     backend.channelActions->setUserId(userId);
+    backend.userProfile->setUserId(userId);
     backend.attachments->clear();
     backend.threadAttachments->clear();
     backend.channelInfo->clear();
@@ -405,6 +408,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("chatStarter"), backend.chatStarter);
     context->setContextProperty(QStringLiteral("channelDirectory"), backend.directory);
     context->setContextProperty(QStringLiteral("channelActions"), backend.channelActions);
+    context->setContextProperty(QStringLiteral("userProfile"), backend.userProfile);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -478,6 +482,7 @@ int main(int argc, char *argv[])
     ChatStarter chatStarter(&api, &users);
     ChannelDirectory directory(&api);
     ChannelActions channelActions(&api);
+    UserProfile userProfile(&api, &users);
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -497,7 +502,8 @@ int main(int argc, char *argv[])
                           &threadPosts,  &threadAttachments, &notifications,
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
                           &agentChat,    &skills,         &summaries,      &rewriter,
-                          &people,       &chatStarter,    &directory,     &channelActions};
+                          &people,       &chatStarter,    &directory,     &channelActions,
+                          &userProfile};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");
