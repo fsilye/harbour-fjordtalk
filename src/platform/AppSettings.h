@@ -57,6 +57,12 @@ class AppSettings : public QObject
                NOTIFY notifyKeywordsChanged)
     Q_PROPERTY(bool notificationText READ notificationText WRITE setNotificationText
                NOTIFY notificationTextChanged)
+    // Notifications as the user's mobile push settings in Mattermost say:
+    // also every message in chats set to all messages, and replies in
+    // threads the user follows; nothing when Mattermost sends none. Off by
+    // default.
+    Q_PROPERTY(bool notifyFromServer READ notifyFromServer WRITE setNotifyFromServer
+               NOTIFY notifyFromServerChanged)
 
 public:
     explicit AppSettings(QObject *parent = nullptr);
@@ -89,6 +95,8 @@ public:
     void setNotifyEveryone(bool enabled);
     bool notifyKeywords() const;
     void setNotifyKeywords(bool enabled);
+    bool notifyFromServer() const;
+    void setNotifyFromServer(bool enabled);
     bool notificationText() const;
     void setNotificationText(bool enabled);
 
@@ -112,6 +120,7 @@ signals:
     void notifyMentionsChanged();
     void notifyEveryoneChanged();
     void notifyKeywordsChanged();
+    void notifyFromServerChanged();
     void notificationTextChanged();
 
 private:
@@ -132,6 +141,7 @@ private:
     bool m_notifyMentions = true;
     bool m_notifyEveryone = true;
     bool m_notifyKeywords = true;
+    bool m_notifyFromServer = false;
     bool m_notificationText = true;
     QString m_accountId;
 };

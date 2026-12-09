@@ -156,6 +156,15 @@ Page {
 
                 TextSwitch {
                     width: parent.width
+                    text: qsTr("As set in Mattermost")
+                    description: qsTr("Follow your mobile push notification settings in Mattermost: also every message in chats set to all new messages, and replies in threads you follow. Nothing where Mattermost is set to send none.")
+                    checked: settings.notifyFromServer
+                    automaticCheck: false
+                    onClicked: settings.notifyFromServer = !settings.notifyFromServer
+                }
+
+                TextSwitch {
+                    width: parent.width
                     text: qsTr("Show the text")
                     description: qsTr("Off: only who wrote, not what.")
                     checked: settings.notificationText

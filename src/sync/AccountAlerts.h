@@ -50,6 +50,11 @@ public:
     // Looks after the connection and catches up when something may have been
     // missed; thorough: in any case.
     void check(bool thorough);
+    // Follow the user's push settings in Mattermost: also tell about every
+    // message in chats set to all messages (Activity) and about replies in
+    // threads the user follows (Reply), and about nothing where Mattermost
+    // sends none.
+    void setFollowServer(bool follow);
 
 signals:
     void found(const QVector<Alert> &alerts); // oldest first
@@ -69,7 +74,13 @@ private:
 
     void onEvent(const QString &event, const QJsonObject &data);
     void onPosted(const QJsonObject &data);
+    bool classify(Alert &alert, const QJsonObject &data, const QString &message) const;
+    bool worthAsking(const Alert &alert) const;
+    bool allowed(const Alert &alert, const QJsonObject &member) const;
+    QString pushLevel(const QJsonObject &member) const;
     void onViewed(const QJsonObject &data);
+    void onMemberUpdated(const QJsonObject &member);
+    void onUserUpdated(const QJsonObject &user);
     void confirm(const Alert &alert);
     void confirmStatus(const Alert &alert);
     void giveUp(const Alert &alert);
@@ -97,6 +108,10 @@ private:
     QString m_username;
     QStringList m_keywords;
     bool m_everyone = true; // @all, @here and @channel count for the user
+    // The user's mobile push settings in Mattermost; a chat may have its own.
+    QString m_push = QStringLiteral("mention");     // "all", "mention" or "none"
+    QString m_pushThreads = QStringLiteral("all");  // replies in followed threads
+    bool m_followServer = false;
 
     QHash<QString, qint64> m_handled; // post id -> its time; not again
     qint64 m_completeTo = 0;          // nothing is missing up to then

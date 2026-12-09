@@ -34,6 +34,12 @@ QString choice(const QJsonObject &member, const char *key)
     return text(member.value(QStringLiteral("notify_props")).toObject(), key);
 }
 
+// A chat's own setting, else the user's.
+QString level(const QString &chatValue, const QString &userValue)
+{
+    return chatValue.isEmpty() || chatValue == QLatin1String("default") ? userValue : chatValue;
+}
+
 bool isSilenced(const QJsonObject &member)
 {
     return choice(member, "mark_unread") == QLatin1String("mention") // muted
@@ -101,6 +107,25 @@ void AccountAlerts::onEvent(const QString &event, const QJsonObject &data)
     else if (event == QLatin1String("multiple_channels_viewed")
              || event == QLatin1String("channel_viewed"))
         onViewed(data);
+    else if (event == QLatin1String("channel_member_updated"))
+        onMemberUpdated(EventStream::embedded(data, QStringLiteral("channelMember")).object());
+    else if (event == QLatin1String("user_updated"))
+        onUserUpdated(data.value(QStringLiteral("user")).toObject());
+}
+
+// The user changed a chat's settings, maybe on another device.
+void AccountAlerts::onMemberUpdated(const QJsonObject &member)
+{
+    const auto chat = m_chats.find(text(member, "channel_id"));
+    if (chat != m_chats.end() && text(member, "user_id") == m_account.userId)
+        chat->member = member;
+}
+
+// Only the user's own record has the notification settings.
+void AccountAlerts::onUserUpdated(const QJsonObject &user)
+{
+    if (text(user, "id") == m_account.userId && user.contains(QStringLiteral("notify_props")))
+        readUser(user);
 }
 
 // The server says whom a message mentions, as it knows the user's keywords,
@@ -119,16 +144,53 @@ void AccountAlerts::onPosted(const QJsonObject &data)
     const QString type = text(data, "channel_type");
     alert.setChannel(type == QLatin1String("D") ? alert.author : text(data, "channel_display_name"),
                      type);
-    if (!alert.isDirect()) {
-        const QJsonArray mentioned =
-            EventStream::embedded(data, QStringLiteral("mentions")).array();
-        if (!mentioned.contains(m_account.userId))
-            return;
-        alert.findKind(text(post, "message"), m_username, m_keywords);
-    }
+    if (!alert.isDirect() && !classify(alert, data, text(post, "message")))
+        return;
     m_handled.insert(alert.postId, alert.createdAt); // also when not wanted
-    if (m_wanted(alert))
+    if (m_wanted(alert) && worthAsking(alert))
         confirm(alert);
+}
+
+// A mention, else (following the server) a reply in a thread the user
+// follows, which the server tells with the event, or any other message.
+bool AccountAlerts::classify(Alert &alert, const QJsonObject &data, const QString &message) const
+{
+    const QJsonArray mentioned = EventStream::embedded(data, QStringLiteral("mentions")).array();
+    if (mentioned.contains(m_account.userId)) {
+        alert.findKind(message, m_username, m_keywords);
+        return true;
+    }
+    if (!m_followServer)
+        return false;
+    const QJsonArray followers = EventStream::embedded(data, QStringLiteral("followers")).array();
+    alert.kind = !alert.rootId.isEmpty() && followers.contains(m_account.userId) ? Alert::Reply
+                                                                                 : Alert::Activity;
+    return true;
+}
+
+// Not when the chat's settings, as last seen, say no; confirm() looks again.
+bool AccountAlerts::worthAsking(const Alert &alert) const
+{
+    const auto chat = m_chats.constFind(alert.channelId);
+    return chat == m_chats.cend() || allowed(alert, chat->member);
+}
+
+// What the push settings in Mattermost allow, when they are followed.
+bool AccountAlerts::allowed(const Alert &alert, const QJsonObject &member) const
+{
+    const QString push = pushLevel(member);
+    if (m_followServer && push == QLatin1String("none"))
+        return false;
+    if (alert.kind == Alert::Activity)
+        return push == QLatin1String("all");
+    if (alert.kind == Alert::Reply)
+        return level(choice(member, "push_threads"), m_pushThreads) == QLatin1String("all");
+    return true;
+}
+
+QString AccountAlerts::pushLevel(const QJsonObject &member) const
+{
+    return level(choice(member, "push"), m_push);
 }
 
 // Up to Mattermost 9 a single chat had an event of its own, without a time.
@@ -151,6 +213,11 @@ bool AccountAlerts::isNews(const QJsonObject &post) const
            && number(post, "delete_at") == 0 && !m_handled.contains(id);
 }
 
+void AccountAlerts::setFollowServer(bool follow)
+{
+    m_followServer = follow;
+}
+
 void AccountAlerts::confirm(const Alert &alert)
 {
     setWork(m_work + 1);
@@ -158,7 +225,8 @@ void AccountAlerts::confirm(const Alert &alert)
         const QJsonObject member = response.json.object();
         if (!response.ok())
             giveUp(alert);
-        else if (!isSilenced(member) && number(member, "last_viewed_at") < alert.createdAt)
+        else if (!isSilenced(member) && allowed(alert, member)
+                 && number(member, "last_viewed_at") < alert.createdAt)
             confirmStatus(alert);
         setWork(m_work - 1);
     });
@@ -231,6 +299,8 @@ void AccountAlerts::readUser(const QJsonObject &me)
     m_keywords = Mentions::keywords(me);
     const QJsonObject notify = me.value(QStringLiteral("notify_props")).toObject();
     m_everyone = text(notify, "channel") != QLatin1String("false");
+    m_push = level(text(notify, "push"), QStringLiteral("mention"));
+    m_pushThreads = level(text(notify, "push_threads"), QStringLiteral("all"));
 }
 
 void AccountAlerts::askForTeam(const QString &teamId)
@@ -279,8 +349,10 @@ bool AccountAlerts::mayHaveNews(const Chat &chat) const
 {
     return m_completeTo > 0 && !m_silent && chat.channel.lastPostAt > m_completeTo
            && chat.channel.lastPostAt > number(chat.member, "last_viewed_at")
-           && (chat.channel.isDirect() || number(chat.member, "mention_count") > 0)
-           && !isSilenced(chat.member);
+           && (chat.channel.isDirect() || number(chat.member, "mention_count") > 0
+               || (m_followServer && pushLevel(chat.member) == QLatin1String("all")))
+           && !isSilenced(chat.member)
+           && !(m_followServer && pushLevel(chat.member) == QLatin1String("none"));
 }
 
 void AccountAlerts::readPosts(const Chat &chat, const QJsonObject &posts)
@@ -299,12 +371,16 @@ void AccountAlerts::considerMissed(const Chat &chat, const QJsonObject &post)
     Alert alert = Alert::fromPost(post);
     alert.setChannel(chat.channel.displayName, chat.channel.type);
     if (!alert.isDirect()
-        && !alert.findKind(text(post, "message"), m_username, m_keywords))
-        return;
+        && !alert.findKind(text(post, "message"), m_username, m_keywords)) {
+        if (!m_followServer)
+            return;
+        alert.kind = Alert::Activity; // replies are only told about live
+    }
     const QString ignored = choice(chat.member, "ignore_channel_mentions");
     const bool everyone = ignored == QLatin1String("off")
                           || (m_everyone && ignored != QLatin1String("on"));
-    if (m_wanted(alert) && (alert.kind != Alert::Everyone || everyone))
+    if (m_wanted(alert) && allowed(alert, chat.member)
+        && (alert.kind != Alert::Everyone || everyone))
         m_missed.append(alert);
 }
 

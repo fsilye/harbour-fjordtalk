@@ -21,6 +21,7 @@ const QString NotifyDirectKey = QStringLiteral("settings/notifyDirect");
 const QString NotifyMentionsKey = QStringLiteral("settings/notifyMentions");
 const QString NotifyEveryoneKey = QStringLiteral("settings/notifyEveryone");
 const QString NotifyKeywordsKey = QStringLiteral("settings/notifyKeywords");
+const QString NotifyFromServerKey = QStringLiteral("settings/notifyFromServer");
 const QString NotificationTextKey = QStringLiteral("settings/notificationText");
 const QString NextcloudFilesGroup = QStringLiteral("nextcloudFiles");
 
@@ -67,6 +68,7 @@ AppSettings::AppSettings(QObject *parent)
     , m_notifyMentions(readFlag(NotifyMentionsKey, true))
     , m_notifyEveryone(readFlag(NotifyEveryoneKey, true))
     , m_notifyKeywords(readFlag(NotifyKeywordsKey, true))
+    , m_notifyFromServer(readFlag(NotifyFromServerKey, false))
     , m_notificationText(readFlag(NotificationTextKey, true))
 {
     forgetSavedPlaces();
@@ -236,6 +238,17 @@ bool AppSettings::notifyKeywords() const
 void AppSettings::setNotifyKeywords(bool enabled)
 {
     setFlag(m_notifyKeywords, NotifyKeywordsKey, enabled, &AppSettings::notifyKeywordsChanged);
+}
+
+bool AppSettings::notifyFromServer() const
+{
+    return m_notifyFromServer;
+}
+
+void AppSettings::setNotifyFromServer(bool enabled)
+{
+    setFlag(m_notifyFromServer, NotifyFromServerKey, enabled,
+            &AppSettings::notifyFromServerChanged);
 }
 
 bool AppSettings::notificationText() const

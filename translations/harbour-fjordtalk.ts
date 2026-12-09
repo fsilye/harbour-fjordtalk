@@ -908,6 +908,14 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>As set in Mattermost</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Follow your mobile push notification settings in Mattermost: also every message in chats set to all new messages, and replies in threads you follow. Nothing where Mattermost is set to send none.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1868,6 +1876,14 @@
 </context>
 <context>
     <name>Notifications</name>
+    <message>
+        <source>New reply from %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 replied: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>New message from %1</source>
         <translation type="unfinished"></translation>

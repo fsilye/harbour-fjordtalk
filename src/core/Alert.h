@@ -12,8 +12,10 @@
 struct Alert
 {
     // Why: in a direct or group message, the user is mentioned, @all, @here
-    // or @channel, one of the user's keywords.
-    enum Kind { Direct, Personal, Everyone, Keyword };
+    // or @channel, one of the user's keywords; and as the user's push
+    // settings in Mattermost say: any message in a chat set to all messages,
+    // a reply in a thread the user follows.
+    enum Kind { Direct, Personal, Everyone, Keyword, Activity, Reply };
 
     Kind kind = Personal;
     QString postId;

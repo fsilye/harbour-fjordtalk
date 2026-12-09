@@ -1,3 +1,12 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.37-1
+- Notifications as set in Mattermost: a new switch in Settings →
+  Notifications makes FjordTalk follow your mobile push notification
+  settings in Mattermost, overall and for each chat. Chats set to "All new
+  messages" then notify about every message, replies in threads you follow
+  are notified ("kari replied: ..."), and nothing comes where Mattermost is
+  set to send none. Changes made in Mattermost on another device are
+  followed at once. Off by default.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.36-1
 - Browse channels: the chat list's pulley menu lists the team's public
   channels with their purpose, marks the ones you are in, searches them on

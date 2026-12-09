@@ -908,6 +908,14 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>As set in Mattermost</source>
+        <translation>Som satt i Mattermost</translation>
+    </message>
+    <message>
+        <source>Follow your mobile push notification settings in Mattermost: also every message in chats set to all new messages, and replies in threads you follow. Nothing where Mattermost is set to send none.</source>
+        <translation>Følg innstillingene for push-varsler på mobil i Mattermost: også alle meldinger i chatter som er satt til alle nye meldinger, og svar i tråder du følger. Ingenting der Mattermost er satt til ikke å sende varsler.</translation>
+    </message>
+    <message>
         <source>Settings</source>
         <translation>Innstillinger</translation>
     </message>
@@ -1868,6 +1876,14 @@
 </context>
 <context>
     <name>Notifications</name>
+    <message>
+        <source>New reply from %1</source>
+        <translation>Nytt svar fra %1</translation>
+    </message>
+    <message>
+        <source>%1 replied: %2</source>
+        <translation>%1 svarte: %2</translation>
+    </message>
     <message>
         <source>New message from %1</source>
         <translation>Ny melding fra %1</translation>

@@ -37,6 +37,10 @@ Notifications::Notifications(AccountsModel *accounts, AppSettings *settings, QOb
 {
     connect(accounts, &AccountsModel::countsChanged, this, &Notifications::followAccounts);
     connect(settings, &AppSettings::notificationsChanged, this, &Notifications::followAccounts);
+    connect(settings, &AppSettings::notifyFromServerChanged, this, [this]() {
+        for (AccountAlerts *alerts : m_alerts)
+            alerts->setFollowServer(m_settings->notifyFromServer());
+    });
     followAccounts();
 }
 
@@ -109,6 +113,7 @@ void Notifications::connectTo(const QString &accountId)
         m_accounts->find(accountId),
         [this, accountId](const Alert &alert) { return wanted(accountId, alert); }, this);
     m_alerts.insert(accountId, alerts);
+    alerts->setFollowServer(m_settings->notifyFromServer());
     connect(alerts, &AccountAlerts::busyChanged, this, &Notifications::onBusyChanged);
     connect(alerts, &AccountAlerts::found, this,
             [this, accountId](const Alerts &found) { add(accountId, found); });
@@ -149,6 +154,8 @@ bool Notifications::wanted(const QString &accountId, const Alert &alert) const
     case Alert::Direct: return m_settings->notifyDirect();
     case Alert::Everyone: return m_settings->notifyEveryone();
     case Alert::Keyword: return m_settings->notifyKeywords();
+    case Alert::Activity:
+    case Alert::Reply: return m_settings->notifyFromServer();
     default: return m_settings->notifyMentions();
     }
 }
@@ -220,11 +227,22 @@ QString Notifications::summary(const QString &accountId, const Alert &alert) con
 QString Notifications::body(const Alert &alert) const
 {
     const bool named = alert.channelType != QLatin1String("D"); // else the summary says who
+    if (alert.kind == Alert::Reply)
+        return replyBody(alert);
     if (!m_settings->notificationText())
         return named ? tr("New message from %1").arg(alert.author) : tr("New message");
     const QString text = alert.answering ? tr("Is writing an answer")
                          : alert.text.isEmpty() ? tr("Attachment") : alert.text;
     return named ? alert.author + QStringLiteral(": ") + text : text;
+}
+
+// A reply in a thread the user follows.
+QString Notifications::replyBody(const Alert &alert) const
+{
+    if (!m_settings->notificationText())
+        return tr("New reply from %1").arg(alert.author);
+    return tr("%1 replied: %2").arg(alert.author,
+                                    alert.text.isEmpty() ? tr("Attachment") : alert.text);
 }
 
 void Notifications::onBusyChanged()

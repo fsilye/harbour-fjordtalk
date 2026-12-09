@@ -18,7 +18,8 @@ class AccountsModel;
 class AppSettings;
 
 // Which notifications the phone shows: one per chat with new messages that
-// the user wants to know about (AppSettings), on every server the user is
+// the user wants to know about (AppSettings; with notifyFromServer also as
+// the user's push settings in Mattermost say), on every server the user is
 // logged in to (AccountAlerts). It goes away when the chat has been read,
 // here or elsewhere. Showing them is up to QML (SystemNotifications), by the
 // chat's key. While notifications are turned off there are no connections.
@@ -78,6 +79,7 @@ private:
     void publish(const QString &key, bool quiet);
     QString summary(const QString &accountId, const Alert &alert) const;
     QString body(const Alert &alert) const;
+    QString replyBody(const Alert &alert) const;
     void onBusyChanged();
 
     AccountsModel *m_accounts;
