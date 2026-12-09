@@ -6,13 +6,15 @@
 // the chat, delete it) and Unreads, then the user's categories as on their
 // other devices: Favorites, their own, Public channels, Private channels and
 // Direct messages. Tapping the header of a category collapses or opens it. Holding
-// a chat opens its menu: favorite, mute, move to another category. Tapping one marks it as
+// a chat opens its menu: favorite, mute, move to another category, leave a
+// channel. Tapping one marks it as
 // viewed and opens its chat history (ChatPage). The search field on top
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
 // (SearchBar). It is in the list header, below the pulley menu, which has
-// About me (AboutMePage), Saved messages (SavedMessagesPage), Refresh and New
-// message (NewChatPage: a direct or group message with anyone). Below the
+// About me (AboutMePage), Saved messages (SavedMessagesPage), Refresh, Browse
+// channels (BrowseChannelsPage: join or create one) and New message
+// (NewChatPage: a direct or group message with anyone). Below the
 // search field is the way to the AI agents (AgentPage), when the server has
 // any.
 import QtQuick 2.0
@@ -51,6 +53,11 @@ Page {
         pageStack.push(Qt.resolvedUrl("NewChatPage.qml"), { teamId: teamId })
     }
 
+    function browseChannels() {
+        closeSearchKeyboard()
+        pageStack.push(Qt.resolvedUrl("BrowseChannelsPage.qml"), { teamId: teamId })
+    }
+
     function openAgent() {
         closeSearchKeyboard()
         pageStack.push(Qt.resolvedUrl("AgentPage.qml"))
@@ -75,19 +82,29 @@ Page {
         if (chatCategories.available())
             actions.push(chat.favorite ? qsTr("Remove from favorites") : qsTr("Add to favorites"),
                          qsTr("Move to category"))
+        if (channelsModel.leavable(chat.channelId))
+            actions.push(qsTr("Leave channel"))
         return actions
     }
 
     function runChatAction(index) {
         var chat = menuChat
+        var action = chatActions(chat)[index]
         if (index === 0)
             channelsModel.setMuted(chat.channelId, !chat.muted)
+        else if (action === qsTr("Leave channel"))
+            leaveChannel(chat)
         else if (index === 1)
             chatCategories.toggleFavorite(chat.channelId, chat.direct)
         else
             pageStack.push(Qt.resolvedUrl("MoveToCategoryPage.qml"),
                            { channelId: chat.channelId, channelName: chat.name,
                              direct: chat.direct })
+    }
+
+    function leaveChannel(chat) {
+        Remorse.popupAction(page, qsTr("Leaving %1").arg(chat.name),
+                            function() { channelActions.leave(chat.channelId, chat.name) })
     }
 
     function showScheduledMenu(message) {
@@ -207,6 +224,11 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Browse channels")
+                onClicked: page.browseChannels()
+            }
+
+            MenuItem {
                 text: qsTr("New message")
                 onClicked: page.startChat()
             }
@@ -281,6 +303,16 @@ Page {
         target: channelsModel
         onChangeFailed: Notices.show(qsTr("Could not save the change: %1").arg(message),
                                      Notice.Long)
+    }
+
+    // Also for a channel left on ChannelInfoPage.
+    Connections {
+        target: channelActions
+        onLeft: {
+            channelsModel.refresh()
+            Notices.show(qsTr("You left %1").arg(displayName), Notice.Short)
+        }
+        onFailed: if (page.status === PageStatus.Active) Notices.show(message, Notice.Long)
     }
 
     Connections {

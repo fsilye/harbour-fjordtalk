@@ -117,6 +117,14 @@
 <context>
     <name>ChannelInfoPage</name>
     <message>
+        <source>Leave channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaving %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Public channel</source>
         <translation type="unfinished"></translation>
     </message>
@@ -222,6 +230,22 @@
 </context>
 <context>
     <name>ChannelsPage</name>
+    <message>
+        <source>Browse channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaving %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You left %1</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>New message</source>
         <translation type="unfinished"></translation>
@@ -2280,6 +2304,90 @@
     <name>ChatStarter</name>
     <message>
         <source>Could not start the chat: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>BrowseChannelsPage</name>
+    <message>
+        <source>Create channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Browse channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load the channels</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No channels found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pull down to create a channel.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChannelEntryDelegate</name>
+    <message>
+        <source>Joined</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CreateChannelPage</name>
+    <message>
+        <source>Create channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Purpose</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Purpose, if you like</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Private channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only people who are added can see it and join.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Everyone in the team can find it and join.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ChannelActions</name>
+    <message>
+        <source>Could not join the channel: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not create the channel: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not leave the channel: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

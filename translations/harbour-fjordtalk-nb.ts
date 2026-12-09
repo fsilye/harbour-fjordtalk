@@ -117,6 +117,14 @@
 <context>
     <name>ChannelInfoPage</name>
     <message>
+        <source>Leave channel</source>
+        <translation>Forlat kanalen</translation>
+    </message>
+    <message>
+        <source>Leaving %1</source>
+        <translation>Forlater %1</translation>
+    </message>
+    <message>
         <source>Public channel</source>
         <translation>Offentlig kanal</translation>
     </message>
@@ -222,6 +230,22 @@
 </context>
 <context>
     <name>ChannelsPage</name>
+    <message>
+        <source>Browse channels</source>
+        <translation>Bla gjennom kanaler</translation>
+    </message>
+    <message>
+        <source>Leave channel</source>
+        <translation>Forlat kanalen</translation>
+    </message>
+    <message>
+        <source>Leaving %1</source>
+        <translation>Forlater %1</translation>
+    </message>
+    <message>
+        <source>You left %1</source>
+        <translation>Du forlot %1</translation>
+    </message>
     <message>
         <source>New message</source>
         <translation>Ny melding</translation>
@@ -2281,6 +2305,90 @@
     <message>
         <source>Could not start the chat: %1</source>
         <translation>Kunne ikke starte chatten: %1</translation>
+    </message>
+</context>
+<context>
+    <name>BrowseChannelsPage</name>
+    <message>
+        <source>Create channel</source>
+        <translation>Opprett kanal</translation>
+    </message>
+    <message>
+        <source>Browse channels</source>
+        <translation>Bla gjennom kanaler</translation>
+    </message>
+    <message>
+        <source>Search channels</source>
+        <translation>Søk etter kanaler</translation>
+    </message>
+    <message>
+        <source>Could not load the channels</source>
+        <translation>Kunne ikke laste kanalene</translation>
+    </message>
+    <message>
+        <source>No channels found</source>
+        <translation>Fant ingen kanaler</translation>
+    </message>
+    <message>
+        <source>Pull down to create a channel.</source>
+        <translation>Dra ned for å opprette en kanal.</translation>
+    </message>
+</context>
+<context>
+    <name>ChannelEntryDelegate</name>
+    <message>
+        <source>Joined</source>
+        <translation>Medlem</translation>
+    </message>
+</context>
+<context>
+    <name>CreateChannelPage</name>
+    <message>
+        <source>Create channel</source>
+        <translation>Opprett kanal</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Navn</translation>
+    </message>
+    <message>
+        <source>Purpose</source>
+        <translation>Formål</translation>
+    </message>
+    <message>
+        <source>Purpose, if you like</source>
+        <translation>Formål, om du vil</translation>
+    </message>
+    <message>
+        <source>Private channel</source>
+        <translation>Privat kanal</translation>
+    </message>
+    <message>
+        <source>Only people who are added can see it and join.</source>
+        <translation>Bare de som legges til, kan se den og bli med.</translation>
+    </message>
+    <message>
+        <source>Everyone in the team can find it and join.</source>
+        <translation>Alle i teamet kan finne den og bli med.</translation>
+    </message>
+    <message>
+        <source>Create</source>
+        <translation>Opprett</translation>
+    </message>
+</context>
+<context>
+    <name>ChannelActions</name>
+    <message>
+        <source>Could not join the channel: %1</source>
+        <translation>Kunne ikke bli med i kanalen: %1</translation>
+    </message>
+    <message>
+        <source>Could not create the channel: %1</source>
+        <translation>Kunne ikke opprette kanalen: %1</translation>
+    </message>
+    <message>
+        <source>Could not leave the channel: %1</source>
+        <translation>Kunne ikke forlate kanalen: %1</translation>
     </message>
 </context>
 </TS>

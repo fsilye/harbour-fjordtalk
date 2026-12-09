@@ -87,6 +87,11 @@ public:
     // When the user last read the chat before the last markViewed(), if it
     // had unread messages then; else 0. For "Summarize unread messages".
     Q_INVOKABLE qint64 unreadSince(const QString &channelId) const;
+    // The user is a member of the chat (in this team, or a direct message).
+    Q_INVOKABLE bool hasChannel(const QString &channelId) const;
+    // A public or private channel the user may leave: not the team's
+    // default channel (town-square), which every member stays in.
+    Q_INVOKABLE bool leavable(const QString &channelId) const;
     // Moves viewed chats out of Unreads, and chats in and out of Drafts. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();

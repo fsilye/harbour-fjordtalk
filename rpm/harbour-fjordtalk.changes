@@ -1,3 +1,13 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.36-1
+- Browse channels: the chat list's pulley menu lists the team's public
+  channels with their purpose, marks the ones you are in, searches them on
+  the server, and joins a channel with a tap.
+- Create channel (pulley menu of Browse channels): a public or private
+  channel with a name and a purpose; its address is made from the name.
+- Leave channel: in a chat's menu in the chat list and in the push-up menu
+  of channel info, after a few seconds to change your mind. The team's
+  default channel cannot be left.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.35-1
 - New message: the chat list's pulley menu starts a direct message with
   anyone on the server, or a group message with up to seven people. The

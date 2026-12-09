@@ -7,6 +7,7 @@ OrSeparator 1.0 OrSeparator.qml
 TeamDelegate 1.0 TeamDelegate.qml
 ParagraphLabel 1.0 ParagraphLabel.qml
 ChannelDelegate 1.0 ChannelDelegate.qml
+ChannelEntryDelegate 1.0 ChannelEntryDelegate.qml
 CategoryHeader 1.0 CategoryHeader.qml
 PostDelegate 1.0 PostDelegate.qml
 PriorityLabel 1.0 PriorityLabel.qml

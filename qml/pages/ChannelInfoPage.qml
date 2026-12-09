@@ -9,7 +9,9 @@
 // (channelFiles) after the members: the newest 5, with "Show more" at the
 // bottom for 10 more at a time; an icon per kind of file - tapping one shows its
 // message in the chat - and has a push-up menu at the bottom to convert it
-// to a private channel (ConvertToChannelDialog, channelConversion).
+// to a private channel (ConvertToChannelDialog, channelConversion). A public
+// or private channel other than the team's default one has "Leave channel"
+// in the push-up menu (channelActions); then it goes back to the chat list.
 // Attached to the right of ChatPage, so it is reached by swiping left in
 // the chat.
 import QtQuick 2.0
@@ -28,6 +30,8 @@ Page {
     readonly property int filesShownFirst: 5
     readonly property int filesShownMore: 10
     property int filesShown: filesShownFirst
+    property bool leaving
+    readonly property bool leavable: channelsModel.count >= 0 && channelsModel.leavable(channelId)
     readonly property var details: channelInfo.details
 
     function typeText(type) {
@@ -57,6 +61,11 @@ Page {
     // The chat is a private channel now: back to the chat list, loaded
     // again (or to the page before the chat when it was opened elsewhere).
     function leaveConverted(teamId, name) {
+        backToList()
+        Notices.show(qsTr("%1 is now a private channel").arg(name), Notice.Short)
+    }
+
+    function backToList() {
         pageStack.completeAnimation()
         var list = pageStack.find(function(p) { return p.objectName === "channelsPage" })
         if (list) {
@@ -65,7 +74,13 @@ Page {
         } else {
             pageStack.pop(pageStack.previousPage(pageStack.previousPage(page)))
         }
-        Notices.show(qsTr("%1 is now a private channel").arg(name), Notice.Short)
+    }
+
+    function leave() {
+        Remorse.popupAction(page, qsTr("Leaving %1").arg(channelName), function() {
+            leaving = true
+            channelActions.leave(channelId, channelName)
+        })
     }
 
     allowedOrientations: Orientation.All
@@ -248,12 +263,19 @@ Page {
         }
 
         PushUpMenu {
-            visible: page.isGroup
-            busy: channelConversion.busy
+            visible: page.isGroup || page.leavable
+            busy: channelConversion.busy || channelActions.busy
 
             MenuItem {
                 text: qsTr("Convert to private channel")
+                visible: page.isGroup
                 onClicked: page.askToConvert()
+            }
+
+            MenuItem {
+                text: qsTr("Leave channel")
+                visible: page.leavable
+                onClicked: page.leave()
             }
         }
 
@@ -263,6 +285,16 @@ Page {
     Connections {
         target: channelConversion
         onConverted: page.leaveConverted(teamId, displayName)
+    }
+
+    Connections {
+        target: channelActions
+        onLeft: if (page.leaving && channelId === page.channelId) page.backToList()
+        onFailed: {
+            if (page.leaving)
+                Notices.show(message, Notice.Long)
+            page.leaving = false
+        }
     }
 
     BusyIndicator {

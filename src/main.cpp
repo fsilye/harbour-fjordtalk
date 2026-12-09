@@ -32,6 +32,7 @@
 #include "models/SavedMessagesModel.h"
 #include "models/SkillsModel.h"
 #include "models/PeopleSearch.h"
+#include "models/ChannelDirectory.h"
 #include "models/SuggestionsModel.h"
 #include "models/TeamsModel.h"
 #include "models/UnifiedUnreadsModel.h"
@@ -55,6 +56,7 @@
 #include "sync/ServerFeatures.h"
 #include "sync/Rewriter.h"
 #include "sync/ChatStarter.h"
+#include "sync/ChannelActions.h"
 #include "sync/ServerStatuses.h"
 #include "sync/Summaries.h"
 #include "sync/TypingWatcher.h"
@@ -128,6 +130,8 @@ struct Backend
     Rewriter *rewriter;
     PeopleSearch *people;
     ChatStarter *chatStarter;
+    ChannelDirectory *directory;
+    ChannelActions *channelActions;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -220,6 +224,8 @@ void resetForUser(const Backend &backend)
     backend.rewriter->cancel();
     backend.people->setUserId(userId);
     backend.chatStarter->setUserId(userId);
+    backend.directory->clear();
+    backend.channelActions->setUserId(userId);
     backend.attachments->clear();
     backend.threadAttachments->clear();
     backend.channelInfo->clear();
@@ -397,6 +403,8 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("rewriter"), backend.rewriter);
     context->setContextProperty(QStringLiteral("peopleSearch"), backend.people);
     context->setContextProperty(QStringLiteral("chatStarter"), backend.chatStarter);
+    context->setContextProperty(QStringLiteral("channelDirectory"), backend.directory);
+    context->setContextProperty(QStringLiteral("channelActions"), backend.channelActions);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -468,6 +476,8 @@ int main(int argc, char *argv[])
     Rewriter rewriter(&api, &agents);
     PeopleSearch people(&api, &users);
     ChatStarter chatStarter(&api, &users);
+    ChannelDirectory directory(&api);
+    ChannelActions channelActions(&api);
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -487,7 +497,7 @@ int main(int argc, char *argv[])
                           &threadPosts,  &threadAttachments, &notifications,
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
                           &agentChat,    &skills,         &summaries,      &rewriter,
-                          &people,       &chatStarter};
+                          &people,       &chatStarter,    &directory,     &channelActions};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

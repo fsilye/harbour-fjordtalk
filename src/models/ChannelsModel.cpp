@@ -280,6 +280,20 @@ qint64 ChannelsModel::unreadSince(const QString &channelId) const
     return m_unreadSince.value(channelId);
 }
 
+bool ChannelsModel::hasChannel(const QString &channelId) const
+{
+    return std::any_of(m_all.cbegin(), m_all.cend(),
+                       [&channelId](const Channel &channel) { return channel.id == channelId; });
+}
+
+bool ChannelsModel::leavable(const QString &channelId) const
+{
+    const auto it = std::find_if(m_all.cbegin(), m_all.cend(),
+                                 [&channelId](const Channel &channel) { return channel.id == channelId; });
+    return it != m_all.cend() && (it->type == QLatin1String("O") || it->type == QLatin1String("P"))
+           && it->name != QLatin1String("town-square");
+}
+
 void ChannelsModel::reorder()
 {
     arrange(m_all);
