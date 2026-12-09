@@ -25,7 +25,9 @@ struct ApiResponse;
 // What can complete the word being written in a chat (see CompletionWord):
 // for "@" the AI agents (see AgentsModel), the people in the chat, @all,
 // @channel and @here (not in a direct message), then people outside it; for
-// "~" channels; for ":" emojis.
+// "~" channels; for ":" emojis; for "/" the server's slash commands, and
+// once the command is written, what the server suggests for its arguments
+// (see SlashCommand).
 // People and channels come from the server, SearchDelay after the last
 // change; until then the earlier suggestions stay.
 //
@@ -38,10 +40,10 @@ class SuggestionsModel : public QAbstractListModel
 
 public:
     enum Roles {
-        KindRole = Qt::UserRole + 1, // "agent", "person", "everyone", "public", "private", "emoji"
+        KindRole = Qt::UserRole + 1, // "agent", "person", "everyone", "public", "private", "emoji", "command"
         TitleRole,
         DetailRole,
-        ImageUrlRole, // a person's or emoji's picture, or empty
+        ImageUrlRole, // a person's, emoji's or command's picture, or empty
     };
 
     static constexpr int MaxRows = 25; // of each group
@@ -54,10 +56,11 @@ public:
     QVariant data(const QModelIndex &index, int role) const override;
     QHash<int, QByteArray> roleNames() const override;
 
-    // The chat written in. Without its team (the chat was not opened from a
-    // team's list) that is asked for when needed.
+    // The chat written in, and the thread (rootId) when in one. Without its
+    // team (the chat was not opened from a team's list) that is asked for
+    // when needed.
     Q_INVOKABLE void setChat(const QString &channelId, const QString &channelType,
-                             const QString &teamId);
+                             const QString &teamId, const QString &rootId = QString());
     // An empty trigger means no suggestions.
     Q_INVOKABLE void search(const QString &trigger, const QString &term);
     // What to write for a row, e.g. "@kari"; counts the use of an emoji.
@@ -87,6 +90,9 @@ private:
     void ask(const QString &path, std::function<void(const ApiResponse &)> handler);
     void searchPeople();
     void searchChannels();
+    void searchCommands();
+    void showCommands();
+    void searchArguments();
     void showPeople(const QJsonObject &found);
     void showChannels(const QJsonArray &found);
     void showEmojis();
@@ -106,6 +112,10 @@ private:
     QString m_teamId;
     QString m_trigger;
     QString m_term;
+    QString m_written; // the term as written, not in lowercase
+    QString m_rootId;
+    QJsonArray m_commands; // of m_commandsTeam
+    QString m_commandsTeam;
     QString m_shownTrigger; // what the rows are for
     int m_request = 0; // replies to an earlier search are ignored
 };

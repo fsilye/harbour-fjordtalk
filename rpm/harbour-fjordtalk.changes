@@ -1,3 +1,11 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.39-1
+- Slash commands: start a message with "/" to list the server's commands
+  (/away, /invite, /join, /msg, /mute and those of plugins and
+  integrations) with what they do, and what the server suggests once a
+  command is written. Sending runs the command; its answer shows in the
+  chat, /join and /msg open the chat they lead to, and /leave goes back to
+  the chat list.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.38-1
 - Profiles: tap a name or profile picture in a chat, or a member in
   Channel info, to see the person's picture, username, full name,

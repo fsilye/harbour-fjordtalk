@@ -23,7 +23,9 @@
         placeholderText (string)
 
     Signals:
-        sendRequested(string text) - text is Markdown in rich mode.
+        sendRequested(string text) - text is Markdown in rich mode, except
+                              for a slash command ("/away"), which is
+                              always plain text.
         linkRequested()            - the link button; answer with insertLink().
         emojiRequested()           - the emoji button; answer with insertText().
         wordChanged()              - of wordTrigger and wordTerm; suggest
@@ -159,7 +161,10 @@ Column {
     }
 
     function content() {
-        return rich ? markdown() : editor.text
+        if (!rich)
+            return editor.text
+        var plain = plainText()
+        return plain.charAt(0) === "/" ? plain : markdown()
     }
 
     function setText(text) {

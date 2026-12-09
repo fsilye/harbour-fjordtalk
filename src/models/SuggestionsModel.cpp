@@ -6,6 +6,7 @@
 #include "EmojiModel.h"
 #include "core/Channel.h"
 #include "core/EmojiData.h"
+#include "core/SlashCommand.h"
 #include "core/UserDetails.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
@@ -19,6 +20,7 @@ namespace {
 
 const QString People = QStringLiteral("@");
 const QString Channels = QStringLiteral("~");
+const QString Commands = QStringLiteral("/");
 
 QString encoded(const QString &text)
 {
@@ -69,8 +71,9 @@ QHash<int, QByteArray> SuggestionsModel::roleNames() const
 }
 
 void SuggestionsModel::setChat(const QString &channelId, const QString &channelType,
-                               const QString &teamId)
+                               const QString &teamId, const QString &rootId)
 {
+    m_rootId = rootId;
     if (m_channelId == channelId && (teamId.isEmpty() || teamId == m_teamId))
         return;
     m_channelId = channelId;
@@ -83,7 +86,9 @@ void SuggestionsModel::search(const QString &trigger, const QString &term)
     ++m_request;
     m_trigger = trigger;
     m_term = term.toLower();
-    const bool fromServer = trigger == People || trigger == Channels;
+    m_written = term;
+    const bool arguments = trigger == Commands && term.contains(QLatin1Char(' '));
+    const bool fromServer = trigger == People || trigger == Channels || arguments;
     m_timer.start(fromServer && trigger == m_shownTrigger ? SearchDelay : 0);
 }
 
@@ -100,6 +105,7 @@ void SuggestionsModel::clear()
     ++m_request;
     m_timer.stop();
     m_channelId.clear();
+    m_commandsTeam.clear(); // new commands may have come
     m_trigger.clear();
     show({});
 }
@@ -111,7 +117,7 @@ void SuggestionsModel::run()
         show({});
         m_shownTrigger = m_trigger;
     }
-    if (m_trigger == People || m_trigger == Channels)
+    if (m_trigger == People || m_trigger == Channels || m_trigger == Commands)
         searchWithTeam();
     else if (!m_trigger.isEmpty())
         showEmojis();
@@ -123,8 +129,10 @@ void SuggestionsModel::searchWithTeam()
         findTeam();
     else if (m_trigger == People)
         searchPeople();
-    else
+    else if (m_trigger == Channels)
         searchChannels();
+    else
+        searchCommands();
 }
 
 void SuggestionsModel::findTeam()
@@ -173,6 +181,45 @@ void SuggestionsModel::searchChannels()
     const QString path = QStringLiteral("/api/v4/teams/%1/channels/autocomplete?name=").arg(m_teamId);
     ask(path + encoded(m_term),
         [this](const ApiResponse &response) { showChannels(response.json.array()); });
+}
+
+// The commands are asked for once a team; the server suggests arguments.
+void SuggestionsModel::searchCommands()
+{
+    if (m_written.contains(QLatin1Char(' '))) {
+        searchArguments();
+        return;
+    }
+    if (m_commandsTeam == m_teamId) {
+        showCommands();
+        return;
+    }
+    ask(QStringLiteral("/api/v4/commands?team_id=") + m_teamId, [this](const ApiResponse &response) {
+        m_commands = response.json.array();
+        m_commandsTeam = response.ok() ? m_teamId : QString();
+        showCommands();
+    });
+}
+
+void SuggestionsModel::showCommands()
+{
+    QVector<Suggestion> rows;
+    for (const SlashCommand::Entry &entry : SlashCommand::listed(m_commands, m_term))
+        rows.append({QStringLiteral("command"), entry.title, entry.detail, entry.iconUrl, entry.text, -1});
+    show(rows);
+}
+
+void SuggestionsModel::searchArguments()
+{
+    const QString path =
+        QStringLiteral("/api/v4/teams/%1/commands/autocomplete_suggestions?team_id=%1&channel_id=%2&root_id=%3&user_input=")
+            .arg(m_teamId, m_channelId, m_rootId);
+    ask(path + encoded(Commands + m_written), [this](const ApiResponse &response) {
+        QVector<Suggestion> rows;
+        for (const SlashCommand::Entry &entry : SlashCommand::suggested(response.json.array()))
+            rows.append({QStringLiteral("command"), entry.title, entry.detail, entry.iconUrl, entry.text, -1});
+        show(rows.mid(0, MaxRows));
+    });
 }
 
 // People outside the chat only once there is a name to find them by. The

@@ -655,11 +655,11 @@ void PostsModel::insert(const Post &post)
     countReply(post, 1);
 }
 
-// The first message tells how many replies there are; a reminder only the
-// user sees is none.
+// The first message tells how many replies there are; what only the user
+// sees (a command's answer, a reminder) is none.
 void PostsModel::countReply(const Post &reply, int change)
 {
-    const bool counts = !reply.rootId.isEmpty() && !reply.reminder.isValid();
+    const bool counts = !reply.rootId.isEmpty() && !reply.ephemeral && !reply.reminder.isValid();
     const int row = counts ? rowOfPost(reply.rootId) : -1;
     if (row < 0)
         return;
@@ -686,7 +686,7 @@ void PostsModel::takeEvent(const QString &event, const QJsonObject &object)
         showEdit(post);
     else if (event == QLatin1String("posted") && !m_excerpt)
         receive({post});
-    else if (event == QLatin1String("ephemeral") && post.reminder.isValid() && !m_excerpt)
+    else if (event == QLatin1String("ephemeral") && !m_excerpt)
         receive({post});
     else if (event == QLatin1String("post_deleted") && removeRows(post.id))
         emit removed(post.id);

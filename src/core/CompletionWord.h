@@ -14,7 +14,8 @@
 #include <QString>
 
 // The word being written in a QML TextEdit, when it is one that suggestions
-// can complete: "@name", "~channel" or ":emoji". It includes what the
+// can complete: "@name", "~channel" or ":emoji", or else a slash command
+// with what follows it ("/invite @kari"), when the message starts with it. It includes what the
 // keyboard holds back until the word is finished (the preedit text), which
 // is not in TextEdit.text. Bind cursorPosition to the TextEdit's, and call
 // refresh() in its onCursorRectangleChanged, which also comes when only the
@@ -26,7 +27,7 @@ class CompletionWord : public QObject
     Q_PROPERTY(int cursorPosition MEMBER m_cursorPosition WRITE setCursorPosition)
     // Off: there is no word.
     Q_PROPERTY(bool enabled MEMBER m_enabled WRITE setEnabled)
-    // "@", "~" or ":"; empty when there is no such word at the cursor.
+    // "@", "~", ":" or "/"; empty when there is no such word at the cursor.
     Q_PROPERTY(QString trigger READ trigger NOTIFY changed)
     // What follows the trigger.
     Q_PROPERTY(QString term READ term NOTIFY changed)
@@ -42,8 +43,9 @@ public:
 
     explicit CompletionWord(QObject *parent = nullptr);
 
-    // The word that ends a text, which is the line up to the cursor.
-    static Word find(const QString &text);
+    // The word that ends a text, which is the line up to the cursor;
+    // firstLine: the message's first line, where a command can be.
+    static Word find(const QString &text, bool firstLine = false);
 
     QQuickTextDocument *document() const;
     void setDocument(QQuickTextDocument *document);
@@ -63,7 +65,9 @@ signals:
     void changed();
 
 private:
+    static Word findWord(const QString &text);
     QString textBeforeCursor() const;
+    bool onFirstLine() const;
     int lengthAfterCursor() const;
 
     QPointer<QQuickTextDocument> m_document;

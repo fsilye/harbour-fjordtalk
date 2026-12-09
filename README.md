@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.38)
+## Features (0.39)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -38,6 +38,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Group messages (direct chats with more than two people): channel info lists the shared files with an icon for each kind (picture, PDF, Markdown, …) - tap one to see its message - and can convert the chat to a private channel (push-up menu).
 - Channel info (swipe left in a chat) lists all members with their profile pictures, administrators first.
 - Profiles: tap a name or profile picture in a chat, or a member in Channel info, to see the person's picture, username, full name, nickname, position and local time (with how many hours ahead or behind you they are), and "Send message" to open or start a direct message with them. In a direct message the same details, plus the files you have shared, are in the chat's info page (swipe left).
+- Slash commands: start a message with "/" to see the server's commands (/away, /invite, /join, /msg, /mute, /shrug and those of plugins and integrations) with what they do; once a command is written, what the server suggests for it. Sending runs the command; its answer shows in the chat (only to you), /join and /msg open the chat they lead to, and /leave goes back to the chat list.
 - The chat list keeps itself up to date while it is open: unread counts per channel and direct message, new chats.
 - New messages appear live in the open chat, and edited or deleted ones change at once; what you missed without a connection is fetched when it is back.
 - Shows who is typing in the open chat, and tells the others when you type.

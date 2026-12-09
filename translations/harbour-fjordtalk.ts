@@ -2450,4 +2450,11 @@
         </translation>
     </message>
 </context>
+<context>
+    <name>CommandRunner</name>
+    <message>
+        <source>Could not run the command: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

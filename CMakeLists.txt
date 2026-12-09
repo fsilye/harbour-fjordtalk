@@ -45,6 +45,7 @@ add_executable(harbour-fjordtalk
     src/core/ServerUrl.cpp
     src/core/ShareRules.cpp
     src/core/Skill.cpp
+    src/core/SlashCommand.cpp
     src/core/SidebarCategory.cpp
     src/core/UserDetails.cpp
     src/core/Sso.cpp
@@ -105,6 +106,7 @@ add_executable(harbour-fjordtalk
     src/sync/ServerFeatures.cpp
     src/sync/Rewriter.cpp
     src/sync/ChatStarter.cpp
+    src/sync/CommandRunner.cpp
     src/sync/ChannelActions.cpp
     src/sync/ServerStatuses.cpp
     src/sync/Summaries.cpp

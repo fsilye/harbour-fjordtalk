@@ -3,14 +3,15 @@
 
 /*!
     SuggestionList - what can complete the word being written: people,
-    channels or emojis, one a row with a picture. As high as its rows, up to
+    channels, emojis or slash commands, one a row with a picture. As high as its rows, up to
     maximumHeight (it then scrolls), and nothing without rows. Place it over
     the page, right above the text box. Tapping a row does not take the
     focus, so the keyboard stays open. Grows with the system text size.
 
     Properties:
         model                 - rows with the roles kind ("agent", "person",
-                                "everyone", "public", "private" or "emoji"),
+                                "everyone", "public", "private", "emoji" or
+                                "command"),
                                 title, detail and imageUrl (both may be empty).
         maximumHeight (real)
 
@@ -40,8 +41,10 @@ Rectangle {
         "person": "image://theme/icon-m-person",
         "everyone": "image://theme/icon-m-users",
         "public": "image://theme/icon-m-chat",
-        "private": "image://theme/icon-m-device-lock"
+        "private": "image://theme/icon-m-device-lock",
+        "command": "image://theme/icon-m-keyboard"
     })
+    readonly property var pictured: ({ "emoji": true, "command": true })
 
     signal chosen(int index)
 
@@ -66,6 +69,8 @@ Rectangle {
             Item {
                 id: picture
 
+                readonly property bool custom: !!root.pictured[model.kind] && model.imageUrl.length > 0
+
                 x: Theme.horizontalPageMargin
                 width: root.rowHeight * 0.65
                 height: width
@@ -86,7 +91,7 @@ Rectangle {
                     sourceSize.width: width
                     sourceSize.height: height
                     highlighted: row.highlighted
-                    visible: !avatar.ready && model.kind !== "agent"
+                    visible: !avatar.ready && model.kind !== "agent" && !picture.custom
                 }
 
                 LineIcon {
@@ -99,7 +104,7 @@ Rectangle {
 
                 Image {
                     anchors.fill: parent
-                    source: model.kind === "emoji" ? model.imageUrl : ""
+                    source: picture.custom ? model.imageUrl : ""
                     sourceSize.width: width
                     sourceSize.height: height
                     fillMode: Image.PreserveAspectFit

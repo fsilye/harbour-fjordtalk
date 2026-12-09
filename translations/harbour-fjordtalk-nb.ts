@@ -2450,4 +2450,11 @@
         </translation>
     </message>
 </context>
+<context>
+    <name>CommandRunner</name>
+    <message>
+        <source>Could not run the command: %1</source>
+        <translation>Kunne ikke kjøre kommandoen: %1</translation>
+    </message>
+</context>
 </TS>

@@ -148,8 +148,9 @@ public:
 
 public slots:
     void clear();
-    // "posted", "post_edited" or "post_deleted", of any chat; "ephemeral"
-    // (only the user sees it) is taken when it is an AgentReminder.
+    // "posted", "post_edited" or "post_deleted", of any chat; "ephemeral":
+    // only the user sees it (an AgentReminder, or a slash command's answer),
+    // and only until the chat is loaded again.
     void takeEvent(const QString &event, const QJsonObject &object);
 
 signals:

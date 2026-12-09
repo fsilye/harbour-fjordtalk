@@ -168,6 +168,7 @@ Post Post::fromJson(const QJsonObject &object)
         post.message = source;
     post.createdAt = QDateTime::fromMSecsSinceEpoch(numberValue(object, "create_at"));
     post.system = stringValue(object, "type").startsWith(QLatin1String("system_"));
+    post.ephemeral = stringValue(object, "type").startsWith(QLatin1String("system_ephemeral"));
     post.deleted = numberValue(object, "delete_at") != 0;
     post.updatedAt = numberValue(object, "update_at");
     post.edited = numberValue(object, "edit_at") != 0;

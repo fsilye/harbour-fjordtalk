@@ -57,6 +57,7 @@
 #include "sync/ServerFeatures.h"
 #include "sync/Rewriter.h"
 #include "sync/ChatStarter.h"
+#include "sync/CommandRunner.h"
 #include "sync/ChannelActions.h"
 #include "sync/ServerStatuses.h"
 #include "sync/Summaries.h"
@@ -134,6 +135,7 @@ struct Backend
     ChannelDirectory *directory;
     ChannelActions *channelActions;
     UserProfile *userProfile;
+    CommandRunner *commandRunner;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -226,6 +228,7 @@ void resetForUser(const Backend &backend)
     backend.rewriter->cancel();
     backend.people->setUserId(userId);
     backend.chatStarter->setUserId(userId);
+    backend.commandRunner->setUserId(userId);
     backend.directory->clear();
     backend.channelActions->setUserId(userId);
     backend.userProfile->setUserId(userId);
@@ -273,14 +276,19 @@ void followServerForEmoji(ApiClient *api, Session *session, EmojiModel *emoji,
     QObject::connect(cache, &EmojiCache::finished, emoji, &EmojiModel::refreshImages);
 }
 
-// A sent or scheduled message is no longer a draft; the open chat's
-// connection tells about drafts from other devices.
+// A sent or scheduled message, or a command that has run, is no longer a
+// draft; the open chat's connection tells about drafts from other devices.
 void followDrafts(const Backend &backend)
 {
     for (PostsModel *posts : backend.chatPosts())
         QObject::connect(posts, &PostsModel::posted, backend.drafts, &DraftSync::discard);
     QObject::connect(backend.scheduledPosts, &ScheduledPosts::accepted, backend.drafts,
                      &DraftSync::discard);
+    QObject::connect(backend.commandRunner, &CommandRunner::done, backend.drafts,
+                     [drafts = backend.drafts](const QString &, const QString &channelId,
+                                               const QString &rootId) {
+                         drafts->discard(channelId, rootId);
+                     });
     QObject::connect(backend.typing, &TypingWatcher::draftEvent, backend.drafts,
                      &DraftSync::takeEvent);
 }
@@ -406,6 +414,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("rewriter"), backend.rewriter);
     context->setContextProperty(QStringLiteral("peopleSearch"), backend.people);
     context->setContextProperty(QStringLiteral("chatStarter"), backend.chatStarter);
+    context->setContextProperty(QStringLiteral("commandRunner"), backend.commandRunner);
     context->setContextProperty(QStringLiteral("channelDirectory"), backend.directory);
     context->setContextProperty(QStringLiteral("channelActions"), backend.channelActions);
     context->setContextProperty(QStringLiteral("userProfile"), backend.userProfile);
@@ -483,6 +492,7 @@ int main(int argc, char *argv[])
     ChannelDirectory directory(&api);
     ChannelActions channelActions(&api);
     UserProfile userProfile(&api, &users);
+    CommandRunner commandRunner(&api);
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -503,7 +513,7 @@ int main(int argc, char *argv[])
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
                           &agentChat,    &skills,         &summaries,      &rewriter,
                           &people,       &chatStarter,    &directory,     &channelActions,
-                          &userProfile};
+                          &userProfile,  &commandRunner};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

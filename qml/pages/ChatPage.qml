@@ -50,7 +50,12 @@
 // user's devices (DraftKeeper, drafts), in the channel or in the thread it
 // replies to.
 // While "@name", "~channel" or ":emoji" is being written, what it can be is
-// listed right above the input area (suggestions, SuggestionList).
+// listed right above the input area (suggestions, SuggestionList); so are
+// the server's slash commands when the message starts with "/", and then
+// what the server suggests for the command. Sending such a message runs the
+// command (commandRunner) instead of posting it; its answer shows in the
+// chat (only to the user), /join and /msg open the chat they lead to, and
+// /leave goes back to the chat list.
 // Scrolling up loads older messages. A message's replies open on a page of
 // their own: tapping "2 replies" in it, the line in a reply that tells what it
 // replies to, or "Read messages threaded" in the menu pushes this page again, with
@@ -121,6 +126,7 @@ Page {
     readonly property bool summarizable: agentsModel.count > 0
                                          && !agentsModel.isAgentChat(channelId)
     property bool summaryAsked // of a thread, from this page
+    property bool commandAsked // a slash command runs from this page
     // The message as it was before RewritePage changed it; see undoRewrite().
     property string beforeRewrite
     property bool rewritten
@@ -159,7 +165,7 @@ Page {
     // For the @name, ~channel or :emoji: being written.
     function suggest() {
         if (inUse)
-            suggestions.setChat(channelId, channelType, teamId)
+            suggestions.setChat(channelId, channelType, teamId, rootId)
         suggestions.search(inUse ? chatInput.wordTrigger : "", chatInput.wordTerm)
     }
 
@@ -497,6 +503,45 @@ Page {
         }
     }
 
+    // A message that starts with "/" is a command for the server.
+    function send(text) {
+        if (!commandRunner.isCommand(text)) {
+            posts.send(text, uploads.fileIds(), rootId, priority)
+            return
+        }
+        notice = ""
+        commandAsked = true
+        commandRunner.run(text, channelId, channelType, teamId, rootId)
+    }
+
+    // Attached files stay for the next message.
+    function commandDone(trigger) {
+        commandAsked = false
+        chatInput.clear()
+        notice = ""
+        draftKeeper.messageSent()
+        if (trigger === "/leave")
+            backToList()
+    }
+
+    // A chat a command led to, such as /join or /msg.
+    function openChat(channelId, name, type, teamId) {
+        channelsModel.refresh()
+        pageStack.push(Qt.resolvedUrl("ChatPage.qml"),
+                       { channelId: channelId, channelName: name, channelType: type,
+                         teamId: teamId.length > 0 ? teamId : page.teamId })
+    }
+
+    function backToList() {
+        var list = pageStack.find(function(p) { return p.objectName === "channelsPage" })
+        if (list) {
+            pageStack.pop(list)
+            channelsModel.load(list.teamId)
+        } else {
+            pageStack.pop()
+        }
+    }
+
     // The message is on its way, or kept by the server for later.
     function startAfresh() {
         chatInput.clear()
@@ -546,6 +591,8 @@ Page {
             skills.load()
     }
     Component.onDestruction: {
+        if (commandAsked && commandRunner.busy)
+            commandRunner.cancel()
         if (awaitingCamera || !inThread)
             cameraLauncher.stopWaiting()
         if (inThread)
@@ -887,11 +934,10 @@ Page {
                 id: chatInput
 
                 width: parent.width
-                busy: page.posts.sending || scheduledPosts.sending
+                busy: page.posts.sending || scheduledPosts.sending || commandRunner.busy
                 hasAttachments: page.uploads.ready
                 attachmentsBusy: page.uploads.uploading
-                onSendRequested: page.posts.send(text, page.uploads.fileIds(), page.rootId,
-                                                 page.priority)
+                onSendRequested: page.send(text)
                 onLinkRequested: page.askForLink()
                 onEmojiRequested: page.askForEmoji()
                 onWordChanged: page.suggest()
@@ -1030,6 +1076,18 @@ Page {
             if (page.summaryAsked)
                 page.notice = message
             page.summaryAsked = false
+        }
+    }
+
+    Connections {
+        target: commandRunner
+        onOpened: if (page.commandAsked) page.openChat(channelId, name, type, teamId)
+        onLinkFound: if (page.commandAsked) Qt.openUrlExternally(url)
+        onDone: if (page.commandAsked) page.commandDone(trigger)
+        onFailed: {
+            if (page.commandAsked)
+                page.notice = message
+            page.commandAsked = false
         }
     }
 

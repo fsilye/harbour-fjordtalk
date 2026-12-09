@@ -14,8 +14,17 @@ CompletionWord::CompletionWord(QObject *parent)
 {
 }
 
-// Not in an e-mail address, "~~struck out~~" or "10:30".
-CompletionWord::Word CompletionWord::find(const QString &text)
+// Not in an e-mail address, "~~struck out~~" or "10:30". A name or emoji
+// in a command's arguments comes first.
+CompletionWord::Word CompletionWord::find(const QString &text, bool firstLine)
+{
+    const Word word = findWord(text);
+    const bool command = firstLine && word.trigger.isEmpty() && text.startsWith(QLatin1Char('/'))
+                         && !text.startsWith(QLatin1String("//"));
+    return command ? Word{text.left(1), text.mid(1)} : word;
+}
+
+CompletionWord::Word CompletionWord::findWord(const QString &text)
 {
     static const QRegularExpression name(QStringLiteral("(?<![\\w@~])([@~])([^\\s@~]*)$"),
                                          QRegularExpression::UseUnicodePropertiesOption);
@@ -67,7 +76,7 @@ QString CompletionWord::term() const
 
 void CompletionWord::refresh()
 {
-    const Word word = m_enabled ? find(textBeforeCursor()) : Word();
+    const Word word = m_enabled ? find(textBeforeCursor(), onFirstLine()) : Word();
     if (word.trigger == m_word.trigger && word.term == m_word.term)
         return;
     m_word = word;
@@ -100,6 +109,11 @@ QString CompletionWord::textBeforeCursor() const
         return QString();
     return block.text().left(m_cursorPosition - block.position())
            + block.layout()->preeditAreaText();
+}
+
+bool CompletionWord::onFirstLine() const
+{
+    return m_document && m_document->textDocument()->findBlock(m_cursorPosition).position() == 0;
 }
 
 // Of the word the cursor is in.

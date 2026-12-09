@@ -69,6 +69,7 @@ struct Post
     QDateTime createdAt;
     qint64 updatedAt = 0; // ms; also when it got a reaction or was deleted
     bool system = false; // "user joined the channel" and the like
+    bool ephemeral = false; // only the user sees it (a command's answer, a reminder)
     bool deleted = false;
     bool edited = false; // the text was changed after it was sent
     QString priority;    // see PostPriority
