@@ -484,6 +484,10 @@
         <source>The thread is deleted</source>
         <translation>Tråden er slettet</translation>
     </message>
+    <message>
+        <source>Run a skill</source>
+        <translation>Kjør skill</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -1887,6 +1891,10 @@
         <source>Could not write a new answer: %1</source>
         <translation>Kunne ikke skrive et nytt svar: %1</translation>
     </message>
+    <message>
+        <source>Reading a skill...</source>
+        <translation>Leser en skill ...</translation>
+    </message>
 </context>
 <context>
     <name>AgentsPage</name>
@@ -1936,6 +1944,44 @@
     <message>
         <source>Choose agent and model</source>
         <translation>Velg agent og modell</translation>
+    </message>
+    <message>
+        <source>Skills</source>
+        <translation>Skills</translation>
+    </message>
+</context>
+<context>
+    <name>SkillsModel</name>
+    <message>
+        <source>Could not load the skills: %1</source>
+        <translation>Kunne ikke laste skills: %1</translation>
+    </message>
+    <message>
+        <source>Could not run the skill: %1</source>
+        <translation>Kunne ikke kjøre skillen: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SkillsPage</name>
+    <message>
+        <source>Skills</source>
+        <translation>Skills</translation>
+    </message>
+    <message>
+        <source>Search skills</source>
+        <translation>Søk i skills</translation>
+    </message>
+    <message>
+        <source>No skills found</source>
+        <translation>Fant ingen skills</translation>
+    </message>
+    <message>
+        <source>No skills yet</source>
+        <translation>Ingen skills ennå</translation>
+    </message>
+    <message>
+        <source>Make skills in Mattermost&apos;s web or desktop app: AI Actions, then Skills.</source>
+        <translation>Lag skills i Mattermosts nett- eller skrivebordsapp: AI Actions, deretter Skills.</translation>
     </message>
 </context>
 </TS>

@@ -484,6 +484,10 @@
         <source>The thread is deleted</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Run a skill</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -1887,6 +1891,10 @@
         <source>Could not write a new answer: %1</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Reading a skill...</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>AgentsPage</name>
@@ -1935,6 +1943,44 @@
     </message>
     <message>
         <source>Choose agent and model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Skills</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SkillsModel</name>
+    <message>
+        <source>Could not load the skills: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not run the skill: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SkillsPage</name>
+    <message>
+        <source>Skills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search skills</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No skills found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No skills yet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make skills in Mattermost&apos;s web or desktop app: AI Actions, then Skills.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

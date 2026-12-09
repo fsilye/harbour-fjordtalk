@@ -27,6 +27,8 @@ class AgentsModel : public QAbstractListModel
     Q_PROPERTY(int count READ rowCount NOTIFY countChanged)
     Q_PROPERTY(QString chosenName READ chosenName NOTIFY chosenChanged)
     Q_PROPERTY(QString chosenLlm READ chosenLlm NOTIFY chosenChanged)
+    Q_PROPERTY(QString chosenId READ chosenId NOTIFY chosenChanged)
+    Q_PROPERTY(QString chosenUsername READ chosenUsername NOTIFY chosenChanged)
 
 public:
     enum Roles {
@@ -47,6 +49,8 @@ public:
     Agent chosen() const;
     QString chosenName() const;
     QString chosenLlm() const;
+    QString chosenId() const;
+    QString chosenUsername() const;
 
     // Another user or server: forgets everything.
     void setUserId(const QString &userId);
@@ -54,6 +58,10 @@ public:
     // Asks the server; without an answer they stay as they were.
     Q_INVOKABLE void load();
     Q_INVOKABLE void choose(const QString &agentId);
+    // The direct chat with one of the agents.
+    Q_INVOKABLE bool isAgentChat(const QString &channelId) const;
+    // The server made the direct chat with an agent.
+    void rememberChannel(const QString &agentId, const QString &channelId);
 
 signals:
     void countChanged();
@@ -77,6 +85,7 @@ private:
     QString m_userId;
     QString m_savedId; // what the preference says
     QVector<Agent> m_agents;
+    QHash<QString, QString> m_channels; // agent id by channel, made meanwhile
     int m_chosen = -1;
     int m_generation = 0; // answers for an earlier user are ignored
     int m_choices = 0;    // a preference older than a choice is ignored

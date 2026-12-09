@@ -1,3 +1,12 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.30-1
+- Skills of Mattermost Agents: "Skills" in the push-up menu of the
+  conversation with an agent, and "Run a skill" in other chats, put a skill's
+  text in your message, with the chat, the agent and you filled in. Outside the
+  direct chat with the agent, the agent is mentioned first. Nothing is sent
+  before you press Send.
+- Pinned skills are buttons while the conversation with an agent is empty.
+- When an agent reads one of your skills by itself, it says so.
+
 * Tue Dec 08 2026 Frank Paul Silye 0.29-1
 - Agents: when the server has Mattermost Agents (AI), they are on top of the
   chat list. Tap them to write with the agent you have chosen. Its name and

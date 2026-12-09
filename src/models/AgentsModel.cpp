@@ -99,11 +99,36 @@ QString AgentsModel::chosenLlm() const
     return chosen().llm();
 }
 
+QString AgentsModel::chosenId() const
+{
+    return chosen().id;
+}
+
+QString AgentsModel::chosenUsername() const
+{
+    return chosen().username;
+}
+
+bool AgentsModel::isAgentChat(const QString &channelId) const
+{
+    return !channelId.isEmpty()
+           && (m_channels.contains(channelId)
+               || std::any_of(m_agents.cbegin(), m_agents.cend(), [&channelId](const Agent &agent) {
+                      return agent.channelId == channelId;
+                  }));
+}
+
+void AgentsModel::rememberChannel(const QString &agentId, const QString &channelId)
+{
+    m_channels.insert(channelId, agentId);
+}
+
 void AgentsModel::setUserId(const QString &userId)
 {
     ++m_generation;
     m_userId = userId;
     m_savedId.clear();
+    m_channels.clear();
     m_loading = false;
     show(QVector<Agent>());
 }

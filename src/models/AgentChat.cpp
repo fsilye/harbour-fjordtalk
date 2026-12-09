@@ -118,8 +118,10 @@ void AgentChat::askForChannel(const QString &agentId)
 void AgentChat::onChannel(const QString &agentId, const ApiResponse &response)
 {
     const QString channelId = response.json.object().value(QStringLiteral("id")).toString();
-    if (response.ok() && !channelId.isEmpty())
+    if (response.ok() && !channelId.isEmpty()) {
         m_channels.insert(agentId, channelId);
+        m_agents->rememberChannel(agentId, channelId);
+    }
     if (!m_open || agentId != m_agentId || !m_channelId.isEmpty())
         return;
     if (m_channels.contains(agentId))

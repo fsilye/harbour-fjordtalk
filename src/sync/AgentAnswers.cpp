@@ -35,6 +35,13 @@ bool needsUser(const QJsonObject &tool)
            && !tool.value(QStringLiteral("would_auto_execute")).toBool();
 }
 
+// The agent reads one of the user's skills (mattermost-plugin-agents,
+// skills/skills.go, Apache-2.0).
+bool readsSkill(const QJsonObject &tool)
+{
+    return tool.value(QStringLiteral("name")).toString() == QLatin1String("load_skill");
+}
+
 bool isDone(const QJsonObject &tool)
 {
     const int status = tool.value(QStringLiteral("status")).toInt();
@@ -88,6 +95,7 @@ QString AgentAnswers::show(const QString &postId, const QString &html) const
     switch (it->phase) {
     case Writing: return it->html;
     case UsingTool: return withNote(it->html, tr("Using a tool..."));
+    case ReadingSkill: return withNote(it->html, tr("Reading a skill..."));
     case Waiting:
         return withNote(it->html.isEmpty() ? html : it->html,
                         tr("The agent waits for your approval or your answer. Give it in "
@@ -190,11 +198,13 @@ void AgentAnswers::takeTools(Answer *answer, const QString &json)
     const QJsonArray tools = QJsonDocument::fromJson(json.toUtf8()).array();
     bool done = !tools.isEmpty();
     bool waiting = false;
+    bool skill = false;
     for (const QJsonValue &tool : tools) {
         done = done && isDone(tool.toObject());
         waiting = waiting || needsUser(tool.toObject());
+        skill = skill || readsSkill(tool.toObject());
     }
-    answer->phase = waiting ? Waiting : done ? Thinking : UsingTool;
+    answer->phase = waiting ? Waiting : done ? Thinking : skill ? ReadingSkill : UsingTool;
     if (done) {
         answer->text.clear();
         answer->html.clear();

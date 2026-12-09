@@ -44,6 +44,7 @@ add_executable(harbour-fjordtalk
     src/core/ScheduledPost.cpp
     src/core/ServerUrl.cpp
     src/core/ShareRules.cpp
+    src/core/Skill.cpp
     src/core/SidebarCategory.cpp
     src/core/UserDetails.cpp
     src/core/Sso.cpp
@@ -80,6 +81,7 @@ add_executable(harbour-fjordtalk
     src/models/NextcloudShare.cpp
     src/models/PostsModel.cpp
     src/models/SavedMessagesModel.cpp
+    src/models/SkillsModel.cpp
     src/models/SuggestionsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp

@@ -64,7 +64,7 @@ signals:
     void failed(const QString &message);
 
 private:
-    enum Phase { Thinking, UsingTool, Writing, Waiting };
+    enum Phase { Thinking, UsingTool, ReadingSkill, Writing, Waiting };
 
     struct Answer
     {

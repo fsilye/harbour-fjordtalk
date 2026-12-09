@@ -12,6 +12,8 @@
 // Send. When the server has scheduled messages (scheduledPosts), the menu has
 // "Schedule message" (ScheduleDialog), and when it has message priority,
 // "Message priority" (not for replies); a chosen one is shown above the input.
+// When the server has AI agents with skills, "Run a skill" (SkillsPage) puts
+// a skill's text in the message, after the agent's @name.
 // With the option for it in Settings, the
 // menu also has "Share from Nextcloud" (NextcloudFilesPage), which adds a link
 // to the text. Tapping a
@@ -389,6 +391,15 @@ Page {
         draftKeeper.messageSent()
     }
 
+    // From SkillsPage. Outside the direct chat with the agent, the agent is
+    // mentioned first, as in Mattermost's webapp.
+    function useSkill(text) {
+        var mention = agentsModel.isAgentChat(channelId) ? "" : "@" + agentsModel.chosenUsername + " "
+        var written = chatInput.content()
+        chatInput.setText(written.trim().length > 0 ? written + "\n\n" + mention + text : mention + text)
+        draftKeeper.noteEdit()
+    }
+
     function askForNextcloudFile() {
         chatInput.commit()
         var files = pageStack.push(Qt.resolvedUrl("NextcloudFilesPage.qml"))
@@ -409,6 +420,8 @@ Page {
         draftKeeper.start()
         savedPosts.refresh()
         serverFeatures.check()
+        if (agentsModel.count > 0)
+            skills.load()
     }
     Component.onDestruction: {
         if (awaitingCamera || !inThread)
@@ -781,6 +794,17 @@ Page {
                 visible: serverFeatures.messagePriority && page.rootId.length === 0
                 enabled: !chatInput.busy
                 onClicked: priorityMenu.open()
+            }
+
+            MenuItem {
+                text: qsTr("Run a skill")
+                visible: skills.available && agentsModel.count > 0
+                enabled: !chatInput.busy
+                onClicked: {
+                    chatInput.commit()
+                    pageStack.push(Qt.resolvedUrl("SkillsPage.qml"),
+                                   { target: page, channelId: page.channelId })
+                }
             }
 
             MenuItem {

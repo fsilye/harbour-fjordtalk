@@ -5,7 +5,8 @@
 // shows the chosen agent and its language model; swipe left or tap it to
 // choose another one (AgentsPage). The answer appears as it is written
 // (agentAnswers), with "Stop" below it, and "Regenerate" when it is finished.
-// Push up on the input area for a new conversation. Tapping a message copies
+// Push up on the input area for a new conversation and for skills
+// (SkillsPage); the pinned skills are buttons while the conversation is empty. Tapping a message copies
 // its text.
 // Follows Mattermost Mobile (app/products/agents/screens/agent_chat and
 // components/controls_bar, Copyright (c) 2015-present Mattermost, Inc.,
@@ -30,6 +31,7 @@ Page {
     property string notice
     property int chatTicket
     property int watchTicket
+    property bool renderingHere // a pinned skill was tapped
 
     function watch() {
         typingWatcher.leave(watchTicket)
@@ -46,6 +48,17 @@ Page {
     function showLatest() {
         listView.positionViewAtBeginning()
         following = true
+    }
+
+    // From SkillsPage: the skill's text goes into the message.
+    function useSkill(text) {
+        var written = chatInput.content()
+        chatInput.setText(written.trim().length > 0 ? written + "\n\n" + text : text)
+    }
+
+    function openSkills() {
+        pageStack.push(Qt.resolvedUrl("SkillsPage.qml"),
+                       { target: page, channelId: agentChat.channelId, showAgent: false })
     }
 
     function copy(text) {
@@ -69,6 +82,7 @@ Page {
         if (watchTicket === 0 && agentChat.channelId.length > 0)
             watch()
         agentsModel.load()
+        skills.load()
     }
     Component.onDestruction: {
         typingWatcher.leave(watchTicket)
@@ -194,6 +208,30 @@ Page {
                                              : listView.count > 0 ? agentPosts.errorText : ""
             }
 
+            // The pinned skills, at most four, to begin a conversation with.
+            Flow {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+                visible: listView.count === 0 && skills.pinned.length > 0
+                         && agentChat.channelId.length > 0
+
+                Repeater {
+                    model: skills.pinned.slice(0, 4)
+
+                    Button {
+                        preferredWidth: Theme.buttonWidthExtraSmall
+                        text: modelData.name
+                        enabled: !skills.rendering
+                        onClicked: {
+                            page.notice = ""
+                            page.renderingHere = true
+                            skills.render(modelData.skillId, agentChat.channelId, agentsModel.chosenId)
+                        }
+                    }
+                }
+            }
+
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
                 preferredWidth: Theme.buttonWidthSmall
@@ -229,6 +267,13 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Skills")
+                visible: skills.available
+                enabled: agentChat.channelId.length > 0
+                onClicked: page.openSkills()
+            }
+
+            MenuItem {
                 text: qsTr("Choose agent and model")
                 onClicked: pageStack.navigateForward()
             }
@@ -243,6 +288,20 @@ Page {
     Connections {
         target: agentAnswers
         onFailed: page.notice = message
+    }
+
+    Connections {
+        target: skills
+        onRendered: {
+            if (page.renderingHere)
+                page.useSkill(text)
+            page.renderingHere = false
+        }
+        onRenderFailed: {
+            if (page.renderingHere)
+                page.notice = message
+            page.renderingHere = false
+        }
     }
 
     Connections {
