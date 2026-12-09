@@ -11,6 +11,7 @@ CategoryHeader 1.0 CategoryHeader.qml
 PostDelegate 1.0 PostDelegate.qml
 PriorityLabel 1.0 PriorityLabel.qml
 AgentDelegate 1.0 AgentDelegate.qml
+AgentReminder 1.0 AgentReminder.qml
 Avatar 1.0 Avatar.qml
 CountBadge 1.0 CountBadge.qml
 DaySeparator 1.0 DaySeparator.qml

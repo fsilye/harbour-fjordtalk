@@ -16,14 +16,16 @@
 
 #include <functional>
 
+class AgentsModel;
 class ApiClient;
 class EmojiModel;
 class UserDirectory;
 struct ApiResponse;
 
 // What can complete the word being written in a chat (see CompletionWord):
-// for "@" the people in the chat, @all, @channel and @here (not in a direct
-// message), then people outside it; for "~" channels; for ":" emojis.
+// for "@" the AI agents (see AgentsModel), the people in the chat, @all,
+// @channel and @here (not in a direct message), then people outside it; for
+// "~" channels; for ":" emojis.
 // People and channels come from the server, SearchDelay after the last
 // change; until then the earlier suggestions stay.
 //
@@ -36,7 +38,7 @@ class SuggestionsModel : public QAbstractListModel
 
 public:
     enum Roles {
-        KindRole = Qt::UserRole + 1, // "person", "everyone", "public", "private", "emoji"
+        KindRole = Qt::UserRole + 1, // "agent", "person", "everyone", "public", "private", "emoji"
         TitleRole,
         DetailRole,
         ImageUrlRole, // a person's or emoji's picture, or empty
@@ -46,7 +48,7 @@ public:
     static constexpr int SearchDelay = 200; // ms
 
     SuggestionsModel(ApiClient *api, UserDirectory *users, EmojiModel *emoji,
-                     QObject *parent = nullptr);
+                     AgentsModel *agents, QObject *parent = nullptr);
 
     int rowCount(const QModelIndex &parent = QModelIndex()) const override;
     QVariant data(const QModelIndex &index, int role) const override;
@@ -88,6 +90,7 @@ private:
     void showPeople(const QJsonObject &found);
     void showChannels(const QJsonArray &found);
     void showEmojis();
+    QVector<Suggestion> agents() const;
     QVector<Suggestion> people(const QJsonArray &users, const QString &note) const;
     QVector<Suggestion> everyone() const;
     void show(const QVector<Suggestion> &rows);
@@ -95,6 +98,7 @@ private:
     ApiClient *m_api;
     UserDirectory *m_users;
     EmojiModel *m_emoji;
+    AgentsModel *m_agents;
     QVector<Suggestion> m_rows;
     QTimer m_timer;
     QString m_channelId;

@@ -9,6 +9,7 @@
 
 #include <QDateTime>
 #include <QStringList>
+#include <QUrl>
 
 namespace {
 
@@ -120,6 +121,7 @@ void AgentAnswers::clear()
 {
     ++m_generation;
     m_answers.clear();
+    m_loopIns.clear();
     update();
 }
 
@@ -289,6 +291,38 @@ void AgentAnswers::onRegenerated(const QString &postId, const ApiResponse &respo
         return;
     forget(postId);
     emit failed(tr("Could not write a new answer: %1").arg(response.error.message));
+}
+
+// As Mattermost Mobile (app/products/agents/actions/remote/loop_in_agent.ts,
+// Copyright (c) 2015-present Mattermost, Inc., Apache-2.0).
+void AgentAnswers::loopIn(const QString &replyId, const QString &agentUsername)
+{
+    const QString state = loopInState(replyId);
+    if (replyId.isEmpty() || state == QLatin1String("busy") || state == QLatin1String("done"))
+        return;
+    m_loopIns.insert(replyId, QStringLiteral("busy"));
+    update();
+    const QString path = postPath(replyId, QStringLiteral("loop_in_agent"))
+                         + QStringLiteral("?botUsername=")
+                         + QString::fromLatin1(QUrl::toPercentEncoding(agentUsername));
+    const int generation = m_generation;
+    m_api->postEmpty(path, [this, replyId, generation](const ApiResponse &response) {
+        if (generation == m_generation)
+            onLoopedIn(replyId, response);
+    });
+}
+
+void AgentAnswers::onLoopedIn(const QString &replyId, const ApiResponse &response)
+{
+    m_loopIns.insert(replyId, response.ok() ? QStringLiteral("done") : QStringLiteral("failed"));
+    update();
+    if (!response.ok())
+        emit failed(tr("Could not bring in the agent: %1").arg(response.error.message));
+}
+
+QString AgentAnswers::loopInState(const QString &replyId) const
+{
+    return m_loopIns.value(replyId);
 }
 
 void AgentAnswers::check(const QString &postId, const QString &conversationId)

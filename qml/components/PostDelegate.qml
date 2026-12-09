@@ -7,8 +7,8 @@
     messages by the same person, the name is shown in the first bubble and
     the profile picture (when uploaded) next to the last. A DaySeparator
     comes before the first message of a day. System messages ("joined the
-    channel") are centred italic text without a bubble. Links open in the
-    web browser.
+    channel") are centred italic text without a bubble, and so is a reminder
+    to mention an AI agent (AgentReminder). Links open in the web browser.
 
     Properties:
         author (string)     - username of the writer.
@@ -28,9 +28,12 @@
         priority (string)   - "important", "urgent" or empty.
         edited (bool)       - changed after it was sent; shown before the time.
         saved (bool)        - the user has saved it; likewise.
+        reminder (var)      - {agent, agentName, targetId} when it is an
+                              AgentReminder (PostsModel's "reminder" role).
+        loopInState (string) - of the reminder, see AgentReminder.
 
-    Signals: reactionClicked(string name), fileClicked(var file), threadClicked(); clicked() and
-    the menu as ListItem.
+    Signals: reactionClicked(string name), fileClicked(var file), threadClicked(),
+    loopIn() (from the reminder); clicked() and the menu as ListItem.
 
     Example:
         delegate: PostDelegate {
@@ -66,10 +69,13 @@ ListItem {
     property string priority
     property bool edited
     property bool saved
+    property var reminder: null
+    property string loopInState
 
     signal reactionClicked(string name)
     signal fileClicked(var file)
     signal threadClicked()
+    signal loopIn()
 
     readonly property real avatarSize: Theme.iconSizeMedium * 0.8 * FontScale.factor
 
@@ -116,11 +122,20 @@ ListItem {
             }
         }
 
+        AgentReminder {
+            width: parent.width
+            agent: root.reminder ? root.reminder.agent : ""
+            agentName: root.reminder ? root.reminder.agentName : ""
+            state: root.loopInState
+            visible: !!root.reminder
+            onLoopIn: root.loopIn()
+        }
+
         Item {
             width: parent.width
             height: bubble.reactionOverlap + bubble.height
                     + (root.groupEnd ? Theme.paddingLarge : Theme.paddingSmall)
-            visible: !root.system
+            visible: !root.system && !root.reminder
 
             Avatar {
                 anchors.left: parent.left

@@ -1,3 +1,12 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.31-1
+- Agents in ordinary chats: typing @ suggests the AI agents first, marked
+  "AI agent". Mention one in a channel, group or thread, and it answers there
+  (the server needs Mattermost Professional or higher).
+- When you answer an agent in a thread without mentioning it, Mattermost's
+  reminder is shown with a button that brings the agent in after all.
+- The message menu of an agent's answer you asked for has "Stop the answer"
+  while it is written, and in a direct chat "Regenerate the answer".
+
 * Wed Dec 09 2026 Frank Paul Silye 0.30.1-1
 - In the conversation with an agent, tapping a skill (or a pinned skill
   button) runs it at once, as Mattermost's own agent chat does. Hold a skill

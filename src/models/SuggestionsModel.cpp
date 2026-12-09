@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "SuggestionsModel.h"
+#include "AgentsModel.h"
 #include "EmojiModel.h"
 #include "core/Channel.h"
 #include "core/EmojiData.h"
@@ -9,6 +10,7 @@
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
 
+#include <QSet>
 #include <QUrl>
 
 #include <algorithm>
@@ -26,11 +28,12 @@ QString encoded(const QString &text)
 } // namespace
 
 SuggestionsModel::SuggestionsModel(ApiClient *api, UserDirectory *users, EmojiModel *emoji,
-                                   QObject *parent)
+                                   AgentsModel *agents, QObject *parent)
     : QAbstractListModel(parent)
     , m_api(api)
     , m_users(users)
     , m_emoji(emoji)
+    , m_agents(agents)
 {
     m_timer.setSingleShot(true);
     connect(&m_timer, &QTimer::timeout, this, &SuggestionsModel::run);
@@ -172,15 +175,42 @@ void SuggestionsModel::searchChannels()
         [this](const ApiResponse &response) { showChannels(response.json.array()); });
 }
 
-// People outside the chat only once there is a name to find them by.
+// People outside the chat only once there is a name to find them by. The
+// agents come first and only once: they answer wherever they are mentioned.
 void SuggestionsModel::showPeople(const QJsonObject &found)
 {
-    QVector<Suggestion> rows = people(found.value(QStringLiteral("users")).toArray(), QString());
+    QVector<Suggestion> rows = agents();
+    rows += people(found.value(QStringLiteral("users")).toArray(), QString());
     rows += everyone();
     if (!m_term.isEmpty())
         rows += people(found.value(QStringLiteral("out_of_channel")).toArray(),
                        tr("not in this chat"));
+    QSet<QString> seen;
+    rows.erase(std::remove_if(rows.begin(), rows.end(),
+                              [&seen](const Suggestion &row) {
+                                  const bool twice = seen.contains(row.text);
+                                  seen.insert(row.text);
+                                  return twice;
+                              }),
+               rows.end());
     show(rows);
+}
+
+// Those whose username or name starts with what is written.
+QVector<SuggestionsModel::Suggestion> SuggestionsModel::agents() const
+{
+    QVector<Suggestion> rows;
+    for (const Agent &agent : m_agents->agents()) {
+        if (!agent.username.startsWith(m_term, Qt::CaseInsensitive)
+            && !agent.name.startsWith(m_term, Qt::CaseInsensitive))
+            continue;
+        QStringList about{agent.name == agent.username ? QString() : agent.name, tr("AI agent")};
+        about.removeAll(QString());
+        const QString text = People + agent.username;
+        rows.append({QStringLiteral("agent"), text, about.join(QStringLiteral(" · ")),
+                     m_agents->avatarUrl(agent), text, -1});
+    }
+    return rows.mid(0, MaxRows);
 }
 
 QVector<SuggestionsModel::Suggestion> SuggestionsModel::people(const QJsonArray &users,

@@ -23,7 +23,8 @@ class UserDirectory;
 // arrives; sendTyping() sends the user's "user_typing", at most every
 // SendEverySeconds. The drafts the user writes on other devices come over
 // the same connection (draftEvent, for DraftSync), and so do new, edited and
-// deleted messages (postEvent, for PostsModel). connected() tells that
+// deleted messages (postEvent, for PostsModel), and messages only the user
+// sees ("ephemeral"). connected() tells that
 // something may have been missed, see EventStream.
 // QML: "typingWatcher".
 class TypingWatcher : public QObject

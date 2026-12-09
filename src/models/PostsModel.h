@@ -79,6 +79,9 @@ public:
         PriorityRole,
         ReplyCountRole, // of a thread's first message
         AgentRole,      // an AI agent's answer, see AgentAnswers
+        AskedRole,      // an agent's answer that the user asked for
+        RegenerableRole,
+        ReminderRole,   // {agent, agentName, targetId} or empty, see AgentReminder
     };
 
     static constexpr int GroupGapMinutes = 10;
@@ -144,7 +147,8 @@ public:
 
 public slots:
     void clear();
-    // "posted", "post_edited" or "post_deleted", of any chat.
+    // "posted", "post_edited" or "post_deleted", of any chat; "ephemeral"
+    // (only the user sees it) is taken when it is an AgentReminder.
     void takeEvent(const QString &event, const QJsonObject &object);
 
 signals:
@@ -194,6 +198,7 @@ private:
     void onSendReply(const ApiResponse &response, int request);
     void showNewPost(const ApiResponse &response, int request);
     QVariantList filesFor(const Post &post) const;
+    static QVariant reminderFor(const Post &post);
     QVariantList reactionsFor(const Post &post) const;
     QString replyTo(const Post &post) const;
     int rowOfPost(const QString &postId) const;

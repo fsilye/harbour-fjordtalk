@@ -21,7 +21,7 @@ struct ApiResponse;
 // (TypingWatcher::agentEvent) and is in the message itself only when the
 // answer is finished. Until then show() gives the text so far. It also tells
 // that the agent is thinking, or waits for the user, which FjordTalk cannot
-// answer yet.
+// answer yet. loopIn() brings an agent into a thread it was not mentioned in.
 // QML: "agentAnswers".
 class AgentAnswers : public QObject
 {
@@ -46,6 +46,10 @@ public:
     Q_INVOKABLE void stop(const QString &postId);
     // The same answer anew, in place of the old one.
     Q_INVOKABLE void regenerate(const QString &postId);
+    // The agent answers the user's reply after all, see AgentReminder.
+    Q_INVOKABLE void loopIn(const QString &replyId, const QString &agentUsername);
+    // "", "busy", "done" or "failed".
+    Q_INVOKABLE QString loopInState(const QString &replyId) const;
 
     // Asks whether an answer that came earlier waits for the user.
     void check(const QString &postId, const QString &conversationId);
@@ -83,11 +87,13 @@ private:
     void takeTools(Answer *answer, const QString &json);
     void onRegenerated(const QString &postId, const ApiResponse &response);
     void onConversation(const QString &postId, const QJsonObject &conversation);
+    void onLoopedIn(const QString &replyId, const ApiResponse &response);
     void expire();
     void update();
 
     ApiClient *m_api;
     QHash<QString, Answer> m_answers; // by post id
+    QHash<QString, QString> m_loopIns; // loopInState() by reply id
     QTimer m_refresh; // many words come in a second
     QTimer m_expire;
     int m_revision = 0;

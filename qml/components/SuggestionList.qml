@@ -9,7 +9,7 @@
     focus, so the keyboard stays open. Grows with the system text size.
 
     Properties:
-        model                 - rows with the roles kind ("person",
+        model                 - rows with the roles kind ("agent", "person",
                                 "everyone", "public", "private" or "emoji"),
                                 title, detail and imageUrl (both may be empty).
         maximumHeight (real)
@@ -75,7 +75,8 @@ Rectangle {
                     id: avatar
 
                     anchors.centerIn: parent
-                    source: model.kind === "person" ? model.imageUrl : ""
+                    source: model.kind === "person" || model.kind === "agent"
+                            ? model.imageUrl : ""
                     size: parent.width
                 }
 
@@ -85,7 +86,15 @@ Rectangle {
                     sourceSize.width: width
                     sourceSize.height: height
                     highlighted: row.highlighted
-                    visible: !avatar.ready
+                    visible: !avatar.ready && model.kind !== "agent"
+                }
+
+                LineIcon {
+                    anchors.fill: parent
+                    name: "agent"
+                    size: parent.width
+                    highlighted: row.highlighted
+                    visible: !avatar.ready && model.kind === "agent"
                 }
 
                 Image {

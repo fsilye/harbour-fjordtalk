@@ -74,6 +74,11 @@ QHash<int, QByteArray> AgentsModel::roleNames() const
     };
 }
 
+const QVector<Agent> &AgentsModel::agents() const
+{
+    return m_agents;
+}
+
 QString AgentsModel::avatarUrl(const Agent &agent) const
 {
     if (agent.pictureUpdate <= 0)

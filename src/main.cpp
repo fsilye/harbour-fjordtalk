@@ -442,8 +442,8 @@ int main(int argc, char *argv[])
     EmojiData::instance().load(SailfishApp::pathTo(QStringLiteral("emoji/emoji.json")).toLocalFile());
     EmojiData::instance().setCacheFolder(EmojiCache::folder());
     EmojiModel emoji;
-    SuggestionsModel suggestions(&api, &users, &emoji);
     AgentsModel agents(&api);
+    SuggestionsModel suggestions(&api, &users, &emoji, &agents);
     AgentAnswers agentAnswers(&api);
     PostsModel agentPosts(&api, &users);
     AgentChat agentChat(&api, &agents, &agentPosts, &agentAnswers);

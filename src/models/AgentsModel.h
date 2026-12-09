@@ -58,6 +58,9 @@ public:
     // Asks the server; without an answer they stay as they were.
     Q_INVOKABLE void load();
     Q_INVOKABLE void choose(const QString &agentId);
+    const QVector<Agent> &agents() const;
+    // Its picture, or empty when it has none of its own.
+    QString avatarUrl(const Agent &agent) const;
     // The direct chat with one of the agents.
     Q_INVOKABLE bool isAgentChat(const QString &channelId) const;
     // The server made the direct chat with an agent.
@@ -79,7 +82,6 @@ private:
     void askChoice(const QVector<Agent> &agents);
     void show(const QVector<Agent> &agents);
     void setChosen(int row);
-    QString avatarUrl(const Agent &agent) const;
 
     ApiClient *m_api;
     QString m_userId;

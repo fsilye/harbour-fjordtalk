@@ -313,6 +313,14 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Stop the answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Regenerate the answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1835,6 +1843,10 @@
 <context>
     <name>SuggestionsModel</name>
     <message>
+        <source>AI agent</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>not in this chat</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1862,7 +1874,34 @@
     </message>
 </context>
 <context>
+    <name>AgentReminder</name>
+    <message>
+        <source>%1 is brought in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To answer an agent, you must mention it with @.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bringing in %1...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bring in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not bring in %1. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>AgentAnswers</name>
+    <message>
+        <source>Could not bring in the agent: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>This answer has no text.</source>
         <translation type="unfinished"></translation>

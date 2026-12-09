@@ -46,6 +46,16 @@ struct PostReaction
     qint64 createAt = 0;
 };
 
+// The reminder the server shows only to the user who answered an agent in a
+// thread without mentioning it. The agent can still be brought in.
+struct AgentReminder
+{
+    QString agent;     // its username
+    QString agentName; // display name; may be empty
+    QString targetId;  // the user's reply
+    bool isValid() const { return !agent.isEmpty() && !targetId.isEmpty(); }
+};
+
 struct Post
 {
     QString id;
@@ -64,6 +74,8 @@ struct Post
     bool agent = false;  // an AI agent's answer, see AgentAnswers
     bool regenerable = false;   // the agent can write it anew
     QString conversationId;     // with the agent; empty on older servers
+    QString requesterId;        // who asked the agent for this answer
+    AgentReminder reminder;     // when this is one; only the user sees it
     QVector<PostFile> files;
     QVector<PostReaction> reactions; // oldest first
 

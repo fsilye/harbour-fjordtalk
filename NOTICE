@@ -31,7 +31,8 @@ can carry a comment starts with an SPDX-License-Identifier: Apache-2.0 line.
 
 FjordTalk talks to Mattermost Agents (mattermost-plugin-agents) on the server,
 but contains no code from it; the support for agents follows Mattermost Mobile,
-and running skills follows the plugin's webapp (Apache License 2.0; never its
+running skills follows the plugin's webapp, and the reminder to mention an
+agent follows the plugin's server code (all Apache License 2.0; never its
 enterprise/ folder).
 
 FjordTalk contains no code from harbour-mattermost

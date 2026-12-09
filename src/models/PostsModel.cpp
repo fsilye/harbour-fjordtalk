@@ -131,6 +131,9 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case EditedRole: return post.edited;
     case PriorityRole: return post.priority;
     case AgentRole: return post.agent;
+    case AskedRole: return post.agent && !m_userId.isEmpty() && post.requesterId == m_userId;
+    case RegenerableRole: return post.regenerable;
+    case ReminderRole: return reminderFor(post);
     case ReplyCountRole: return post.rootId.isEmpty() ? post.replyCount : 0;
     default: return QVariant();
     }
@@ -159,6 +162,9 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {PriorityRole, "priority"},
         {ReplyCountRole, "replyCount"},
         {AgentRole, "agent"},
+        {AskedRole, "asked"},
+        {RegenerableRole, "regenerable"},
+        {ReminderRole, "reminder"},
     };
 }
 
@@ -596,6 +602,15 @@ void PostsModel::showNewPost(const ApiResponse &response, int request)
 
 // For QML: id, name, size, kind, viewer, image / video, and the thumbnail and preview addresses
 // (loaded with the session token, see AuthorizedNetworkFactory).
+QVariant PostsModel::reminderFor(const Post &post)
+{
+    if (!post.reminder.isValid())
+        return QVariant();
+    return QVariantMap{{QStringLiteral("agent"), post.reminder.agent},
+                       {QStringLiteral("agentName"), post.reminder.agentName},
+                       {QStringLiteral("targetId"), post.reminder.targetId}};
+}
+
 QVariantList PostsModel::filesFor(const Post &post) const
 {
     const QString base = m_api->server().toString(QUrl::FullyEncoded)
@@ -634,10 +649,12 @@ void PostsModel::insert(const Post &post)
     countReply(post, 1);
 }
 
-// The first message tells how many replies there are.
+// The first message tells how many replies there are; a reminder only the
+// user sees is none.
 void PostsModel::countReply(const Post &reply, int change)
 {
-    const int row = reply.rootId.isEmpty() ? -1 : rowOfPost(reply.rootId);
+    const bool counts = !reply.rootId.isEmpty() && !reply.reminder.isValid();
+    const int row = counts ? rowOfPost(reply.rootId) : -1;
     if (row < 0)
         return;
     m_posts[row].replyCount = qMax(0, m_posts.at(row).replyCount + change);
@@ -662,6 +679,8 @@ void PostsModel::takeEvent(const QString &event, const QJsonObject &object)
     if (event == QLatin1String("post_edited"))
         showEdit(post);
     else if (event == QLatin1String("posted") && !m_excerpt)
+        receive({post});
+    else if (event == QLatin1String("ephemeral") && post.reminder.isValid() && !m_excerpt)
         receive({post});
     else if (event == QLatin1String("post_deleted") && removeRows(post.id))
         emit removed(post.id);

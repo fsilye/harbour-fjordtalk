@@ -313,6 +313,14 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Stop the answer</source>
+        <translation>Stopp svaret</translation>
+    </message>
+    <message>
+        <source>Regenerate the answer</source>
+        <translation>Lag nytt svar</translation>
+    </message>
+    <message>
         <source>Refresh</source>
         <translation>Oppdater</translation>
     </message>
@@ -1835,6 +1843,10 @@
 <context>
     <name>SuggestionsModel</name>
     <message>
+        <source>AI agent</source>
+        <translation>KI-agent</translation>
+    </message>
+    <message>
         <source>not in this chat</source>
         <translation>ikke i denne chatten</translation>
     </message>
@@ -1862,7 +1874,34 @@
     </message>
 </context>
 <context>
+    <name>AgentReminder</name>
+    <message>
+        <source>%1 is brought in.</source>
+        <translation>%1 er hentet inn.</translation>
+    </message>
+    <message>
+        <source>To answer an agent, you must mention it with @.</source>
+        <translation>For å svare en agent må du nevne den med @.</translation>
+    </message>
+    <message>
+        <source>Bringing in %1...</source>
+        <translation>Henter inn %1 ...</translation>
+    </message>
+    <message>
+        <source>Bring in %1</source>
+        <translation>Hent inn %1</translation>
+    </message>
+    <message>
+        <source>Could not bring in %1. Try again.</source>
+        <translation>Kunne ikke hente inn %1. Prøv igjen.</translation>
+    </message>
+</context>
+<context>
     <name>AgentAnswers</name>
+    <message>
+        <source>Could not bring in the agent: %1</source>
+        <translation>Kunne ikke hente inn agenten: %1</translation>
+    </message>
     <message>
         <source>This answer has no text.</source>
         <translation>Dette svaret har ingen tekst.</translation>

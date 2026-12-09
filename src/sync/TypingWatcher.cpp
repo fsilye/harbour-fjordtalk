@@ -104,9 +104,13 @@ void TypingWatcher::onEvent(const QString &event, const QJsonObject &data,
         passOnDraft(event, data);
     if (event.startsWith(QLatin1String("post")))
         passOnPost(event, EventStream::embedded(data, QStringLiteral("post")).object());
+    if (event == QLatin1String("ephemeral_message"))
+        passOnPost(QStringLiteral("ephemeral"),
+                   EventStream::embedded(data, QStringLiteral("post")).object());
 }
 
-// posted, post_edited or post_deleted; others have no post.
+// posted, post_edited or post_deleted; others have no post. A message only
+// the user sees is "ephemeral".
 void TypingWatcher::passOnPost(const QString &event, const QJsonObject &post)
 {
     if (stringAt(post, "channel_id") != m_channelId)

@@ -33,7 +33,22 @@ void readAgent(Post *post, const QJsonObject &object)
                   || type == QLatin1String("custom_llm_postback");
     post->regenerable = post->agent && !props.contains(QStringLiteral("no_regen"));
     post->conversationId = stringValue(props, "conversation_id");
+    post->requesterId = stringValue(props, "llm_requester_user_id");
     post->edited = post->edited && !post->agent;
+}
+
+// The custom post type is a prop, since an ephemeral post has its own type
+// (mattermost-plugin-agents, conversations/agent_mention_reminder.go,
+// Apache-2.0).
+void readReminder(Post *post, const QJsonObject &object)
+{
+    const QJsonObject props = object.value(QStringLiteral("props")).toObject();
+    const QLatin1String type("custom_agent_mention_reminder");
+    if (stringValue(props, "type") != type && stringValue(object, "type") != type)
+        return;
+    post->reminder = {stringValue(props, "bot_username"), stringValue(props, "bot_display_name"),
+                      stringValue(props, "target_post_id")};
+    post->system = !post->reminder.isValid();
 }
 
 PostFile fileFromJson(const QJsonObject &object)
@@ -159,6 +174,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);
     readAgent(&post, object);
+    readReminder(&post, object);
     return post;
 }
 

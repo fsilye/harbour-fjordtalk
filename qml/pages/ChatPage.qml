@@ -25,7 +25,12 @@
 // (EditMessagePage) and "Delete" (after a moment to regret it), for others'
 // "Mark as unread", then "Save message" (savedPosts; listed on
 // SavedMessagesPage), "Copy text" (the message as written) and "Copy link to
-// message" (its permanent link, postsModel.permalink).
+// message" (its permanent link, postsModel.permalink). An AI agent's answer
+// the user asked for starts with "Stop the answer" while it is written, and
+// in a direct chat with "Regenerate the answer" when it is finished. Typing
+// "@" suggests the agents first. When the user answers an agent in a thread
+// without mentioning it, the server's reminder (AgentReminder) can bring the
+// agent in.
 // Which actions a message has follows Mattermost Mobile
 // (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
 // Apache-2.0).
@@ -237,7 +242,7 @@ Page {
 
     // The names of the actions, see actionText() and runMessageAction().
     function messageActions(message) {
-        var actions = ["react"]
+        var actions = answerActions(message).concat(["react"])
         if (!inThread)
             actions.push("reply")
         if (!inThread && (message.rootId.length > 0 || message.replyCount > 0
@@ -253,8 +258,20 @@ Page {
         return actions
     }
 
+    // Only the user who asked the agent may stop it; as in Mattermost, an
+    // answer is written anew only in a direct chat.
+    function answerActions(message) {
+        if (!message.asked)
+            return []
+        if (agentAnswers.isBusy(message.postId))
+            return ["stopAnswer"]
+        return message.regenerable && channelType === "D" ? ["regenerate"] : []
+    }
+
     function actionText(action) {
         switch (action) {
+        case "stopAnswer": return qsTr("Stop the answer")
+        case "regenerate": return qsTr("Regenerate the answer")
         case "react": return qsTr("React with emoji")
         case "reply": return qsTr("Reply")
         case "thread": return qsTr("Read messages threaded")
@@ -273,6 +290,8 @@ Page {
     // EditMessagePage and actionFailed.
     function runMessageAction(action, message) {
         switch (action) {
+        case "stopAnswer": return agentAnswers.stop(message.postId)
+        case "regenerate": return agentAnswers.regenerate(message.postId)
         case "react": return reactTo(message.postId)
         case "reply": return replyTo(message.postId, message.rootId, message.author, message.snippet)
         case "thread": return openThreadOf(message)
@@ -561,16 +580,22 @@ Page {
             priority: model.priority
             edited: model.edited
             saved: savedPosts.revision >= 0 && savedPosts.isSaved(model.postId)
+            reminder: model.reminder || null
+            loopInState: model.reminder && agentAnswers.revision >= 0
+                         ? agentAnswers.loopInState(model.reminder.targetId) : ""
             highlighted: down || model.postId === page.flashPostId
             onClicked: {
-                if (!model.system)
+                if (!model.system && !model.reminder)
                     page.showMessageMenu({ postId: model.postId, rootId: model.rootId,
                                            author: model.author, snippet: model.snippet,
                                            message: model.message, own: model.own,
                                            files: model.files,
                                            replyCount: model.replyCount,
+                                           asked: model.asked,
+                                           regenerable: model.regenerable,
                                            saved: savedPosts.isSaved(model.postId) })
             }
+            onLoopIn: agentAnswers.loopIn(model.reminder.targetId, model.reminder.agent)
             onFileClicked: page.useFile(file)
             onThreadClicked: page.openThreadOf({ postId: model.postId, rootId: model.rootId })
             onReactionClicked: page.posts.toggleReaction(model.postId, name)
@@ -865,6 +890,14 @@ Page {
     Connections {
         target: page.uploads
         onFailed: page.notice = message
+    }
+
+    Connections {
+        target: agentAnswers
+        onFailed: {
+            if (page.inUse)
+                page.notice = message
+        }
     }
 
     Connections {
