@@ -3,8 +3,11 @@
 
 // Picks one of the user's skills of Mattermost Agents (skills) and runs it:
 // the server fills in the chat, the agent and the user, and the text goes to
-// "target" (a page with useSkill(text)), which puts it in the message being
-// written; nothing is sent by itself. Pinned skills come first; the search
+// "target", a page with useSkill(text) and runSkill(text). With "sends" (the
+// chat with an agent) a tap runs the skill at once (runSkill: it is sent, as
+// Mattermost's agent chat does) and holding it offers "Edit before sending"
+// (useSkill: it goes into the message being written). In other chats a tap
+// always puts it into the message, as the others see what is sent. Pinned skills come first; the search
 // field filters by name and description. On top is the agent it is for
 // (agentsModel.chosen…; tap it to choose another one), unless the page was
 // opened from the chat with an agent. Skills are made in Mattermost's web or
@@ -21,10 +24,13 @@ Page {
     property var target
     property string channelId
     property bool showAgent: true
+    property bool sends // a tap sends the skill
+    property bool editing // the skill being rendered goes into the message
     property string notice
 
-    function run(skillId) {
+    function run(skillId, edit) {
         notice = ""
+        editing = edit || !sends
         skills.render(skillId, channelId, agentsModel.chosenId)
     }
 
@@ -63,6 +69,16 @@ Page {
                 onTextChanged: skills.filter = text
             }
 
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                text: page.sends ? qsTr("Tap a skill to run it. Hold it to edit the text before sending.")
+                                 : qsTr("Tap a skill to put it in your message.")
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+            }
+
             ErrorLabel {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * Theme.horizontalPageMargin
@@ -72,7 +88,19 @@ Page {
 
         delegate: ListItem {
             contentHeight: Math.max(Theme.itemSizeSmall, texts.height + 2 * Theme.paddingMedium)
-            onClicked: page.run(model.skillId)
+            menu: page.sends ? editMenu : null
+            onClicked: page.run(model.skillId, false)
+
+            Component {
+                id: editMenu
+
+                ContextMenu {
+                    MenuItem {
+                        text: qsTr("Edit before sending")
+                        onClicked: page.run(model.skillId, true)
+                    }
+                }
+            }
 
             Column {
                 id: texts
@@ -122,7 +150,10 @@ Page {
     Connections {
         target: skills
         onRendered: {
-            page.target.useSkill(text)
+            if (page.editing)
+                page.target.useSkill(text)
+            else
+                page.target.runSkill(text)
             pageStack.pop()
         }
         onRenderFailed: page.notice = message

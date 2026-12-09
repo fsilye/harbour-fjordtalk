@@ -1964,6 +1964,18 @@
 <context>
     <name>SkillsPage</name>
     <message>
+        <source>Edit before sending</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap a skill to run it. Hold it to edit the text before sending.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap a skill to put it in your message.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Skills</source>
         <translation type="unfinished"></translation>
     </message>

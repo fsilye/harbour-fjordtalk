@@ -6,7 +6,8 @@
 // choose another one (AgentsPage). The answer appears as it is written
 // (agentAnswers), with "Stop" below it, and "Regenerate" when it is finished.
 // Push up on the input area for a new conversation and for skills
-// (SkillsPage); the pinned skills are buttons while the conversation is empty. Tapping a message copies
+// (SkillsPage); the pinned skills are buttons while the conversation is empty.
+// Running a skill sends it at once; it can be edited first from SkillsPage. Tapping a message copies
 // its text.
 // Follows Mattermost Mobile (app/products/agents/screens/agent_chat and
 // components/controls_bar, Copyright (c) 2015-present Mattermost, Inc.,
@@ -32,6 +33,7 @@ Page {
     property int chatTicket
     property int watchTicket
     property bool renderingHere // a pinned skill was tapped
+    property bool sendingInput // what is sent is the written message
 
     function watch() {
         typingWatcher.leave(watchTicket)
@@ -50,7 +52,14 @@ Page {
         following = true
     }
 
-    // From SkillsPage: the skill's text goes into the message.
+    // A skill is sent at once; what is written stays.
+    function runSkill(text) {
+        notice = ""
+        sendingInput = false
+        agentChat.send(text)
+    }
+
+    // From SkillsPage, "Edit before sending": the text goes into the message.
     function useSkill(text) {
         var written = chatInput.content()
         chatInput.setText(written.trim().length > 0 ? written + "\n\n" + text : text)
@@ -58,7 +67,8 @@ Page {
 
     function openSkills() {
         pageStack.push(Qt.resolvedUrl("SkillsPage.qml"),
-                       { target: page, channelId: agentChat.channelId, showAgent: false })
+                       { target: page, channelId: agentChat.channelId, showAgent: false,
+                         sends: true })
     }
 
     function copy(text) {
@@ -254,6 +264,7 @@ Page {
                 busy: agentPosts.sending || agentChat.channelId.length === 0
                 onSendRequested: {
                     page.notice = ""
+                    page.sendingInput = true
                     agentChat.send(text)
                 }
             }
@@ -294,7 +305,7 @@ Page {
         target: skills
         onRendered: {
             if (page.renderingHere)
-                page.useSkill(text)
+                page.runSkill(text)
             page.renderingHere = false
         }
         onRenderFailed: {
@@ -316,7 +327,9 @@ Page {
             page.markSeen()
         }
         onSent: {
-            chatInput.clear()
+            if (page.sendingInput)
+                chatInput.clear()
+            page.sendingInput = false
             page.showLatest()
         }
         onCountChanged: {

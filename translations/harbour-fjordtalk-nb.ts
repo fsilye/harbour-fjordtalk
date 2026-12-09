@@ -1964,6 +1964,18 @@
 <context>
     <name>SkillsPage</name>
     <message>
+        <source>Edit before sending</source>
+        <translation>Rediger før sending</translation>
+    </message>
+    <message>
+        <source>Tap a skill to run it. Hold it to edit the text before sending.</source>
+        <translation>Trykk på en skill for å kjøre den. Hold på den for å endre teksten før den sendes.</translation>
+    </message>
+    <message>
+        <source>Tap a skill to put it in your message.</source>
+        <translation>Trykk på en skill for å legge den i meldingen din.</translation>
+    </message>
+    <message>
         <source>Skills</source>
         <translation>Skills</translation>
     </message>

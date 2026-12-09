@@ -391,6 +391,11 @@ Page {
         draftKeeper.messageSent()
     }
 
+    // From SkillsPage; here a skill is never sent by itself.
+    function runSkill(text) {
+        useSkill(text)
+    }
+
     // From SkillsPage. Outside the direct chat with the agent, the agent is
     // mentioned first, as in Mattermost's webapp.
     function useSkill(text) {

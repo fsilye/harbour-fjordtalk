@@ -1,3 +1,9 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.30.1-1
+- In the conversation with an agent, tapping a skill (or a pinned skill
+  button) runs it at once, as Mattermost's own agent chat does. Hold a skill
+  and choose "Edit before sending" to change its text first. In other chats a
+  skill still goes into your message, because others see what is sent.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.30-1
 - Skills of Mattermost Agents: "Skills" in the push-up menu of the
   conversation with an agent, and "Run a skill" in other chats, put a skill's
