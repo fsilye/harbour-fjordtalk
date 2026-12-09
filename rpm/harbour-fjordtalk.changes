@@ -1,3 +1,13 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.34-1
+- Sharper pictures: a picture in a chat is now loaded from the server's
+  preview (up to 1920 pixels wide) at the size it is shown, instead of the
+  small thumbnail (about 120 pixels) blown up. Tall pictures are made
+  narrower, small ones are not blown up.
+- A tap on a picture shows it on the whole screen, first the preview and
+  then the file itself. Pinch or tap twice to zoom, drag to look around,
+  and pull down to save it to Downloads or open it in another app. Holding
+  a picture opens the message menu.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.33-1
 - Rewrite with AI: in a chat's push-up menu the chosen agent makes the
   message being written shorter, longer, better written, simpler or summed

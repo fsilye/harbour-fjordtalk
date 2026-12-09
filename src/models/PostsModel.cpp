@@ -600,8 +600,6 @@ void PostsModel::showNewPost(const ApiResponse &response, int request)
     });
 }
 
-// For QML: id, name, size, kind, viewer, image / video, and the thumbnail and preview addresses
-// (loaded with the session token, see AuthorizedNetworkFactory).
 QVariant PostsModel::reminderFor(const Post &post)
 {
     if (!post.reminder.isValid())
@@ -611,6 +609,9 @@ QVariant PostsModel::reminderFor(const Post &post)
                        {QStringLiteral("targetId"), post.reminder.targetId}};
 }
 
+// For QML: id, name, size, kind, viewer, image / video, width / height, and the
+// addresses of the thumbnail, the preview and the file itself
+// (loaded with the session token, see AuthorizedNetworkFactory).
 QVariantList PostsModel::filesFor(const Post &post) const
 {
     const QString base = m_api->server().toString(QUrl::FullyEncoded)
@@ -627,6 +628,9 @@ QVariantList PostsModel::filesFor(const Post &post) const
         map.insert(QStringLiteral("video"), file.isVideo());
         map.insert(QStringLiteral("thumbnail"), base + file.id + QStringLiteral("/thumbnail"));
         map.insert(QStringLiteral("preview"), base + file.id + QStringLiteral("/preview"));
+        map.insert(QStringLiteral("original"), base + file.id);
+        map.insert(QStringLiteral("width"), file.width);
+        map.insert(QStringLiteral("height"), file.height);
         files.append(map);
     }
     return files;

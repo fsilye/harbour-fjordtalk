@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.33)
+## Features (0.34)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -15,6 +15,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Swipe left in a chat for information about the channel or the person you are chatting with.
 - Profile pictures next to the names of users who have uploaded one.
 - Attach pictures, videos and any other file, such as an .rpm package, from the push-up menu in a chat (Sailfish OS' own pickers), or take a photo or video (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
+- Pictures in a chat are sharp: they are loaded from the server's preview at the size they are shown. Tap one to see it on the whole screen, pinch or tap twice to zoom, and pull down to save it to Downloads.
 - Read PDF and Markdown documents from a chat in the app: tap one to open it, scroll, and close it with the X in the top right corner. Nothing is loaded from the network but the document itself.
 - Save files from a chat: tap a file to save it to Downloads, and tap it again to open it. For packages (.rpm, .apk) FjordTalk first reminds you to only install what comes from someone you trust. Pictures, PDF and Markdown documents are saved from the message's menu.
 - The cover on Home shows the unread messages of all your servers, the latest message that mentions you, the latest @all, @here or @channel and the latest message with one of your keywords; the arrow goes to the next page, and the message button opens what it shows. Tapping the cover itself takes you back to where you were. Each page can be turned off in Settings.

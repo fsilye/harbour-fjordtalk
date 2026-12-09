@@ -58,6 +58,8 @@ PostFile fileFromJson(const QJsonObject &object)
     file.name = stringValue(object, "name");
     file.mimeType = stringValue(object, "mime_type");
     file.size = numberValue(object, "size");
+    file.width = static_cast<int>(numberValue(object, "width"));
+    file.height = static_cast<int>(numberValue(object, "height"));
     return file;
 }
 

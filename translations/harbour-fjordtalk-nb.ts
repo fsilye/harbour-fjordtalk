@@ -2218,4 +2218,23 @@
         <translation>Agenten ga ingen tekst.</translation>
     </message>
 </context>
+<context>
+    <name>ImageViewerPage</name>
+    <message>
+        <source>Open in another app</source>
+        <translation>Åpne i en annen app</translation>
+    </message>
+    <message>
+        <source>Saving...</source>
+        <translation>Lagrer ...</translation>
+    </message>
+    <message>
+        <source>Save to Downloads</source>
+        <translation>Lagre i Nedlastinger</translation>
+    </message>
+    <message>
+        <source>Could not load the picture</source>
+        <translation>Kunne ikke laste bildet</translation>
+    </message>
+</context>
 </TS>

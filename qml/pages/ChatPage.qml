@@ -685,6 +685,7 @@ Page {
             }
             onLoopIn: agentAnswers.loopIn(model.reminder.targetId, model.reminder.agent)
             onFileClicked: page.useFile(file)
+            onPictureClicked: pageStack.push(Qt.resolvedUrl("ImageViewerPage.qml"), { file: file })
             onThreadClicked: page.openThreadOf({ postId: model.postId, rootId: model.rootId })
             onReactionClicked: page.posts.toggleReaction(model.postId, name)
         }

@@ -27,6 +27,8 @@
     Signals:
         linkActivated(string link)
         fileClicked(var file)
+        pictureClicked(var file) - a picture, to show it full size.
+        pictureHeld()      - a picture, held: as a tap on the message.
         reactionClicked(string name)
         threadClicked()    - the line about the replies, or what it replies to.
 
@@ -65,6 +67,8 @@ Rectangle {
 
     signal linkActivated(string link)
     signal fileClicked(var file)
+    signal pictureClicked(var file)
+    signal pictureHeld()
     signal reactionClicked(string name)
     signal threadClicked()
 
@@ -134,6 +138,8 @@ Rectangle {
                     download: root.downloads[modelData.id]
                     maxWidth: root.textMaxWidth
                     onClicked: root.fileClicked(modelData)
+                    onPictureClicked: root.pictureClicked(modelData)
+                    onPressAndHold: root.pictureHeld()
                 }
             }
         }

@@ -32,7 +32,8 @@
                               AgentReminder (PostsModel's "reminder" role).
         loopInState (string) - of the reminder, see AgentReminder.
 
-    Signals: reactionClicked(string name), fileClicked(var file), threadClicked(),
+    Signals: reactionClicked(string name), fileClicked(var file),
+    pictureClicked(var file), threadClicked(),
     loopIn() (from the reminder); clicked() and the menu as ListItem.
 
     Example:
@@ -74,6 +75,7 @@ ListItem {
 
     signal reactionClicked(string name)
     signal fileClicked(var file)
+    signal pictureClicked(var file)
     signal threadClicked()
     signal loopIn()
 
@@ -165,6 +167,8 @@ ListItem {
                 reactions: root.reactions
                 onLinkActivated: Qt.openUrlExternally(link)
                 onFileClicked: root.fileClicked(file)
+                onPictureClicked: root.pictureClicked(file)
+                onPictureHeld: root.clicked(null)
                 onReactionClicked: root.reactionClicked(name)
                 onThreadClicked: root.threadClicked()
             }

@@ -21,6 +21,8 @@ struct PostFile
     QString name;
     QString mimeType;
     qint64 size = 0; // in bytes; 0 when unknown
+    int width = 0;   // pictures: in pixels; 0 when unknown
+    int height = 0;
 
     bool isImage() const { return mimeType.startsWith(QLatin1String("image/")); }
     bool isVideo() const { return mimeType.startsWith(QLatin1String("video/")); }

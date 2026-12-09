@@ -2,23 +2,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    PostAttachment - one file attached to a chat message: a picture as a
-    thumbnail, anything else (or a picture whose thumbnail cannot be loaded)
-    as an icon with its name, and below that its size and what a tap does:
-    show it, save it, cancel that, or open it. A picture has that line only while it
-    is being saved and after that; the picture itself takes no taps.
+    PostAttachment - one file attached to a chat message: a picture as the
+    server's preview (sharp at the size shown; its thumbnail if there is no
+    preview), anything else (or a picture that cannot be loaded) as an icon
+    with its name, and below that its size and what a tap does: show it,
+    save it, cancel that, or open it. A picture has that line only while it
+    is being saved and after that; a tap on the picture itself shows it
+    full size.
 
     Properties:
         file (var)      - { name, size (bytes, 0: unknown), kind, viewer (empty
-                          when the app cannot show it), image (bool),
-                          thumbnail (url) }, as PostsModel's "files" role
-                          gives them.
+                          when the app cannot show it), image (bool), width,
+                          height (pixels, 0: unknown), thumbnail, preview
+                          (urls) }, as PostsModel's "files" role gives them.
         download (var)  - { busy, received (bytes), path }, as in
                           FileDownloads' states; undefined when not saved.
         maxWidth (real) - the widest the attachment may get.
 
     Signals:
-        clicked()
+        clicked()        - the line below (or the icon and name).
+        pictureClicked() - the picture.
+        pressAndHold()   - the picture, held.
 
     Example:
         PostAttachment {
@@ -37,11 +41,19 @@ Item {
     property var download
     property real maxWidth: Theme.itemSizeHuge * 3
 
-    readonly property bool showPicture: file.image === true && picture.status !== Image.Error
-    readonly property real pictureWidth: Math.min(maxWidth, Theme.itemSizeHuge * 2.5)
+    // 0: the preview, 1: the thumbnail, 2: neither could be loaded.
+    property int attempt: 0
+    readonly property bool showPicture: file.image === true && attempt < 2
+    // Pictures are loaded at most this wide, so they are sharp but not large.
+    readonly property real largestPicture: Math.min(maxWidth, Theme.itemSizeHuge * 2.5)
+    // Tall pictures are made narrower, so they fit on the screen.
+    readonly property real pictureWidth: Math.min(largestPicture, 1.25 * largestPicture / aspect(),
+                                                  Math.max(Theme.itemSizeExtraLarge, naturalWidth()))
     readonly property real textWidth: (showPicture ? pictureWidth : maxWidth) - texts.x
 
     signal clicked()
+    signal pictureClicked()
+    signal pressAndHold()
 
     function statusText() {
         if (download && download.busy)
@@ -60,6 +72,27 @@ Item {
                              : Format.formatFileSize(download.received)
     }
 
+    function pictureSource() {
+        if (!showPicture)
+            return ""
+        return attempt === 0 ? (file.preview || "") : (file.thumbnail || "")
+    }
+
+    // The picture's own width; small ones are not blown up.
+    function naturalWidth() {
+        if (file.width > 0)
+            return file.width
+        return picture.status === Image.Ready ? picture.implicitWidth : largestPicture
+    }
+
+    // Height per width: from what was loaded, else from the server's numbers.
+    function aspect() {
+        if (picture.status === Image.Ready && picture.implicitWidth > 0)
+            return picture.implicitHeight / picture.implicitWidth
+        return file.width > 0 && file.height > 0 ? file.height / file.width : 0.75
+    }
+
+    onFileChanged: attempt = 0
     width: showPicture ? pictureWidth : texts.x + texts.width
     height: showPicture ? picture.height + (details.visible ? details.height : 0)
                         : details.height
@@ -68,17 +101,34 @@ Item {
         id: picture
 
         width: root.pictureWidth
-        height: status === Image.Ready && sourceSize.width > 0
-                ? width * sourceSize.height / sourceSize.width : width * 0.75
-        source: root.file.image === true ? root.file.thumbnail : ""
+        height: width * root.aspect()
+        source: root.pictureSource()
+        sourceSize.width: root.largestPicture
         fillMode: Image.PreserveAspectFit
+        smooth: true
         asynchronous: true
         visible: root.showPicture
+        onStatusChanged: if (status === Image.Error) root.attempt++
 
         Rectangle {
             anchors.fill: parent
             color: Theme.rgba(Theme.primaryColor, 0.1)
             visible: picture.status === Image.Loading
+        }
+
+        Rectangle {
+            anchors.fill: parent
+            color: Theme.rgba(Theme.highlightBackgroundColor, Theme.highlightBackgroundOpacity)
+            visible: pictureArea.pressed && pictureArea.containsMouse
+        }
+
+        MouseArea {
+            id: pictureArea
+
+            anchors.fill: parent
+            enabled: root.showPicture
+            onClicked: root.pictureClicked()
+            onPressAndHold: root.pressAndHold()
         }
     }
 

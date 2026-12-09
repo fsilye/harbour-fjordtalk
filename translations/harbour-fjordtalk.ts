@@ -2218,4 +2218,23 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>ImageViewerPage</name>
+    <message>
+        <source>Open in another app</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Saving...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Save to Downloads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not load the picture</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>
