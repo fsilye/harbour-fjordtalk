@@ -1,3 +1,11 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.32-1
+- Summaries by an AI agent: "Summarize" in a chat's push-up menu sums up the
+  unread messages, the last 7 or 14 days, or chosen dates (at most 14 days),
+  with an instruction of your own if you like. The menu of a message in a
+  thread has "Summarize the thread". The summary opens in the conversation
+  with the agent, where you can ask more about it (the server needs
+  Mattermost Professional or higher).
+
 * Wed Dec 09 2026 Frank Paul Silye 0.31-1
 - Agents in ordinary chats: typing @ suggests the AI agents first, marked
   "AI agent". Mention one in a channel, group or thread, and it answers there

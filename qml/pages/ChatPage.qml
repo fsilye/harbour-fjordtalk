@@ -30,7 +30,9 @@
 // in a direct chat with "Regenerate the answer" when it is finished. Typing
 // "@" suggests the agents first. When the user answers an agent in a thread
 // without mentioning it, the server's reminder (AgentReminder) can bring the
-// agent in.
+// agent in. With agents, outside the chat with one, the push-up menu has
+// "Summarize" (SummarizePage) and the menu of a message in a thread
+// "Summarize the thread" (summaries); the summary then opens on AgentPage.
 // Which actions a message has follows Mattermost Mobile
 // (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
 // Apache-2.0).
@@ -110,6 +112,13 @@ Page {
     property bool unseen
     // The user marked the chat as unread: it stays so until opened again.
     property bool keptUnread
+    // When the user last read the chat before opening it, if it had unread
+    // messages; for SummarizePage.
+    property real unreadSince
+    // The agents can sum up this chat (summaries).
+    readonly property bool summarizable: agentsModel.count > 0
+                                         && !agentsModel.isAgentChat(channelId)
+    property bool summaryAsked // of a thread, from this page
 
     function attachInfoPage() {
         if (inThread)
@@ -245,9 +254,7 @@ Page {
         var actions = answerActions(message).concat(["react"])
         if (!inThread)
             actions.push("reply")
-        if (!inThread && (message.rootId.length > 0 || message.replyCount > 0
-                          || posts.hasReplies(message.postId)))
-            actions.push("thread")
+        actions = actions.concat(threadActions(message))
         if (message.own)
             actions.push("edit", "delete")
         else
@@ -256,6 +263,15 @@ Page {
             actions.push("saveFiles")
         actions.push(message.saved ? "unsave" : "save", "copyText", "copyLink")
         return actions
+    }
+
+    // For a message in a thread.
+    function threadActions(message) {
+        if (!inThread && message.rootId.length === 0 && message.replyCount === 0
+                && !posts.hasReplies(message.postId))
+            return []
+        var actions = inThread ? [] : ["thread"]
+        return summarizable ? actions.concat(["summarizeThread"]) : actions
     }
 
     // Only the user who asked the agent may stop it; as in Mattermost, an
@@ -268,10 +284,22 @@ Page {
         return message.regenerable && channelType === "D" ? ["regenerate"] : []
     }
 
-    function actionText(action) {
+    // Of the actions with an AI agent; else empty.
+    function agentActionText(action) {
         switch (action) {
         case "stopAnswer": return qsTr("Stop the answer")
         case "regenerate": return qsTr("Regenerate the answer")
+        case "summarizeThread": return qsTr("Summarize the thread")
+        default: return ""
+        }
+    }
+
+    function actionText(action) {
+        return agentActionText(action) || chatActionText(action)
+    }
+
+    function chatActionText(action) {
+        switch (action) {
         case "react": return qsTr("React with emoji")
         case "reply": return qsTr("Reply")
         case "thread": return qsTr("Read messages threaded")
@@ -286,12 +314,25 @@ Page {
         }
     }
 
+    // Whether it was one of the actions with an AI agent.
+    function runAgentAction(action, message) {
+        switch (action) {
+        case "stopAnswer": agentAnswers.stop(message.postId); return true
+        case "regenerate": agentAnswers.regenerate(message.postId); return true
+        case "summarizeThread": summarizeThread(message); return true
+        default: return false
+        }
+    }
+
+    function runMessageAction(action, message) {
+        if (!runAgentAction(action, message))
+            runChatAction(action, message)
+    }
+
     // Whether the user may edit or delete it is up to the server, see
     // EditMessagePage and actionFailed.
-    function runMessageAction(action, message) {
+    function runChatAction(action, message) {
         switch (action) {
-        case "stopAnswer": return agentAnswers.stop(message.postId)
-        case "regenerate": return agentAnswers.regenerate(message.postId)
         case "react": return reactTo(message.postId)
         case "reply": return replyTo(message.postId, message.rootId, message.author, message.snippet)
         case "thread": return openThreadOf(message)
@@ -304,6 +345,26 @@ Page {
         case "copyText": return copy(message.message, qsTr("Text copied"))
         default: return copy(posts.permalink(message.postId), qsTr("Link copied"))
         }
+    }
+
+    function summarizeThread(message) {
+        notice = ""
+        summaryAsked = true
+        Notices.show(qsTr("Asking %1 for a summary...").arg(agentsModel.chosenName), Notice.Short)
+        summaries.summarizeThread(message.rootId.length > 0 ? message.rootId : message.postId)
+    }
+
+    function openSummary(agentId, chatId, postId) {
+        summaryAsked = false
+        agentChat.showConversation(agentId, chatId, postId)
+        pageStack.push(Qt.resolvedUrl("AgentPage.qml"))
+    }
+
+    function askForSummary() {
+        chatInput.commit()
+        pageStack.push(Qt.resolvedUrl("SummarizePage.qml"),
+                       { channelId: channelId, channelName: channelName, teamId: teamId,
+                         unreadSince: unreadSince })
     }
 
     function editMessage(message) {
@@ -436,6 +497,7 @@ Page {
     allowedOrientations: Orientation.All
     Component.onCompleted: {
         following = focusPostId.length === 0
+        unreadSince = channelsModel.unreadSince(channelId)
         loadMessages()
         uploads.reset(channelId)
         if (!inThread) // else the chat does it
@@ -838,6 +900,12 @@ Page {
             }
 
             MenuItem {
+                text: qsTr("Summarize")
+                visible: page.summarizable && !page.inThread
+                onClicked: page.askForSummary()
+            }
+
+            MenuItem {
                 text: qsTr("Share from Nextcloud")
                 visible: settings.nextcloudFiles && nextcloud.loggedIn
                 onClicked: page.askForNextcloudFile()
@@ -897,6 +965,19 @@ Page {
         onFailed: {
             if (page.inUse)
                 page.notice = message
+        }
+    }
+
+    Connections {
+        target: summaries
+        onStarted: {
+            if (page.summaryAsked)
+                page.openSummary(agentId, channelId, postId)
+        }
+        onFailed: {
+            if (page.summaryAsked)
+                page.notice = message
+            page.summaryAsked = false
         }
     }
 

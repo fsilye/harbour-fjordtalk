@@ -147,6 +147,20 @@ void AgentChat::startAfresh()
         m_posts->startThread(m_channelId);
 }
 
+void AgentChat::showConversation(const QString &agentId, const QString &channelId,
+                                 const QString &rootId)
+{
+    if (agentId.isEmpty() || channelId.isEmpty() || rootId.isEmpty())
+        return;
+    m_channels.insert(agentId, channelId);
+    m_agents->rememberChannel(agentId, channelId);
+    m_roots.insert(agentId, rootId);
+    if (m_agents->chosenId() != agentId)
+        m_agents->choose(agentId); // follow() shows it when open
+    else if (m_open && m_agentId == agentId)
+        enter(channelId);
+}
+
 void AgentChat::send(const QString &message)
 {
     if (!m_channelId.isEmpty())

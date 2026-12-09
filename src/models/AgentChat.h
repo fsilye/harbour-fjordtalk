@@ -52,6 +52,11 @@ public:
     Q_INVOKABLE int open();
     Q_INVOKABLE void close(int ticket);
     Q_INVOKABLE void startAfresh();
+    // An agent's conversation that is already there, such as a summary
+    // (Summaries): the agent becomes the chosen one, and its conversation
+    // is the one that starts with rootId.
+    Q_INVOKABLE void showConversation(const QString &agentId, const QString &channelId,
+                                      const QString &rootId);
     Q_INVOKABLE void send(const QString &message);
 
 public slots:

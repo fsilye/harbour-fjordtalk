@@ -8,6 +8,7 @@
 #include "sync/DraftSync.h"
 #include "sync/ScheduledPosts.h"
 
+#include <QDateTime>
 #include <QJsonArray>
 #include <QJsonObject>
 #include <QTimer>
@@ -255,13 +256,28 @@ void ChannelsModel::markViewed(const QString &channelId)
     m_api->post(ViewPath, viewBody(channelId), [](const ApiResponse &) {});
     for (Channel &channel : m_all) {
         if (channel.id == channelId) {
+            noteUnread(channel);
             channel.unreadCount = 0;
             channel.mentionCount = 0;
+            channel.viewedAt = QDateTime::currentMSecsSinceEpoch();
         }
     }
     const int row = rowOf(channelId);
     if (row >= 0)
         clearUnread(row);
+}
+
+void ChannelsModel::noteUnread(const Channel &channel)
+{
+    if (channel.unreadCount > 0 && channel.viewedAt > 0)
+        m_unreadSince.insert(channel.id, channel.viewedAt);
+    else
+        m_unreadSince.remove(channel.id);
+}
+
+qint64 ChannelsModel::unreadSince(const QString &channelId) const
+{
+    return m_unreadSince.value(channelId);
 }
 
 void ChannelsModel::reorder()
@@ -313,6 +329,7 @@ void ChannelsModel::clear()
     ++m_request;
     setBusy(false);
     m_all.clear();
+    m_unreadSince.clear();
     setChannels(QVector<Channel>());
     setErrorText(QString());
 }

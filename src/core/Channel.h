@@ -32,6 +32,7 @@ struct Channel
     qint64 totalMessages = 0; // total_msg_count
     int unreadCount = 0;      // messages the user has not seen; only mentions when muted
     int mentionCount = 0;     // of which mention the user
+    qint64 viewedAt = 0;      // last_viewed_at: when the user last read it
     bool deleted = false;
     QString draft;      // the start of the unsent message, see DraftSync
     qint64 draftAt = 0; // when it was written

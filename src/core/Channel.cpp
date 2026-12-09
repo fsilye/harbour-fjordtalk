@@ -69,6 +69,7 @@ void Channel::applyMembership(const QJsonObject &member)
     const QJsonObject notify = member.value(QStringLiteral("notify_props")).toObject();
     muted = stringValue(notify, "mark_unread") == QLatin1String("mention");
     mentionCount = member.value(QStringLiteral("mention_count")).toInt();
+    viewedAt = numberValue(member, "last_viewed_at");
     unreadCount = muted ? mentionCount : int(qMax<qint64>(0, totalMessages - seen));
 }
 

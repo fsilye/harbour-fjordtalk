@@ -313,6 +313,18 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Summarize the thread</source>
+        <translation>Oppsummer tråden</translation>
+    </message>
+    <message>
+        <source>Summarize</source>
+        <translation>Oppsummer</translation>
+    </message>
+    <message>
+        <source>Asking %1 for a summary...</source>
+        <translation>Ber %1 om en oppsummering ...</translation>
+    </message>
+    <message>
         <source>Stop the answer</source>
         <translation>Stopp svaret</translation>
     </message>
@@ -2033,6 +2045,75 @@
     <message>
         <source>Make skills in Mattermost&apos;s web or desktop app: AI Actions, then Skills.</source>
         <translation>Lag skills i Mattermosts nett- eller skrivebordsapp: AI Actions, deretter Skills.</translation>
+    </message>
+</context>
+<context>
+    <name>SummarizePage</name>
+    <message>
+        <source>Summarize</source>
+        <translation>Oppsummer</translation>
+    </message>
+    <message>
+        <source>Your own instruction, if any</source>
+        <translation>Egen instruks, om du vil</translation>
+    </message>
+    <message>
+        <source>For example: only what concerns me</source>
+        <translation>For eksempel: bare det som angår meg</translation>
+    </message>
+    <message>
+        <source>Unread messages</source>
+        <translation>Uleste meldinger</translation>
+    </message>
+    <message>
+        <source>The last 7 days</source>
+        <translation>De siste 7 dagene</translation>
+    </message>
+    <message>
+        <source>The last 14 days</source>
+        <translation>De siste 14 dagene</translation>
+    </message>
+    <message>
+        <source>Choose dates</source>
+        <translation>Velg datoer</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>Fra</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>Til</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n day(s)</source>
+        <translation>
+            <numerusform>%n dag</numerusform>
+            <numerusform>%n dager</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Choose at most 14 days, the first one first.</source>
+        <translation>Velg høyst 14 dager, den første først.</translation>
+    </message>
+    <message>
+        <source>Summarize these days</source>
+        <translation>Oppsummer disse dagene</translation>
+    </message>
+</context>
+<context>
+    <name>Summaries</name>
+    <message>
+        <source>Choose at most %1 days.</source>
+        <translation>Velg høyst %1 dager.</translation>
+    </message>
+    <message>
+        <source>Could not ask for a summary: %1</source>
+        <translation>Kunne ikke be om en oppsummering: %1</translation>
+    </message>
+    <message>
+        <source>The server&apos;s answer was not understood.</source>
+        <translation>Svaret fra serveren ble ikke forstått.</translation>
     </message>
 </context>
 </TS>

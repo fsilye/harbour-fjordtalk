@@ -7,6 +7,7 @@
 #include "core/Channel.h"
 
 #include <QAbstractListModel>
+#include <QHash>
 #include <QStringList>
 #include <QVector>
 
@@ -83,6 +84,9 @@ public:
     // Tells the server the user has viewed the channel and clears its
     // unread count in the list.
     Q_INVOKABLE void markViewed(const QString &channelId);
+    // When the user last read the chat before the last markViewed(), if it
+    // had unread messages then; else 0. For "Summarize unread messages".
+    Q_INVOKABLE qint64 unreadSince(const QString &channelId) const;
     // Moves viewed chats out of Unreads, and chats in and out of Drafts. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();
@@ -130,6 +134,7 @@ private:
     void applyPartnerNames(QVector<Channel> &channels) const;
     int rowOf(const QString &channelId) const;
     void clearUnread(int row);
+    void noteUnread(const Channel &channel);
     // What the list shows of m_all: the latest direct messages, or the
     // chats matching the filter.
     QVector<Channel> visibleChats() const;
@@ -149,6 +154,7 @@ private:
     CategorySync *m_categories;
     ScheduledPosts *m_scheduled;
     QVector<Channel> m_all;      // every chat of the team, sorted
+    QHash<QString, qint64> m_unreadSince; // see unreadSince()
     QVector<Channel> m_channels; // the rows shown
     QString m_filter;
     QString m_teamId;
