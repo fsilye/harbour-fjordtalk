@@ -52,6 +52,7 @@
 #include "sync/SavedPosts.h"
 #include "sync/ScheduledPosts.h"
 #include "sync/ServerFeatures.h"
+#include "sync/Rewriter.h"
 #include "sync/ServerStatuses.h"
 #include "sync/Summaries.h"
 #include "sync/TypingWatcher.h"
@@ -122,6 +123,7 @@ struct Backend
     AgentChat *agentChat;
     SkillsModel *skills;
     Summaries *summaries;
+    Rewriter *rewriter;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -211,6 +213,7 @@ void resetForUser(const Backend &backend)
     backend.agents->setUserId(userId);
     backend.skills->setUserId(userId);
     backend.summaries->clear();
+    backend.rewriter->cancel();
     backend.attachments->clear();
     backend.threadAttachments->clear();
     backend.channelInfo->clear();
@@ -385,6 +388,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("agentChat"), backend.agentChat);
     context->setContextProperty(QStringLiteral("skills"), backend.skills);
     context->setContextProperty(QStringLiteral("summaries"), backend.summaries);
+    context->setContextProperty(QStringLiteral("rewriter"), backend.rewriter);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -453,6 +457,7 @@ int main(int argc, char *argv[])
     AgentChat agentChat(&api, &agents, &agentPosts, &agentAnswers);
     SkillsModel skills(&api);
     Summaries summaries(&api, &agents);
+    Rewriter rewriter(&api, &agents);
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -471,7 +476,7 @@ int main(int argc, char *argv[])
                           &document,     &scheduledPosts, &features,
                           &threadPosts,  &threadAttachments, &notifications,
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
-                          &agentChat,    &skills,         &summaries};
+                          &agentChat,    &skills,         &summaries,      &rewriter};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

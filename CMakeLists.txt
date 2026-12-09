@@ -100,6 +100,7 @@ add_executable(harbour-fjordtalk
     src/sync/SavedPosts.cpp
     src/sync/ScheduledPosts.cpp
     src/sync/ServerFeatures.cpp
+    src/sync/Rewriter.cpp
     src/sync/ServerStatuses.cpp
     src/sync/Summaries.cpp
     src/sync/TypingWatcher.cpp

@@ -313,6 +313,18 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Undo the rewrite</source>
+        <translation>Angre omskrivingen</translation>
+    </message>
+    <message>
+        <source>Rewrite with AI</source>
+        <translation>Skriv om med KI</translation>
+    </message>
+    <message>
+        <source>Write with AI</source>
+        <translation>Skriv med KI</translation>
+    </message>
+    <message>
         <source>Summarize the thread</source>
         <translation>Oppsummer tråden</translation>
     </message>
@@ -2114,6 +2126,96 @@
     <message>
         <source>The server&apos;s answer was not understood.</source>
         <translation>Svaret fra serveren ble ikke forstått.</translation>
+    </message>
+</context>
+<context>
+    <name>RewritePage</name>
+    <message>
+        <source>Shorter</source>
+        <translation>Kortere</translation>
+    </message>
+    <message>
+        <source>Longer</source>
+        <translation>Lengre</translation>
+    </message>
+    <message>
+        <source>Better written</source>
+        <translation>Bedre skrevet</translation>
+    </message>
+    <message>
+        <source>Fix spelling and grammar</source>
+        <translation>Rett skrivefeil og grammatikk</translation>
+    </message>
+    <message>
+        <source>Simpler</source>
+        <translation>Enklere</translation>
+    </message>
+    <message>
+        <source>Summed up</source>
+        <translation>Oppsummert</translation>
+    </message>
+    <message>
+        <source>Translate into English</source>
+        <translation>Oversett til engelsk</translation>
+    </message>
+    <message>
+        <source>Translate into %1</source>
+        <translation>Oversett til %1</translation>
+    </message>
+    <message>
+        <source>Write with AI</source>
+        <translation>Skriv med KI</translation>
+    </message>
+    <message>
+        <source>Rewrite with AI</source>
+        <translation>Skriv om med KI</translation>
+    </message>
+    <message>
+        <source>Suggestion</source>
+        <translation>Forslag</translation>
+    </message>
+    <message>
+        <source>Your message</source>
+        <translation>Meldingen din</translation>
+    </message>
+    <message>
+        <source>Use it</source>
+        <translation>Bruk det</translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation>Prøv igjen</translation>
+    </message>
+    <message>
+        <source>Other choices</source>
+        <translation>Andre valg</translation>
+    </message>
+    <message>
+        <source>What should the agent write?</source>
+        <translation>Hva skal agenten skrive?</translation>
+    </message>
+    <message>
+        <source>Your own instruction</source>
+        <translation>Egen instruks</translation>
+    </message>
+    <message>
+        <source>Write it</source>
+        <translation>Skriv den</translation>
+    </message>
+    <message>
+        <source>Rewrite it so</source>
+        <translation>Skriv den om slik</translation>
+    </message>
+</context>
+<context>
+    <name>Rewriter</name>
+    <message>
+        <source>Could not rewrite the message: %1</source>
+        <translation>Kunne ikke skrive om meldingen: %1</translation>
+    </message>
+    <message>
+        <source>The agent gave no text.</source>
+        <translation>Agenten ga ingen tekst.</translation>
     </message>
 </context>
 </TS>

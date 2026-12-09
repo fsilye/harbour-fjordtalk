@@ -33,6 +33,8 @@
 // agent in. With agents, outside the chat with one, the push-up menu has
 // "Summarize" (SummarizePage) and the menu of a message in a thread
 // "Summarize the thread" (summaries); the summary then opens on AgentPage.
+// With agents the push-up menu also has "Rewrite with AI" (or "Write with
+// AI" while nothing is written; RewritePage), and "Undo the rewrite" after.
 // Which actions a message has follows Mattermost Mobile
 // (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
 // Apache-2.0).
@@ -119,6 +121,9 @@ Page {
     readonly property bool summarizable: agentsModel.count > 0
                                          && !agentsModel.isAgentChat(channelId)
     property bool summaryAsked // of a thread, from this page
+    // The message as it was before RewritePage changed it; see undoRewrite().
+    property string beforeRewrite
+    property bool rewritten
 
     function attachInfoPage() {
         if (inThread)
@@ -360,6 +365,26 @@ Page {
         pageStack.push(Qt.resolvedUrl("AgentPage.qml"))
     }
 
+    function askForRewrite() {
+        chatInput.commit()
+        pageStack.push(Qt.resolvedUrl("RewritePage.qml"),
+                       { target: page, message: chatInput.content() })
+    }
+
+    // From RewritePage.
+    function useRewrite(text) {
+        beforeRewrite = chatInput.content()
+        chatInput.setText(text)
+        draftKeeper.noteEdit()
+        rewritten = true
+    }
+
+    function undoRewrite() {
+        chatInput.setText(beforeRewrite)
+        draftKeeper.noteEdit()
+        rewritten = false
+    }
+
     function askForSummary() {
         chatInput.commit()
         pageStack.push(Qt.resolvedUrl("SummarizePage.qml"),
@@ -468,6 +493,7 @@ Page {
         uploads.clear()
         notice = ""
         replyTarget = null
+        rewritten = false
         draftKeeper.messageSent()
     }
 
@@ -897,6 +923,20 @@ Page {
                     pageStack.push(Qt.resolvedUrl("SkillsPage.qml"),
                                    { target: page, channelId: page.channelId })
                 }
+            }
+
+            MenuItem {
+                text: qsTr("Undo the rewrite")
+                visible: page.rewritten
+                enabled: !chatInput.busy
+                onClicked: page.undoRewrite()
+            }
+
+            MenuItem {
+                text: chatInput.hasText ? qsTr("Rewrite with AI") : qsTr("Write with AI")
+                visible: agentsModel.count > 0
+                enabled: !chatInput.busy
+                onClicked: page.askForRewrite()
             }
 
             MenuItem {

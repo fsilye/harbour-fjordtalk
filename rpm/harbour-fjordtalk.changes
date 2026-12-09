@@ -1,3 +1,13 @@
+* Wed Dec 09 2026 Frank Paul Silye 0.33-1
+- Rewrite with AI: in a chat's push-up menu the chosen agent makes the
+  message being written shorter, longer, better written, simpler or summed
+  up, fixes spelling and grammar, translates it into English or the phone's
+  language, or follows an instruction of your own. The new text is shown
+  beside the old one before it replaces it, and "Undo the rewrite" in the
+  menu brings the old one back. With nothing written, "Write with AI" lets
+  the agent write a message from your instruction. Uses the server's own
+  rewrite (POST /api/v4/posts/rewrite), as Mattermost Mobile does.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.32-1
 - Summaries by an AI agent: "Summarize" in a chat's push-up menu sums up the
   unread messages, the last 7 or 14 days, or chosen dates (at most 14 days),

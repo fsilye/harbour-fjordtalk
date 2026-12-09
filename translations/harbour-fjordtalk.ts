@@ -313,6 +313,18 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Undo the rewrite</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rewrite with AI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write with AI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Summarize the thread</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2113,6 +2125,96 @@
     </message>
     <message>
         <source>The server&apos;s answer was not understood.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RewritePage</name>
+    <message>
+        <source>Shorter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Longer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Better written</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fix spelling and grammar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Simpler</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Summed up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Translate into English</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Translate into %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write with AI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rewrite with AI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suggestion</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your message</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Other choices</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What should the agent write?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your own instruction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Write it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rewrite it so</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Rewriter</name>
+    <message>
+        <source>Could not rewrite the message: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The agent gave no text.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
