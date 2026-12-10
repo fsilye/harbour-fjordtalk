@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Frank Paul Silye
 # SPDX-License-Identifier: Apache-2.0
-"""Render FjordTalk's own line icons (server, team) in the Sailfish OS style.
+"""Render FjordTalk's own line icons (server, team, lock, ...) in the Sailfish OS style.
 
 Each icon is described once on a 64x64 grid like the system's icon-m-*
 icons: rounded outlines about 4 units thick. The script writes a white PNG
@@ -64,6 +64,12 @@ GLYPHS = {
         ("rrect", 10, 20, 54, 54, 9, 4), ("line", 32, 11, 32, 20, 4), ("dot", 32, 9, 4),
         ("dot", 23, 33, 4), ("dot", 41, 33, 4), ("line", 24, 45, 40, 45, 4),
         ("line", 4, 33, 4, 42, 4), ("line", 60, 33, 60, 42, 4),
+    ],
+    # A padlock: the app lock.
+    "lock": [
+        ("rrect", 12, 30, 52, 57, 7, 4), ("arc", 32, 21, 12, 180, 360, 4),
+        ("line", 20, 21, 20, 30, 4), ("line", 44, 21, 44, 30, 4),
+        ("dot", 32, 41, 4), ("line", 32, 43, 32, 48, 4),
     ],
     # A numbered list.
     "list-number": [

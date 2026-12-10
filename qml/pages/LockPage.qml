@@ -3,8 +3,10 @@
 
 // Over everything while the app is locked (AppLock, "appLock"); put on the
 // stack and taken off by harbour-fjordtalk.qml as appLock.locked changes.
-// There is no way back past it but the PIN. A forgotten PIN logs out of
-// every server and Nextcloud (AppLock::pinForgotten) and turns the lock off.
+// There is no way back past it but the PIN. The padlock (HeroIcon "lock")
+// is at the top; "Forgot the PIN code?" at the bottom of the screen, far
+// from OK. A forgotten PIN logs out of every server and Nextcloud
+// (AppLock::pinForgotten) and turns the lock off.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import "../components"
@@ -31,8 +33,12 @@ Page {
     backNavigation: false
 
     SilicaFlickable {
+        id: flickable
+
         anchors.fill: parent
-        contentHeight: column.height + Theme.paddingLarge
+        // At least the page's height, so the bottom column sits at the
+        // bottom of the screen, far from OK.
+        contentHeight: Math.max(height, column.height + bottom.height + 3 * Theme.paddingLarge)
 
         Column {
             id: column
@@ -40,14 +46,11 @@ Page {
             width: parent.width
             spacing: Theme.paddingLarge
 
-            Item {
+            HeroIcon {
                 width: parent.width
-                height: Theme.paddingLarge
-            }
-
-            HighlightImage {
-                anchors.horizontalCenter: parent.horizontalCenter
-                source: "image://theme/icon-m-device-lock"
+                name: "lock"
+                iconSize: 160 * Theme.pixelRatio
+                iconTop: 2 * Theme.paddingLarge
             }
 
             PinPad {
@@ -57,31 +60,36 @@ Page {
                 waitSeconds: appLock.waitSeconds
                 onEntered: page.tryPin(pin)
             }
+        }
+
+        // "Forgot the PIN code?", then what it means and "Log out of all".
+        Column {
+            id: bottom
+
+            y: flickable.contentHeight - height - 2 * Theme.paddingLarge
+            width: parent.width
+            spacing: Theme.paddingMedium
+
+            Button {
+                id: forgotButton
+
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Forgot the PIN code?")
+                onClicked: visible = false
+            }
+
+            ParagraphLabel {
+                text: qsTr("The PIN code cannot be recovered. You can turn the lock off by logging out of all your servers and Nextcloud, and then log in again.")
+                color: Theme.secondaryHighlightColor
+                font.pixelSize: Theme.fontSizeSmall
+                visible: !forgotButton.visible
+            }
 
             Button {
                 anchors.horizontalCenter: parent.horizontalCenter
-                text: qsTr("Forgot the PIN code?")
-                onClicked: forgetDetails.visible = true
-            }
-
-            Column {
-                id: forgetDetails
-
-                width: parent.width
-                spacing: Theme.paddingMedium
-                visible: false
-
-                ParagraphLabel {
-                    text: qsTr("The PIN code cannot be recovered. You can turn the lock off by logging out of all your servers and Nextcloud, and then log in again.")
-                    color: Theme.secondaryHighlightColor
-                    font.pixelSize: Theme.fontSizeSmall
-                }
-
-                Button {
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    text: qsTr("Log out of all")
-                    onClicked: page.forgetPin()
-                }
+                text: qsTr("Log out of all")
+                visible: !forgotButton.visible
+                onClicked: page.forgetPin()
             }
         }
 
