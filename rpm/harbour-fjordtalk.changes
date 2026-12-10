@@ -1,3 +1,8 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.40.2-1
+- Removed the fingerprint check and the Secrets sandbox permission: Sailfish
+  OS does not let apps use the fingerprint reader. The app lock keeps its
+  PIN code.
+
 * Thu Dec 10 2026 Frank Paul Silye 0.40.1-1
 - Settings → App lock → Check fingerprint support: a diagnostic that
   shows what Sailfish Secrets and the device lock let FjordTalk use, and
