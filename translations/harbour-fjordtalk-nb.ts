@@ -892,6 +892,10 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>Check fingerprint support</source>
+        <translation>Sjekk støtte for fingeravtrykk</translation>
+    </message>
+    <message>
         <source>App lock</source>
         <translation>Applås</translation>
     </message>
@@ -2587,6 +2591,25 @@
     <message>
         <source>Change PIN code</source>
         <translation>Endre PIN-kode</translation>
+    </message>
+</context>
+<context>
+    <name>FingerprintCheckPage</name>
+    <message>
+        <source>Copy report</source>
+        <translation>Kopier rapporten</translation>
+    </message>
+    <message>
+        <source>Try a system prompt</source>
+        <translation>Prøv en systemdialog</translation>
+    </message>
+    <message>
+        <source>Fingerprint check</source>
+        <translation>Sjekk av fingeravtrykk</translation>
+    </message>
+    <message>
+        <source>What this phone lets FjordTalk use. "Try a system prompt" in the pulley menu asks Sailfish OS to protect a test value with its own dialog: note what the dialog asks for (fingerprint, lock code or a new passphrase), then copy the report.</source>
+        <translation>Hva denne telefonen lar FjordTalk bruke. «Prøv en systemdialog» i nedtrekksmenyen ber Sailfish OS beskytte en testverdi med sin egen dialog: legg merke til hva dialogen ber om (fingeravtrykk, låsekode eller en ny passordfrase), og kopier så rapporten.</translation>
     </message>
 </context>
 </TS>

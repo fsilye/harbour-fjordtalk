@@ -1,3 +1,8 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.40.1-1
+- Settings → App lock → Check fingerprint support: a diagnostic that
+  shows what Sailfish Secrets and the device lock let FjordTalk use, and
+  can try a system dialog. Adds the Secrets sandbox permission.
+
 * Thu Dec 10 2026 Frank Paul Silye 0.40-1
 - App lock: lock FjordTalk with a PIN code of 4 to 8 digits in Settings
   → App lock, asked for when the app starts and when you come back to

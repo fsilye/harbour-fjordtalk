@@ -226,6 +226,14 @@ Page {
                 }
             }
 
+            // A diagnostic for fingerprint unlocking; see FingerprintCheckPage.
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                preferredWidth: Theme.buttonWidthLarge
+                text: qsTr("Check fingerprint support")
+                onClicked: pageStack.push(Qt.resolvedUrl("FingerprintCheckPage.qml"))
+            }
+
             SectionHeader {
                 text: qsTr("Drafts")
                 visible: session.loggedIn
