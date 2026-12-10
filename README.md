@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.43.1)
+## Features (0.44)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -30,6 +30,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Favorites, categories and muted chats are the same as in Mattermost on your other devices. Tap a category's header to collapse or open it; hold a chat to make it a favorite, mute it or move it to another category. (New categories are made in Mattermost's web or desktop app.)
 - Search the chat list: the search bar on top (with a search button) finds channels and direct messages by name.
 - About me (pulley menu of Teams and of the chat list): your picture and profile, your custom status (In office, Home Office, Out sick, Vacation), and your status - Online, Away, Do Not Disturb or Offline - which is saved on the server and applies on all your devices.
+- Timed statuses (About me): Do Not Disturb can end after 30 minutes, 1 hour or tomorrow at 09:00, and the server then puts your status from before back. A custom status can be cleared after 30 minutes, 1 hour, 4 hours, today or this week. Both show when they end.
 - Status from Nextcloud (Settings): your status follows the working hours and absence you set in Nextcloud - Away outside working hours, Online when work starts, and the custom status Vacation while you are absent. You give the address of your Nextcloud server and log in as usual in the web browser, with single sign-on if your workplace uses it. The status is set on every Mattermost server you are logged in to, and shows in all your Mattermost apps there.
 - In a meeting from Nextcloud calendar (Settings): your custom status is In a meeting while you have a meeting in the Nextcloud calendars you choose, until the meeting ends. All-day events, cancelled events, events marked as free and declined invitations do not count, and only the times of the meetings are used. Afterwards In office or Home Office comes back.
 - The statuses from Nextcloud are checked every 5 minutes while FjordTalk is running, also in the background. Do Not Disturb, Offline, Out sick and a custom status of your own are never replaced. The working hours are set in Nextcloud under Personal settings → Availability.

@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A custom status of the user's own: a text and an emoji (picked in the
-// emoji picker; 💬 when none). Accepting sets it (customStatus.setCustom).
+// emoji picker; 💬 when none) and when it is cleared (ClearAfterBox,
+// starting at duration). Accepting sets it (customStatus.setCustom).
 // Opened from "Custom..." in About me's custom status menu.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -12,6 +13,7 @@ Dialog {
     id: dialog
 
     property string emojiName
+    property string duration
     property alias statusText: textField.text
 
     function pickEmoji() {
@@ -20,7 +22,7 @@ Dialog {
     }
 
     canAccept: textField.text.trim().length > 0 || emojiName.length > 0
-    onAccepted: customStatus.setCustom(emojiName, textField.text)
+    onAccepted: customStatus.setCustom(emojiName, textField.text, clearAfter.picked)
 
     SilicaFlickable {
         anchors.fill: parent
@@ -71,6 +73,13 @@ Dialog {
                 text: qsTr("Tap the button on the left to choose an emoji.")
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryColor
+            }
+
+            ClearAfterBox {
+                id: clearAfter
+
+                keys: ["", "thirty_minutes", "one_hour", "four_hours", "today", "this_week"]
+                key: dialog.duration
             }
         }
     }

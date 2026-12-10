@@ -4,6 +4,7 @@
 #include "CustomStatus.h"
 #include "auth/AccountStore.h"
 #include "core/EmojiData.h"
+#include "core/EndTime.h"
 #include "network/ApiClient.h"
 
 #include <QDateTime>
@@ -34,12 +35,28 @@ QString emojiFor(const QString &key)
     return QStringLiteral("beach_with_umbrella");
 }
 
-// "0001-01-01T00:00:00Z" means it does not expire.
-bool expired(const QJsonObject &status)
+// Invalid when it does not expire ("0001-01-01T00:00:00Z" or none).
+QDateTime expiresAt(const QJsonObject &status)
 {
     const QDateTime expires = QDateTime::fromString(textOf(status, "expires_at"), Qt::ISODate);
-    return expires.isValid() && expires.toMSecsSinceEpoch() > 0
-           && expires < QDateTime::currentDateTimeUtc();
+    return expires.isValid() && expires.toMSecsSinceEpoch() > 0 ? expires : QDateTime();
+}
+
+bool expired(const QJsonObject &status)
+{
+    const QDateTime expires = expiresAt(status);
+    return expires.isValid() && expires <= QDateTime::currentDateTimeUtc();
+}
+
+// The status with Mattermost's duration and expires_at; none for "".
+QJsonObject timed(QJsonObject status, const QString &duration)
+{
+    const QDateTime end = EndTime::endFor(duration, QDateTime::currentDateTime());
+    if (!end.isValid())
+        return status;
+    status.insert(QStringLiteral("duration"), duration);
+    status.insert(QStringLiteral("expires_at"), end.toUTC().toString(Qt::ISODate));
+    return status;
 }
 
 bool sameStatus(const QJsonObject &a, const QJsonObject &b)
@@ -86,6 +103,8 @@ CustomStatus::CustomStatus(ApiClient *api, QObject *parent)
     : QObject(parent)
     , m_api(api)
 {
+    m_expiry.setSingleShot(true);
+    connect(&m_expiry, &QTimer::timeout, this, &CustomStatus::expire);
 }
 
 bool CustomStatus::busy() const
@@ -120,6 +139,16 @@ QString CustomStatus::presetKey() const
             return key;
     }
     return QString();
+}
+
+QString CustomStatus::duration() const
+{
+    return expiresAt(m_current).isValid() ? textOf(m_current, "duration") : QString();
+}
+
+QString CustomStatus::until() const
+{
+    return EndTime::untilText(expiresAt(m_current), QDateTime::currentDateTime());
 }
 
 bool CustomStatus::meetingBlocked() const
@@ -164,22 +193,32 @@ void CustomStatus::load()
     fetchCurrent([]() {});
 }
 
-void CustomStatus::setPreset(const QString &key)
+void CustomStatus::setPreset(const QString &key, const QString &duration)
 {
     if (PresetKeys.contains(key))
-        put(presetStatus(key));
+        put(timed(presetStatus(key), duration));
 }
 
-void CustomStatus::setCustom(const QString &emoji, const QString &text)
+void CustomStatus::setCustom(const QString &emoji, const QString &text, const QString &duration)
 {
     const QString trimmed = text.trimmed();
     if (emoji.isEmpty() && trimmed.isEmpty()) {
         clear();
         return;
     }
-    put(QJsonObject{{QStringLiteral("emoji"), emoji.isEmpty() ? QStringLiteral("speech_balloon")
-                                                              : emoji},
-                    {QStringLiteral("text"), trimmed}});
+    put(timed(QJsonObject{{QStringLiteral("emoji"), emoji.isEmpty()
+                                                        ? QStringLiteral("speech_balloon")
+                                                        : emoji},
+                          {QStringLiteral("text"), trimmed}},
+              duration));
+}
+
+void CustomStatus::setDuration(const QString &duration)
+{
+    if (m_current.isEmpty())
+        return;
+    put(timed(QJsonObject{{QStringLiteral("emoji"), emoji()}, {QStringLiteral("text"), text()}},
+              duration));
 }
 
 // What Nextcloud may replace: nothing, In office and Home Office.
@@ -380,7 +419,29 @@ void CustomStatus::show(const QJsonObject &status)
     if (status == m_current)
         return;
     m_current = status;
+    watchExpiry();
     emit changed();
+}
+
+void CustomStatus::watchExpiry()
+{
+    m_expiry.stop();
+    const QDateTime expires = expiresAt(m_current);
+    if (!expires.isValid())
+        return;
+    const qint64 left = QDateTime::currentDateTimeUtc().msecsTo(expires);
+    m_expiry.start(static_cast<int>(qBound<qint64>(0, left + 500, 24 * 60 * 60 * 1000)));
+}
+
+// The timer's limit is a day: a later end just looks again.
+void CustomStatus::expire()
+{
+    if (!expired(m_current)) {
+        watchExpiry();
+        return;
+    }
+    m_expired = m_current;
+    show(QJsonObject());
 }
 
 void CustomStatus::setErrorText(const QString &text)

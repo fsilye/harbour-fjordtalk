@@ -7,6 +7,7 @@
 #include <QDateTime>
 #include <QJsonObject>
 #include <QObject>
+#include <QTimer>
 #include <QVariantList>
 
 #include <functional>
@@ -21,6 +22,12 @@ struct ApiResponse;
 // clear() removes it (DELETE).
 //
 // setCustom() sets any emoji and text the user chose.
+//
+// Both take a duration: "" (Don't clear) or an EndTime key
+// ("thirty_minutes", "one_hour", "four_hours", "today", "this_week"),
+// sent as Mattermost's duration with expires_at. setDuration() changes it
+// for the status shown. Mattermost hides a status once it expires; so
+// does this, with a timer, while the app runs.
 //
 // applyAbsence() is for an absence in Nextcloud (NextcloudStatus): it sets
 // Vacation, once per absence, and clears it when the absence is over - but
@@ -46,6 +53,11 @@ class CustomStatus : public QObject
     Q_PROPERTY(QString imageUrl READ imageUrl NOTIFY changed)
     // The preset shown now ("office", "home", "sick", "vacation"), or "".
     Q_PROPERTY(QString presetKey READ presetKey NOTIFY changed)
+    // The duration of the status shown ("" for Don't clear;
+    // "date_and_time" for one with an end chosen elsewhere).
+    Q_PROPERTY(QString duration READ duration NOTIFY changed)
+    // "Until 14:30" when it expires; else "".
+    Q_PROPERTY(QString until READ until NOTIFY changed)
     // There is a meeting, but the user's own status was not replaced.
     Q_PROPERTY(bool meetingBlocked READ meetingBlocked NOTIFY meetingBlockedChanged)
     // { key, emoji, text, imageUrl } per preset, in menu order.
@@ -60,13 +72,17 @@ public:
     QString text() const;
     QString imageUrl() const;
     QString presetKey() const;
+    QString duration() const;
+    QString until() const;
     bool meetingBlocked() const;
     QVariantList presets() const;
 
     Q_INVOKABLE void load();
-    Q_INVOKABLE void setPreset(const QString &key);
+    Q_INVOKABLE void setPreset(const QString &key, const QString &duration = QString());
     // emoji: short name (e.g. "coffee"), may be empty; text: may be empty.
-    Q_INVOKABLE void setCustom(const QString &emoji, const QString &text);
+    Q_INVOKABLE void setCustom(const QString &emoji, const QString &text,
+                               const QString &duration = QString());
+    Q_INVOKABLE void setDuration(const QString &duration);
     Q_INVOKABLE void clear();
 
 public slots:
@@ -102,6 +118,8 @@ private:
     void remove(std::function<void()> then = nullptr);
     void accepted(const QJsonObject &status, const std::function<void()> &then);
     void show(const QJsonObject &status);
+    void watchExpiry();
+    void expire();
     void setErrorText(const QString &text);
 
     ApiClient *m_api;
@@ -109,6 +127,7 @@ private:
     QJsonObject m_expired; // the last one, when it has expired; m_current is empty
     QString m_userId;
     QString m_errorText;
+    QTimer m_expiry;
     int m_request = 0;
     int m_pending = 0;
     bool m_absent = false;

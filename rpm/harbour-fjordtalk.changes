@@ -1,3 +1,8 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.44-1
+- Do Not Disturb with an end time (30 minutes, 1 hour, tomorrow at 09:00)
+  and custom statuses that are cleared after 30 minutes, 1 hour, 4 hours,
+  today or this week (About me).
+
 * Thu Dec 10 2026 Frank Paul Silye 0.43.1-1
 - The dots shown while typing a PIN code are 15% smaller again.
 

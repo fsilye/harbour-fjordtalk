@@ -2706,4 +2706,54 @@
         <translation>Send</translation>
     </message>
 </context>
+<context>
+    <name>EndTime</name>
+    <message>
+        <source>Until %1</source>
+        <translation>Til %1</translation>
+    </message>
+    <message>
+        <source>Until tomorrow %1</source>
+        <translation>Til i morgen %1</translation>
+    </message>
+    <message>
+        <source>Until %1 %2</source>
+        <translation>Til %1 %2</translation>
+    </message>
+</context>
+<context>
+    <name>ClearAfterBox</name>
+    <message>
+        <source>30 minutes</source>
+        <translation>30 minutter</translation>
+    </message>
+    <message>
+        <source>1 hour</source>
+        <translation>1 time</translation>
+    </message>
+    <message>
+        <source>4 hours</source>
+        <translation>4 timer</translation>
+    </message>
+    <message>
+        <source>Today</source>
+        <translation>I dag</translation>
+    </message>
+    <message>
+        <source>This week</source>
+        <translation>Denne uken</translation>
+    </message>
+    <message>
+        <source>Tomorrow</source>
+        <translation>I morgen</translation>
+    </message>
+    <message>
+        <source>Don&apos;t clear</source>
+        <translation>Ikke fjern</translation>
+    </message>
+    <message>
+        <source>Clear after</source>
+        <translation>Fjern etter</translation>
+    </message>
+</context>
 </TS>

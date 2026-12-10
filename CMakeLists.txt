@@ -25,6 +25,7 @@ add_executable(harbour-fjordtalk
     src/core/DownloadName.cpp
     src/core/Draft.cpp
     src/core/EmojiData.cpp
+    src/core/EndTime.cpp
     src/core/CalendarEvents.cpp
     src/core/Channel.cpp
     src/core/ChannelName.cpp

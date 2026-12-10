@@ -48,3 +48,5 @@ FileDelegate 1.0 FileDelegate.qml
 SavedMessageDelegate 1.0 SavedMessageDelegate.qml
 PinPad 1.0 PinPad.qml
 AttachmentCard 1.0 AttachmentCard.qml
+DialogElement 1.0 DialogElement.qml
+ClearAfterBox 1.0 ClearAfterBox.qml

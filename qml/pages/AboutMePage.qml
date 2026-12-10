@@ -7,10 +7,14 @@
 // Offline) saves it on the server at once, so it applies on every device
 // the user is logged in on; while the page is open the status is fetched
 // again every few seconds, so a change made elsewhere shows up too.
+// Do Not Disturb has "Clear after" (Don't clear, 30 minutes, 1 hour,
+// Tomorrow) below it; the server puts the status from before back then.
 // Then the custom status (customStatus) as a drop-down: In office, Home
 // Office, Out sick, Vacation, Custom... (own text and emoji,
 // CustomStatusDialog) and Clear status; the emoji of the one set now is
-// shown beside it.
+// shown beside it. Its "Clear after" (Don't clear, 30 minutes, 1 hour,
+// 4 hours, Today, This week) is used for the next one picked, and changes
+// the one shown.
 // Opened from the pulley menus of Teams and of the chat list.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
@@ -21,6 +25,9 @@ Page {
 
     readonly property var details: myProfile.details
     readonly property var statuses: ["online", "away", "dnd", "offline"]
+    readonly property var dndKeys: ["", "thirty_minutes", "one_hour", "tomorrow"]
+    readonly property var customKeys: ["", "thirty_minutes", "one_hour", "four_hours",
+                                       "today", "this_week"]
 
     // The menu row for the custom status now: a preset, the own text
     // (Custom), or none.
@@ -42,7 +49,8 @@ Page {
         var own = ownCustomStatus()
         pageStack.push(Qt.resolvedUrl("CustomStatusDialog.qml"),
                        { emojiName: own ? customStatus.emoji : "",
-                         statusText: own ? customStatus.text : "" })
+                         statusText: own ? customStatus.text : "",
+                         duration: customClearAfter.picked })
         menuSync.restart()
     }
 
@@ -74,7 +82,10 @@ Page {
         id: menuSync
 
         interval: 0
-        onTriggered: statusMenu.currentIndex = page.customStatusIndex()
+        onTriggered: {
+            statusMenu.currentIndex = page.customStatusIndex()
+            customClearAfter.sync()
+        }
     }
 
     Connections {
@@ -176,6 +187,16 @@ Page {
                 }
             }
 
+            ClearAfterBox {
+                id: dndClearAfter
+
+                keys: page.dndKeys
+                key: myProfile.dndKey
+                description: myProfile.dndUntil
+                visible: myProfile.status === "dnd"
+                onChosen: myProfile.setDnd(key)
+            }
+
             SectionHeader {
                 text: qsTr("Custom status")
             }
@@ -218,7 +239,8 @@ Page {
                                 id: presetItem
 
                                 text: modelData.text
-                                onClicked: customStatus.setPreset(modelData.key)
+                                onClicked: customStatus.setPreset(modelData.key,
+                                                                  customClearAfter.picked)
 
                                 // The preset's emoji, just left of the centred text.
                                 Image {
@@ -247,6 +269,15 @@ Page {
                         }
                     }
                 }
+            }
+
+            ClearAfterBox {
+                id: customClearAfter
+
+                keys: page.customKeys
+                key: customStatus.duration
+                description: customStatus.until
+                onChosen: customStatus.setDuration(key)
             }
 
             DetailItem {
@@ -301,5 +332,6 @@ Page {
     Connections {
         target: myProfile
         onStatusChanged: statusBox.currentIndex = page.statuses.indexOf(myProfile.status)
+        onErrorTextChanged: dndClearAfter.sync()
     }
 }
