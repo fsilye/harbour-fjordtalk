@@ -30,6 +30,7 @@
         pictureClicked(var file) - a picture, to show it full size.
         pictureHeld()      - a picture, held: as a tap on the message.
         reactionClicked(string name)
+        reactionHeld(string name) - a reaction held: to see who reacted.
         threadClicked()    - the line about the replies, or what it replies to.
         authorClicked()    - the author's name, to see their profile.
 
@@ -71,6 +72,7 @@ Rectangle {
     signal pictureClicked(var file)
     signal pictureHeld()
     signal reactionClicked(string name)
+    signal reactionHeld(string name)
     signal threadClicked()
     signal authorClicked()
 
@@ -218,6 +220,7 @@ Rectangle {
                 count: modelData.count
                 own: modelData.own
                 onClicked: root.reactionClicked(modelData.name)
+                onPressAndHold: root.reactionHeld(modelData.name)
             }
         }
     }

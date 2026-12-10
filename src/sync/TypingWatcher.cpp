@@ -107,6 +107,10 @@ void TypingWatcher::onEvent(const QString &event, const QJsonObject &data,
     if (event == QLatin1String("ephemeral_message"))
         passOnPost(QStringLiteral("ephemeral"),
                    EventStream::embedded(data, QStringLiteral("post")).object());
+    if (event.startsWith(QLatin1String("reaction_"))
+        && stringAt(broadcast, "channel_id") == m_channelId)
+        emit reactionEvent(event == QLatin1String("reaction_added"),
+                           EventStream::embedded(data, QStringLiteral("reaction")).object());
 }
 
 // posted, post_edited or post_deleted; others have no post. A message only

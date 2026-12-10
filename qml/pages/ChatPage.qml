@@ -169,6 +169,12 @@ Page {
         suggestions.search(inUse ? chatInput.wordTrigger : "", chatInput.wordTerm)
     }
 
+    // Who reacted on the message; emojiName: the emoji to show first ("" = all).
+    function showReactions(postId, emojiName) {
+        pageStack.push(Qt.resolvedUrl("ReactionsPage.qml"),
+                       { postId: postId, posts: posts, teamId: teamId, emojiName: emojiName })
+    }
+
     function reactTo(postId) {
         var picker = pageStack.push(Qt.resolvedUrl("EmojiPickerPage.qml"))
         picker.picked.connect(function(text, name) { posts.addReaction(postId, name) })
@@ -273,6 +279,8 @@ Page {
     // The names of the actions, see actionText() and runMessageAction().
     function messageActions(message) {
         var actions = answerActions(message).concat(["react"])
+        if ((message.reactions || []).length > 0)
+            actions.push("reactions")
         if (!inThread)
             actions.push("reply")
         actions = actions.concat(threadActions(message))
@@ -322,6 +330,7 @@ Page {
     function chatActionText(action) {
         switch (action) {
         case "react": return qsTr("React with emoji")
+        case "reactions": return qsTr("See who reacted")
         case "reply": return qsTr("Reply")
         case "thread": return qsTr("Read messages threaded")
         case "edit": return qsTr("Edit")
@@ -355,6 +364,7 @@ Page {
     function runChatAction(action, message) {
         switch (action) {
         case "react": return reactTo(message.postId)
+        case "reactions": return showReactions(message.postId, "")
         case "reply": return replyTo(message.postId, message.rootId, message.author, message.snippet)
         case "thread": return openThreadOf(message)
         case "edit": return editMessage(message)
@@ -735,6 +745,7 @@ Page {
                                            author: model.author, snippet: model.snippet,
                                            message: model.message, own: model.own,
                                            files: model.files,
+                                           reactions: model.reactions,
                                            replyCount: model.replyCount,
                                            asked: model.asked,
                                            regenerable: model.regenerable,
@@ -745,6 +756,7 @@ Page {
             onPictureClicked: pageStack.push(Qt.resolvedUrl("ImageViewerPage.qml"), { file: file })
             onThreadClicked: page.openThreadOf({ postId: model.postId, rootId: model.rootId })
             onReactionClicked: page.posts.toggleReaction(model.postId, name)
+            onReactionHeld: page.showReactions(model.postId, name)
             onAuthorClicked: page.showAuthor(model.authorId)
         }
 

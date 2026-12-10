@@ -32,7 +32,8 @@
                               AgentReminder (PostsModel's "reminder" role).
         loopInState (string) - of the reminder, see AgentReminder.
 
-    Signals: reactionClicked(string name), fileClicked(var file),
+    Signals: reactionClicked(string name), reactionHeld(string name) (to see
+    who reacted), fileClicked(var file),
     pictureClicked(var file), threadClicked(),
     authorClicked() (the name or profile picture, to see the profile),
     loopIn() (from the reminder); clicked() and the menu as ListItem.
@@ -75,6 +76,7 @@ ListItem {
     property string loopInState
 
     signal reactionClicked(string name)
+    signal reactionHeld(string name)
     signal fileClicked(var file)
     signal pictureClicked(var file)
     signal threadClicked()
@@ -178,6 +180,7 @@ ListItem {
                 onPictureClicked: root.pictureClicked(file)
                 onPictureHeld: root.clicked(null)
                 onReactionClicked: root.reactionClicked(name)
+                onReactionHeld: root.reactionHeld(name)
                 onThreadClicked: root.threadClicked()
                 onAuthorClicked: root.authorClicked()
             }

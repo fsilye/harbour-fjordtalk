@@ -23,8 +23,8 @@ class UserDirectory;
 // arrives; sendTyping() sends the user's "user_typing", at most every
 // SendEverySeconds. The drafts the user writes on other devices come over
 // the same connection (draftEvent, for DraftSync), and so do new, edited and
-// deleted messages (postEvent, for PostsModel), and messages only the user
-// sees ("ephemeral"). connected() tells that
+// deleted messages (postEvent, for PostsModel), messages only the user
+// sees ("ephemeral"), and reactions added or taken away (reactionEvent). connected() tells that
 // something may have been missed, see EventStream.
 // QML: "typingWatcher".
 class TypingWatcher : public QObject
@@ -57,6 +57,9 @@ signals:
     void typingChanged();
     void draftEvent(const QJsonObject &draft, bool deleted);
     void postEvent(const QString &event, const QJsonObject &post);
+    // reaction_added or reaction_removed in the watched chat: the reaction
+    // object ({ user_id, post_id, emoji_name, create_at }).
+    void reactionEvent(bool added, const QJsonObject &reaction);
     // An AI agent's answer is being written, see AgentAnswers.
     void agentEvent(const QJsonObject &data);
     void connected();

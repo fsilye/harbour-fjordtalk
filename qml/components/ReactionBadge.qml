@@ -12,10 +12,13 @@
                            picture (e.g. a server's custom emoji).
         imageUrl (url)   - the emoji picture.
         count (int)      - how many reacted with it.
-        own (bool)       - the user is one of them.
+        own (bool)       - the user is one of them; also used for "chosen".
+        text (string)    - shown instead of the emoji (e.g. "All").
+        countShown (bool) - show the count; defaults to more than one.
 
     Signals:
         clicked()
+        pressAndHold() - held: to see who reacted.
 
     Example:
         ReactionBadge { name: "thumbsup"; imageUrl: url; count: 3; own: true }
@@ -31,10 +34,13 @@ Rectangle {
     property string imageUrl
     property int count: 1
     property bool own
+    property string text
+    property bool countShown: count > 1
 
     readonly property real emojiSize: Theme.iconSizeSmall * Math.min(FontScale.factor, 1.4)
 
     signal clicked()
+    signal pressAndHold()
 
     width: content.width + 2 * Theme.paddingSmall
     height: emojiSize + Theme.paddingSmall
@@ -56,7 +62,16 @@ Rectangle {
             sourceSize.height: height
             source: root.imageUrl
             asynchronous: true
-            visible: root.imageUrl.length > 0
+            visible: root.imageUrl.length > 0 && root.text.length === 0
+        }
+
+        Label {
+            anchors.verticalCenter: parent.verticalCenter
+            text: root.text
+            font.pixelSize: Theme.fontSizeExtraSmall
+            font.bold: root.own
+            color: root.own ? Theme.highlightColor : Theme.primaryColor
+            visible: root.text.length > 0
         }
 
         Label {
@@ -64,7 +79,7 @@ Rectangle {
             text: ":" + root.name + ":"
             font.pixelSize: Theme.fontSizeTiny
             color: Theme.primaryColor
-            visible: root.imageUrl.length === 0
+            visible: root.imageUrl.length === 0 && root.text.length === 0
         }
 
         Label {
@@ -73,7 +88,7 @@ Rectangle {
             font.pixelSize: Theme.fontSizeExtraSmall
             font.bold: root.own
             color: root.own ? Theme.highlightColor : Theme.primaryColor
-            visible: root.count > 1
+            visible: root.countShown
         }
     }
 
@@ -81,5 +96,6 @@ Rectangle {
         anchors.fill: parent
         anchors.margins: -Theme.paddingSmall // easier to hit
         onClicked: root.clicked()
+        onPressAndHold: root.pressAndHold()
     }
 }

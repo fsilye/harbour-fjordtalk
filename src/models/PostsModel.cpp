@@ -392,6 +392,18 @@ void PostsModel::addReaction(const QString &postId, const QString &emojiName)
     }
 }
 
+QVariantList PostsModel::reactionUsers(const QString &postId) const
+{
+    const int row = rowOfPost(postId);
+    QVariantList list;
+    if (row < 0)
+        return list;
+    for (const PostReaction &reaction : m_posts.at(row).reactions)
+        list.append(QVariantMap{{QStringLiteral("emojiName"), reaction.emojiName},
+                                {QStringLiteral("userId"), reaction.userId}});
+    return list;
+}
+
 void PostsModel::toggleReaction(const QString &postId, const QString &emojiName)
 {
     const int row = rowOfPost(postId);
@@ -931,17 +943,35 @@ bool PostsModel::hasOwnReaction(int row, const QString &emojiName) const
 // Shown at once; sendReaction() undoes it if the server says no.
 void PostsModel::setOwnReaction(int row, const QString &emojiName, bool on)
 {
+    setReaction(row, {emojiName, m_userId, QDateTime::currentMSecsSinceEpoch()}, on);
+}
+
+// One reaction per person and emoji: adding one that is there changes nothing.
+void PostsModel::setReaction(int row, const PostReaction &reaction, bool on)
+{
     QVector<PostReaction> &reactions = m_posts[row].reactions;
-    if (on) {
-        reactions.append({emojiName, m_userId, QDateTime::currentMSecsSinceEpoch()});
-    } else {
-        reactions.erase(std::remove_if(reactions.begin(), reactions.end(),
-                                       [&](const PostReaction &r) {
-                                           return r.emojiName == emojiName && r.userId == m_userId;
-                                       }),
-                        reactions.end());
-    }
+    auto same = [&](const PostReaction &r) {
+        return r.emojiName == reaction.emojiName && r.userId == reaction.userId;
+    };
+    const bool there = std::any_of(reactions.cbegin(), reactions.cend(), same);
+    if (on == there)
+        return;
+    if (on)
+        reactions.append(reaction);
+    else
+        reactions.erase(std::remove_if(reactions.begin(), reactions.end(), same), reactions.end());
     emit dataChanged(index(row), index(row), {ReactionsRole});
+}
+
+void PostsModel::takeReaction(bool added, const QJsonObject &reaction)
+{
+    const int row = rowOfPost(reaction.value(QStringLiteral("post_id")).toString());
+    const QString emojiName = reaction.value(QStringLiteral("emoji_name")).toString();
+    const QString userId = reaction.value(QStringLiteral("user_id")).toString();
+    if (row < 0 || emojiName.isEmpty() || userId.isEmpty())
+        return;
+    const qint64 at = qint64(reaction.value(QStringLiteral("create_at")).toDouble());
+    setReaction(row, {emojiName, userId, at}, added);
 }
 
 // POST /api/v4/reactions or DELETE /users/{me}/posts/{post}/reactions/{name}.

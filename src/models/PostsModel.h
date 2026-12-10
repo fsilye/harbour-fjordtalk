@@ -127,6 +127,9 @@ public:
     // when missing; toggleReaction also takes it away when there.
     Q_INVOKABLE void addReaction(const QString &postId, const QString &emojiName);
     Q_INVOKABLE void toggleReaction(const QString &postId, const QString &emojiName);
+    // Who reacted with what on the post: [{ emojiName, userId }], oldest
+    // first (ReactionsModel::load); empty for a post that is not loaded.
+    Q_INVOKABLE QVariantList reactionUsers(const QString &postId) const;
     // The message's permanent link, as Mattermost's "Copy Link":
     // <server>/_redirect/pl/<postId>, which the server sends on to the
     // message's team and channel.
@@ -152,6 +155,9 @@ public slots:
     // only the user sees it (an AgentReminder, or a slash command's answer),
     // and only until the chat is loaded again.
     void takeEvent(const QString &event, const QJsonObject &object);
+    // A reaction added or taken away (TypingWatcher::reactionEvent), on a
+    // loaded post; the user's own come back after being shown already.
+    void takeReaction(bool added, const QJsonObject &reaction);
 
 signals:
     void busyChanged();
@@ -206,6 +212,7 @@ private:
     int rowOfPost(const QString &postId) const;
     bool hasOwnReaction(int row, const QString &emojiName) const;
     void setOwnReaction(int row, const QString &emojiName, bool on);
+    void setReaction(int row, const PostReaction &reaction, bool on);
     void sendReaction(const QString &postId, const QString &emojiName, bool on);
     QString author(const Post &post) const;
     // Row + 1 is the older neighbour, row - 1 the newer one.

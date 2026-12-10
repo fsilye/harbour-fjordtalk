@@ -325,6 +325,10 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>See who reacted</source>
+        <translation>Se hvem som reagerte</translation>
+    </message>
+    <message>
         <source>Undo the rewrite</source>
         <translation>Angre omskrivingen</translation>
     </message>
@@ -2587,6 +2591,35 @@
     <message>
         <source>Change PIN code</source>
         <translation>Endre PIN-kode</translation>
+    </message>
+</context>
+<context>
+    <name>ReactionsPage</name>
+    <message>
+        <source>Reactions</source>
+        <translation>Reaksjoner</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n reaction(s)</source>
+        <translation>
+            <numerusform>%n reaksjon</numerusform>
+            <numerusform>%n reaksjoner</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>All %1</source>
+        <translation>Alle %1</translation>
+    </message>
+    <message>
+        <source>No reactions</source>
+        <translation>Ingen reaksjoner</translation>
+    </message>
+</context>
+<context>
+    <name>ReactionsModel</name>
+    <message>
+        <source>Could not load who reacted: %1</source>
+        <translation>Kunne ikke hente hvem som reagerte: %1</translation>
     </message>
 </context>
 </TS>

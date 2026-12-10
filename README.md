@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.40.3)
+## Features (0.41)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -49,6 +49,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Rewrite with AI: the chosen agent makes the message you are writing shorter, longer, better written, simpler or summed up, fixes spelling and grammar, translates it into English or your phone's language, or follows your own instruction. You see the new text beside the old before it is used, and can undo it from the push-up menu. With nothing written, "Write with AI" writes a message from your instruction.
 - Skills of Mattermost Agents: "Skills" in the push-up menu of the conversation with an agent, or "Run a skill" in any other chat, fills in a skill's text with the chat, the agent and you. In the conversation with the agent, tapping a skill runs it at once; hold it and choose "Edit before sending" to change the text first. In other chats the skill goes into your message with the agent mentioned first, and you send it yourself. Pinned skills run at once too; they are buttons while a conversation with an agent is empty. Agents also use your skills by themselves when a request matches. Skills are made and pinned in Mattermost's web or desktop app.
 - Emoji reactions on messages (badges over the bubble's corner; tap to add or remove yours), and a message menu with "React with emoji" and "Reply" (threaded).
+- See who reacted: hold a reaction, or choose "See who reacted" in the message menu. The list shows everyone with their emoji; the row at the top filters by emoji. Tap a person to see their profile. Reactions from others show up at once.
 - Threads: tap "2 replies" on a message, the line above a reply, or "Read messages threaded" in the message menu to see and answer a thread on its own page; "Back to the chat" leads back. Replies are shown in the chat too.
 - Older messages are loaded as you scroll up.
 - The message menu also saves a message, marks the chat as unread from a message on, copies the text or a link, and edits or deletes your own messages.

@@ -12,6 +12,8 @@
         avatarUrl (url)     - the profile picture; empty for none.
         chosen (bool)       - highlighted, with a check mark on the right, for
                               choosing people.
+        emojiUrl (url)      - an emoji picture on the right (who reacted with
+                              what); empty for none.
 
     Example:
         delegate: MemberDelegate {
@@ -31,6 +33,7 @@ ListItem {
     property string fullName
     property string avatarUrl
     property bool chosen
+    property string emojiUrl
 
     readonly property real pictureSize: Theme.iconSizeMedium * Math.min(FontScale.factor, 1.5)
 
@@ -66,8 +69,9 @@ ListItem {
         anchors {
             left: picture.right
             leftMargin: Theme.paddingMedium
-            right: check.visible ? check.left : parent.right
-            rightMargin: check.visible ? Theme.paddingMedium : Theme.horizontalPageMargin
+            right: check.visible ? check.left : emoji.visible ? emoji.left : parent.right
+            rightMargin: check.visible || emoji.visible ? Theme.paddingMedium
+                                                        : Theme.horizontalPageMargin
             verticalCenter: parent.verticalCenter
         }
 
@@ -98,5 +102,22 @@ ListItem {
         }
         source: "image://theme/icon-m-acknowledge?" + Theme.highlightColor
         visible: root.chosen
+    }
+
+    Image {
+        id: emoji
+
+        anchors {
+            right: parent.right
+            rightMargin: Theme.horizontalPageMargin
+            verticalCenter: parent.verticalCenter
+        }
+        width: Theme.iconSizeSmallPlus
+        height: width
+        sourceSize.width: width
+        sourceSize.height: height
+        source: root.emojiUrl
+        asynchronous: true
+        visible: root.emojiUrl.length > 0 && !root.chosen
     }
 }

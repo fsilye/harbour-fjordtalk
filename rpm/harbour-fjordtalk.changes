@@ -1,3 +1,8 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.41-1
+- See who reacted to a message: hold a reaction, or choose "See who reacted"
+  in the message menu. Filter by emoji, and tap a person for their profile.
+- Reactions from others now show up at once, without reloading the chat.
+
 * Thu Dec 10 2026 Frank Paul Silye 0.40.3-1
 - The lock screen shows a padlock at the top, and "Forgot the PIN code?"
   is at the bottom of the screen, away from OK.

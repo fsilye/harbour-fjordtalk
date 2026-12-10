@@ -325,6 +325,10 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>See who reacted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Undo the rewrite</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2586,6 +2590,35 @@
     </message>
     <message>
         <source>Change PIN code</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReactionsPage</name>
+    <message>
+        <source>Reactions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n reaction(s)</source>
+        <translation type="unfinished">
+            <numerusform>%n reaction</numerusform>
+            <numerusform>%n reactions</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>All %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No reactions</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReactionsModel</name>
+    <message>
+        <source>Could not load who reacted: %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

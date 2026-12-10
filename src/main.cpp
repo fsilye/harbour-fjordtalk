@@ -33,6 +33,7 @@
 #include "models/SkillsModel.h"
 #include "models/PeopleSearch.h"
 #include "models/ChannelDirectory.h"
+#include "models/ReactionsModel.h"
 #include "models/UserProfile.h"
 #include "models/SuggestionsModel.h"
 #include "models/TeamsModel.h"
@@ -138,6 +139,7 @@ struct Backend
     UserProfile *userProfile;
     CommandRunner *commandRunner;
     AppLock *appLock;
+    ReactionsModel *reactions;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -234,6 +236,7 @@ void resetForUser(const Backend &backend)
     backend.directory->clear();
     backend.channelActions->setUserId(userId);
     backend.userProfile->setUserId(userId);
+    backend.reactions->clear();
     backend.attachments->clear();
     backend.threadAttachments->clear();
     backend.channelInfo->clear();
@@ -302,6 +305,8 @@ void followMessages(const Backend &backend)
     for (PostsModel *posts : backend.allPosts()) {
         QObject::connect(backend.typing, &TypingWatcher::postEvent, posts,
                          &PostsModel::takeEvent);
+        QObject::connect(backend.typing, &TypingWatcher::reactionEvent, posts,
+                         &PostsModel::takeReaction);
         QObject::connect(backend.typing, &TypingWatcher::connected, posts, &PostsModel::catchUp);
     }
 }
@@ -432,6 +437,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelDirectory"), backend.directory);
     context->setContextProperty(QStringLiteral("channelActions"), backend.channelActions);
     context->setContextProperty(QStringLiteral("userProfile"), backend.userProfile);
+    context->setContextProperty(QStringLiteral("reactionsModel"), backend.reactions);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -506,6 +512,7 @@ int main(int argc, char *argv[])
     ChannelDirectory directory(&api);
     ChannelActions channelActions(&api);
     UserProfile userProfile(&api, &users);
+    ReactionsModel reactions(&api, &users);
     CommandRunner commandRunner(&api);
     AppLock appLock;
     EmojiCache emojiCache;
@@ -528,7 +535,7 @@ int main(int argc, char *argv[])
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
                           &agentChat,    &skills,         &summaries,      &rewriter,
                           &people,       &chatStarter,    &directory,     &channelActions,
-                          &userProfile,  &commandRunner,  &appLock};
+                          &userProfile,  &commandRunner,  &appLock,     &reactions};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");
