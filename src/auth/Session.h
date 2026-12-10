@@ -86,6 +86,8 @@ public:
     Q_INVOKABLE void switchTo(const QString &accountId);
     Q_INVOKABLE void logout();
     Q_INVOKABLE void logoutAccount(const QString &accountId);
+    // Out of every server, the active one last (the app lock PIN forgotten).
+    Q_INVOKABLE void logoutAll();
 
 public slots:
     // Finishes SSO from an mmauth://callback URL - from the in-app web view,

@@ -442,6 +442,15 @@ void Session::logoutAccount(const QString &accountId)
         connectToServer(account.server); // ready to log in again
 }
 
+void Session::logoutAll()
+{
+    for (const Account &account : m_accounts->loggedInAccounts()) {
+        if (account.id != m_accountId)
+            logoutAccount(account.id);
+    }
+    logout();
+}
+
 // Ends the session on the server too, with a client of its own because the
 // account may not be the active one.
 void Session::sendLogout(const QString &accountId)

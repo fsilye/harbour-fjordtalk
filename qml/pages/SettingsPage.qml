@@ -12,6 +12,8 @@ Page {
     id: page
 
     property string optionAfterLogin
+    // The app lock's timeouts in seconds, as in the Lock menu.
+    readonly property var lockTimes: [0, 60, 300, 900, 3600]
 
     // A description with what goes on now on a line of its own.
     function withState(description, state) {
@@ -48,6 +50,10 @@ Page {
         }
         optionAfterLogin = option
         pageStack.push(Qt.resolvedUrl("NextcloudLoginPage.qml"))
+    }
+
+    function openPinCode(mode) {
+        pageStack.push(Qt.resolvedUrl("PinCodePage.qml"), { mode: mode })
     }
 
     function loadCalendars() {
@@ -170,6 +176,53 @@ Page {
                     checked: settings.notificationText
                     automaticCheck: false
                     onClicked: settings.notificationText = !settings.notificationText
+                }
+            }
+
+            SectionHeader {
+                text: qsTr("App lock")
+            }
+
+            TextSwitch {
+                text: qsTr("Lock with PIN code")
+                description: qsTr("FjordTalk asks for the PIN code when it starts and when you come back to it. While locked, the cover shows only the unread messages.")
+                checked: appLock.enabled
+                automaticCheck: false
+                onClicked: page.openPinCode(appLock.enabled ? "off" : "on")
+            }
+
+            // What belongs to the app lock, indented.
+            Column {
+                x: Theme.paddingLarge
+                width: parent.width - x
+                spacing: Theme.paddingMedium
+                visible: appLock.enabled
+
+                ComboBox {
+                    id: lockTimeBox
+
+                    width: parent.width
+                    label: qsTr("Lock")
+                    currentIndex: page.lockTimes.indexOf(appLock.timeout)
+
+                    menu: ContextMenu {
+                        Repeater {
+                            model: [qsTr("At once"), qsTr("After 1 minute"), qsTr("After 5 minutes"),
+                                    qsTr("After 15 minutes"), qsTr("After 1 hour")]
+
+                            MenuItem {
+                                text: modelData
+                                onClicked: appLock.timeout = page.lockTimes[index]
+                            }
+                        }
+                    }
+                }
+
+                Button {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    preferredWidth: Theme.buttonWidthLarge
+                    text: qsTr("Change PIN code")
+                    onClicked: page.openPinCode("change")
                 }
             }
 

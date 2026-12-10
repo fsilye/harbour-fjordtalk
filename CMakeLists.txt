@@ -89,6 +89,7 @@ add_executable(harbour-fjordtalk
     src/models/SuggestionsModel.cpp
     src/models/TeamsModel.cpp
     src/models/UnifiedUnreadsModel.cpp
+    src/platform/AppLock.cpp
     src/platform/AppSettings.cpp
     src/platform/CameraLauncher.cpp
     src/platform/FreezeWatcher.cpp

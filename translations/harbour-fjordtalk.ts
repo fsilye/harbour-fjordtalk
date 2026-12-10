@@ -892,6 +892,46 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>App lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock with PIN code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>FjordTalk asks for the PIN code when it starts and when you come back to it. While locked, the cover shows only the unread messages.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>At once</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After 1 minute</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After 5 minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After 15 minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After 1 hour</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change PIN code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>As set in Mattermost</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2454,6 +2494,98 @@
     <name>CommandRunner</name>
     <message>
         <source>Could not run the command: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinPad</name>
+    <message>
+        <source>OK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>Too many wrong tries. Try again in %n second(s).</source>
+        <translation>
+            <numerusform>Too many wrong tries. Try again in %n second.</numerusform>
+            <numerusform>Too many wrong tries. Try again in %n seconds.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LockPage</name>
+    <message>
+        <source>Wrong PIN code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logging out of all servers</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the PIN code for FjordTalk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Forgot the PIN code?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The PIN code cannot be recovered. You can turn the lock off by logging out of all your servers and Nextcloud, and then log in again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log out of all</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>PinCodePage</name>
+    <message>
+        <source>Enter your PIN code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose a PIN code of 4 to 8 digits</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Enter the new PIN code again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wrong PIN code</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The PIN codes were not the same. Try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The PIN code could not be saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app lock is on</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app lock is off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The PIN code is changed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn on the app lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn off the app lock</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change PIN code</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

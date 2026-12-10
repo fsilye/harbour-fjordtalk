@@ -14,6 +14,9 @@
 // (showUnreadsFromCover) or a mention (openChat with a message to show).
 // The stack is then rebuilt to the home pages with that on top. So can a
 // tapped notification (notifications), which may also have started the app.
+//
+// While the app lock is locked (appLock), LockPage lies on top and the stack
+// is not rebuilt; a rebuild asked for meanwhile waits until it is unlocked.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
@@ -34,6 +37,8 @@ ApplicationWindow {
     property bool pendingUnreads
     // Settings changed the pages; rebuild when the user leaves Settings.
     property bool homeOutdated
+    // homeTimer fired while locked.
+    property bool homeWaiting
 
     function homePages() {
         var pages = []
@@ -132,6 +137,21 @@ ApplicationWindow {
             pageStack.pop(first, PageStackAction.Immediate)
     }
 
+    function showLock() {
+        pageStack.completeAnimation()
+        pageStack.push(Qt.resolvedUrl("pages/LockPage.qml"), {}, PageStackAction.Immediate)
+    }
+
+    // A rebuild that waited replaces LockPage too.
+    function hideLock() {
+        pageStack.completeAnimation()
+        if (homeWaiting)
+            homeTimer.restart()
+        else if (pageStack.currentPage && pageStack.currentPage.objectName === "lockPage")
+            pageStack.pop(undefined, PageStackAction.Immediate)
+        homeWaiting = false
+    }
+
     function inSettings() {
         return pageStack.currentPage && pageStack.currentPage.objectName === "settingsPage"
     }
@@ -147,6 +167,8 @@ ApplicationWindow {
     // After the window is complete, so the page stack can be changed.
     Component.onCompleted: {
         emojiModel.setInlineSize(Math.round(Theme.fontSizeMedium * 1.2))
+        if (appLock.locked)
+            showLock()
         restoreTimer.start()
     }
 
@@ -164,6 +186,10 @@ ApplicationWindow {
 
         interval: 0
         onTriggered: {
+            if (appLock.locked) {
+                app.homeWaiting = true
+                return
+            }
             app.showHome(animated)
             animated = true
             if (session.loggedIn && app.pendingChat)
@@ -235,8 +261,19 @@ ApplicationWindow {
     Connections {
         target: Qt.application
         onActiveChanged: {
+            appLock.setActive(Qt.application.active)
             if (Qt.application.active)
                 notifications.check()
+        }
+    }
+
+    Connections {
+        target: appLock
+        onLockedChanged: {
+            if (appLock.locked)
+                app.showLock()
+            else
+                app.hideLock()
         }
     }
 

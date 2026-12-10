@@ -1,3 +1,11 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.40-1
+- App lock: lock FjordTalk with a PIN code of 4 to 8 digits in Settings
+  → App lock, asked for when the app starts and when you come back to
+  it, at once or after 1, 5 or 15 minutes or an hour. While locked the
+  cover shows only the unread messages. After 5 wrong tries you must
+  wait before trying again. Only a salted hash of the PIN is stored. A
+  forgotten PIN: log out of all servers and Nextcloud to turn it off.
+
 * Wed Dec 09 2026 Frank Paul Silye 0.39-1
 - Slash commands: start a message with "/" to list the server's commands
   (/away, /invite, /join, /msg, /mute and those of plugins and

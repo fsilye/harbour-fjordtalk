@@ -892,6 +892,46 @@
 <context>
     <name>SettingsPage</name>
     <message>
+        <source>App lock</source>
+        <translation>Applås</translation>
+    </message>
+    <message>
+        <source>Lock with PIN code</source>
+        <translation>Lås med PIN-kode</translation>
+    </message>
+    <message>
+        <source>FjordTalk asks for the PIN code when it starts and when you come back to it. While locked, the cover shows only the unread messages.</source>
+        <translation>FjordTalk spør etter PIN-koden når appen starter og når du kommer tilbake til den. Mens appen er låst, viser omslaget bare uleste meldinger.</translation>
+    </message>
+    <message>
+        <source>Lock</source>
+        <translation>Lås</translation>
+    </message>
+    <message>
+        <source>At once</source>
+        <translation>Med en gang</translation>
+    </message>
+    <message>
+        <source>After 1 minute</source>
+        <translation>Etter 1 minutt</translation>
+    </message>
+    <message>
+        <source>After 5 minutes</source>
+        <translation>Etter 5 minutter</translation>
+    </message>
+    <message>
+        <source>After 15 minutes</source>
+        <translation>Etter 15 minutter</translation>
+    </message>
+    <message>
+        <source>After 1 hour</source>
+        <translation>Etter 1 time</translation>
+    </message>
+    <message>
+        <source>Change PIN code</source>
+        <translation>Endre PIN-kode</translation>
+    </message>
+    <message>
         <source>As set in Mattermost</source>
         <translation>Som satt i Mattermost</translation>
     </message>
@@ -2455,6 +2495,98 @@
     <message>
         <source>Could not run the command: %1</source>
         <translation>Kunne ikke kjøre kommandoen: %1</translation>
+    </message>
+</context>
+<context>
+    <name>PinPad</name>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+    <message numerus="yes">
+        <source>Too many wrong tries. Try again in %n second(s).</source>
+        <translation>
+            <numerusform>For mange feil forsøk. Prøv igjen om %n sekund.</numerusform>
+            <numerusform>For mange feil forsøk. Prøv igjen om %n sekunder.</numerusform>
+        </translation>
+    </message>
+</context>
+<context>
+    <name>LockPage</name>
+    <message>
+        <source>Wrong PIN code</source>
+        <translation>Feil PIN-kode</translation>
+    </message>
+    <message>
+        <source>Logging out of all servers</source>
+        <translation>Logger ut av alle servere</translation>
+    </message>
+    <message>
+        <source>Enter the PIN code for FjordTalk</source>
+        <translation>Skriv PIN-koden for FjordTalk</translation>
+    </message>
+    <message>
+        <source>Forgot the PIN code?</source>
+        <translation>Glemt PIN-koden?</translation>
+    </message>
+    <message>
+        <source>The PIN code cannot be recovered. You can turn the lock off by logging out of all your servers and Nextcloud, and then log in again.</source>
+        <translation>PIN-koden kan ikke hentes fram igjen. Du kan slå av låsen ved å logge ut av alle serverne dine og Nextcloud, og så logge inn igjen.</translation>
+    </message>
+    <message>
+        <source>Log out of all</source>
+        <translation>Logg ut av alle</translation>
+    </message>
+</context>
+<context>
+    <name>PinCodePage</name>
+    <message>
+        <source>Enter your PIN code</source>
+        <translation>Skriv PIN-koden din</translation>
+    </message>
+    <message>
+        <source>Choose a PIN code of 4 to 8 digits</source>
+        <translation>Velg en PIN-kode på 4 til 8 sifre</translation>
+    </message>
+    <message>
+        <source>Enter the new PIN code again</source>
+        <translation>Skriv den nye PIN-koden én gang til</translation>
+    </message>
+    <message>
+        <source>Wrong PIN code</source>
+        <translation>Feil PIN-kode</translation>
+    </message>
+    <message>
+        <source>The PIN codes were not the same. Try again.</source>
+        <translation>PIN-kodene var ikke like. Prøv igjen.</translation>
+    </message>
+    <message>
+        <source>The PIN code could not be saved.</source>
+        <translation>PIN-koden kunne ikke lagres.</translation>
+    </message>
+    <message>
+        <source>The app lock is on</source>
+        <translation>Applåsen er på</translation>
+    </message>
+    <message>
+        <source>The app lock is off</source>
+        <translation>Applåsen er av</translation>
+    </message>
+    <message>
+        <source>The PIN code is changed</source>
+        <translation>PIN-koden er endret</translation>
+    </message>
+    <message>
+        <source>Turn on the app lock</source>
+        <translation>Slå på applåsen</translation>
+    </message>
+    <message>
+        <source>Turn off the app lock</source>
+        <translation>Slå av applåsen</translation>
+    </message>
+    <message>
+        <source>Change PIN code</source>
+        <translation>Endre PIN-kode</translation>
     </message>
 </context>
 </TS>

@@ -11,6 +11,7 @@
 //                likewise.
 //   "keywords" - the latest message with one of the user's keywords
 //                (latestKeywordMention), likewise.
+// While the app is locked (appLock) only "unreads" is shown.
 // The cover actions: open what the page shows, and (the arrow) go to the
 // next page. Without pages, or when not logged in, the cover shows the
 // app's name and server.
@@ -38,6 +39,8 @@ CoverBackground {
             return list
         if (settings.coverUnreads)
             list.push("unreads")
+        if (appLock.locked)
+            return list // who and what stay hidden
         if (settings.coverMentions)
             list.push("mention")
         if (settings.coverEveryone)

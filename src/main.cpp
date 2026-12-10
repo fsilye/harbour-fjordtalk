@@ -42,6 +42,7 @@
 #include "network/EmojiCache.h"
 #include "network/NextcloudClient.h"
 #include "network/UserDirectory.h"
+#include "platform/AppLock.h"
 #include "platform/AppSettings.h"
 #include "platform/CameraLauncher.h"
 #include "platform/FreezeWatcher.h"
@@ -136,6 +137,7 @@ struct Backend
     ChannelActions *channelActions;
     UserProfile *userProfile;
     CommandRunner *commandRunner;
+    AppLock *appLock;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -334,6 +336,16 @@ void followMessageActions(const Backend &backend)
                      &SavedMessagesModel::remove);
 }
 
+// A forgotten app lock PIN: out of every server and Nextcloud, as the PIN
+// guarded those logins.
+void followAppLock(const Backend &backend)
+{
+    QObject::connect(backend.appLock, &AppLock::pinForgotten, backend.session,
+                     &Session::logoutAll);
+    QObject::connect(backend.appLock, &AppLock::pinForgotten, backend.nextcloud,
+                     &NextcloudAccount::logout);
+}
+
 void connectBackend(const Backend &backend)
 {
     QObject::connect(backend.session, &Session::accountChanged, backend.session,
@@ -348,6 +360,7 @@ void connectBackend(const Backend &backend)
     followMessageActions(backend);
     followMessages(backend);
     followAgents(backend);
+    followAppLock(backend);
 }
 
 // The accounts with loggedIn == loggedIn, for one of the server lists.
@@ -415,6 +428,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("peopleSearch"), backend.people);
     context->setContextProperty(QStringLiteral("chatStarter"), backend.chatStarter);
     context->setContextProperty(QStringLiteral("commandRunner"), backend.commandRunner);
+    context->setContextProperty(QStringLiteral("appLock"), backend.appLock);
     context->setContextProperty(QStringLiteral("channelDirectory"), backend.directory);
     context->setContextProperty(QStringLiteral("channelActions"), backend.channelActions);
     context->setContextProperty(QStringLiteral("userProfile"), backend.userProfile);
@@ -493,6 +507,7 @@ int main(int argc, char *argv[])
     ChannelActions channelActions(&api);
     UserProfile userProfile(&api, &users);
     CommandRunner commandRunner(&api);
+    AppLock appLock;
     EmojiCache emojiCache;
     followServerForEmoji(&api, &session, &emoji, &emojiCache);
     QObject::connect(&emojiCache, &EmojiCache::finished, &customStatus,
@@ -513,7 +528,7 @@ int main(int argc, char *argv[])
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
                           &agentChat,    &skills,         &summaries,      &rewriter,
                           &people,       &chatStarter,    &directory,     &channelActions,
-                          &userProfile,  &commandRunner};
+                          &userProfile,  &commandRunner,  &appLock};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");
