@@ -51,6 +51,7 @@ Page {
                 name: "lock"
                 iconSize: 160 * Theme.pixelRatio
                 iconTop: 2 * Theme.paddingLarge
+                glow: false
             }
 
             PinPad {
