@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 /*!
-    SavedMessageDelegate - a list row for one saved message: who wrote it
+    SavedMessageDelegate - a list row for one message from many chats
+    (saved messages, search results): who wrote it
     and in which chat, when, the first lines of the text and the names of
     its files. Emits ListItem's clicked() and pressAndHold() as usual; links
     in the text are not active, so a tap anywhere is a tap on the row.

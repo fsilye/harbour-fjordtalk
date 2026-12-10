@@ -215,6 +215,10 @@
 <context>
     <name>ChannelsPage</name>
     <message>
+        <source>Search messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Browse channels</source>
         <translation type="unfinished"></translation>
     </message>
@@ -2619,6 +2623,57 @@
     <name>ReactionsModel</name>
     <message>
         <source>Could not load who reacted: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <source>Messages from a person</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Messages in a channel</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Messages from a day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Messages after a day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Messages before a day</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leave out messages with a word, as in -lunch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Messages with the exact words in quotes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search messages</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search with</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not search</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No messages found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Try other words, or fewer.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

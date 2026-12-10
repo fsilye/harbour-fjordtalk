@@ -215,6 +215,10 @@
 <context>
     <name>ChannelsPage</name>
     <message>
+        <source>Search messages</source>
+        <translation>Søk i meldinger</translation>
+    </message>
+    <message>
         <source>Browse channels</source>
         <translation>Bla gjennom kanaler</translation>
     </message>
@@ -2620,6 +2624,57 @@
     <message>
         <source>Could not load who reacted: %1</source>
         <translation>Kunne ikke hente hvem som reagerte: %1</translation>
+    </message>
+</context>
+<context>
+    <name>SearchPage</name>
+    <message>
+        <source>Messages from a person</source>
+        <translation>Meldinger fra en person</translation>
+    </message>
+    <message>
+        <source>Messages in a channel</source>
+        <translation>Meldinger i en kanal</translation>
+    </message>
+    <message>
+        <source>Messages from a day</source>
+        <translation>Meldinger fra en dag</translation>
+    </message>
+    <message>
+        <source>Messages after a day</source>
+        <translation>Meldinger etter en dag</translation>
+    </message>
+    <message>
+        <source>Messages before a day</source>
+        <translation>Meldinger før en dag</translation>
+    </message>
+    <message>
+        <source>Leave out messages with a word, as in -lunch</source>
+        <translation>Utelat meldinger med et ord, som -lunsj</translation>
+    </message>
+    <message>
+        <source>Messages with the exact words in quotes</source>
+        <translation>Meldinger med akkurat ordene i anførselstegn</translation>
+    </message>
+    <message>
+        <source>Search messages</source>
+        <translation>Søk i meldinger</translation>
+    </message>
+    <message>
+        <source>Search with</source>
+        <translation>Søk med</translation>
+    </message>
+    <message>
+        <source>Could not search</source>
+        <translation>Kunne ikke søke</translation>
+    </message>
+    <message>
+        <source>No messages found</source>
+        <translation>Fant ingen meldinger</translation>
+    </message>
+    <message>
+        <source>Try other words, or fewer.</source>
+        <translation>Prøv andre ord, eller færre.</translation>
     </message>
 </context>
 </TS>

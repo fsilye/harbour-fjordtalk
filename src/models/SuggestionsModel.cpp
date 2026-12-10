@@ -168,10 +168,11 @@ void SuggestionsModel::ask(const QString &path, std::function<void(const ApiResp
 
 void SuggestionsModel::searchPeople()
 {
-    const QString path =
-        QStringLiteral("/api/v4/users/autocomplete?in_team=%1&in_channel=%2&limit=%3&name=")
-            .arg(m_teamId, m_channelId)
-            .arg(MaxRows);
+    const QString channel =
+        m_channelId.isEmpty() ? QString() : QStringLiteral("&in_channel=") + m_channelId;
+    const QString path = QStringLiteral("/api/v4/users/autocomplete?in_team=%1%2&limit=%3&name=")
+                             .arg(m_teamId, channel)
+                             .arg(MaxRows);
     ask(path + encoded(m_term),
         [this](const ApiResponse &response) { showPeople(response.json.object()); });
 }
@@ -283,8 +284,8 @@ QVector<SuggestionsModel::Suggestion> SuggestionsModel::people(const QJsonArray 
 QVector<SuggestionsModel::Suggestion> SuggestionsModel::everyone() const
 {
     QVector<Suggestion> rows;
-    if (m_channelType == QLatin1String("D"))
-        return rows;
+    if (m_channelId.isEmpty() || m_channelType == QLatin1String("D"))
+        return rows; // no chat (SearchPage), or one person
     const auto add = [this, &rows](const QString &name, const QString &detail) {
         if (name.startsWith(m_term))
             rows.append({QStringLiteral("everyone"), People + name, detail, QString(), People + name, -1});

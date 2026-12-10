@@ -30,6 +30,7 @@
 #include "models/NextcloudShare.h"
 #include "models/PostsModel.h"
 #include "models/SavedMessagesModel.h"
+#include "models/SearchModel.h"
 #include "models/SkillsModel.h"
 #include "models/PeopleSearch.h"
 #include "models/ChannelDirectory.h"
@@ -140,6 +141,7 @@ struct Backend
     CommandRunner *commandRunner;
     AppLock *appLock;
     ReactionsModel *reactions;
+    SearchModel *search;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -255,6 +257,7 @@ void resetForUser(const Backend &backend)
     backend.features->setUserId(userId);
     backend.scheduledPosts->setUserId(userId);
     backend.savedMessages->setUserId(userId);
+    backend.search->setUserId(userId);
     backend.settings->setActiveServer(backend.accounts->activeId());
 }
 
@@ -438,6 +441,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("channelActions"), backend.channelActions);
     context->setContextProperty(QStringLiteral("userProfile"), backend.userProfile);
     context->setContextProperty(QStringLiteral("reactionsModel"), backend.reactions);
+    context->setContextProperty(QStringLiteral("messageSearch"), backend.search);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -513,6 +517,7 @@ int main(int argc, char *argv[])
     ChannelActions channelActions(&api);
     UserProfile userProfile(&api, &users);
     ReactionsModel reactions(&api, &users);
+    SearchModel search(&api, &users);
     CommandRunner commandRunner(&api);
     AppLock appLock;
     EmojiCache emojiCache;
@@ -535,7 +540,8 @@ int main(int argc, char *argv[])
                           &suggestions,  &agents,         &agentAnswers, &agentPosts,
                           &agentChat,    &skills,         &summaries,      &rewriter,
                           &people,       &chatStarter,    &directory,     &channelActions,
-                          &userProfile,  &commandRunner,  &appLock,     &reactions};
+                          &userProfile,  &commandRunner,  &appLock,     &reactions,
+                          &search};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

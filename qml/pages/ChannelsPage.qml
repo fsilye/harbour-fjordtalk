@@ -12,7 +12,8 @@
 // filters the chats by name (channelsModel.filter), all direct messages
 // included; the search button next to it opens or closes the keyboard
 // (SearchBar). It is in the list header, below the pulley menu, which has
-// About me (AboutMePage), Saved messages (SavedMessagesPage), Refresh, Browse
+// About me (AboutMePage), Saved messages (SavedMessagesPage), Search
+// messages (SearchPage), Refresh, Browse
 // channels (BrowseChannelsPage: join or create one) and New message
 // (NewChatPage: a direct or group message with anyone). Below the
 // search field is the way to the AI agents (AgentPage), when the server has
@@ -216,6 +217,12 @@ Page {
             MenuItem {
                 text: qsTr("Saved messages")
                 onClicked: pageStack.push(Qt.resolvedUrl("SavedMessagesPage.qml"))
+            }
+
+            MenuItem {
+                text: qsTr("Search messages")
+                onClicked: pageStack.push(Qt.resolvedUrl("SearchPage.qml"),
+                                          { teamId: page.teamId, teamName: page.teamName })
             }
 
             MenuItem {

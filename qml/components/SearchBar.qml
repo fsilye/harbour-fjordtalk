@@ -4,14 +4,19 @@
 /*!
     SearchBar - a search box on a transparent background: a text field
     with a search button to its right, and a clear button while there is
-    text. The search follows the typing (textChanged); the search button
-    and the keyboard's Enter key close the keyboard.
+    text. The search can follow the typing (textChanged); the keyboard's
+    Enter key, and the search button while the keyboard is open, emit
+    accepted() and close the keyboard. The search button opens the
+    keyboard when it is closed.
 
     Properties:
         text (string)             - what is typed (alias of the field).
         placeholderText (string)  - shown while the field is empty.
 
-    Functions: clear(), closeKeyboard().
+    Signals:
+        accepted() - Enter or the search button: search now.
+
+    Functions: clear(), closeKeyboard(), openKeyboard().
 
     Example:
         SearchBar {
@@ -37,6 +42,17 @@ Rectangle {
         field.focus = false
     }
 
+    function openKeyboard() {
+        field.forceActiveFocus()
+    }
+
+    function accept() {
+        accepted()
+        closeKeyboard()
+    }
+
+    signal accepted()
+
     height: Math.max(field.height, searchButton.height) + Theme.paddingSmall
     color: "transparent"
 
@@ -50,7 +66,7 @@ Rectangle {
         }
         inputMethodHints: Qt.ImhNoPredictiveText | Qt.ImhNoAutoUppercase
         EnterKey.iconSource: "image://theme/icon-m-search"
-        EnterKey.onClicked: root.closeKeyboard()
+        EnterKey.onClicked: root.accept()
     }
 
     IconButton {
@@ -70,6 +86,6 @@ Rectangle {
         anchors.rightMargin: Theme.horizontalPageMargin - Theme.paddingMedium
         anchors.verticalCenter: parent.verticalCenter
         icon.source: "image://theme/icon-m-search"
-        onClicked: field.activeFocus ? root.closeKeyboard() : field.forceActiveFocus()
+        onClicked: field.activeFocus ? root.accept() : root.openKeyboard()
     }
 }

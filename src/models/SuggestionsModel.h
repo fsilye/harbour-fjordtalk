@@ -24,8 +24,8 @@ struct ApiResponse;
 
 // What can complete the word being written in a chat (see CompletionWord):
 // for "@" the AI agents (see AgentsModel), the people in the chat, @all,
-// @channel and @here (not in a direct message), then people outside it; for
-// "~" channels; for ":" emojis; for "/" the server's slash commands, and
+// @channel and @here (not in a direct message, nor without a chat, as in
+// SearchPage), then people outside it; for "~" channels; for ":" emojis; for "/" the server's slash commands, and
 // once the command is written, what the server suggests for its arguments
 // (see SlashCommand).
 // People and channels come from the server, SearchDelay after the last

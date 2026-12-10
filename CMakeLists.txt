@@ -85,7 +85,9 @@ add_executable(harbour-fjordtalk
     src/models/NextcloudFilesModel.cpp
     src/models/NextcloudShare.cpp
     src/models/PostsModel.cpp
+    src/models/MessageListModel.cpp
     src/models/SavedMessagesModel.cpp
+    src/models/SearchModel.cpp
     src/models/SkillsModel.cpp
     src/models/SuggestionsModel.cpp
     src/models/TeamsModel.cpp

@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.41.1)
+## Features (0.42)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -54,6 +54,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - Older messages are loaded as you scroll up.
 - The message menu also saves a message, marks the chat as unread from a message on, copies the text or a link, and edits or deletes your own messages.
 - Saved messages (pulley menu of Teams and of the chat list): the messages you have saved on each server, the same as in Mattermost on your other devices. Tap one to see it in its chat.
+- Search messages (pulley menu of the chat list): searches the messages of the team on the server, as in Mattermost. All the words must be in a message; "exact words" in quotes, -word leaves out messages with that word, from:username for one person's messages, in:channel for one channel, and on:, after: or before: a day (YYYY-MM-DD). The tips under the search bar add these; while writing from: or in: people and channels are suggested, and days are picked in a calendar. More results come as you scroll. Tap one to see it in its chat.
 - Emoji in Mattermost's own emoji set: pick them in the emoji picker (search, categories, frequently used) from the rich text editor; emoji in messages show as Mattermost's pictures.
 - Suggestions while you write: type `@` for the people in the chat and for `@all`, `@channel` and `@here`, `~` for channels, and `:` and two letters for emoji. Tap one to put it into your message. People outside the chat are suggested once you have typed a letter, and marked as such.
 - Write in a simple three-line text box, or switch on the rich text editor (headings, bold, italic, links, lists) in the push-up menu; rich text is sent as Markdown.
