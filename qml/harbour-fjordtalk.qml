@@ -17,6 +17,10 @@
 //
 // While the app lock is locked (appLock), LockPage lies on top and the stack
 // is not rebuilt; a rebuild asked for meanwhile waits until it is unlocked.
+//
+// An integration's dialog (integrations: a poll's) opens on top of what is
+// shown (InteractiveDialogPage), once the page stack is at rest; a newer
+// one replaces it.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
@@ -152,6 +156,18 @@ ApplicationWindow {
         homeWaiting = false
     }
 
+    function showDialog() {
+        if (pageStack.busy) {
+            dialogTimer.restart()
+            return
+        }
+        var url = Qt.resolvedUrl("pages/InteractiveDialogPage.qml")
+        if (pageStack.currentPage && pageStack.currentPage.objectName === "integrationDialog")
+            pageStack.replace(url)
+        else
+            pageStack.push(url)
+    }
+
     function inSettings() {
         return pageStack.currentPage && pageStack.currentPage.objectName === "settingsPage"
     }
@@ -204,6 +220,18 @@ ApplicationWindow {
     Connections {
         target: session
         onAccountChanged: homeTimer.restart()
+    }
+
+    Timer {
+        id: dialogTimer
+
+        interval: 100
+        onTriggered: app.showDialog()
+    }
+
+    Connections {
+        target: integrations
+        onDialogOpened: app.showDialog()
     }
 
     Connections {

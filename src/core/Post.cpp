@@ -149,6 +149,8 @@ QString Post::snippet() const
 {
     const int MaxLength = 80;
     QString line = message.simplified();
+    if (line.isEmpty() && !messageAttachments.isEmpty())
+        line = messageAttachments.first().summary().simplified();
     return line.size() > MaxLength ? line.left(MaxLength - 1) + QChar(0x2026) : line;
 }
 
@@ -176,6 +178,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.priority = PostPriority::read(object.value(QStringLiteral("metadata")).toObject());
     post.files = PostFile::listFromJson(object);
     post.reactions = reactionsFromJson(object);
+    post.messageAttachments = MessageAttachment::listFromPost(object);
     readAgent(&post, object);
     readReminder(&post, object);
     return post;

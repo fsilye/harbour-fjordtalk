@@ -107,6 +107,8 @@ void TypingWatcher::onEvent(const QString &event, const QJsonObject &data,
     if (event == QLatin1String("ephemeral_message"))
         passOnPost(QStringLiteral("ephemeral"),
                    EventStream::embedded(data, QStringLiteral("post")).object());
+    if (event == QLatin1String("open_dialog"))
+        emit dialogRequested(EventStream::embedded(data, QStringLiteral("dialog")).object());
     if (event.startsWith(QLatin1String("reaction_"))
         && stringAt(broadcast, "channel_id") == m_channelId)
         emit reactionEvent(event == QLatin1String("reaction_added"),

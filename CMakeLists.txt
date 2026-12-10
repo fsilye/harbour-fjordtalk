@@ -33,6 +33,7 @@ add_executable(harbour-fjordtalk
     src/core/ICalendar.cpp
     src/core/LoginOptions.cpp
     src/core/Markdown.cpp
+    src/core/MessageAttachment.cpp
     src/core/MarkdownDocument.cpp
     src/core/PdfPageWriter.cpp
     src/core/Mentions.cpp
@@ -102,6 +103,7 @@ add_executable(harbour-fjordtalk
     src/sync/AutoAway.cpp
     src/sync/CategorySync.cpp
     src/sync/DraftSync.cpp
+    src/sync/Integrations.cpp
     src/sync/MeetingStatus.cpp
     src/sync/NextcloudStatus.cpp
     src/sync/Notifications.cpp

@@ -7,6 +7,8 @@
 #ifndef FJORDTALK_POST_H
 #define FJORDTALK_POST_H
 
+#include "MessageAttachment.h"
+
 #include <QDateTime>
 #include <QJsonObject>
 #include <QString>
@@ -81,8 +83,10 @@ struct Post
     AgentReminder reminder;     // when this is one; only the user sees it
     QVector<PostFile> files;
     QVector<PostReaction> reactions; // oldest first
+    QVector<MessageAttachment> messageAttachments; // from integrations (polls)
 
-    // The first characters of the message on one line, for "replying to".
+    // The first characters of the message on one line, for "replying to";
+    // without a message, the first message attachment's summary.
     QString snippet() const;
 
     static Post fromJson(const QJsonObject &object);

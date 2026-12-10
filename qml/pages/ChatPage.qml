@@ -56,6 +56,10 @@
 // command (commandRunner) instead of posting it; its answer shows in the
 // chat (only to the user), /join and /msg open the chat they lead to, and
 // /leave goes back to the chat list.
+// Messages from integrations (polls from /poll) have message attachments
+// (AttachmentCard) with buttons and menus; they run with integrations, a
+// menu's option picked in an ActionSheet. Dialogs the integration opens
+// are sent for this chat (integrations.setChat when the page is active).
 // Scrolling up loads older messages. A message's replies open on a page of
 // their own: tapping "2 replies" in it, the line in a reply that tells what it
 // replies to, or "Read messages threaded" in the menu pushes this page again, with
@@ -91,6 +95,8 @@ Page {
     // The message highlighted for a moment after it was brought into view.
     property string flashPostId
     property string notice // camera, upload or download problems
+    // The message attachment menu being chosen from: { postId, action }.
+    property var attachmentTarget: null
     // The message being replied to: { rootId, author, snippet }, or null.
     property var replyTarget: null
     // The thread that the next message goes to, or empty.
@@ -167,6 +173,22 @@ Page {
         if (inUse)
             suggestions.setChat(channelId, channelType, teamId, rootId)
         suggestions.search(inUse ? chatInput.wordTrigger : "", chatInput.wordTerm)
+    }
+
+    // A button, or a menu (its option is picked first), of a message attachment.
+    function runAttachmentAction(postId, action) {
+        if (action.type !== "select") {
+            integrations.runAction(postId, action.id, action.cookie, "")
+            return
+        }
+        attachmentTarget = { postId: postId, action: action }
+        optionMenu.open()
+    }
+
+    function runAttachmentOption(index) {
+        var target = attachmentTarget
+        integrations.runAction(target.postId, target.action.id, target.action.cookie,
+                               target.action.options[index].value)
     }
 
     // Who reacted on the message; emojiName: the emoji to show first ("" = all).
@@ -624,6 +646,7 @@ Page {
     onStatusChanged: {
         if (status !== PageStatus.Active)
             return
+        integrations.setChat(channelId, teamId)
         backFromThread()
         if (!canNavigateForward)
             attachInfoPage()
@@ -722,6 +745,7 @@ Page {
             html: model.agent && agentAnswers.revision >= 0
                   ? agentAnswers.show(model.postId, model.html) : model.html
             files: model.files
+            messageAttachments: model.messageAttachments || []
             downloads: fileDownloads.states
             createdAt: model.createdAt
             own: model.own
@@ -757,6 +781,7 @@ Page {
             onThreadClicked: page.openThreadOf({ postId: model.postId, rootId: model.rootId })
             onReactionClicked: page.posts.toggleReaction(model.postId, name)
             onReactionHeld: page.showReactions(model.postId, name)
+            onAttachmentAction: page.runAttachmentAction(model.postId, action)
             onAuthorClicked: page.showAuthor(model.authorId)
         }
 
@@ -1071,6 +1096,14 @@ Page {
     }
 
     Connections {
+        target: integrations
+        onFailed: {
+            if (page.status === PageStatus.Active)
+                page.notice = message
+        }
+    }
+
+    Connections {
         target: agentAnswers
         onFailed: {
             if (page.inUse)
@@ -1229,6 +1262,18 @@ Page {
         subtitle: qsTr("Now: %1").arg(page.priorityText(page.priority))
         actions: page.priorities.map(page.priorityText)
         onTriggered: draftKeeper.priority = page.priorities[index]
+    }
+
+    // The options of a message attachment's menu.
+    ActionSheet {
+        id: optionMenu
+
+        anchors.fill: parent
+        title: page.attachmentTarget ? page.attachmentTarget.action.name : ""
+        actions: page.attachmentTarget
+                 ? page.attachmentTarget.action.options.map(function(o) { return o.text })
+                 : []
+        onTriggered: page.runAttachmentOption(index)
     }
 
     // The menu of a tapped message.

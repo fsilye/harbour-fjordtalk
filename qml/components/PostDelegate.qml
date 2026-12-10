@@ -15,6 +15,7 @@
         avatarUrl (url)     - the writer's profile picture; empty for none.
         html (string)       - the message as Qt StyledText.
         files (var)         - attached files (PostsModel's "files" role).
+        messageAttachments (var) - from integrations, see ChatBubble.
         downloads (var)     - by file id, see PostAttachment's download.
         createdAt (date)    - when it was sent.
         own (bool)          - written by the logged-in user.
@@ -33,7 +34,8 @@
         loopInState (string) - of the reminder, see AgentReminder.
 
     Signals: reactionClicked(string name), reactionHeld(string name) (to see
-    who reacted), fileClicked(var file),
+    who reacted), attachmentAction(var action) (a button or menu of a
+    message attachment), fileClicked(var file),
     pictureClicked(var file), threadClicked(),
     authorClicked() (the name or profile picture, to see the profile),
     loopIn() (from the reminder); clicked() and the menu as ListItem.
@@ -59,6 +61,7 @@ ListItem {
     property string avatarUrl
     property string html
     property var files: []
+    property var messageAttachments: []
     property var downloads: ({})
     property var createdAt
     property bool own
@@ -77,6 +80,7 @@ ListItem {
 
     signal reactionClicked(string name)
     signal reactionHeld(string name)
+    signal attachmentAction(var action)
     signal fileClicked(var file)
     signal pictureClicked(var file)
     signal threadClicked()
@@ -168,6 +172,7 @@ ListItem {
                 showAuthor: root.groupStart && !root.own
                 html: root.html
                 files: root.files
+                messageAttachments: root.messageAttachments
                 downloads: root.downloads
                 timeText: root.timeText()
                 own: root.own
@@ -181,6 +186,7 @@ ListItem {
                 onPictureHeld: root.clicked(null)
                 onReactionClicked: root.reactionClicked(name)
                 onReactionHeld: root.reactionHeld(name)
+                onAttachmentAction: root.attachmentAction(action)
                 onThreadClicked: root.threadClicked()
                 onAuthorClicked: root.authorClicked()
             }

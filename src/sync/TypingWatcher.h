@@ -24,8 +24,10 @@ class UserDirectory;
 // SendEverySeconds. The drafts the user writes on other devices come over
 // the same connection (draftEvent, for DraftSync), and so do new, edited and
 // deleted messages (postEvent, for PostsModel), messages only the user
-// sees ("ephemeral"), and reactions added or taken away (reactionEvent). connected() tells that
-// something may have been missed, see EventStream.
+// sees ("ephemeral"), reactions added or taken away (reactionEvent) and
+// the interactive dialogs integrations open (dialogRequested, for
+// Integrations). connected() tells that something may have been missed,
+// see EventStream.
 // QML: "typingWatcher".
 class TypingWatcher : public QObject
 {
@@ -60,6 +62,8 @@ signals:
     // reaction_added or reaction_removed in the watched chat: the reaction
     // object ({ user_id, post_id, emoji_name, create_at }).
     void reactionEvent(bool added, const QJsonObject &reaction);
+    // The open_dialog event's OpenDialogRequest.
+    void dialogRequested(const QJsonObject &request);
     // An AI agent's answer is being written, see AgentAnswers.
     void agentEvent(const QJsonObject &data);
     void connected();

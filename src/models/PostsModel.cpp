@@ -20,6 +20,14 @@
 
 namespace {
 
+QVariantList messageAttachmentsOf(const Post &post)
+{
+    QVariantList list;
+    for (const MessageAttachment &attachment : post.messageAttachments)
+        list.append(attachment.toVariant());
+    return list;
+}
+
 const QString CreatePostPath = QStringLiteral("/api/v4/posts");
 const int PageSize = 60;
 const int NotFound = 404;
@@ -136,6 +144,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case RegenerableRole: return post.regenerable;
     case ReminderRole: return reminderFor(post);
     case ReplyCountRole: return post.rootId.isEmpty() ? post.replyCount : 0;
+    case MessageAttachmentsRole: return messageAttachmentsOf(post);
     default: return QVariant();
     }
 }
@@ -167,6 +176,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {RegenerableRole, "regenerable"},
         {ReminderRole, "reminder"},
         {AuthorIdRole, "authorId"},
+        {MessageAttachmentsRole, "messageAttachments"},
     };
 }
 
@@ -457,8 +467,10 @@ void PostsModel::showEdit(const Post &post)
     m_posts[row].files = post.files;
     m_posts[row].regenerable = post.regenerable;
     m_posts[row].conversationId = post.conversationId;
+    m_posts[row].messageAttachments = post.messageAttachments;
     emit dataChanged(index(row), index(row),
-                     {MessageRole, HtmlRole, SnippetRole, EditedRole, FilesRole});
+                     {MessageRole, HtmlRole, SnippetRole, EditedRole, FilesRole,
+                      MessageAttachmentsRole});
     emit dataChanged(index(0), index(m_posts.size() - 1), {ReplyToRole});
 }
 

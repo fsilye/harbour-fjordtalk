@@ -31,6 +31,7 @@
 #include "models/PostsModel.h"
 #include "models/SavedMessagesModel.h"
 #include "models/SearchModel.h"
+#include "sync/Integrations.h"
 #include "models/SkillsModel.h"
 #include "models/PeopleSearch.h"
 #include "models/ChannelDirectory.h"
@@ -142,6 +143,7 @@ struct Backend
     AppLock *appLock;
     ReactionsModel *reactions;
     SearchModel *search;
+    Integrations *integrations;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -258,6 +260,7 @@ void resetForUser(const Backend &backend)
     backend.scheduledPosts->setUserId(userId);
     backend.savedMessages->setUserId(userId);
     backend.search->setUserId(userId);
+    backend.integrations->setUserId(userId);
     backend.settings->setActiveServer(backend.accounts->activeId());
 }
 
@@ -312,6 +315,8 @@ void followMessages(const Backend &backend)
                          &PostsModel::takeReaction);
         QObject::connect(backend.typing, &TypingWatcher::connected, posts, &PostsModel::catchUp);
     }
+    QObject::connect(backend.typing, &TypingWatcher::dialogRequested, backend.integrations,
+                     &Integrations::openDialog);
 }
 
 // What an agent writes comes over the open chat's connection too.
@@ -442,6 +447,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("userProfile"), backend.userProfile);
     context->setContextProperty(QStringLiteral("reactionsModel"), backend.reactions);
     context->setContextProperty(QStringLiteral("messageSearch"), backend.search);
+    context->setContextProperty(QStringLiteral("integrations"), backend.integrations);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
@@ -518,6 +524,7 @@ int main(int argc, char *argv[])
     UserProfile userProfile(&api, &users);
     ReactionsModel reactions(&api, &users);
     SearchModel search(&api, &users);
+    Integrations integrations(&api);
     CommandRunner commandRunner(&api);
     AppLock appLock;
     EmojiCache emojiCache;
@@ -541,7 +548,7 @@ int main(int argc, char *argv[])
                           &agentChat,    &skills,         &summaries,      &rewriter,
                           &people,       &chatStarter,    &directory,     &channelActions,
                           &userProfile,  &commandRunner,  &appLock,     &reactions,
-                          &search};
+                          &search,       &integrations};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

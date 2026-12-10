@@ -13,6 +13,9 @@
         showAuthor (bool)  - show the author (first message of a group).
         html (string)      - the message as Qt StyledText.
         files (var)        - attached files (PostAttachment), shown above the text.
+        messageAttachments (var) - from integrations (AttachmentCard), shown
+                             below the text; the bubble is then as wide as
+                             maxWidth.
         downloads (var)    - by file id, see PostAttachment's download.
         replyText (string) - "author: words" of the message this replies to;
                              shown on top, with an arrow.
@@ -31,6 +34,7 @@
         pictureHeld()      - a picture, held: as a tap on the message.
         reactionClicked(string name)
         reactionHeld(string name) - a reaction held: to see who reacted.
+        attachmentAction(var action) - a button or menu of an AttachmentCard.
         threadClicked()    - the line about the replies, or what it replies to.
         authorClicked()    - the author's name, to see their profile.
 
@@ -54,6 +58,7 @@ Rectangle {
     property bool showAuthor
     property string html
     property var files: []
+    property var messageAttachments: []
     property var downloads: ({})
     property string replyText
     property int replyCount
@@ -73,6 +78,7 @@ Rectangle {
     signal pictureHeld()
     signal reactionClicked(string name)
     signal reactionHeld(string name)
+    signal attachmentAction(var action)
     signal threadClicked()
     signal authorClicked()
 
@@ -81,7 +87,8 @@ Rectangle {
                     replyLabel.visible ? replyLabel.width : 0,
                     repliesLabel.visible ? repliesLabel.width : 0,
                     priorityLabel.visible ? priorityLabel.width : 0,
-                    reactionRow.visible ? reactionRow.width : 0) + 2 * padding
+                    reactionRow.visible ? reactionRow.width : 0,
+                    cards.visible ? cards.width : 0) + 2 * padding
     height: content.height + 2 * padding
     radius: Theme.paddingLarge
     color: own ? Theme.rgba(Theme.highlightBackgroundColor, 0.35)
@@ -168,6 +175,30 @@ Rectangle {
             color: Theme.primaryColor
             visible: text.length > 0
             onLinkActivated: root.linkActivated(link)
+        }
+
+        Item {
+            width: 1
+            height: Theme.paddingSmall
+            visible: cards.visible && message.visible
+        }
+
+        Column {
+            id: cards
+
+            spacing: Theme.paddingMedium
+            visible: root.messageAttachments.length > 0
+
+            Repeater {
+                model: root.messageAttachments
+
+                AttachmentCard {
+                    attachment: modelData
+                    maxWidth: root.textMaxWidth
+                    onActionClicked: root.attachmentAction(action)
+                    onLinkActivated: root.linkActivated(link)
+                }
+            }
         }
 
         Label {
