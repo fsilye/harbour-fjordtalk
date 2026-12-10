@@ -76,7 +76,7 @@ Column {
             id: dots
 
             anchors.centerIn: parent
-            font.pixelSize: Theme.fontSizeExtraLarge * 0.85
+            font.pixelSize: Theme.fontSizeExtraLarge * 0.72
             font.letterSpacing: Theme.paddingSmall
             color: Theme.primaryColor
             text: Array(root.pin.length + 1).join("●")

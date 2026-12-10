@@ -1,3 +1,6 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.43.1-1
+- The dots shown while typing a PIN code are 15% smaller again.
+
 * Thu Dec 10 2026 Frank Paul Silye 0.43-1
 - Polls and other integrations: messages from integrations show their
   attachments (title, text, fields, color) with buttons and menus. Vote in
