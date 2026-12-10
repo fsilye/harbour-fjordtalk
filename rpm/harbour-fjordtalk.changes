@@ -1,3 +1,6 @@
+* Thu Dec 10 2026 Frank Paul Silye 0.42.1-1
+- The dots shown while typing a PIN code are 15% smaller.
+
 * Thu Dec 10 2026 Frank Paul Silye 0.42-1
 - Search messages (pulley menu of the chat list): words, "exact words",
   -left out, from: a person, in: a channel, and on:, after: or before: a
