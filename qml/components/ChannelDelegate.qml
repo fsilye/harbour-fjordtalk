@@ -21,6 +21,7 @@
         placeholder (bool)   - takes no room and shows nothing.
         type (string)        - Mattermost channel type: "O" public, "P" private,
                                "D" direct message, "G" group message.
+        callActive (bool)    - a Mattermost call goes on: a green phone.
         status (string)      - a direct message's other user's status, as a
                                StatusDot on the picture or icon: "online",
                                "away", "dnd", "offline" or empty.
@@ -45,6 +46,7 @@ ListItem {
     property string type
     property string avatarUrl
     property string status
+    property bool callActive
     property string subtitle
     property int unreadCount
     property int mentionCount
@@ -114,7 +116,7 @@ ListItem {
         anchors {
             left: icon.right
             leftMargin: Theme.paddingLarge
-            right: badge.left
+            right: callIcon.visible ? callIcon.left : badge.left
             rightMargin: Theme.paddingMedium
             verticalCenter: parent.verticalCenter
         }
@@ -136,6 +138,23 @@ ListItem {
             font.pixelSize: Theme.fontSizeExtraSmall
             color: root.highlighted ? Theme.secondaryHighlightColor : Theme.secondaryColor
             visible: text.length > 0
+        }
+    }
+
+    // A call goes on: Mattermost's green, as in the mockups.
+    LineIcon {
+        id: callIcon
+
+        name: "phone"
+        size: Theme.iconSizeSmall * FontScale.factor
+        color: "#5fd38a"
+        highlightColor: "#5fd38a"
+        visible: root.callActive
+
+        anchors {
+            right: badge.left
+            rightMargin: badge.width > 0 ? Theme.paddingMedium : 0
+            verticalCenter: parent.verticalCenter
         }
     }
 

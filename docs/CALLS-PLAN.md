@@ -1,6 +1,6 @@
 # Plan: Mattermost Calls i FjordTalk
 
-Skrevet 29.12.2026, etter FjordTalk 0.44. Ingenting her er bygget ennå.
+Skrevet 29.12.2026, etter FjordTalk 0.44. 0.47 (samtaler synlige, uten lyd) er bygget etter mockup K1 og K4; resten er ikke bygget ennå.
 0.45 ble ikonraden under tekstfeltet (mockup B) og 0.46 statusprikker på brukerbildene, så Calls begynner på 0.47.
 
 ## 1. Hva Mattermost Calls er nå

@@ -13,6 +13,7 @@
 #include <QJsonObject>
 #include <QString>
 #include <QStringList>
+#include <QVariantMap>
 #include <QVector>
 
 // A file attached to a post (metadata.files, or only its id from file_ids
@@ -84,6 +85,11 @@ struct Post
     QVector<PostFile> files;
     QVector<PostReaction> reactions; // oldest first
     QVector<MessageAttachment> messageAttachments; // from integrations (polls)
+    // A Mattermost Calls post ("custom_calls"): { title, startAt, endAt (ms;
+    // 0 while it goes on), status ("calling", "ended", "no_answer",
+    // "canceled_by_caller", "declined", "failed" or empty), participants
+    // (user ids) }. Empty for other posts.
+    QVariantMap call;
 
     // The first characters of the message on one line, for "replying to";
     // without a message, the first message attachment's summary.

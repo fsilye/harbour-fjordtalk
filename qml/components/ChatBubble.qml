@@ -12,6 +12,8 @@
         author (string)    - shown on top when showAuthor is true.
         showAuthor (bool)  - show the author (first message of a group).
         html (string)      - the message as Qt StyledText.
+        call (var)         - a Calls post: { title, subtitle, active } as a
+                             CallCard in place of the text; null for none.
         files (var)        - attached files (PostAttachment), shown above the text.
         messageAttachments (var) - from integrations (AttachmentCard), shown
                              below the text; the bubble is then as wide as
@@ -57,6 +59,7 @@ Rectangle {
     property string author
     property bool showAuthor
     property string html
+    property var call: null
     property var files: []
     property var messageAttachments: []
     property var downloads: ({})
@@ -88,7 +91,8 @@ Rectangle {
                     repliesLabel.visible ? repliesLabel.width : 0,
                     priorityLabel.visible ? priorityLabel.width : 0,
                     reactionRow.visible ? reactionRow.width : 0,
-                    cards.visible ? cards.width : 0) + 2 * padding
+                    cards.visible ? cards.width : 0,
+                    callCard.visible ? callCard.width : 0) + 2 * padding
     height: content.height + 2 * padding
     radius: Theme.paddingLarge
     color: own ? Theme.rgba(Theme.highlightBackgroundColor, 0.35)
@@ -158,6 +162,16 @@ Rectangle {
                     onPressAndHold: root.pictureHeld()
                 }
             }
+        }
+
+        CallCard {
+            id: callCard
+
+            title: root.call ? root.call.title : ""
+            subtitle: root.call ? root.call.subtitle : ""
+            active: !!root.call && root.call.active
+            maxWidth: root.textMaxWidth
+            visible: !!root.call
         }
 
         // Always as wide as the bubble may get, and the bubble as wide as the

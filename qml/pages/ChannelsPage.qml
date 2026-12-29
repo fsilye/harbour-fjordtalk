@@ -269,6 +269,7 @@ Page {
             avatarUrl: model.avatarUrl
             status: model.type === "D" && userStatuses.revision >= 0
                     ? userStatuses.track(model.partnerId) : ""
+            callActive: calls.revision >= 0 && calls.inCall(model.channelId)
             subtitle: model.draft
             unreadCount: model.unreadCount
             mentionCount: model.mentionCount

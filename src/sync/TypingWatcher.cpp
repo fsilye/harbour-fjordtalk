@@ -100,6 +100,8 @@ void TypingWatcher::onEvent(const QString &event, const QJsonObject &data,
         someoneTyping(stringAt(data, "user_id"));
     if (event == QLatin1String("custom_mattermost-ai_postupdate"))
         emit agentEvent(data);
+    if (event.startsWith(QLatin1String("custom_com.mattermost.calls")))
+        emit callsEvent(event, data, broadcast);
     if (event.startsWith(QLatin1String("draft_")))
         passOnDraft(event, data);
     if (event.startsWith(QLatin1String("post")))

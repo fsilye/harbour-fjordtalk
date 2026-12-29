@@ -1,3 +1,13 @@
+* Tue Dec 29 2026 Frank Paul Silye 0.47-1
+- Mattermost Calls, first step (no sound yet): when the server has the
+  Calls plugin, a chat with a call going on has a green "Call going on"
+  banner on top with who is in it and when it started, and a green phone
+  in the chat list. Call messages are cards: who started the call, how
+  many are in it, or that it ended, how long it lasted and who took part
+  (also missed, declined and canceled calls). Calls are followed live in
+  the open chat and checked every minute while FjordTalk is in front.
+  Joining and starting calls come in a later version.
+
 * Tue Dec 29 2026 Frank Paul Silye 0.46-1
 - Online status of other people: a green (Online), yellow (Away) or red
   (Do Not Disturb) dot in the bottom right corner of their picture or icon,

@@ -67,6 +67,7 @@
 #include "sync/Summaries.h"
 #include "sync/TypingWatcher.h"
 #include "sync/UserStatuses.h"
+#include "sync/CallsWatcher.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -146,6 +147,7 @@ struct Backend
     SearchModel *search;
     Integrations *integrations;
     UserStatuses *statuses;
+    CallsWatcher *calls;
 
     QVector<PostsModel *> chatPosts() const { return {posts, threadPosts}; }
     QVector<PostsModel *> allPosts() const { return {posts, threadPosts, agentPosts}; }
@@ -253,6 +255,8 @@ void resetForUser(const Backend &backend)
     backend.typing->stop();
     backend.typing->setUserId(userId);
     backend.statuses->clear();
+    backend.calls->setUserId(userId);
+    backend.calls->restart();
     backend.channelInfo->setUserId(userId);
     backend.profile->clear();
     backend.profile->setUserId(userId);
@@ -371,6 +375,8 @@ void connectBackend(const Backend &backend)
     QObject::connect(backend.urls, &UrlHandler::messageRequested, backend.notifications,
                      &Notifications::open);
     forgetCoverOnLogout(backend);
+    QObject::connect(backend.typing, &TypingWatcher::callsEvent, backend.calls,
+                     &CallsWatcher::onEvent);
     // The user's own dot changes as soon as they pick a status.
     QObject::connect(backend.profile, &MyProfile::statusChanged, backend.statuses, [backend]() {
         backend.statuses->setStatus(backend.session->userId(), backend.profile->status());
@@ -457,6 +463,7 @@ void exposeToQml(QQmlContext *context, const Backend &backend)
     context->setContextProperty(QStringLiteral("integrations"), backend.integrations);
     context->setContextProperty(QStringLiteral("typingWatcher"), backend.typing);
     context->setContextProperty(QStringLiteral("userStatuses"), backend.statuses);
+    context->setContextProperty(QStringLiteral("calls"), backend.calls);
     context->setContextProperty(QStringLiteral("urlHandler"), backend.urls);
     context->setContextProperty(QStringLiteral("appVersion"),
                                 QCoreApplication::applicationVersion());
@@ -534,6 +541,7 @@ int main(int argc, char *argv[])
     SearchModel search(&api, &users);
     Integrations integrations(&api);
     UserStatuses statuses(&api);
+    CallsWatcher calls(&api, &users);
     CommandRunner commandRunner(&api);
     AppLock appLock;
     EmojiCache emojiCache;
@@ -557,7 +565,7 @@ int main(int argc, char *argv[])
                           &agentChat,    &skills,         &summaries,      &rewriter,
                           &people,       &chatStarter,    &directory,     &channelActions,
                           &userProfile,  &commandRunner,  &appLock,     &reactions,
-                          &search,       &integrations,   &statuses};
+                          &search,       &integrations,   &statuses,     &calls};
     connectBackend(backend);
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");

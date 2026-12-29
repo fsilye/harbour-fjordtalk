@@ -1,0 +1,436 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+#include "CallsWatcher.h"
+#include "network/ApiClient.h"
+#include "network/UserDirectory.h"
+
+#include <QGuiApplication>
+#include <QDateTime>
+#include <QJsonArray>
+#include <QLocale>
+#include <QSet>
+
+namespace {
+
+const QString PluginsPath = QStringLiteral("/api/v4/plugins/webapp");
+// The newer id first, as Mattermost Mobile looks for them.
+const QStringList PluginIds = {QStringLiteral("com.mattermost.calls_v2"),
+                               QStringLiteral("com.mattermost.calls")};
+
+QString stringAt(const QJsonObject &object, const char *key)
+{
+    return object.value(QLatin1String(key)).toString();
+}
+
+bool inFront()
+{
+    return QGuiApplication::applicationState() == Qt::ApplicationActive;
+}
+
+QString clockTime(double ms)
+{
+    return QLocale().toString(QDateTime::fromMSecsSinceEpoch(static_cast<qint64>(ms)).time(),
+                              QLocale::ShortFormat);
+}
+
+int majorVersion(const QString &version)
+{
+    return version.section(QLatin1Char('.'), 0, 0).toInt();
+}
+
+} // namespace
+
+CallsWatcher::CallsWatcher(ApiClient *api, UserDirectory *users, QObject *parent)
+    : QObject(parent)
+    , m_api(api)
+    , m_users(users)
+{
+    m_refresh.setInterval(RefreshSeconds * 1000);
+    connect(&m_refresh, &QTimer::timeout, this, &CallsWatcher::refresh);
+    if (qGuiApp)
+        connect(qGuiApp, &QGuiApplication::applicationStateChanged, this,
+                &CallsWatcher::followApplication);
+}
+
+bool CallsWatcher::available() const
+{
+    return !m_pluginId.isEmpty();
+}
+
+QString CallsWatcher::version() const
+{
+    return m_version;
+}
+
+QString CallsWatcher::transport() const
+{
+    if (m_pluginId.isEmpty())
+        return QString();
+    return majorVersion(m_version) >= 2 ? QStringLiteral("livekit") : QStringLiteral("rtcd");
+}
+
+int CallsWatcher::revision() const
+{
+    return m_revision;
+}
+
+void CallsWatcher::setUserId(const QString &userId)
+{
+    m_userId = userId;
+}
+
+bool CallsWatcher::inCall(const QString &channelId) const
+{
+    return m_calls.contains(channelId);
+}
+
+double CallsWatcher::startedAt(const QString &channelId) const
+{
+    return m_calls.value(channelId).startAt;
+}
+
+QString CallsWatcher::threadId(const QString &channelId) const
+{
+    return m_calls.value(channelId).threadId;
+}
+
+int CallsWatcher::peopleCount(const QString &channelId) const
+{
+    return usersIn(m_calls.value(channelId)).size();
+}
+
+QString CallsWatcher::peopleText(const QString &channelId) const
+{
+    return namesText(usersIn(m_calls.value(channelId)));
+}
+
+QString CallsWatcher::namesText(const QStringList &userIds) const
+{
+    QStringList names;
+    bool you = false;
+    for (const QString &id : userIds) {
+        if (id == m_userId) {
+            you = true;
+            continue;
+        }
+        const QString name = m_users->username(id);
+        if (!name.isEmpty())
+            names.append(name);
+    }
+    names.sort();
+    const int MaxNames = 2;
+    const int others = names.size() - MaxNames;
+    if (others > 0)
+        names = names.mid(0, MaxNames);
+    if (you)
+        names.append(tr("you"));
+    if (others > 0)
+        names.append(tr("%n other(s)", nullptr, others));
+    if (names.isEmpty())
+        return QString();
+    if (names.size() == 1)
+        return names.first();
+    const QString last = names.takeLast();
+    return tr("%1 and %2").arg(names.join(QStringLiteral(", ")), last);
+}
+
+QVariantMap CallsWatcher::card(const QString &channelId, const QString &postId,
+                               const QVariantMap &call, bool own, const QString &author) const
+{
+    const double startAt = call.value(QStringLiteral("startAt")).toDouble();
+    const double endAt = call.value(QStringLiteral("endAt")).toDouble();
+    const QString status = call.value(QStringLiteral("status")).toString();
+    const QString name = call.value(QStringLiteral("title")).toString();
+    const auto found = m_calls.constFind(channelId);
+    // The call going on is this post's when its thread is the post; older
+    // servers may not say, then the newest post without an end is taken.
+    const bool active = endAt <= 0 && found != m_calls.constEnd()
+                        && (found->threadId == postId || found->threadId.isEmpty());
+
+    QString title;
+    QStringList details;
+    if (!name.isEmpty())
+        details.append(name);
+    if (active) {
+        const int people = usersIn(*found).size();
+        if (status == QLatin1String("calling") && people <= 1)
+            title = own ? tr("Calling...") : tr("Incoming call...");
+        else
+            title = own ? tr("You started a call") : tr("%1 started a call").arg(author);
+        details.append(clockTime(found->startAt > 0 ? found->startAt : startAt));
+        if (people > 0)
+            details.append(tr("%n in the call", nullptr, people));
+    } else {
+        if (status == QLatin1String("no_answer"))
+            title = own ? tr("No answer") : tr("Missed call");
+        else if (status == QLatin1String("canceled_by_caller"))
+            title = own ? tr("You canceled the call") : tr("%1 canceled the call").arg(author);
+        else if (status == QLatin1String("declined"))
+            title = own ? tr("Declined") : tr("You declined the call");
+        else if (status == QLatin1String("failed"))
+            title = tr("The call failed");
+        else
+            title = tr("Call ended");
+        const bool lasted = status.isEmpty() || status == QLatin1String("ended")
+                            || status == QLatin1String("calling");
+        if (lasted && endAt > startAt && startAt > 0) {
+            const int minutes = qMax(1, qRound((endAt - startAt) / 60000.0));
+            details.append(minutes < 60 ? tr("%n min", nullptr, minutes)
+                                        : tr("%1 h %2 min").arg(minutes / 60).arg(minutes % 60));
+            const QString people =
+                namesText(call.value(QStringLiteral("participants")).toStringList());
+            if (!people.isEmpty())
+                details.append(people);
+        } else if (startAt > 0) {
+            details.append(clockTime(startAt));
+        }
+    }
+    return QVariantMap{{QStringLiteral("title"), title},
+                       {QStringLiteral("subtitle"), details.join(QStringLiteral(" · "))},
+                       {QStringLiteral("active"), active}};
+}
+
+QString CallsWatcher::bannerText(const QString &channelId) const
+{
+    const auto found = m_calls.constFind(channelId);
+    if (found == m_calls.constEnd())
+        return QString();
+    QStringList parts;
+    const QString people = namesText(usersIn(*found));
+    if (!people.isEmpty())
+        parts.append(people);
+    if (found->startAt > 0)
+        parts.append(clockTime(found->startAt));
+    return parts.join(QStringLiteral(" · "));
+}
+
+void CallsWatcher::restart()
+{
+    clear();
+    if (!m_api->server().isValid() || m_api->token().isEmpty())
+        return;
+    const int generation = m_generation;
+    m_api->get(PluginsPath, [this, generation](const ApiResponse &response) {
+        onPlugins(response, generation);
+    });
+}
+
+void CallsWatcher::clear()
+{
+    ++m_generation;
+    m_refresh.stop();
+    const bool had = !m_pluginId.isEmpty();
+    m_pluginId.clear();
+    m_version.clear();
+    if (had)
+        emit availableChanged();
+    if (!m_calls.isEmpty()) {
+        m_calls.clear();
+        touch();
+    }
+}
+
+void CallsWatcher::refresh()
+{
+    if (m_pluginId.isEmpty())
+        return;
+    const int generation = m_generation;
+    m_api->get(route(QStringLiteral("/channels?mobilev2=true")),
+               [this, generation](const ApiResponse &response) {
+                   onChannels(response, generation);
+               });
+}
+
+void CallsWatcher::refreshChannel(const QString &channelId)
+{
+    if (m_pluginId.isEmpty() || channelId.isEmpty())
+        return;
+    const int generation = m_generation;
+    m_api->get(route(QStringLiteral("/%1?mobilev2=true").arg(channelId)),
+               [this, channelId, generation](const ApiResponse &response) {
+                   onChannel(response, channelId, generation);
+               });
+}
+
+void CallsWatcher::onPlugins(const ApiResponse &response, int generation)
+{
+    if (generation != m_generation || !response.ok())
+        return;
+    QHash<QString, QString> versions;
+    for (const QJsonValue &value : response.json.array()) {
+        const QJsonObject manifest = value.toObject();
+        versions.insert(stringAt(manifest, "id"), stringAt(manifest, "version"));
+    }
+    for (const QString &id : PluginIds) {
+        if (versions.contains(id)) {
+            m_pluginId = id;
+            m_version = versions.value(id);
+            break;
+        }
+    }
+    if (m_pluginId.isEmpty())
+        return;
+    emit availableChanged();
+    refresh();
+    if (inFront())
+        m_refresh.start();
+}
+
+void CallsWatcher::onChannels(const ApiResponse &response, int generation)
+{
+    if (generation != m_generation || !response.ok())
+        return;
+    QHash<QString, Call> calls;
+    QStringList everyone;
+    for (const QJsonValue &value : response.json.array()) {
+        const QJsonObject channel = value.toObject();
+        const QJsonObject call = channel.value(QStringLiteral("call")).toObject();
+        if (call.isEmpty())
+            continue;
+        const Call found = callFromJson(call);
+        calls.insert(stringAt(channel, "channel_id"), found);
+        everyone += found.sessions.values();
+    }
+    m_calls = calls;
+    learnNames(everyone);
+    touch();
+}
+
+void CallsWatcher::onChannel(const ApiResponse &response, const QString &channelId,
+                             int generation)
+{
+    if (generation != m_generation || !response.ok())
+        return;
+    const QJsonObject call = response.json.object().value(QStringLiteral("call")).toObject();
+    if (call.isEmpty()) {
+        if (m_calls.remove(channelId) > 0)
+            touch();
+        return;
+    }
+    const Call found = callFromJson(call);
+    m_calls.insert(channelId, found);
+    learnNames(found.sessions.values());
+    touch();
+}
+
+void CallsWatcher::onEvent(const QString &event, const QJsonObject &data,
+                           const QJsonObject &broadcast)
+{
+    if (m_pluginId.isEmpty() || !event.startsWith(QLatin1String("custom_")))
+        return;
+    QString name;
+    for (const QString &id : PluginIds) {
+        const QString prefix = QStringLiteral("custom_") + id + QLatin1Char('_');
+        if (event.startsWith(prefix)) {
+            name = event.mid(prefix.size());
+            break;
+        }
+    }
+    if (name.isEmpty())
+        return;
+    QString channelId = stringAt(broadcast, "channel_id");
+    if (name == QLatin1String("call_start")) {
+        if (channelId.isEmpty())
+            channelId = stringAt(data, "channelID");
+        Call call;
+        call.id = stringAt(data, "id");
+        call.startAt = data.value(QStringLiteral("start_at")).toDouble();
+        call.threadId = stringAt(data, "thread_id");
+        if (!channelId.isEmpty()) {
+            m_calls.insert(channelId, call);
+            touch();
+        }
+    } else if (name == QLatin1String("call_end")) {
+        if (m_calls.remove(channelId) > 0)
+            touch();
+    } else if (name == QLatin1String("user_joined")) {
+        if (data.value(QStringLiteral("is_sip_participant")).toBool())
+            return;
+        auto it = m_calls.find(channelId);
+        if (it == m_calls.end()) {
+            refreshChannel(channelId);
+            return;
+        }
+        const QString userId = stringAt(data, "user_id");
+        it->sessions.insert(stringAt(data, "session_id"), userId);
+        learnNames(QStringList(userId));
+        touch();
+    } else if (name == QLatin1String("user_left")) {
+        auto it = m_calls.find(channelId);
+        if (it != m_calls.end() && it->sessions.remove(stringAt(data, "session_id")) > 0)
+            touch();
+    } else if (name == QLatin1String("call_state")) {
+        refreshChannel(channelId);
+    }
+}
+
+// mobilev2 gives the sessions by id; older servers a list of them, or only
+// the user ids ("users").
+CallsWatcher::Call CallsWatcher::callFromJson(const QJsonObject &json)
+{
+    Call call;
+    call.id = stringAt(json, "id");
+    call.startAt = json.value(QStringLiteral("start_at")).toDouble();
+    call.threadId = stringAt(json, "thread_id");
+    const QJsonValue sessions = json.value(QStringLiteral("sessions"));
+    QJsonArray list = sessions.toArray();
+    if (sessions.isObject()) {
+        for (const QJsonValue &value : sessions.toObject())
+            list.append(value);
+    }
+    for (const QJsonValue &value : list) {
+        const QJsonObject session = value.toObject();
+        if (session.value(QStringLiteral("is_sip_participant")).toBool())
+            continue;
+        call.sessions.insert(stringAt(session, "session_id"), stringAt(session, "user_id"));
+    }
+    if (call.sessions.isEmpty()) {
+        int i = 0;
+        for (const QJsonValue &user : json.value(QStringLiteral("users")).toArray())
+            call.sessions.insert(QString::number(i++), user.toString());
+    }
+    return call;
+}
+
+QStringList CallsWatcher::usersIn(const Call &call) const
+{
+    QStringList users = call.sessions.values();
+    users.removeAll(QString());
+    users.removeDuplicates();
+    return users;
+}
+
+void CallsWatcher::learnNames(const QStringList &userIds)
+{
+    if (userIds.isEmpty())
+        return;
+    const int generation = m_generation;
+    m_users->resolve(userIds, [this, generation]() {
+        if (generation == m_generation)
+            touch();
+    });
+}
+
+void CallsWatcher::touch()
+{
+    ++m_revision;
+    emit changed();
+}
+
+void CallsWatcher::followApplication()
+{
+    if (!inFront()) {
+        m_refresh.stop();
+        return;
+    }
+    if (!m_pluginId.isEmpty()) {
+        refresh();
+        m_refresh.start();
+    }
+}
+
+QString CallsWatcher::route(const QString &path) const
+{
+    return QStringLiteral("/plugins/") + m_pluginId + path;
+}

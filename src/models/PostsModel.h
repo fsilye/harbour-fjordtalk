@@ -84,6 +84,7 @@ public:
         ReminderRole,   // {agent, agentName, targetId} or empty, see AgentReminder
         AuthorIdRole,   // the author's user id
         MessageAttachmentsRole, // from integrations: see MessageAttachment::toVariant
+        CallRole,       // a Calls post: see Post::call
     };
 
     static constexpr int GroupGapMinutes = 10;

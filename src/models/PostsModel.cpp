@@ -145,6 +145,7 @@ QVariant PostsModel::data(const QModelIndex &index, int role) const
     case ReminderRole: return reminderFor(post);
     case ReplyCountRole: return post.rootId.isEmpty() ? post.replyCount : 0;
     case MessageAttachmentsRole: return messageAttachmentsOf(post);
+    case CallRole: return post.call;
     default: return QVariant();
     }
 }
@@ -177,6 +178,7 @@ QHash<int, QByteArray> PostsModel::roleNames() const
         {ReminderRole, "reminder"},
         {AuthorIdRole, "authorId"},
         {MessageAttachmentsRole, "messageAttachments"},
+        {CallRole, "call"},
     };
 }
 
@@ -468,9 +470,10 @@ void PostsModel::showEdit(const Post &post)
     m_posts[row].regenerable = post.regenerable;
     m_posts[row].conversationId = post.conversationId;
     m_posts[row].messageAttachments = post.messageAttachments;
+    m_posts[row].call = post.call;
     emit dataChanged(index(row), index(row),
                      {MessageRole, HtmlRole, SnippetRole, EditedRole, FilesRole,
-                      MessageAttachmentsRole});
+                      MessageAttachmentsRole, CallRole});
     emit dataChanged(index(0), index(m_posts.size() - 1), {ReplyToRole});
 }
 

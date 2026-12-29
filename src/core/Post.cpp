@@ -37,6 +37,27 @@ void readAgent(Post *post, const QJsonObject &object)
     post->edited = post->edited && !post->agent;
 }
 
+// A call's post, as Mattermost Mobile reads its props.
+void readCall(Post *post, const QJsonObject &object)
+{
+    if (stringValue(object, "type") != QLatin1String("custom_calls"))
+        return;
+    const QJsonObject props = object.value(QStringLiteral("props")).toObject();
+    QStringList participants;
+    for (const QJsonValue &id : props.value(QStringLiteral("participants")).toArray())
+        participants.append(id.toString());
+    post->call = QVariantMap{
+        {QStringLiteral("title"), props.value(QStringLiteral("title")).toString()},
+        {QStringLiteral("startAt"), props.value(QStringLiteral("start_at")).toDouble()},
+        {QStringLiteral("endAt"), props.value(QStringLiteral("end_at")).toDouble()},
+        {QStringLiteral("status"), props.value(QStringLiteral("call_status")).toString()},
+        {QStringLiteral("participants"), participants},
+    };
+    // The text is for clients without Calls; the card says it all.
+    post->message.clear();
+    post->html.clear();
+}
+
 // The custom post type is a prop, since an ephemeral post has its own type
 // (mattermost-plugin-agents, conversations/agent_mention_reminder.go,
 // Apache-2.0).
@@ -181,6 +202,7 @@ Post Post::fromJson(const QJsonObject &object)
     post.messageAttachments = MessageAttachment::listFromPost(object);
     readAgent(&post, object);
     readReminder(&post, object);
+    readCall(&post, object);
     return post;
 }
 

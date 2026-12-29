@@ -2800,4 +2800,95 @@
         <translation type="unfinished"></translation>
     </message>
 </context>
+<context>
+    <name>CallsWatcher</name>
+    <message>
+        <source>you</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other(s)</source>
+        <translation>
+            <numerusform>%n other</numerusform>
+            <numerusform>%n others</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Calling...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incoming call...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You started a call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 started a call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n in the call</source>
+        <translation>
+            <numerusform>%n in the call</numerusform>
+            <numerusform>%n in the call</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No answer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missed call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You canceled the call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 canceled the call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Declined</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>You declined the call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The call failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Call ended</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min</source>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 h %2 min</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CallBanner</name>
+    <message>
+        <source>Call going on</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
 </TS>

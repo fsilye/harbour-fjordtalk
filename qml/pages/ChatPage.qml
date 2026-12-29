@@ -651,6 +651,8 @@ Page {
         draftKeeper.start()
         savedPosts.refresh()
         serverFeatures.check()
+        if (!inThread)
+            calls.refreshChannel(channelId)
         if (agentsModel.count > 0)
             skills.load()
     }
@@ -725,6 +727,16 @@ Page {
         }
     }
 
+    // A Mattermost Calls call going on in this chat (mockup K1).
+    CallBanner {
+        id: callBanner
+
+        anchors.top: backButton.bottom
+        width: parent.width
+        shown: !page.inThread && calls.revision >= 0 && calls.inCall(page.channelId)
+        text: shown ? calls.bannerText(page.channelId) : ""
+    }
+
     SilicaListView {
         id: listView
 
@@ -732,7 +744,7 @@ Page {
         readonly property bool nearOldest: contentY - originY < 2 * height
 
         anchors {
-            top: backButton.bottom
+            top: callBanner.bottom
             left: parent.left
             right: parent.right
             bottom: inputArea.top
@@ -774,6 +786,9 @@ Page {
         delegate: PostDelegate {
             author: model.author
             avatarUrl: model.avatarUrl
+            call: model.call && model.call.startAt !== undefined && calls.revision >= 0
+                  ? calls.card(page.channelId, model.postId, model.call, model.own, model.author)
+                  : null
             authorStatus: model.groupEnd && !model.own && userStatuses.revision >= 0
                           ? userStatuses.track(model.authorId) : ""
             html: model.agent && agentAnswers.revision >= 0

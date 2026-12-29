@@ -13,6 +13,8 @@
     Properties:
         author (string)     - username of the writer.
         avatarUrl (url)     - the writer's profile picture; empty for none.
+        call (var)          - a Calls post: { title, subtitle, active } for a
+                              CallCard in the bubble; null for other posts.
         authorStatus (string) - the writer's status, as a StatusDot by the
                             picture when it is shown; empty for none.
         html (string)       - the message as Qt StyledText.
@@ -62,6 +64,7 @@ ListItem {
     property string author
     property string avatarUrl
     property string authorStatus
+    property var call: null
     property string html
     property var files: []
     property var messageAttachments: []
@@ -191,6 +194,7 @@ ListItem {
                 author: root.author
                 showAuthor: root.groupStart && !root.own
                 html: root.html
+                call: root.call
                 files: root.files
                 messageAttachments: root.messageAttachments
                 downloads: root.downloads

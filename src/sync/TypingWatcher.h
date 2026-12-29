@@ -26,7 +26,7 @@ class UserDirectory;
 // deleted messages (postEvent, for PostsModel), messages only the user
 // sees ("ephemeral"), reactions added or taken away (reactionEvent) and
 // the interactive dialogs integrations open (dialogRequested, for
-// Integrations). connected() tells that something may have been missed,
+// Integrations) and Mattermost Calls' events (callsEvent, for CallsWatcher). connected() tells that something may have been missed,
 // see EventStream.
 // QML: "typingWatcher".
 class TypingWatcher : public QObject
@@ -66,6 +66,8 @@ signals:
     void dialogRequested(const QJsonObject &request);
     // An AI agent's answer is being written, see AgentAnswers.
     void agentEvent(const QJsonObject &data);
+    // An event of the Calls plugin ("custom_com.mattermost.calls...").
+    void callsEvent(const QString &event, const QJsonObject &data, const QJsonObject &broadcast);
     void connected();
 
 private:

@@ -2800,4 +2800,95 @@
         <translation>Fjern etter</translation>
     </message>
 </context>
+<context>
+    <name>CallsWatcher</name>
+    <message>
+        <source>you</source>
+        <translation>du</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n other(s)</source>
+        <translation>
+            <numerusform>%n annen</numerusform>
+            <numerusform>%n andre</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 and %2</source>
+        <translation>%1 og %2</translation>
+    </message>
+    <message>
+        <source>Calling...</source>
+        <translation>Ringer …</translation>
+    </message>
+    <message>
+        <source>Incoming call...</source>
+        <translation>Innkommende samtale …</translation>
+    </message>
+    <message>
+        <source>You started a call</source>
+        <translation>Du startet en samtale</translation>
+    </message>
+    <message>
+        <source>%1 started a call</source>
+        <translation>%1 startet en samtale</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n in the call</source>
+        <translation>
+            <numerusform>%n er med</numerusform>
+            <numerusform>%n er med</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>No answer</source>
+        <translation>Ingen svar</translation>
+    </message>
+    <message>
+        <source>Missed call</source>
+        <translation>Tapt samtale</translation>
+    </message>
+    <message>
+        <source>You canceled the call</source>
+        <translation>Du avbrøt samtalen</translation>
+    </message>
+    <message>
+        <source>%1 canceled the call</source>
+        <translation>%1 avbrøt samtalen</translation>
+    </message>
+    <message>
+        <source>Declined</source>
+        <translation>Avvist</translation>
+    </message>
+    <message>
+        <source>You declined the call</source>
+        <translation>Du avviste samtalen</translation>
+    </message>
+    <message>
+        <source>The call failed</source>
+        <translation>Samtalen mislyktes</translation>
+    </message>
+    <message>
+        <source>Call ended</source>
+        <translation>Samtale avsluttet</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n min</source>
+        <translation>
+            <numerusform>%n min</numerusform>
+            <numerusform>%n min</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>%1 h %2 min</source>
+        <translation>%1 t %2 min</translation>
+    </message>
+</context>
+<context>
+    <name>CallBanner</name>
+    <message>
+        <source>Call going on</source>
+        <translation>Samtale pågår</translation>
+    </message>
+</context>
 </TS>

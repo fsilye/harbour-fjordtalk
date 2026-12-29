@@ -117,6 +117,7 @@ add_executable(harbour-fjordtalk
     src/sync/ChannelActions.cpp
     src/sync/ServerStatuses.cpp
     src/sync/Summaries.cpp
+    src/sync/CallsWatcher.cpp
     src/sync/TypingWatcher.cpp
     src/sync/UserStatuses.cpp
 )
