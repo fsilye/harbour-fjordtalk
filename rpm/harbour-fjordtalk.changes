@@ -1,3 +1,11 @@
+* Tue Dec 29 2026 Frank Paul Silye 0.45-1
+- A tool row below the text box in a chat, so the push-up menu is short:
+  Attach (a panel with Take a photo or video, Pictures and videos, File and
+  From Nextcloud), Camera, AI, Later (schedule the message), Important
+  (message priority) and Rich text. AI, Later and Important are there when
+  the server offers them. The push-up menu keeps Run a skill, Undo the
+  rewrite and Summarize.
+
 * Thu Dec 10 2026 Frank Paul Silye 0.44-1
 - Do Not Disturb with an end time (30 minutes, 1 hour, tomorrow at 09:00)
   and custom statuses that are cleared after 30 minutes, 1 hour, 4 hours,

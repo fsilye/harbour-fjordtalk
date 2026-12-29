@@ -337,14 +337,6 @@
         <translation>Angre omskrivingen</translation>
     </message>
     <message>
-        <source>Rewrite with AI</source>
-        <translation>Skriv om med KI</translation>
-    </message>
-    <message>
-        <source>Write with AI</source>
-        <translation>Skriv med KI</translation>
-    </message>
-    <message>
         <source>Summarize the thread</source>
         <translation>Oppsummer tråden</translation>
     </message>
@@ -383,14 +375,6 @@
     <message>
         <source>Take a photo or video</source>
         <translation>Ta bilde eller video</translation>
-    </message>
-    <message>
-        <source>Simple text editor</source>
-        <translation>Enkel teksteditor</translation>
-    </message>
-    <message>
-        <source>Rich text editor</source>
-        <translation>Rik teksteditor</translation>
     </message>
     <message>
         <source>Replying in a thread</source>
@@ -461,10 +445,6 @@
         <translation>Nye meldinger</translation>
     </message>
     <message>
-        <source>Share from Nextcloud</source>
-        <translation>Del fra Nextcloud</translation>
-    </message>
-    <message>
         <source>Send media</source>
         <translation>Send media</translation>
     </message>
@@ -479,10 +459,6 @@
     <message>
         <source>%1 is in Downloads</source>
         <translation>%1 ligger i Nedlastinger</translation>
-    </message>
-    <message>
-        <source>Schedule message</source>
-        <translation>Planlegg melding</translation>
     </message>
     <message>
         <source>The files are still being uploaded</source>
@@ -539,6 +515,38 @@
     <message>
         <source>Run a skill</source>
         <translation>Kjør skill</translation>
+    </message>
+    <message>
+        <source>Attach</source>
+        <translation>Vedlegg</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
+    <message>
+        <source>AI</source>
+        <translation>KI</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Senere</translation>
+    </message>
+    <message>
+        <source>Rich text</source>
+        <translation>Rik tekst</translation>
+    </message>
+    <message>
+        <source>Pictures and videos</source>
+        <translation>Bilder og video</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>Fil</translation>
+    </message>
+    <message>
+        <source>From Nextcloud</source>
+        <translation>Fra Nextcloud</translation>
     </message>
 </context>
 <context>

@@ -337,14 +337,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Rewrite with AI</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Write with AI</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Summarize the thread</source>
         <translation type="unfinished"></translation>
     </message>
@@ -382,14 +374,6 @@
     </message>
     <message>
         <source>Take a photo or video</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Simple text editor</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Rich text editor</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -461,10 +445,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Share from Nextcloud</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Send media</source>
         <translation type="unfinished"></translation>
     </message>
@@ -478,10 +458,6 @@
     </message>
     <message>
         <source>%1 is in Downloads</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Schedule message</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -538,6 +514,38 @@
     </message>
     <message>
         <source>Run a skill</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attach</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>AI</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rich text</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pictures and videos</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>From Nextcloud</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

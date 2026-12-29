@@ -77,6 +77,53 @@ GLYPHS = {
         ("num", 4, 23, 15, "2"), ("line", 24, 32, 58, 32, 4),
         ("num", 4, 39, 15, "3"), ("line", 24, 48, 58, 48, 4),
     ],
+    # The chat's tool row (0.45). A paper clip: attach.
+    "attach": [
+        ("line", 42, 18, 42, 46, 4), ("arc", 32, 46, 10, 0, 180, 4),
+        ("line", 22, 46, 22, 15, 4), ("arc", 29, 15, 7, 180, 360, 4),
+        ("line", 36, 15, 36, 44, 4), ("arc", 32, 44, 4, 0, 180, 4),
+        ("line", 28, 44, 28, 22, 4),
+    ],
+    # A camera with its lens.
+    "camera": [
+        ("rrect", 6, 20, 58, 52, 6, 4), ("ring", 32, 36, 9, 4),
+        ("line", 22, 20, 26, 12, 4), ("line", 26, 12, 38, 12, 4), ("line", 38, 12, 42, 20, 4),
+    ],
+    # Two sparkles: write with AI.
+    "ai": [
+        ("poly", [(28, 8), (33, 25), (50, 30), (33, 35), (28, 52), (23, 35), (6, 30), (23, 25)], 4),
+        ("line", 50, 42, 50, 58, 3.5), ("line", 42, 50, 58, 50, 3.5),
+    ],
+    # A clock: send later.
+    "clock": [
+        ("ring", 32, 32, 24, 4), ("line", 32, 32, 32, 18, 4), ("line", 32, 32, 42, 38, 4),
+    ],
+    # A flag: message priority.
+    "flag": [
+        ("line", 14, 8, 14, 58, 4), ("poly", [(14, 10), (50, 10), (42, 22), (50, 34), (14, 34)], 4),
+    ],
+    # "Aa": the rich text editor.
+    "text-format": [
+        ("line", 6, 52, 20, 12, 4), ("line", 20, 12, 34, 52, 4), ("line", 11, 38, 29, 38, 4),
+        ("ring", 46, 43, 9, 4), ("line", 55, 32, 55, 52, 4),
+    ],
+    # A picture: a frame with the sun and hills.
+    "picture": [
+        ("rrect", 6, 12, 58, 52, 6, 4), ("dot", 20, 25, 5),
+        ("line", 10, 48, 26, 32, 4), ("line", 26, 32, 36, 42, 4),
+        ("line", 36, 42, 44, 34, 4), ("line", 44, 34, 54, 44, 4),
+    ],
+    # A sheet with a folded corner: a file.
+    "file": [
+        ("poly", [(16, 6), (38, 6), (50, 18), (50, 58), (16, 58)], 4),
+        ("line", 38, 6, 38, 18, 4), ("line", 38, 18, 50, 18, 4),
+    ],
+    # A cloud: Nextcloud.
+    "cloud": [
+        ("line", 16, 48, 46, 48, 4), ("arc", 16, 38, 10, 90, 270, 4),
+        ("arc", 31, 29, 13, 190, 340, 4), ("arc", 46, 37, 11, 270, 450, 4),
+        ("line", 16, 28, 19, 27, 4),
+    ],
 }
 
 STROKE = 'fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"'

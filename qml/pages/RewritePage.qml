@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Frank Paul Silye
 // SPDX-License-Identifier: Apache-2.0
 
-// "Rewrite with AI" from ChatPage's push-up menu: the chosen AI agent
+// AI in ChatPage's tool row ("Rewrite with AI"): the chosen AI agent
 // rewrites the message being written (rewriter). On top is the agent (tap it
 // to choose another one, AgentsPage). Tapping a choice (shorter, longer,
 // better written, spelling and grammar, simpler, summed up, or translated

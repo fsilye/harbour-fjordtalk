@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- FjordTalk flag icon. Copyright (c) 2026 Frank Paul Silye. SPDX-License-Identifier: Apache-2.0 -->
+  <line x1="14" y1="8" x2="14" y2="58" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+  <polygon points="14,10 50,10 42,22 50,34 14,34" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="4"/>
+</svg>

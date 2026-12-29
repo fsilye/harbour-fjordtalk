@@ -4,19 +4,22 @@
 // The latest messages of a channel or direct message, newest at the bottom,
 // as chat bubbles (PostDelegate). Below them the message input (ChatInput):
 // a three-line text box with a send button, or the rich text editor. Swipe
-// left for ChannelInfoPage. Push up on the input area for the menu at the
-// very bottom of the screen: the rich text editor on/off, "Take a photo or
-// video" (ProCam or the Sailfish OS camera; CameraLauncher), "Send media" and
-// "Send file" (the system pickers; the latter for any file). Files are uploaded at once but wait as
-// thumbnails above the input (AttachmentQueue) and go out with the text on
-// Send. When the server has scheduled messages (scheduledPosts), the menu has
-// "Schedule message" (ScheduleDialog), and when it has message priority,
-// "Message priority" (not for replies); a chosen one is shown above the input.
-// When the server has AI agents with skills, "Run a skill" (SkillsPage) puts
-// a skill's text in the message, after the agent's @name.
-// With the option for it in Settings, the
-// menu also has "Share from Nextcloud" (NextcloudFilesPage), which adds a link
-// to the text. Tapping a
+// left for ChannelInfoPage. Below the text box is the tool row (0.45):
+// Attach opens a panel with "Take a photo or video" (ProCam or the Sailfish
+// OS camera; CameraLauncher), "Pictures and videos" and "File" (the system
+// pickers; the latter for any file) and, with the option for it in Settings,
+// "From Nextcloud" (NextcloudFilesPage, which adds a link to the text).
+// Camera takes a photo or video at once. Files are uploaded at once but wait
+// as thumbnails above the input (AttachmentQueue) and go out with the text
+// on Send. AI opens RewritePage when the server has AI agents. Later
+// (ScheduleDialog) is there when the server has scheduled messages
+// (scheduledPosts), and Important ("Message priority", not for replies) when
+// it has message priority; a chosen one is shown above the input. Rich text
+// turns the rich text editor on and off. Push up on the input area for the
+// menu at the very bottom of the screen with what is used now and then:
+// "Run a skill" (SkillsPage, when the server has AI agents with skills) puts
+// a skill's text in the message, after the agent's @name; "Undo the
+// rewrite" and "Summarize". Tapping a
 // message opens its menu (an ActionSheet over the page, not
 // a ListItem ContextMenu, which does not open reliably in this bottom-to-top
 // list): "React with emoji" (the emoji picker, then a reaction), "Reply"
@@ -33,8 +36,9 @@
 // agent in. With agents, outside the chat with one, the push-up menu has
 // "Summarize" (SummarizePage) and the menu of a message in a thread
 // "Summarize the thread" (summaries); the summary then opens on AgentPage.
-// With agents the push-up menu also has "Rewrite with AI" (or "Write with
-// AI" while nothing is written; RewritePage), and "Undo the rewrite" after.
+// With agents the tool row also has AI (RewritePage: rewrite the message,
+// or write one while nothing is written), and the push-up menu "Undo the
+// rewrite" after.
 // Which actions a message has follows Mattermost Mobile
 // (app/screens/post_options, Copyright (c) 2015-present Mattermost, Inc.,
 // Apache-2.0).
@@ -104,6 +108,8 @@ Page {
     // What this page waits for, as a thread and its chat share these.
     property bool awaitingCamera
     property bool scheduling
+    // The attach panel below the tool row is open.
+    property bool attachOpen
     // The message whose menu is open: { postId, rootId, author, snippet,
     // message, own, files, saved, replyCount }.
     property var menuTarget: null
@@ -136,6 +142,14 @@ Page {
     // The message as it was before RewritePage changed it; see undoRewrite().
     property string beforeRewrite
     property bool rewritten
+
+    // ProCam or the Sailfish OS camera; what is captured is attached.
+    function takePhoto() {
+        attachOpen = false
+        notice = ""
+        awaitingCamera = true
+        cameraLauncher.openCamera()
+    }
 
     function attachInfoPage() {
         if (inThread)
@@ -981,33 +995,158 @@ Page {
                 onTyped: typingWatcher.sendTyping(page.rootId)
             }
 
+            // The tool row (0.45): what the push-up menu used to hold, one
+            // tap away. The buttons share the width; those the server or
+            // the settings do not offer are left out.
+            Row {
+                id: toolRow
+
+                readonly property int shown: 3 + (aiTool.visible ? 1 : 0)
+                                             + (laterTool.visible ? 1 : 0)
+                                             + (priorityTool.visible ? 1 : 0)
+                readonly property real toolWidth: width / shown
+
+                x: Theme.paddingMedium
+                width: parent.width - 2 * x
+
+                ChatTool {
+                    width: toolRow.toolWidth
+                    iconName: "attach"
+                    text: qsTr("Attach")
+                    checked: page.attachOpen
+                    onClicked: page.attachOpen = !page.attachOpen
+                }
+
+                ChatTool {
+                    width: toolRow.toolWidth
+                    iconName: "camera"
+                    text: qsTr("Camera")
+                    onClicked: page.takePhoto()
+                }
+
+                ChatTool {
+                    id: aiTool
+
+                    width: toolRow.toolWidth
+                    iconName: "ai"
+                    text: qsTr("AI")
+                    visible: agentsModel.count > 0
+                    enabled: !chatInput.busy
+                    onClicked: {
+                        page.attachOpen = false
+                        page.askForRewrite()
+                    }
+                }
+
+                ChatTool {
+                    id: laterTool
+
+                    width: toolRow.toolWidth
+                    iconName: "clock"
+                    text: qsTr("Later")
+                    visible: serverFeatures.scheduledMessages
+                    enabled: !chatInput.busy
+                    onClicked: {
+                        page.attachOpen = false
+                        page.askForTime()
+                    }
+                }
+
+                ChatTool {
+                    id: priorityTool
+
+                    width: toolRow.toolWidth
+                    iconName: "flag"
+                    text: qsTr("Important")
+                    visible: serverFeatures.messagePriority && page.rootId.length === 0
+                    enabled: !chatInput.busy
+                    checked: page.priority.length > 0
+                    onClicked: {
+                        page.attachOpen = false
+                        priorityMenu.open()
+                    }
+                }
+
+                ChatTool {
+                    width: toolRow.toolWidth
+                    iconName: "text-format"
+                    text: qsTr("Rich text")
+                    checked: settings.richTextEditor
+                    onClicked: settings.richTextEditor = !settings.richTextEditor
+                }
+            }
+
+            // The attach panel, opened by Attach in the tool row.
+            Grid {
+                id: attachPanel
+
+                readonly property int shown: nextcloudTile.visible ? 4 : 3
+                readonly property real tileWidth: (width - (columns - 1) * spacing) / columns
+
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                columns: shown === 4 ? 2 : 3
+                spacing: Theme.paddingMedium
+                visible: page.attachOpen
+
+                ChatTool {
+                    width: attachPanel.tileWidth
+                    tile: true
+                    iconName: "camera"
+                    text: qsTr("Take a photo or video")
+                    onClicked: page.takePhoto()
+                }
+
+                ChatTool {
+                    width: attachPanel.tileWidth
+                    tile: true
+                    iconName: "picture"
+                    text: qsTr("Pictures and videos")
+                    enabled: page.uploads.count < 10
+                    onClicked: {
+                        page.attachOpen = false
+                        pageStack.push(mediaPicker)
+                    }
+                }
+
+                ChatTool {
+                    width: attachPanel.tileWidth
+                    tile: true
+                    iconName: "file"
+                    text: qsTr("File")
+                    enabled: page.uploads.count < 10
+                    onClicked: {
+                        page.attachOpen = false
+                        pageStack.push(filePicker)
+                    }
+                }
+
+                ChatTool {
+                    id: nextcloudTile
+
+                    width: attachPanel.tileWidth
+                    tile: true
+                    iconName: "cloud"
+                    text: qsTr("From Nextcloud")
+                    visible: settings.nextcloudFiles && nextcloud.loggedIn
+                    onClicked: {
+                        page.attachOpen = false
+                        page.askForNextcloudFile()
+                    }
+                }
+            }
+
             Item {
                 width: parent.width
                 height: Theme.paddingSmall
             }
         }
 
+        // What is used now and then. Without any of it there is no menu.
         PushUpMenu {
             busy: page.uploads.uploading
-
-            MenuItem {
-                text: settings.richTextEditor ? qsTr("Simple text editor") : qsTr("Rich text editor")
-                onClicked: settings.richTextEditor = !settings.richTextEditor
-            }
-
-            MenuItem {
-                text: qsTr("Schedule message")
-                visible: serverFeatures.scheduledMessages
-                enabled: !chatInput.busy
-                onClicked: page.askForTime()
-            }
-
-            MenuItem {
-                text: qsTr("Message priority")
-                visible: serverFeatures.messagePriority && page.rootId.length === 0
-                enabled: !chatInput.busy
-                onClicked: priorityMenu.open()
-            }
+            visible: page.rewritten || (page.summarizable && !page.inThread)
+                     || (skills.available && agentsModel.count > 0)
 
             MenuItem {
                 text: qsTr("Run a skill")
@@ -1028,43 +1167,9 @@ Page {
             }
 
             MenuItem {
-                text: chatInput.hasText ? qsTr("Rewrite with AI") : qsTr("Write with AI")
-                visible: agentsModel.count > 0
-                enabled: !chatInput.busy
-                onClicked: page.askForRewrite()
-            }
-
-            MenuItem {
                 text: qsTr("Summarize")
                 visible: page.summarizable && !page.inThread
                 onClicked: page.askForSummary()
-            }
-
-            MenuItem {
-                text: qsTr("Share from Nextcloud")
-                visible: settings.nextcloudFiles && nextcloud.loggedIn
-                onClicked: page.askForNextcloudFile()
-            }
-
-            MenuItem {
-                text: qsTr("Take a photo or video")
-                onClicked: {
-                    page.notice = ""
-                    page.awaitingCamera = true
-                    cameraLauncher.openCamera()
-                }
-            }
-
-            MenuItem {
-                text: qsTr("Send media")
-                enabled: page.uploads.count < 10
-                onClicked: pageStack.push(mediaPicker)
-            }
-
-            MenuItem {
-                text: qsTr("Send file")
-                enabled: page.uploads.count < 10
-                onClicked: pageStack.push(filePicker)
             }
         }
     }
