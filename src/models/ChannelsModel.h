@@ -30,7 +30,8 @@ struct ScheduledPost;
 // recent). The "section" role is a key, see sectionTitle(). A collapsed
 // category has one "placeholder" row, which only keeps its header in the
 // list. "muted" chats count as unread only when the user is mentioned. Direct messages are named after the other
-// user and carry their profile picture ("avatarUrl", empty when none).
+// user and carry their profile picture ("avatarUrl", empty when none) and
+// their user id ("partnerId", for UserStatuses).
 // "unreadCount" and "mentionCount" come from the user's channel memberships.
 //
 // "filter" searches the chats: while set, the list holds every chat whose
@@ -59,6 +60,7 @@ public:
         MutedRole,
         PlaceholderRole,
         ScheduledIdRole, // empty: the row is a chat
+        PartnerIdRole,   // a direct message's other user; else empty
     };
 
     static constexpr int MaxDirectMessages = 10;
@@ -94,6 +96,8 @@ public:
     Q_INVOKABLE bool leavable(const QString &channelId) const;
     // The user's direct message with someone, when they have one; else empty.
     Q_INVOKABLE QString directChannelWith(const QString &userId) const;
+    // The other user of a direct message the user has; else empty.
+    Q_INVOKABLE QString partnerOf(const QString &channelId) const;
     // Moves viewed chats out of Unreads, and chats in and out of Drafts. Call it when the list is shown
     // again, not while a row is being tapped (it resets the model).
     Q_INVOKABLE void reorder();

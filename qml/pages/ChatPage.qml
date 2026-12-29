@@ -89,6 +89,14 @@ Page {
     property string threadId
     property var chat: null
     readonly property bool inThread: threadId.length > 0
+    // A direct message's other user, for their status under the name. Read
+    // again when the chat list has loaded: a chat opened from a
+    // notification may come first.
+    readonly property string partnerId: channelType === "D"
+                                        && (channelsModel.busy || channelsModel.count >= 0)
+                                        ? channelsModel.partnerOf(channelId) : ""
+    readonly property string partnerStatus: partnerId.length > 0 && userStatuses.revision >= 0
+                                            ? userStatuses.track(partnerId) : ""
     readonly property var posts: inThread ? threadPosts : postsModel
     readonly property var uploads: inThread ? threadAttachments : attachments
     property bool threadOpen // on top of this chat
@@ -149,6 +157,16 @@ Page {
         notice = ""
         awaitingCamera = true
         cameraLauncher.openCamera()
+    }
+
+    function statusText(status) {
+        switch (status) {
+        case "online": return qsTr("Online")
+        case "away": return qsTr("Away")
+        case "dnd": return qsTr("Do Not Disturb")
+        case "offline": return qsTr("Offline")
+        }
+        return ""
     }
 
     function attachInfoPage() {
@@ -670,7 +688,7 @@ Page {
         id: header
 
         title: page.inThread ? qsTr("Thread") : page.channelName
-        description: page.inThread ? page.channelName : ""
+        description: page.inThread ? page.channelName : page.statusText(page.partnerStatus)
     }
 
     BackgroundItem {
@@ -756,6 +774,8 @@ Page {
         delegate: PostDelegate {
             author: model.author
             avatarUrl: model.avatarUrl
+            authorStatus: model.groupEnd && !model.own && userStatuses.revision >= 0
+                          ? userStatuses.track(model.authorId) : ""
             html: model.agent && agentAnswers.revision >= 0
                   ? agentAnswers.show(model.postId, model.html) : model.html
             files: model.files

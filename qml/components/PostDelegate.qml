@@ -13,6 +13,8 @@
     Properties:
         author (string)     - username of the writer.
         avatarUrl (url)     - the writer's profile picture; empty for none.
+        authorStatus (string) - the writer's status, as a StatusDot by the
+                            picture when it is shown; empty for none.
         html (string)       - the message as Qt StyledText.
         files (var)         - attached files (PostsModel's "files" role).
         messageAttachments (var) - from integrations, see ChatBubble.
@@ -59,6 +61,7 @@ ListItem {
 
     property string author
     property string avatarUrl
+    property string authorStatus
     property string html
     property var files: []
     property var messageAttachments: []
@@ -159,6 +162,23 @@ ListItem {
                     enabled: root.groupEnd && !root.own
                     onClicked: root.authorClicked()
                 }
+            }
+
+            // Where the picture is, or would be: the status dot sits on its
+            // corner, also for someone without a picture.
+            Item {
+                id: avatarBox
+
+                anchors.left: parent.left
+                anchors.leftMargin: Theme.horizontalPageMargin
+                anchors.bottom: bubble.bottom
+                width: root.avatarSize
+                height: width
+            }
+
+            StatusDot {
+                target: avatarBox
+                status: root.groupEnd && !root.own ? root.authorStatus : ""
             }
 
             ChatBubble {

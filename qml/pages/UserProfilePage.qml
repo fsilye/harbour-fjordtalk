@@ -89,6 +89,8 @@ Page {
             PersonDetails {
                 width: parent.width
                 details: page.loaded ? page.details : ({})
+                status: page.loaded && !!page.details.userId && userStatuses.revision >= 0
+                        ? userStatuses.track(page.details.userId) : ""
                 localTime: page.loaded && page.now
                            ? userProfile.localTime(page.details.timeZone || "") : ""
                 visible: page.loaded

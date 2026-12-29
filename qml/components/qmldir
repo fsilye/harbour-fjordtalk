@@ -51,3 +51,4 @@ AttachmentCard 1.0 AttachmentCard.qml
 DialogElement 1.0 DialogElement.qml
 ClearAfterBox 1.0 ClearAfterBox.qml
 ChatTool 1.0 ChatTool.qml
+StatusDot 1.0 StatusDot.qml

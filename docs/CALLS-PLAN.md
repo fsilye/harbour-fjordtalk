@@ -1,7 +1,7 @@
 # Plan: Mattermost Calls i FjordTalk
 
 Skrevet 29.12.2026, etter FjordTalk 0.44. Ingenting her er bygget ennå.
-0.45 ble ikonraden under tekstfeltet (mockup B), så Calls begynner på 0.46.
+0.45 ble ikonraden under tekstfeltet (mockup B) og 0.46 statusprikker på brukerbildene, så Calls begynner på 0.47.
 
 ## 1. Hva Mattermost Calls er nå
 
@@ -48,13 +48,13 @@ Skrevet 29.12.2026, etter FjordTalk 0.44. Ingenting her er bygget ennå.
 | B. Mattermosts egen nettside i WebView | Som FjordMeet sin vei A | Lite arbeid | Ser ikke ut som Sailfish. Innlogging i nettvisningen. Mattermost sin nettside er tung på telefon |
 | C. Native C++ (LiveKit sitt C++-SDK eller libdatachannel + Opus + PulseAudio) | All media i C++ | Full kontroll over lyd og bakgrunn | Mye arbeid. LiveKit sitt SDK bygger på libwebrtc, som er svært tungt å bygge for Sailfish. Ekkokansellering må vi lage selv |
 
-**Valg:** vei A, prøvd i stoppunktet (0.47) før noe mer bygges. Holder den
+**Valg:** vei A, prøvd i stoppunktet (0.48) før noe mer bygges. Holder den
 ikke, ser vi på C.
 
 For servere med **Calls 1.x** gjør vi signaliseringen i C++ over FjordTalks
 egen websocket (msgpack + zlib). Media går gjennom `RTCPeerConnection` i den
 samme skjulte siden. Dette bygges bare hvis dine servere fortsatt har 1.x
-(trinn 0.53).
+(trinn 0.54).
 
 ## 4. Trinn
 
@@ -62,19 +62,19 @@ Hvert trinn er en versjon. Rettelser blir 0.x.y.
 
 | Trinn | Innhold | Ferdig når |
 |---|---|---|
-| **0.46** | **Samtaler synlige, uten lyd.** Finn ut om serveren har Calls, og hvilken versjon og transport (`version`, `config`). «Samtale pågår» i chatlisten og øverst i chatten, med hvem som er med. Samtalemeldinger (`custom_calls`) vises som kort: startet, varighet, deltakere. Live gjennom websocket-hendelsene (samtale startet eller sluttet, noen kom eller gikk) | Kortene og «pågår» stemmer med Mattermost på PC |
-| **0.47** | **Stoppunkt: prøv vei A.** En testside fra chattens meny blir med i en samtale med bare lyd: livekit-client i skjult WebView, mikrofon. Målinger: tid til lyd, CPU, batteri over 10 minutter, ekko på høyttaler, om samtalen overlever at skjermen slukker | Beslutning: vei A eller C, skrevet ned med målinger |
-| **0.48** | **Lydsamtaler.** Start eller bli med i direktemeldinger, grupper og kanaler. Samtalesiden (Silica): deltakere med bilde, hvem som snakker, tid, demp, øre eller høyttaler, Forlat. Nærhetssensoren slukker skjermen ved øret. Telefonen holdes våken. Samtalelinje i chatten mens du er med. Cover under samtale. Varsler hvis gratisgrensen (40 min, bare én-til-én) eller lisensen stopper samtalen | En samtale på 30 minutter uten brudd |
-| **0.49** | **Ringing.** Innkommende samtale i en direktemelding eller gruppe gir varsel med Svar og Avvis og ringelyd (ngfd, som i FjordMeet). Ringetone mens vi ringer ut. «Avvis» kaller `dismiss-notification`. Følger `EnableRinging` på serveren | Ringing virker med Mattermost på PC i begge retninger |
-| **0.50** | **I samtalen.** Rekk opp hånden, reaksjoner, melding om opptak, transkripsjon og live-teksting når serveren har det. Vertskontroller for verten: demp én eller alle, fjern, gjør til vert, senk hånden, stopp skjermdeling, avslutt for alle | Alt fungerer mot en samtale fra PC |
-| **0.51** | **Se skjermdeling og video.** Se det andre deler. Video i direktemeldinger når `EnableVideo` er på: se den andre og send fra fram- eller bakkameraet | Skjermdeling fra PC vises leselig på telefonen |
-| **0.52** | **Robusthet.** Bytte mellom wifi og mobil under samtalen, gjentilkobling, TURN (`turn-credentials`), samtale mens appen er i bakgrunnen, Bluetooth-headset | **Stoppunkt:** samtale mens telefonen bytter nett |
-| **0.53** | *Bare hvis nødvendig:* Calls 1.x (rtcd) med egen signalisering | En lydsamtale på en server med Calls 1.x |
+| **0.47** | **Samtaler synlige, uten lyd.** Finn ut om serveren har Calls, og hvilken versjon og transport (`version`, `config`). «Samtale pågår» i chatlisten og øverst i chatten, med hvem som er med. Samtalemeldinger (`custom_calls`) vises som kort: startet, varighet, deltakere. Live gjennom websocket-hendelsene (samtale startet eller sluttet, noen kom eller gikk) | Kortene og «pågår» stemmer med Mattermost på PC |
+| **0.48** | **Stoppunkt: prøv vei A.** En testside fra chattens meny blir med i en samtale med bare lyd: livekit-client i skjult WebView, mikrofon. Målinger: tid til lyd, CPU, batteri over 10 minutter, ekko på høyttaler, om samtalen overlever at skjermen slukker | Beslutning: vei A eller C, skrevet ned med målinger |
+| **0.49** | **Lydsamtaler.** Start eller bli med i direktemeldinger, grupper og kanaler. Samtalesiden (Silica): deltakere med bilde, hvem som snakker, tid, demp, øre eller høyttaler, Forlat. Nærhetssensoren slukker skjermen ved øret. Telefonen holdes våken. Samtalelinje i chatten mens du er med. Cover under samtale. Varsler hvis gratisgrensen (40 min, bare én-til-én) eller lisensen stopper samtalen | En samtale på 30 minutter uten brudd |
+| **0.50** | **Ringing.** Innkommende samtale i en direktemelding eller gruppe gir varsel med Svar og Avvis og ringelyd (ngfd, som i FjordMeet). Ringetone mens vi ringer ut. «Avvis» kaller `dismiss-notification`. Følger `EnableRinging` på serveren | Ringing virker med Mattermost på PC i begge retninger |
+| **0.51** | **I samtalen.** Rekk opp hånden, reaksjoner, melding om opptak, transkripsjon og live-teksting når serveren har det. Vertskontroller for verten: demp én eller alle, fjern, gjør til vert, senk hånden, stopp skjermdeling, avslutt for alle | Alt fungerer mot en samtale fra PC |
+| **0.52** | **Se skjermdeling og video.** Se det andre deler. Video i direktemeldinger når `EnableVideo` er på: se den andre og send fra fram- eller bakkameraet | Skjermdeling fra PC vises leselig på telefonen |
+| **0.53** | **Robusthet.** Bytte mellom wifi og mobil under samtalen, gjentilkobling, TURN (`turn-credentials`), samtale mens appen er i bakgrunnen, Bluetooth-headset | **Stoppunkt:** samtale mens telefonen bytter nett |
+| **0.54** | *Bare hvis nødvendig:* Calls 1.x (rtcd) med egen signalisering | En lydsamtale på en server med Calls 1.x |
 | senere | Telefonsamtaler gjennom serverens SIP-trunk (`phone-call`), hvis serveren har det | |
 
 ## 5. Det som må på plass rundt koden
 
-- **Sailjail:** `Microphone` fra 0.47, og `Camera` fra 0.51.
+- **Sailjail:** `Microphone` fra 0.48, og `Camera` fra 0.52.
 - **Distribusjon:** Chum og OpenRepos. Harbour tillater ikke mikrofon i en
   WebView.
 - **Testserver:**
@@ -90,6 +90,6 @@ Hvert trinn er en versjon. Rettelser blir 0.x.y.
 1. Hvilken Calls-versjon og utgave dine servere har. Med gratisutgaven blir
    det bare én-til-én, opptil 40 minutter.
 2. Om livekit-client kjører i Gecko-versjonen til Sailfish 5.x (stoppunkt
-   0.47).
+   0.48).
 3. Lyd til øret eller høyttaleren fra Gecko. FjordMeet hadde samme spørsmål.
 4. Om lyden fortsetter når FjordTalk er i bakgrunnen og skjermen er slukket.

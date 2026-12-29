@@ -33,6 +33,7 @@ QString timeZone(const QJsonObject &user)
 QVariantMap userDetails(const QJsonObject &user)
 {
     QVariantMap details;
+    details.insert(QStringLiteral("userId"), text(user, "id"));
     details.insert(QStringLiteral("username"), text(user, "username"));
     details.insert(QStringLiteral("fullName"), fullName(user));
     details.insert(QStringLiteral("nickname"), text(user, "nickname"));

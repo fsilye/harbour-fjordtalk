@@ -7,9 +7,11 @@
     known. Grows with the system text size.
 
     Properties:
-        details (var)      - { username, fullName, nickname, position,
-                             avatarUrl, bot }, as ChannelInfo and
+        details (var)      - { userId, username, fullName, nickname,
+                             position, avatarUrl, bot }, as ChannelInfo and
                              UserProfile give them.
+        status (string)    - "online", "away", "dnd", "offline" or empty:
+                             a StatusDot on the picture and a Status line.
         localTime (string) - the time where the person is; empty: unknown.
 
     Example:
@@ -29,12 +31,46 @@ Column {
     property var details: ({})
     property string localTime
 
+    property string status
+
     spacing: Theme.paddingMedium
 
-    Avatar {
-        anchors.horizontalCenter: parent.horizontalCenter
-        source: root.details.avatarUrl || ""
-        size: Theme.itemSizeHuge * Math.min(FontScale.factor, 1.5)
+    // The dot is beside the picture, not in it: Avatar cuts what it draws
+    // into a circle.
+    Item {
+        width: parent.width
+        height: avatar.height
+        visible: avatar.ready
+
+        Avatar {
+            id: avatar
+
+            anchors.horizontalCenter: parent.horizontalCenter
+            source: root.details.avatarUrl || ""
+            size: Theme.itemSizeHuge * Math.min(FontScale.factor, 1.5)
+        }
+
+        // On the circle's edge, low on the right, as on the small pictures.
+        StatusDot {
+            size: avatar.width * 0.2
+            x: avatar.x + avatar.width * 0.78
+            y: avatar.y + avatar.height * 0.78
+            status: root.details.bot !== true ? root.status : ""
+        }
+    }
+
+    DetailItem {
+        label: qsTr("Status")
+        value: {
+            switch (root.status) {
+            case "online": return qsTr("Online")
+            case "away": return qsTr("Away")
+            case "dnd": return qsTr("Do Not Disturb")
+            case "offline": return qsTr("Offline")
+            }
+            return ""
+        }
+        visible: value.length > 0 && root.details.bot !== true
     }
 
     DetailItem {

@@ -154,6 +154,7 @@ QVariant ChannelsModel::data(const QModelIndex &index, int role) const
     case MutedRole: return channel.muted;
     case PlaceholderRole: return channel.placeholder;
     case ScheduledIdRole: return channel.scheduledId;
+    case PartnerIdRole: return channel.partnerId(m_userId);
     default: return QVariant();
     }
 }
@@ -172,6 +173,7 @@ QHash<int, QByteArray> ChannelsModel::roleNames() const
         {MutedRole, "muted"},
         {PlaceholderRole, "placeholder"},
         {ScheduledIdRole, "scheduledId"},
+        {PartnerIdRole, "partnerId"},
     };
 }
 
@@ -300,6 +302,13 @@ QString ChannelsModel::directChannelWith(const QString &userId) const
         return c.type == QLatin1String("D") && c.partnerId(m_userId) == userId;
     });
     return it == m_all.cend() ? QString() : it->id;
+}
+
+QString ChannelsModel::partnerOf(const QString &channelId) const
+{
+    const auto it = std::find_if(m_all.cbegin(), m_all.cend(),
+                                 [&channelId](const Channel &channel) { return channel.id == channelId; });
+    return it == m_all.cend() ? QString() : it->partnerId(m_userId);
 }
 
 void ChannelsModel::reorder()

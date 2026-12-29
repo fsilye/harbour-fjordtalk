@@ -5,7 +5,7 @@ This project aims to make a client based on the source code for Mattermost Mobil
 
 I hope this project shows my passion for Mattermost and Sailfish OS, and truly hope that I will be able to combine this two projects in to a beautiful app that I can use at work and at home. As I am not a coder, this app is developed with Claude (AI).
 
-## Features (0.45)
+## Features (0.46)
 
 - Log in with email/username and password, as the server allows (including AD/LDAP).
 - Multi-factor authentication: the app asks for the authenticator code when the server requires it.
@@ -16,6 +16,7 @@ I hope this project shows my passion for Mattermost and Sailfish OS, and truly h
 - New message (pulley menu of the chat list): search for anyone on the server, choose one person for a direct message or up to seven for a group message, and start the chat. If you already have a chat with the same people, that one opens.
 - Channels: "Browse channels" (pulley menu of the chat list) lists the team's public channels with their purpose; search them, tap one to join it and read it. Its pulley menu creates a public or private channel. A chat's menu (hold it in the chat list) and the push-up menu of channel info leave a channel; the team's default channel (Town Square) cannot be left.
 - Profile pictures next to the names of users who have uploaded one.
+- Online status: a green (Online), yellow (Away) or red (Do Not Disturb) dot in the bottom right corner of a person's picture or icon - in the chat list for direct messages, by their messages in a chat, in channel info's member list and in New message. A direct message shows the status under the name, and a person's details have a Status line. Like Mattermost's web app, FjordTalk asks the server for the statuses of the people on screen, and again every minute while it is in front; someone offline has no dot.
 - Attach pictures, videos and any other file, such as an .rpm package, with Attach in the tool row below the text box in a chat (Sailfish OS' own pickers), or take a photo or video with Camera (ProCam when installed, else the Sailfish OS camera); they wait as thumbnails above the text box and go out with your text when you press Send.
 - Pictures in a chat are sharp: they are loaded from the server's preview at the size they are shown. Tap one to see it on the whole screen, pinch or tap twice to zoom, and pull down to save it to Downloads.
 - Read PDF and Markdown documents from a chat in the app: tap one to open it, scroll, and close it with the X in the top right corner. Nothing is loaded from the network but the document itself.

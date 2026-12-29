@@ -10,6 +10,8 @@
         username (string)   - shown as "@username".
         fullName (string)   - second line; hidden when empty.
         avatarUrl (url)     - the profile picture; empty for none.
+        status (string)     - their status as a StatusDot on the picture:
+                              "online", "away", "dnd", "offline" or empty.
         chosen (bool)       - highlighted, with a check mark on the right, for
                               choosing people.
         emojiUrl (url)      - an emoji picture on the right (who reacted with
@@ -32,6 +34,7 @@ ListItem {
     property string username
     property string fullName
     property string avatarUrl
+    property string status
     property bool chosen
     property string emojiUrl
 
@@ -61,6 +64,11 @@ ListItem {
             source: "image://theme/icon-m-person"
             visible: !avatar.ready
         }
+    }
+
+    StatusDot {
+        target: picture
+        status: root.status
     }
 
     Column {

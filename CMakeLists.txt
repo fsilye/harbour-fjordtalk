@@ -118,6 +118,7 @@ add_executable(harbour-fjordtalk
     src/sync/ServerStatuses.cpp
     src/sync/Summaries.cpp
     src/sync/TypingWatcher.cpp
+    src/sync/UserStatuses.cpp
 )
 target_include_directories(harbour-fjordtalk PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/src

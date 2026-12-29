@@ -267,6 +267,8 @@ Page {
             displayName: model.displayName
             type: model.type
             avatarUrl: model.avatarUrl
+            status: model.type === "D" && userStatuses.revision >= 0
+                    ? userStatuses.track(model.partnerId) : ""
             subtitle: model.draft
             unreadCount: model.unreadCount
             mentionCount: model.mentionCount

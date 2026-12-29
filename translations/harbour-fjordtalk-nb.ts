@@ -548,6 +548,22 @@
         <source>From Nextcloud</source>
         <translation>Fra Nextcloud</translation>
     </message>
+    <message>
+        <source>Online</source>
+        <translation>Pålogget</translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation>Borte</translation>
+    </message>
+    <message>
+        <source>Do Not Disturb</source>
+        <translation>Ikke forstyrr</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Frakoblet</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -2476,6 +2492,26 @@
     <message>
         <source>Bot</source>
         <translation>Bot</translation>
+    </message>
+    <message>
+        <source>Status</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>Online</source>
+        <translation>Pålogget</translation>
+    </message>
+    <message>
+        <source>Away</source>
+        <translation>Borte</translation>
+    </message>
+    <message>
+        <source>Do Not Disturb</source>
+        <translation>Ikke forstyrr</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Frakoblet</translation>
     </message>
 </context>
 <context>

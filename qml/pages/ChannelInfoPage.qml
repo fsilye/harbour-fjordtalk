@@ -131,6 +131,8 @@ Page {
             PersonDetails {
                 width: parent.width
                 details: page.details
+                status: page.isDirect && !!page.details.userId && userStatuses.revision >= 0
+                        ? userStatuses.track(page.details.userId) : ""
                 localTime: page.now ? userProfile.localTime(page.details.timeZone || "") : ""
                 visible: page.isDirect
             }
@@ -197,6 +199,7 @@ Page {
             username: model.username
             fullName: model.fullName
             avatarUrl: model.avatarUrl
+            status: userStatuses.revision >= 0 ? userStatuses.track(model.userId) : ""
             onClicked: pageStack.push(Qt.resolvedUrl("UserProfilePage.qml"),
                                       { userId: model.userId, teamId: page.teamId })
         }

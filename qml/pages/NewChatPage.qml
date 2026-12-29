@@ -115,6 +115,7 @@ Page {
             fullName: model.bot ? qsTr("Bot") + (model.fullName ? " · " + model.fullName : "")
                                 : model.fullName
             avatarUrl: model.avatarUrl
+            status: userStatuses.revision >= 0 ? userStatuses.track(model.userId) : ""
             chosen: model.chosen
             onClicked: page.choose(model.userId)
         }

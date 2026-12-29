@@ -1,3 +1,12 @@
+* Tue Dec 29 2026 Frank Paul Silye 0.46-1
+- Online status of other people: a green (Online), yellow (Away) or red
+  (Do Not Disturb) dot in the bottom right corner of their picture or icon,
+  in the chat list (direct messages), by their messages in a chat, in the
+  member list and when starting a new chat. A direct message shows the
+  status under the name, and a person's details show it as a line. The
+  statuses are fetched for the people on screen and again every minute
+  while FjordTalk is in front.
+
 * Tue Dec 29 2026 Frank Paul Silye 0.45-1
 - A tool row below the text box in a chat, so the push-up menu is short:
   Attach (a panel with Take a photo or video, Pictures and videos, File and

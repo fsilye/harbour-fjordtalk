@@ -21,6 +21,9 @@
         placeholder (bool)   - takes no room and shows nothing.
         type (string)        - Mattermost channel type: "O" public, "P" private,
                                "D" direct message, "G" group message.
+        status (string)      - a direct message's other user's status, as a
+                               StatusDot on the picture or icon: "online",
+                               "away", "dnd", "offline" or empty.
 
     Example:
         delegate: ChannelDelegate {
@@ -41,6 +44,7 @@ ListItem {
     property string displayName
     property string type
     property string avatarUrl
+    property string status
     property string subtitle
     property int unreadCount
     property int mentionCount
@@ -88,6 +92,20 @@ ListItem {
         anchors.centerIn: icon
         source: root.avatarUrl
         size: root.pictureSize
+    }
+
+    // Where the picture is, or would be: the dot sits on its corner.
+    Item {
+        id: pictureBox
+
+        anchors.centerIn: icon
+        width: root.pictureSize
+        height: width
+    }
+
+    StatusDot {
+        target: pictureBox
+        status: root.status
     }
 
     Column {
