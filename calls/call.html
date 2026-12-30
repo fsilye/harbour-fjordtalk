@@ -1,11 +1,20 @@
 <!DOCTYPE html>
 <!-- Copyright (c) 2026 Frank Paul Silye -->
 <!-- SPDX-License-Identifier: Apache-2.0 -->
-<!-- FjordTalk's own page for the sound of a Mattermost call: it has no
-     looks, the app shows everything (CallTestPage). See call.js. -->
+<!-- FjordTalk's own page for a Mattermost call: the sound, and the video
+     (0.52), which the app shows on the call page. See call.js. -->
 <html>
 <head>
 <meta charset="utf-8">
+<!-- Pinch to zoom into a shared screen (0.52). -->
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=6, user-scalable=yes">
+<style>
+html, body { margin: 0; height: 100%; background: #000; }
+#main { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
+#main video { width: 100%; height: 100%; object-fit: contain; }
+#me { position: absolute; right: 8px; bottom: 8px; width: 28%; }
+#me video { width: 100%; border-radius: 6px; }
+</style>
 <title>FjordTalk call</title>
 <script>
 // Script errors before call.js is running, for the test page's report

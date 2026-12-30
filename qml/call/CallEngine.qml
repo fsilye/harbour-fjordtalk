@@ -13,6 +13,12 @@
 // calls.join(), leave(), setMuted(), startAudio() and makeReport(), which
 // end up here. The WebView is only there during a call: Gecko takes about
 // half a gigabyte.
+//
+// Video (0.52): the WebView is one pixel out of sight, and moves to where
+// CallPage wants the video (calls.videoArea, scene coordinates) while that
+// page shows a screen share or a camera. The user's camera (calls.setCamera,
+// switchCamera) is only offered in direct messages when the server has
+// EnableVideo.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Sailfish.WebView 1.0
@@ -63,6 +69,18 @@ Item {
                                    && phase !== "removed" && phase !== "dropped"
                                    && phase !== "left"
     readonly property bool inCall: phase === "connected" || phase === "reconnecting"
+    readonly property bool canCamera: calls.videoEnabled && channelType === "D"
+    // calls.videoArea in this item's coordinates (the window may be turned).
+    readonly property rect videoRect: {
+        var r = calls.videoArea
+        if (!inCall || r.width <= 1 || r.height <= 1)
+            return Qt.rect(0, 0, 0, 0)
+        var a = engine.mapFromItem(null, r.x, r.y)
+        var b = engine.mapFromItem(null, r.x + r.width, r.y + r.height)
+        return Qt.rect(Math.min(a.x, b.x), Math.min(a.y, b.y),
+                       Math.abs(b.x - a.x), Math.abs(b.y - a.y))
+    }
+    readonly property bool videoShown: videoRect.width > 1
 
     function noteApp(text) {
         var list = appEvents.slice()
@@ -99,6 +117,25 @@ Item {
         wanted = true
         calls.requestSession(id)
         publish()
+    }
+
+    // Which camera the web view gets: the front or the back one, by its
+    // name when Sailfish names it, else the first (front) or the second.
+    function cameraChoice(list) {
+        var back = pageState.facing === "environment"
+        var count = list && list.length !== undefined ? list.length : 0
+        for (var i = 0; i < count; i++) {
+            var item = list[i]
+            var name = String(typeof item === "string" ? item
+                                                       : (item && (item.name || item.label)) || "")
+                    .toLowerCase()
+            if (back && (name.indexOf("back") >= 0 || name.indexOf("rear") >= 0
+                         || name.indexOf("primary") >= 0))
+                return i
+            if (!back && (name.indexOf("front") >= 0 || name.indexOf("secondary") >= 0))
+                return i
+        }
+        return back && count > 1 ? 1 : 0
     }
 
     // Leaves the room, and lets the page go a moment later.
@@ -245,6 +282,7 @@ Item {
                           muted: list[i].muted, speaking: list[i].speaking,
                           hand: list[i].hand > 0, handAt: list[i].hand, order: i,
                           host: list[i].user === hostId,
+                          screen: list[i].screen === true, camera: list[i].camera === true,
                           name: nameOf(list[i].user, list[i].self),
                           avatarUrl: String(person.avatarUrl || "") })
         }
@@ -291,7 +329,13 @@ Item {
             transcribing: info.transcribing === true,
             captioning: pageState.captions === true || info.captioning === true,
             reactions: reactions,
-            captions: lines
+            captions: lines,
+            video: pageState.video || "",
+            videoName: pageState.videoUser ? nameOf(pageState.videoUser, pageState.videoUser === myUser) : "",
+            camera: pageState.camera || "off",
+            cameraProblem: pageState.cameraError || "",
+            facing: pageState.facing || "user",
+            canCamera: canCamera
         }
     }
 
@@ -332,18 +376,26 @@ Item {
         return lines.join("\n") + "\n"
     }
 
-    // The microphone, for FjordTalk's own page only.
+    // The microphone, and in a direct message the camera (0.52), for
+    // FjordTalk's own page only.
     function answerDevices(request) {
         var devices = request.devices || {}
         var origin = String(request.origin || "")
-        if (!("microphone" in devices) || (origin.length > 0 && origin.indexOf("file") !== 0
-                                           && origin !== "null")) {
+        var wantsCamera = "camera" in devices
+        var ownPage = origin.length === 0 || origin.indexOf("file") === 0 || origin === "null"
+        if (!ownPage || (!("microphone" in devices) && !wantsCamera)
+                || (wantsCamera && !canCamera)) {
             noteApp("device request refused")
             request.rejected()
             return
         }
-        request.choices = { microphone: 0 }
-        noteApp("microphone allowed")
+        var choices = {}
+        if ("microphone" in devices)
+            choices.microphone = 0
+        if (wantsCamera)
+            choices.camera = cameraChoice(devices.camera)
+        request.choices = choices
+        noteApp(wantsCamera ? "camera allowed" : "microphone allowed")
         request.accepted()
     }
 
@@ -355,6 +407,11 @@ Item {
         onLeaveRequested: engine.leave()
         onMuteRequested: engine.command("setMuted", [muted])
         onRaiseHandRequested: engine.command("raiseHand", [up])
+        onCameraRequested: {
+            if (engine.canCamera || !on)
+                engine.command("setCamera", [on])
+        }
+        onSwitchCameraRequested: engine.command("switchCamera")
         onReactionRequested: engine.command("sendReaction", [name, unified, literal])
         onHostActionFailed: {
             engine.notice = errorText
@@ -517,10 +574,12 @@ Item {
             }
         }
         // Out of sight below the pages; one pixel, as a WebView with no
-        // size may not run at all.
-        anchors.bottom: parent.bottom
-        width: 1
-        height: 1
+        // size may not run at all. Where the call page wants it while it
+        // shows video.
+        x: engine.videoShown ? engine.videoRect.x : 0
+        y: engine.videoShown ? engine.videoRect.y : engine.height - 1
+        width: engine.videoShown ? engine.videoRect.width : 1
+        height: engine.videoShown ? engine.videoRect.height : 1
         sourceComponent: Component {
             WebView {
                 id: web

@@ -255,6 +255,9 @@ ApplicationWindow {
         id: callEngine
 
         anchors.fill: parent
+        // Its web view shows the call's video over the call page (0.52);
+        // the engine takes no taps itself. Below CallBar (z 50).
+        z: 40
     }
 
     Connections {

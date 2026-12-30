@@ -9,7 +9,13 @@
 //   fjordtalk.setMuted(muted)  - the microphone off or on;
 //   fjordtalk.startAudio()     - when Gecko held back the sound;
 //   fjordtalk.leave();
+//   fjordtalk.setCamera(on)    - the user's camera (0.52);
+//   fjordtalk.switchCamera()   - front or back camera;
 //   fjordtalk.state()          - JSON.
+// Video (0.52): the page shows one picture, full size on black: someone's
+// screen share first, else the camera of the first other person who has it
+// on, and the user's own camera small in the corner. The app shows the web
+// view where the call page wants it (CallsWatcher.videoArea).
 // The app reaches these through the page's title and an attribute, see
 // publish() below.
 // Room options as in Mattermost Mobile (app/products/calls/connection/
@@ -46,6 +52,11 @@
         recording: false,
         captions: false,
         reactions: [],     // [{ n, user, literal, at }], the last 10 s
+        video: "",         // what the big picture shows: "screen", "camera" or ""
+        videoUser: "",     // whose it is (Mattermost user id)
+        camera: "off",     // the user's camera: off, starting, on, failed
+        cameraError: "",
+        facing: "user",    // "user" (front) or "environment" (back)
         events: []         // [ms since join(), text]
     };
     var reactionCount = 0;
@@ -137,6 +148,110 @@
         document.body.appendChild(element);
     }
 
+    // The big picture and the user's own small one.
+    var shown = null;   // the track in #main
+    var ownShown = null; // the track in #me
+    function box(id) {
+        var element = document.getElementById(id);
+        if (!element) {
+            element = document.createElement("div");
+            element.id = id;
+            document.body.appendChild(element);
+        }
+        return element;
+    }
+    function show(where, track, mirror) {
+        var holder = box(where);
+        while (holder.firstChild)
+            holder.removeChild(holder.firstChild);
+        if (!track)
+            return;
+        var element = track.attach();
+        element.muted = true;
+        element.setAttribute("playsinline", "");
+        if (mirror)
+            element.style.transform = "scaleX(-1)";
+        holder.appendChild(element);
+    }
+    function videoOf(participant, source) {
+        var publication = participant.getTrackPublication(source);
+        return publication && publication.track && publication.isSubscribed !== false
+               && !publication.isMuted ? publication.track : null;
+    }
+    function layout() {
+        if (!room)
+            return;
+        var S = LK.Track.Source;
+        var pick = null, kind = "", who = "";
+        room.remoteParticipants.forEach(function (participant) {
+            var screen = videoOf(participant, S.ScreenShare);
+            if (screen && kind !== "screen") {
+                pick = screen;
+                kind = "screen";
+                who = participant.identity;
+            }
+        });
+        if (!pick) {
+            room.remoteParticipants.forEach(function (participant) {
+                var camera = videoOf(participant, S.Camera);
+                if (camera && !pick) {
+                    pick = camera;
+                    kind = "camera";
+                    who = participant.identity;
+                }
+            });
+        }
+        if (pick !== shown) {
+            shown = pick;
+            show("main", pick, false);
+            if (pick)
+                note(kind === "screen" ? "showing a screen share" : "showing a camera");
+        }
+        state.video = kind;
+        state.videoUser = userOf(who).user;
+        var publication = room.localParticipant.getTrackPublication(S.Camera);
+        var own = publication && publication.track && !publication.isMuted ? publication.track : null;
+        if (own !== ownShown) {
+            ownShown = own;
+            show("me", own, state.facing === "user");
+        }
+    }
+
+    function setCamera(on) {
+        if (!room)
+            return;
+        state.camera = on ? "starting" : "off";
+        state.cameraError = "";
+        room.localParticipant.setCameraEnabled(on, { facingMode: state.facing }).then(function () {
+            state.camera = on ? "on" : "off";
+            note(on ? "camera on" : "camera off");
+            layout();
+        }, function (error) {
+            state.camera = "failed";
+            state.cameraError = clean(error && error.message);
+            note("camera failed: " + state.cameraError);
+            layout();
+        });
+    }
+
+    function switchCamera() {
+        if (!room)
+            return;
+        state.facing = state.facing === "user" ? "environment" : "user";
+        var publication = room.localParticipant.getTrackPublication(LK.Track.Source.Camera);
+        if (!publication || !publication.track) {
+            note("camera changed to " + state.facing);
+            return;
+        }
+        publication.track.restartTrack({ facingMode: state.facing }).then(function () {
+            note("camera changed to " + state.facing);
+            ownShown = null;
+            layout();
+        }, function (error) {
+            note("camera change failed: " + clean(error && error.message));
+        });
+    }
+
     function listen() {
         var E = LK.RoomEvent;
         room.on(E.Connected, function () {
@@ -202,12 +317,22 @@
             if (track.kind === "audio") {
                 note("sound received");
                 playTrack(track);
+            } else {
+                layout();
             }
         });
         room.on(E.TrackUnsubscribed, function (track) {
+            if (track === shown)
+                shown = null;
             track.detach().forEach(function (element) {
                 element.remove();
             });
+            layout();
+        });
+        [E.TrackMuted, E.TrackUnmuted, E.LocalTrackPublished, E.LocalTrackUnpublished,
+         E.ParticipantDisconnected].forEach(function (name) {
+            if (name)
+                room.on(name, layout);
         });
         room.on(E.AudioPlaybackStatusChanged, function () {
             state.canPlayAudio = room.canPlaybackAudio;
@@ -253,6 +378,11 @@
                     red: true,
                     audioPreset: LK.AudioPresets.speech
                 },
+                videoCaptureDefaults: {
+                    resolution: LK.VideoPresets.h540.resolution,
+                    facingMode: "user"
+                },
+                // Full quality: a shared screen must be readable.
                 adaptiveStream: false,
                 dynacast: false
             });
@@ -265,6 +395,12 @@
         },
         setMuted: function (muted) {
             setMicrophone(!muted);
+        },
+        setCamera: function (on) {
+            setCamera(!!on);
+        },
+        switchCamera: function () {
+            switchCamera();
         },
         // As Mobile: the hand's attribute holds when it went up, or nothing.
         raiseHand: function (up) {
@@ -327,7 +463,9 @@
                 self: self,
                 muted: !participant.isMicrophoneEnabled,
                 speaking: !!participant.isSpeaking,
-                hand: Number(attributes.raised_hand || "") || 0
+                hand: Number(attributes.raised_hand || "") || 0,
+                screen: !!participant.isScreenShareEnabled,
+                camera: !!participant.isCameraEnabled
             });
         }
         add(room.localParticipant, true);

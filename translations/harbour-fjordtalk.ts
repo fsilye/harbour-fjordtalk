@@ -595,6 +595,17 @@
 <context>
     <name>CoverPage</name>
     <message>
+        <source>Incoming call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message numerus="yes">
+        <source>%n call(s) going on</source>
+        <translation>
+            <numerusform>%n call going on</numerusform>
+            <numerusform>%n calls going on</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Not logged in</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3019,6 +3030,42 @@
 </context>
 <context>
     <name>CallPage</name>
+    <message>
+        <source>%1 is sharing the screen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turn the phone to see it bigger, pinch to zoom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the front camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the back camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop screen share</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>Joining the call</source>
         <translation type="unfinished"></translation>

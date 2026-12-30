@@ -20,6 +20,12 @@
 // call: how long it has lasted, the chat, who speaks, whether the user is
 // muted, with Mute and Leave as cover actions.
 //
+// A ringing call (calls.incoming, 0.52) takes the cover: who calls, with
+// Decline and Answer as cover actions. Answering joins the call where the
+// app is, and the cover then shows the call. While the app is locked the
+// caller's name is not shown. Calls going on in the user's chats are a
+// green line at the top of the other pages.
+//
 // Tapping the cover itself only brings the app to the front, where the user
 // left it. Never navigate because the app became active: that looks the same
 // as coming back from another app, such as the camera.
@@ -58,7 +64,11 @@ CoverBackground {
     // The unread messages as of the last finished reload (the model empties
     // while it reloads).
     readonly property var call: calls.current
-    readonly property bool callShown: call.active === true
+    readonly property var incoming: calls.incoming
+    readonly property bool incomingShown: incoming.channelId !== undefined && call.active !== true
+    // The pages give way to the call or to the ringing.
+    readonly property bool callShown: call.active === true || incomingShown
+    readonly property int ongoingCount: calls.revision >= 0 ? calls.ongoing().length : 0
 
     property int unreadMessages
     property int unreadChats
@@ -217,12 +227,88 @@ CoverBackground {
         mention: latestKeywordMention
     }
 
+    // Calls going on in the user's chats.
+    Row {
+        anchors.top: parent.top
+        anchors.topMargin: Theme.paddingLarge * 2
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: Theme.paddingSmall
+        visible: !cover.callShown && cover.ongoingCount > 0 && session.loggedIn
+
+        Image {
+            anchors.verticalCenter: parent.verticalCenter
+            width: Theme.iconSizeExtraSmall
+            height: width
+            sourceSize.width: width
+            sourceSize.height: height
+            source: "image://theme/icon-m-call?#5fd38a"
+        }
+        Label {
+            text: qsTr("%n call(s) going on", "", cover.ongoingCount)
+            color: "#5fd38a"
+            font.pixelSize: Theme.fontSizeExtraSmall
+        }
+    }
+
+    // A ringing call.
+    Column {
+        width: parent.width - 2 * Theme.paddingLarge
+        anchors.centerIn: parent
+        anchors.verticalCenterOffset: -Theme.paddingLarge
+        spacing: Theme.paddingSmall
+        visible: cover.incomingShown
+
+        Image {
+            anchors.horizontalCenter: parent.horizontalCenter
+            width: Theme.iconSizeLarge
+            height: width
+            sourceSize.width: width
+            sourceSize.height: height
+            source: "image://theme/icon-m-call?#5fd38a"
+
+            SequentialAnimation on scale {
+                running: cover.incomingShown && cover.status === Cover.Active
+                loops: Animation.Infinite
+                NumberAnimation { from: 1; to: 1.15; duration: 500 }
+                NumberAnimation { from: 1.15; to: 1; duration: 500 }
+            }
+        }
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("Incoming call")
+            color: "#5fd38a"
+            font.pixelSize: Theme.fontSizeSmall
+        }
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: appLock.locked ? "" : (cover.incoming.callerName || "")
+            truncationMode: TruncationMode.Fade
+            color: Theme.highlightColor
+            visible: text.length > 0
+        }
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: !appLock.locked && cover.incoming.channelType === "G"
+                  ? (cover.incoming.channelName || "") : ""
+            truncationMode: TruncationMode.Fade
+            color: Theme.secondaryColor
+            font.pixelSize: Theme.fontSizeExtraSmall
+            visible: text.length > 0
+        }
+    }
+
     // The call (mockup K5).
     Column {
         width: parent.width - 2 * Theme.paddingLarge
         anchors.centerIn: parent
         spacing: Theme.paddingSmall
-        visible: cover.callShown
+        visible: cover.call.active === true
 
         Label {
             width: parent.width
@@ -267,7 +353,21 @@ CoverBackground {
     }
 
     CoverActionList {
-        enabled: cover.callShown
+        enabled: cover.incomingShown
+
+        CoverAction {
+            iconSource: "image://theme/icon-cover-reject"
+            onTriggered: calls.declineIncoming()
+        }
+
+        CoverAction {
+            iconSource: "image://theme/icon-cover-answer"
+            onTriggered: calls.answerIncoming()
+        }
+    }
+
+    CoverActionList {
+        enabled: cover.call.active === true
 
         CoverAction {
             iconSource: cover.call.muted ? "image://theme/icon-cover-unmute"

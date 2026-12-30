@@ -1,3 +1,15 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.52-1
+- Calls: see screen shares and cameras. Someone's shared screen, else
+  another person's camera, shows on the call page under the header, and
+  over the whole screen with the phone turned; pinch to zoom. In a
+  direct message, when the server allows video, Camera sends the front
+  or back camera. The host can stop someone's screen share. Needs the
+  Camera permission.
+- The cover: a ringing call shows who calls, with Decline and Answer as
+  cover actions (no name while FjordTalk is locked); answering starts
+  the call and the cover then shows it. A green line tells how many
+  calls are going on in your chats.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.51.3-1
 - SSO answers, notification taps and call buttons could go to a
   FjordTalk that hung while closing: it kept the app's D-Bus name without

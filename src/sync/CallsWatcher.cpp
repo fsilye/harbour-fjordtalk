@@ -228,6 +228,7 @@ void CallsWatcher::clear()
     endIncoming();
     m_rung.clear();
     m_ringing = false;
+    m_videoEnabled = false;
     ++m_generation;
     m_refresh.stop();
     const bool had = !m_pluginId.isEmpty();
@@ -266,6 +267,39 @@ void CallsWatcher::refreshChannel(const QString &channelId)
 QVariantMap CallsWatcher::current() const
 {
     return m_current;
+}
+
+bool CallsWatcher::videoEnabled() const
+{
+    return m_videoEnabled;
+}
+
+QRectF CallsWatcher::videoArea() const
+{
+    return m_videoArea;
+}
+
+void CallsWatcher::setVideoArea(const QRectF &area)
+{
+    if (area == m_videoArea)
+        return;
+    m_videoArea = area;
+    emit videoAreaChanged();
+}
+
+QStringList CallsWatcher::ongoing() const
+{
+    return m_calls.keys();
+}
+
+void CallsWatcher::setCamera(bool on)
+{
+    emit cameraRequested(on);
+}
+
+void CallsWatcher::switchCamera()
+{
+    emit switchCameraRequested();
 }
 
 void CallsWatcher::setCurrent(const QVariantMap &current)
@@ -460,7 +494,7 @@ void CallsWatcher::hostAction(const QString &channelId, const QString &action,
         path = host + action;
         body.insert(QStringLiteral("new_host_id"), userId);
     } else if (action == QLatin1String("mute") || action == QLatin1String("lower-hand")
-               || action == QLatin1String("remove")) {
+               || action == QLatin1String("remove") || action == QLatin1String("screen-off")) {
         path = host + action;
         body.insert(QStringLiteral("session_id"), sessionId);
     } else {
@@ -578,9 +612,12 @@ void CallsWatcher::onConfig(const ApiResponse &response, int generation)
 {
     if (generation != m_generation || !response.ok())
         return;
-    const bool ringing = response.json.object().value(QStringLiteral("EnableRinging")).toBool();
-    if (ringing != m_ringing) {
+    const QJsonObject config = response.json.object();
+    const bool ringing = config.value(QStringLiteral("EnableRinging")).toBool();
+    const bool video = config.value(QStringLiteral("EnableVideo")).toBool();
+    if (ringing != m_ringing || video != m_videoEnabled) {
         m_ringing = ringing;
+        m_videoEnabled = video;
         emit availableChanged();
     }
 }

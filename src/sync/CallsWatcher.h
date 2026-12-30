@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QRectF>
 #include <QSet>
 #include <QStringList>
 #include <QVariantMap>
@@ -57,6 +58,13 @@ class CallsWatcher : public QObject
     // { channelId, callId, callerId, callerName, avatarUrl, channelName,
     //   channelType ("D" or "G"), server }. Empty when nothing rings.
     Q_PROPERTY(QVariantMap incoming READ incoming NOTIFY incomingChanged)
+    // The server lets people send video (the Calls plugin's EnableVideo,
+    // GET /plugins/{id}/config); 0.52.
+    Q_PROPERTY(bool videoEnabled READ videoEnabled NOTIFY availableChanged)
+    // Where CallPage wants the call's video, in scene coordinates; empty
+    // when no video is to be shown. Only CallPage writes it, CallEngine
+    // puts the web view there (0.52).
+    Q_PROPERTY(QRectF videoArea READ videoArea WRITE setVideoArea NOTIFY videoAreaChanged)
 
 public:
     static constexpr int RefreshSeconds = 60;
@@ -74,6 +82,11 @@ public:
     bool ringing() const;
     QVariantMap incoming() const;
     void setCurrent(const QVariantMap &current);
+    bool videoEnabled() const;
+    QRectF videoArea() const;
+    void setVideoArea(const QRectF &area);
+    // The chats with a call going on (for the cover).
+    Q_INVOKABLE QStringList ongoing() const;
     // Where calls/call.html and its scripts are installed.
     void setPageFolder(const QString &folder);
 
@@ -118,6 +131,9 @@ public:
     // In the call (0.51), for CallEngine: a raised hand (LiveKit attribute
     // "raised_hand") and a reaction (LiveKit data, topic "reaction").
     Q_INVOKABLE void raiseHand(bool up);
+    // The user's camera in the call (0.52, when videoEnabled).
+    Q_INVOKABLE void setCamera(bool on);
+    Q_INVOKABLE void switchCamera();
     Q_INVOKABLE void sendReaction(const QString &name, const QString &unified,
                                   const QString &literal);
     // What the server says about the chat's call: { callId, hostId,
@@ -159,6 +175,10 @@ signals:
                       const QString &sessionId);
     void sessionFailed(const QString &channelId, const QString &errorText);
     void currentChanged();
+    void videoAreaChanged();
+    // The cover asked to turn the camera on or off, or to change it.
+    void cameraRequested(bool on);
+    void switchCameraRequested();
     void incomingChanged();
     void joinRequested(const QString &channelId, const QString &channelName,
                        const QString &channelType);
@@ -218,6 +238,8 @@ private:
     QVariantMap m_current;
     QSet<QString> m_askedNames;
     bool m_ringing = false;
+    bool m_videoEnabled = false;
+    QRectF m_videoArea;
     QVariantMap m_incoming;
     QSet<QString> m_rung; // calls that rang already, by call id
     int m_pages = 0;

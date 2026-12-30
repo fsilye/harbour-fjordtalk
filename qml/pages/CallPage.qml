@@ -23,6 +23,14 @@
 // The host taps a person for Mute, Lower hand, Make host and Remove, and
 // has Mute everyone else and End the call for everyone in the pull-down
 // menu.
+//
+// Video (0.52): someone's screen share, else another person's camera, is
+// shown under the header (16:9), and over the whole page with the phone
+// turned; pinch to zoom. The picture is CallEngine's web view, which this
+// page places through calls.videoArea; it goes away while the page is not
+// in front or the phone is at the ear. In a direct message, when the
+// server has EnableVideo, Camera turns the user's own camera on (front or
+// back). The host can stop someone's screen share.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import QtSensors 5.0
@@ -46,6 +54,34 @@ Page {
         return null
     }
     property bool picking // the reaction row is open
+    readonly property bool hasVideo: call.inCall === true
+                                     && ((call.video || "") !== "" || call.camera === "on")
+    readonly property bool fullVideo: hasVideo && isLandscape
+    readonly property bool videoInFront: hasVideo && status === PageStatus.Active
+                                         && !near && !pageStack.busy && Qt.application.active
+
+    // Tells CallEngine where to show the video, in scene coordinates.
+    function placeVideo() {
+        if (!videoInFront) {
+            if (calls.videoArea.width > 0)
+                calls.videoArea = Qt.rect(0, 0, 0, 0)
+            return
+        }
+        var target = fullVideo ? fullVideoArea : inlineVideo
+        var a = target.mapToItem(null, 0, 0)
+        var b = target.mapToItem(null, target.width, target.height)
+        calls.videoArea = Qt.rect(Math.min(a.x, b.x), Math.min(a.y, b.y),
+                                  Math.abs(b.x - a.x), Math.abs(b.y - a.y))
+    }
+
+    function videoText() {
+        var name = call.videoName || ""
+        if (call.video === "screen")
+            return qsTr("%1 is sharing the screen").arg(name)
+        if (call.video === "camera")
+            return qsTr("Camera of %1").arg(name)
+        return qsTr("Your camera")
+    }
 
     // The quick reactions: name, unified code points, the emoji.
     readonly property var quickReactions: [
@@ -109,8 +145,23 @@ Page {
 
     allowedOrientations: Orientation.All
 
+    onVideoInFrontChanged: placeVideo()
+    onFullVideoChanged: placeVideo()
+    Component.onDestruction: calls.videoArea = Qt.rect(0, 0, 0, 0)
+
+    // Follows scrolling and turning.
+    Timer {
+        interval: 150
+        repeat: true
+        running: page.videoInFront
+        onTriggered: page.placeVideo()
+    }
+
     SilicaFlickable {
+        id: flickable
+
         anchors.fill: parent
+        visible: !page.fullVideo
         contentHeight: column.height + buttons.height + picker.height + 4 * Theme.paddingLarge
 
         PullDownMenu {
@@ -169,12 +220,40 @@ Page {
                 }
             }
 
+            // Where the web view shows the video.
+            Rectangle {
+                id: inlineVideo
+
+                width: parent.width
+                height: visible ? Math.round(width * 9 / 16) : 0
+                visible: page.hasVideo && !page.fullVideo
+                color: "black"
+            }
+
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: page.videoText() + " · " + qsTr("Turn the phone to see it bigger, pinch to zoom")
+                visible: inlineVideo.visible
+            }
+
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: page.call.facing === "environment" ? qsTr("Use the front camera")
+                                                         : qsTr("Use the back camera")
+                visible: page.call.camera === "on"
+                onClicked: calls.switchCamera()
+            }
+
             Label {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 wrapMode: Text.Wrap
                 color: Theme.highlightColor
-                text: page.call.problem || ""
+                text: page.call.problem || page.call.cameraProblem || ""
                 visible: text.length > 0
             }
 
@@ -261,6 +340,11 @@ Page {
                         onClicked: calls.hostAction(page.call.channelId, "lower-hand", page.chosenSession, "")
                     }
                     Button {
+                        text: qsTr("Stop screen share")
+                        visible: page.chosen !== null && page.chosen.screen === true
+                        onClicked: calls.hostAction(page.call.channelId, "screen-off", page.chosenSession, "")
+                    }
+                    Button {
                         text: qsTr("Make host")
                         onClicked: {
                             calls.hostAction(page.call.channelId, "make", "", page.chosen.user)
@@ -343,7 +427,7 @@ Page {
                 top: column.bottom
                 topMargin: Theme.paddingLarge * 2
             }
-            spacing: Theme.paddingLarge
+            spacing: page.call.canCamera === true ? Theme.paddingMedium : Theme.paddingLarge
             visible: page.call.active === true
 
             Column {
@@ -361,6 +445,27 @@ Page {
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: page.call.muted ? qsTr("Unmute") : qsTr("Mute")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                }
+            }
+
+            Column {
+                spacing: Theme.paddingSmall
+                visible: page.call.canCamera === true
+
+                IconButton {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Theme.itemSizeLarge
+                    height: width
+                    enabled: page.call.inCall === true && page.call.camera !== "starting"
+                    highlighted: down || page.call.camera === "on"
+                    icon.source: "image://theme/icon-m-video"
+                    onClicked: calls.setCamera(page.call.camera !== "on")
+                }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: page.call.camera === "on" ? qsTr("Camera off") : qsTr("Camera")
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
                 }
@@ -506,6 +611,16 @@ Page {
             visible: page.call.active !== true
             onClicked: pageStack.pop()
         }
+    }
+
+    // The phone turned: the video over the whole page (CallEngine's web
+    // view lies on top of it).
+    Rectangle {
+        id: fullVideoArea
+
+        anchors.fill: parent
+        color: "black"
+        visible: page.fullVideo
     }
 
     RemorsePopup {

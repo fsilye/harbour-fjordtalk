@@ -595,6 +595,17 @@
 <context>
     <name>CoverPage</name>
     <message>
+        <source>Incoming call</source>
+        <translation>Innkommende samtale</translation>
+    </message>
+    <message numerus="yes">
+        <source>%n call(s) going on</source>
+        <translation>
+            <numerusform>%n samtale pågår</numerusform>
+            <numerusform>%n samtaler pågår</numerusform>
+        </translation>
+    </message>
+    <message>
         <source>Not logged in</source>
         <translation>Ikke logget inn</translation>
     </message>
@@ -3019,6 +3030,42 @@
 </context>
 <context>
     <name>CallPage</name>
+    <message>
+        <source>%1 is sharing the screen</source>
+        <translation>%1 deler skjermen</translation>
+    </message>
+    <message>
+        <source>Camera of %1</source>
+        <translation>Kameraet til %1</translation>
+    </message>
+    <message>
+        <source>Your camera</source>
+        <translation>Kameraet ditt</translation>
+    </message>
+    <message>
+        <source>Turn the phone to see it bigger, pinch to zoom</source>
+        <translation>Snu telefonen for å se det større, knip for å zoome</translation>
+    </message>
+    <message>
+        <source>Use the front camera</source>
+        <translation>Bruk frontkameraet</translation>
+    </message>
+    <message>
+        <source>Use the back camera</source>
+        <translation>Bruk bakkameraet</translation>
+    </message>
+    <message>
+        <source>Stop screen share</source>
+        <translation>Stopp skjermdeling</translation>
+    </message>
+    <message>
+        <source>Camera off</source>
+        <translation>Kamera av</translation>
+    </message>
+    <message>
+        <source>Camera</source>
+        <translation>Kamera</translation>
+    </message>
     <message>
         <source>Joining the call</source>
         <translation>Blir med i samtalen</translation>
