@@ -9,20 +9,29 @@
 //   fjordtalk.setMuted(muted)  - the microphone off or on;
 //   fjordtalk.startAudio()     - when Gecko held back the sound;
 //   fjordtalk.leave();
-//   fjordtalk.state()          - JSON, read about every second.
+//   fjordtalk.state()          - JSON.
+// The app reaches these through the page's title and an attribute, see
+// publish() below.
 // Room options as in Mattermost Mobile (app/products/calls/connection/
 // livekit/connection.ts). Nothing here writes to the console, and the
 // state holds only states, times and counts: no names, ids or tokens.
 (function () {
     "use strict";
 
-    var LK = window.LivekitClient;
+    var LK = window.LivekitClient && window.LivekitClient.Room ? window.LivekitClient : null;
     var room = null;
     var startedAt = 0;
+    function supported() {
+        try {
+            return LK ? LK.isBrowserSupported() : false;
+        } catch (e) {
+            return false;
+        }
+    }
     var state = {
         phase: LK ? "ready" : "failed", // ready, connecting, connected, reconnecting, left, dropped, failed
         error: LK ? "" : "livekit-client did not load",
-        supported: LK ? LK.isBrowserSupported() : false,
+        supported: supported(),
         connectMs: -1,     // from join() until the room is connected
         firstAudioMs: -1,  // from join() until someone's sound plays
         microphone: "off", // off, starting, on, failed
@@ -184,4 +193,45 @@
             return JSON.stringify(state);
         }
     };
+
+    // The way to and from the app, which works whatever Sailfish's
+    // runJavaScript() gives back: the state is put in the page's title
+    // (WebView.title), with the last 40 events, and the app gives commands
+    // in the data-fjordtalk attribute: {"n": count, "name": "join",
+    // "args": [...]}. The attribute is removed at once, as join's carries
+    // the token.
+    function publish() {
+        var copy = JSON.parse(JSON.stringify(state));
+        copy.events = state.events.slice(-40);
+        var title = "fjordtalk " + JSON.stringify(copy);
+        if (document.title !== title)
+            document.title = title;
+    }
+
+    var lastCommand = 0;
+    function onCommand() {
+        var root = document.documentElement;
+        var text = root.getAttribute("data-fjordtalk");
+        if (text === null)
+            return;
+        root.removeAttribute("data-fjordtalk");
+        var command;
+        try {
+            command = JSON.parse(text);
+        } catch (e) {
+            return;
+        }
+        if (!command || !(command.n > lastCommand) || command.name === "state")
+            return;
+        lastCommand = command.n;
+        var run = window.fjordtalk[command.name];
+        if (typeof run === "function")
+            run.apply(null, command.args || []);
+        publish();
+    }
+
+    new MutationObserver(onCommand).observe(document.documentElement,
+                                            { attributes: true, attributeFilter: ["data-fjordtalk"] });
+    setInterval(publish, 500);
+    publish();
 })();

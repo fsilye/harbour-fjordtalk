@@ -33,11 +33,12 @@ WebViewPage {
     property var appEvents: [] // [seconds since start, text]
     property real openedAt: Date.now()
     // How the web page itself is doing, for when call.js never answers:
-    // the page's file ("cache" or "installed"), how often the WebView
-    // answered, and what the page said before call.js ran.
+    // the page's file ("cache" or "installed"), how many states came
+    // through its title, and what the page said before call.js ran.
     property string pageFile
-    property int answers
-    property int asked
+    property int updates
+    property int commands
+    property int seconds1
     property var probe: null // { probe: readyState, lk: typeof LivekitClient, errors: [] }
     property string probeText
 
@@ -98,52 +99,68 @@ WebViewPage {
         }
     }
 
-    function poll() {
-        asked += 1
-        if (asked === 10 && answers === 0)
-            noteApp("the web view has not answered")
-        var script = "window.fjordtalk ? fjordtalk.state() : JSON.stringify({ probe: document.readyState, "
-                + "lk: typeof window.LivekitClient, errors: window.fjordtalkErrors || [] })"
-        var answer = function(result) {
-            page.answers += 1
-            if (!result)
-                return
-            var value
-            try {
-                value = JSON.parse(result)
-            } catch (e) {
-                return
-            }
-            if (value.probe !== undefined) {
-                page.probe = value
-                page.noteProbe(value)
-                return
-            }
-            page.callState = value
-            if (!page.joinSent && page.url.length > 0 && page.callState.phase === "ready") {
-                page.joinSent = true
-                meter.running = true
-                web.runJavaScript("fjordtalk.join(" + JSON.stringify(page.url) + ", "
-                                  + JSON.stringify(page.token) + ")")
-            }
+    // The page's title carries its state (see calls/call.js, publish()).
+    function readTitle(title) {
+        title = String(title || "")
+        var space = title.indexOf(" ")
+        var kind = title.substring(0, space)
+        if (kind !== "fjordtalk" && kind !== "fjordtalk-probe")
+            return
+        var value
+        try {
+            value = JSON.parse(title.substring(space + 1))
+        } catch (e) {
+            noteApp("state not understood")
+            return
         }
+        updates += 1
+        if (kind === "fjordtalk-probe") {
+            probe = value
+            noteProbe(value)
+        } else {
+            callState = value
+            tryJoin()
+        }
+    }
+
+    function tryJoin() {
+        if (joinSent || url.length === 0 || callState.phase !== "ready")
+            return
+        joinSent = true
+        meter.running = true
+        command("join", [url, token])
+    }
+
+    // A command for call.js through the page's data-fjordtalk attribute.
+    function command(name, args) {
+        commands += 1
+        var text = JSON.stringify({ n: commands, name: name, args: args || [] })
+        var script = "document.documentElement.setAttribute('data-fjordtalk', "
+                + JSON.stringify(text) + ")"
         var failed = function(error) {
-            if (page.asked <= 1 || page.asked % 30 === 0)
-                page.noteApp("script call failed: " + String(error).slice(0, 120))
+            page.noteApp(name + " not sent: " + String(error).slice(0, 120))
         }
         try {
-            web.runJavaScript(script, answer, failed)
+            web.runJavaScript(script, undefined, failed)
         } catch (e) {
-            web.runJavaScript(script, answer)
+            web.runJavaScript(script)
         }
+    }
+
+    function poll() {
+        seconds1 += 1
+        if (seconds1 === 10 && updates === 0)
+            noteApp("no state from the page")
+        tryJoin()
     }
 
     function setMuted(muted) {
-        web.runJavaScript("fjordtalk.setMuted(" + (muted ? "true" : "false") + ")")
+        command("setMuted", [muted])
     }
 
     function leave() {
-        web.runJavaScript("window.fjordtalk && fjordtalk.leave()")
+        if (updates > 0)
+            command("leave")
         meter.running = false
     }
 
@@ -169,7 +186,7 @@ WebViewPage {
             "Calls " + calls.version + " (" + calls.transport + ")",
             "Date: " + Qt.formatDateTime(new Date(page.openedAt), "yyyy-MM-dd hh:mm"),
             "",
-            "Sound page: " + page.pageFile + ", answers " + page.answers + " of " + page.asked
+            "Sound page: " + page.pageFile + ", states " + page.updates + ", commands " + page.commands
                 + (page.probeText ? ", " + page.probeText : ""),
             "State: " + page.phase + (s.error ? " (" + s.error + ")" : "")
                 + (page.sessionError ? " (" + page.sessionError + ")" : ""),
@@ -352,7 +369,7 @@ WebViewPage {
                 Button {
                     text: qsTr("Start the sound")
                     visible: page.callState.canPlayAudio === false
-                    onClicked: web.runJavaScript("fjordtalk.startAudio()")
+                    onClicked: page.command("startAudio")
                 }
                 Button {
                     text: qsTr("Leave")
@@ -446,6 +463,7 @@ WebViewPage {
         width: Theme.paddingMedium
         height: width
         onLoadingChanged: page.noteApp(loading ? "page loading" : "page loaded")
+        onTitleChanged: page.readTitle(title)
         popupProvider: PopupProvider {
             webrtcPermissionPopup: devicesRequest
         }

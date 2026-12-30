@@ -1,3 +1,10 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.48.2-1
+- Calls test: the web view answered, but always with nothing, so the app
+  never saw that the sound page was ready. The page now gives its state
+  through its title and takes commands through an attribute, which does
+  not depend on what runJavaScript gives back. call.js also starts when
+  livekit-client loaded only in part, and says so.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.48.1-1
 - Calls test: the sound page never answered on the phone (state stayed
   "loading"). The page is now made as one file in the cache with

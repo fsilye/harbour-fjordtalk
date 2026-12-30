@@ -12,11 +12,16 @@ ser vi på vei C (lyd i C++).
 stående på «loading». I 0.48.1 lager FjordTalk lydsiden som én fil i cachen
 med livekit-client inni, slik PDF-visningen gjør. Linjen «Sound page» i
 rapporten viser om siden ble lastet, hvor ofte den svarte, og eventuelle
-skriptfeil. Test med 0.48.1.
+skriptfeil.
+
+**Andre forsøk (0.48.1):** Siden ble lastet, og nettvisningen svarte 27 av
+28 ganger, men alltid med et tomt svar. I 0.48.2 gir siden sin tilstand
+gjennom sidetittelen og tar imot kommandoer gjennom et attributt. Test med
+0.48.2. «Sound page»-linjen viser nå hvor mange tilstander som kom fram.
 
 ## Det du trenger
 
-- FjordTalk 0.48.1 på telefonen.
+- FjordTalk 0.48.2 på telefonen.
 - En Mattermost-server med Calls 2.x. Testmenyen vises bare da.
 - En annen person, eller deg selv, på en datamaskin med Mattermost, i den
   samme direktemeldingen. Gratisutgaven har bare én-til-én-samtaler, opptil

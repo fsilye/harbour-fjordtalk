@@ -10,12 +10,24 @@
 <script>
 // Script errors before call.js is running, for the test page's report
 // (only the message and the line, nothing from the call).
+// Until call.js runs, the page's title tells the app how far it got.
 window.fjordtalkErrors = [];
+function fjordtalkProbe() {
+    if (window.fjordtalk)
+        return;
+    document.title = "fjordtalk-probe " + JSON.stringify({
+        probe: document.readyState,
+        lk: typeof window.LivekitClient,
+        errors: window.fjordtalkErrors
+    });
+}
 window.addEventListener("error", function (event) {
     if (window.fjordtalkErrors.length < 5)
         window.fjordtalkErrors.push(String(event.message || "error").slice(0, 120)
                                     + " (line " + event.lineno + ")");
+    fjordtalkProbe();
 });
+window.addEventListener("load", fjordtalkProbe);
 // livekit-client 2.22 uses Object.hasOwn (Firefox 92), which an older
 // Gecko lacks.
 if (!Object.hasOwn) {
