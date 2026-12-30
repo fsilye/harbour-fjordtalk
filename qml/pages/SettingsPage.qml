@@ -227,6 +227,18 @@ Page {
             }
 
             SectionHeader {
+                text: qsTr("Writing")
+            }
+
+            TextSwitch {
+                text: qsTr("Rich text editor")
+                description: qsTr("Bold, italic, lists and links with buttons while you write. Off: a plain text box, where you write Markdown yourself.")
+                checked: settings.richTextEditor
+                automaticCheck: false
+                onClicked: settings.richTextEditor = !settings.richTextEditor
+            }
+
+            SectionHeader {
                 text: qsTr("Drafts")
                 visible: session.loggedIn
             }

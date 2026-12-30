@@ -336,6 +336,10 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Call</source>
+        <translation>Ring</translation>
+    </message>
+    <message>
         <source>See who reacted</source>
         <translation>Se hvem som reagerte</translation>
     </message>
@@ -538,10 +542,6 @@
     <message>
         <source>Later</source>
         <translation>Senere</translation>
-    </message>
-    <message>
-        <source>Rich text</source>
-        <translation>Rik tekst</translation>
     </message>
     <message>
         <source>Pictures and videos</source>
@@ -965,6 +965,18 @@
 </context>
 <context>
     <name>SettingsPage</name>
+    <message>
+        <source>Writing</source>
+        <translation>Skriving</translation>
+    </message>
+    <message>
+        <source>Rich text editor</source>
+        <translation>Rik teksteditor</translation>
+    </message>
+    <message>
+        <source>Bold, italic, lists and links with buttons while you write. Off: a plain text box, where you write Markdown yourself.</source>
+        <translation>Fet, kursiv, lister og lenker med knapper mens du skriver. Av: en enkel tekstboks, der du skriver Markdown selv.</translation>
+    </message>
     <message>
         <source>App lock</source>
         <translation>Applås</translation>

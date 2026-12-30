@@ -336,6 +336,10 @@
 <context>
     <name>ChatPage</name>
     <message>
+        <source>Call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>See who reacted</source>
         <translation type="unfinished"></translation>
     </message>
@@ -537,10 +541,6 @@
     </message>
     <message>
         <source>Later</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Rich text</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -965,6 +965,18 @@
 </context>
 <context>
     <name>SettingsPage</name>
+    <message>
+        <source>Writing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Rich text editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bold, italic, lists and links with buttons while you write. Off: a plain text box, where you write Markdown yourself.</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message>
         <source>App lock</source>
         <translation type="unfinished"></translation>

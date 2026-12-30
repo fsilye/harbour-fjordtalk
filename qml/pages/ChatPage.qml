@@ -14,8 +14,9 @@
 // on Send. AI opens RewritePage when the server has AI agents. Later
 // (ScheduleDialog) is there when the server has scheduled messages
 // (scheduledPosts), and Important ("Message priority", not for replies) when
-// it has message priority; a chosen one is shown above the input. Rich text
-// turns the rich text editor on and off. Push up on the input area for the
+// it has message priority; a chosen one is shown above the input. Call
+// starts or joins a call when the server has Calls 2.x (the rich text
+// editor is turned on and off in Settings). Push up on the input area for the
 // menu at the very bottom of the screen with what is used now and then:
 // "Run a skill" (SkillsPage, when the server has AI agents with skills) puts
 // a skill's text in the message, after the agent's @name; "Undo the
@@ -704,16 +705,6 @@ Page {
 
         title: page.inThread ? qsTr("Thread") : page.channelName
         description: page.inThread ? page.channelName : page.statusText(page.partnerStatus)
-
-        // The phone button: starts a call, or joins the one going on.
-        IconButton {
-            parent: header.extraContent
-            anchors.verticalCenter: parent.verticalCenter
-            visible: page.callable
-            icon.source: "image://theme/icon-m-call"
-            highlighted: down || page.inThisCall
-            onClicked: page.startOrJoinCall()
-        }
     }
 
     BackgroundItem {
@@ -1067,7 +1058,7 @@ Page {
             Row {
                 id: toolRow
 
-                readonly property int shown: 3 + (aiTool.visible ? 1 : 0)
+                readonly property int shown: 2 + (callTool.visible ? 1 : 0) + (aiTool.visible ? 1 : 0)
                                              + (laterTool.visible ? 1 : 0)
                                              + (priorityTool.visible ? 1 : 0)
                 readonly property real toolWidth: width / shown
@@ -1133,12 +1124,21 @@ Page {
                     }
                 }
 
+                // Starts a call, or joins or shows the one going on (0.52.1:
+                // the header's phone button was too close to the back
+                // gesture). The rich text editor is turned on in Settings.
                 ChatTool {
+                    id: callTool
+
                     width: toolRow.toolWidth
-                    iconName: "text-format"
-                    text: qsTr("Rich text")
-                    checked: settings.richTextEditor
-                    onClicked: settings.richTextEditor = !settings.richTextEditor
+                    iconName: "phone"
+                    text: page.inThisCall ? qsTr("Show") : page.callHere ? qsTr("Join") : qsTr("Call")
+                    visible: page.callable
+                    checked: page.inThisCall
+                    onClicked: {
+                        page.attachOpen = false
+                        page.startOrJoinCall()
+                    }
                 }
             }
 

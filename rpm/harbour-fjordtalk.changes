@@ -1,3 +1,9 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.52.1-1
+- The phone button at the top right of a chat was too close to the back
+  gesture: Call (or Join, or Show) is now in the tool row below the text
+  box, where Rich text was. The rich text editor is turned on and off in
+  Settings, under Writing.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.52-1
 - Calls: see screen shares and cameras. Someone's shared screen, else
   another person's camera, shows on the call page under the header, and
