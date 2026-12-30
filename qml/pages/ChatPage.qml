@@ -90,7 +90,12 @@ Page {
     property var chat: null
     readonly property bool inThread: threadId.length > 0
     // A Calls 2.x server: the Calls test page can join this chat's call.
-    readonly property bool callTestable: !inThread && calls.available && calls.transport === "livekit"
+    // Mattermost Calls 2.x (LiveKit) on the server: calls can be started or
+    // joined from the chat (0.49, mockup K1), not from a thread.
+    readonly property bool callable: !inThread && calls.available && calls.transport === "livekit"
+    readonly property bool callHere: calls.revision >= 0 && calls.inCall(channelId)
+    readonly property bool inThisCall: calls.current.active === true
+                                       && calls.current.channelId === channelId
     // A direct message's other user, for their status under the name. Read
     // again when the chat list has loaded: a chat opened from a
     // notification may come first.
@@ -688,11 +693,27 @@ Page {
             attachInfoPage()
     }
 
+    function startOrJoinCall() {
+        if (!inThisCall)
+            calls.join(channelId, channelName, channelType)
+        calls.showCall()
+    }
+
     PageHeader {
         id: header
 
         title: page.inThread ? qsTr("Thread") : page.channelName
         description: page.inThread ? page.channelName : page.statusText(page.partnerStatus)
+
+        // The phone button: starts a call, or joins the one going on.
+        IconButton {
+            parent: header.extraContent
+            anchors.verticalCenter: parent.verticalCenter
+            visible: page.callable
+            icon.source: "image://theme/icon-m-call"
+            highlighted: down || page.inThisCall
+            onClicked: page.startOrJoinCall()
+        }
     }
 
     BackgroundItem {
@@ -735,8 +756,10 @@ Page {
 
         anchors.top: backButton.bottom
         width: parent.width
-        shown: !page.inThread && calls.revision >= 0 && calls.inCall(page.channelId)
+        shown: !page.inThread && page.callHere
         text: shown ? calls.bannerText(page.channelId) : ""
+        actionText: !page.callable ? "" : page.inThisCall ? qsTr("Show") : qsTr("Join")
+        onActionClicked: page.startOrJoinCall()
     }
 
     SilicaListView {
@@ -776,6 +799,12 @@ Page {
         PullDownMenu {
             busy: page.posts.busy
 
+            MenuItem {
+                text: page.inThisCall ? qsTr("Show the call")
+                                      : page.callHere ? qsTr("Join the call") : qsTr("Start a call")
+                visible: page.callable
+                onClicked: page.startOrJoinCall()
+            }
             MenuItem {
                 text: qsTr("Refresh")
                 onClicked: {
@@ -1183,7 +1212,7 @@ Page {
         PushUpMenu {
             busy: page.uploads.uploading
             visible: page.rewritten || (page.summarizable && !page.inThread)
-                     || (skills.available && agentsModel.count > 0) || page.callTestable
+                     || (skills.available && agentsModel.count > 0)
 
             MenuItem {
                 text: qsTr("Run a skill")
@@ -1209,14 +1238,6 @@ Page {
                 onClicked: page.askForSummary()
             }
 
-            // The Calls stop point (0.48, docs/CALLS-PLAN.md): sound only.
-            MenuItem {
-                text: qsTr("Calls test (sound only)")
-                visible: page.callTestable
-                onClicked: pageStack.push(Qt.resolvedUrl("CallTestPage.qml"),
-                                          { channelId: page.channelId,
-                                            channelName: page.channelName })
-            }
         }
     }
 

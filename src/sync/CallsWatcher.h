@@ -7,6 +7,7 @@
 #include <QHash>
 #include <QJsonObject>
 #include <QObject>
+#include <QSet>
 #include <QStringList>
 #include <QVariantMap>
 #include <QTimer>
@@ -42,6 +43,12 @@ class CallsWatcher : public QObject
     Q_PROPERTY(QString transport READ transport NOTIFY availableChanged)
     // Grows when a call starts, ends or changes, for QML bindings.
     Q_PROPERTY(int revision READ revision NOTIFY changed)
+    // The call the user is in (0.49), as CallEngine (qml/call) keeps it:
+    // { channelId, channelName, channelType, phase, active, inCall, muted,
+    //   seconds, people: [{ user, self, muted, speaking, name, avatarUrl }],
+    //   speakingText, problem, endText, canPlayAudio, notice }.
+    // Empty without a call. Only CallEngine writes it.
+    Q_PROPERTY(QVariantMap current READ current WRITE setCurrent NOTIFY currentChanged)
 
 public:
     static constexpr int RefreshSeconds = 60;
@@ -53,6 +60,8 @@ public:
     QString transport() const;
     int revision() const;
     void setUserId(const QString &userId);
+    QVariantMap current() const;
+    void setCurrent(const QVariantMap &current);
     // Where calls/call.html and its scripts are installed.
     void setPageFolder(const QString &folder);
 
@@ -84,6 +93,19 @@ public:
     // The page for a call's sound, made anew in the cache with its scripts
     // inside (CallPageWriter); empty when it could not be written.
     Q_INVOKABLE QUrl pageUrl();
+    // What the pages ask of the call; CallEngine does it.
+    Q_INVOKABLE void join(const QString &channelId, const QString &channelName,
+                          const QString &channelType);
+    Q_INVOKABLE void leave();
+    Q_INVOKABLE void setMuted(bool muted);
+    Q_INVOKABLE void startAudio();
+    // Shows the call page (CallPage) on top.
+    Q_INVOKABLE void showCall();
+    // The test report of the call (as 0.48's): saved in Documents, or copied.
+    Q_INVOKABLE void makeReport(bool save);
+    // Someone in a call: { name, avatarUrl, own }; the name is fetched if
+    // it is not known yet (changed() follows).
+    Q_INVOKABLE QVariantMap person(const QString &userId);
     // Asks the server about one chat's call now.
     Q_INVOKABLE void refreshChannel(const QString &channelId);
 
@@ -102,6 +124,14 @@ signals:
     void sessionReady(const QString &channelId, const QString &url, const QString &token,
                       const QString &sessionId);
     void sessionFailed(const QString &channelId, const QString &errorText);
+    void currentChanged();
+    void joinRequested(const QString &channelId, const QString &channelName,
+                       const QString &channelType);
+    void leaveRequested();
+    void muteRequested(bool muted);
+    void startAudioRequested();
+    void showRequested();
+    void reportRequested(bool save);
 
 private:
     struct Call
@@ -129,6 +159,8 @@ private:
     QString m_pluginId; // empty: the server has no Calls
     QString m_version;
     QString m_pageFolder;
+    QVariantMap m_current;
+    QSet<QString> m_askedNames;
     int m_pages = 0;
     QHash<QString, Call> m_calls; // by channel id
     QTimer m_refresh;

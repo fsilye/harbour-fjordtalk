@@ -54,3 +54,5 @@ ChatTool 1.0 ChatTool.qml
 StatusDot 1.0 StatusDot.qml
 CallCard 1.0 CallCard.qml
 CallBanner 1.0 CallBanner.qml
+CallPerson 1.0 CallPerson.qml
+CallBar 1.0 CallBar.qml

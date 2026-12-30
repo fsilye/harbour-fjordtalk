@@ -10,6 +10,11 @@
     Properties:
         text (string)    - the line below the heading; hidden when empty.
         shown (bool)     - a call goes on.
+        actionText (string) - the button on the right, such as "Join";
+                           no button when empty.
+
+    Signals:
+        actionClicked()  - the button was tapped.
 
     Example:
         CallBanner {
@@ -26,6 +31,9 @@ Item {
 
     property string text
     property bool shown
+    property string actionText
+
+    signal actionClicked()
 
     // Mattermost's green for a call going on, as in the mockups.
     readonly property color callColor: "#5fd38a"
@@ -61,7 +69,7 @@ Item {
             anchors {
                 left: dot.right
                 leftMargin: Theme.paddingMedium
-                right: parent.right
+                right: action.visible ? action.left : parent.right
                 rightMargin: Theme.paddingLarge
                 verticalCenter: parent.verticalCenter
             }
@@ -81,6 +89,22 @@ Item {
                 color: Theme.secondaryColor
                 visible: text.length > 0
             }
+        }
+
+        Button {
+            id: action
+
+            anchors {
+                right: parent.right
+                rightMargin: Theme.paddingMedium
+                verticalCenter: parent.verticalCenter
+            }
+            visible: root.actionText.length > 0
+            text: root.actionText
+            preferredWidth: Theme.buttonWidthExtraSmall
+            color: Theme.primaryColor
+            backgroundColor: Theme.rgba(root.callColor, 0.6)
+            onClicked: root.actionClicked()
         }
     }
 }

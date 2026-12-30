@@ -21,12 +21,17 @@
 // An integration's dialog (integrations: a poll's) opens on top of what is
 // shown (InteractiveDialogPage), once the page stack is at rest; a newer
 // one replaces it.
+//
+// A Mattermost call (0.49) runs in CallEngine, here in the window, so it
+// goes on whatever page is shown; CallBar, the green line on top, leads
+// back to CallPage from any other page (mockup K4).
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
 import "pages"
 import "cover"
 import "components"
+import "call"
 
 ApplicationWindow {
     id: app
@@ -173,6 +178,16 @@ ApplicationWindow {
     }
 
     initialPage: Component { LoginPage {} }
+    function showCall() {
+        if (pageStack.currentPage && pageStack.currentPage.objectName === "callPage")
+            return
+        if (pageStack.busy) {
+            callTimer.restart()
+            return
+        }
+        pageStack.push(Qt.resolvedUrl("pages/CallPage.qml"))
+    }
+
     cover: Component {
         CoverPage {
             onActivationRequested: app.activate()
@@ -186,6 +201,43 @@ ApplicationWindow {
         if (appLock.locked)
             showLock()
         restoreTimer.start()
+    }
+
+    CallEngine {
+        id: callEngine
+
+        anchors.fill: parent
+    }
+
+    Connections {
+        target: calls
+        onShowRequested: app.showCall()
+    }
+
+    Timer {
+        id: callTimer
+
+        interval: 300
+        onTriggered: app.showCall()
+    }
+
+    CallBar {
+        readonly property var call: calls.current
+
+        width: parent.width
+        z: 50
+        shown: call.active === true && !(pageStack.currentPage
+                                          && pageStack.currentPage.objectName === "callPage")
+        text: call.inCall === true ? qsTr("In a call · %1 · tap to go back").arg(clock(call.seconds))
+                                   : qsTr("Joining the call · tap to go back")
+        onClicked: app.showCall()
+
+        function clock(s) {
+            s = s || 0
+            var m = Math.floor(s / 60)
+            var r = s % 60
+            return m + ":" + (r < 10 ? "0" : "") + r
+        }
     }
 
     Timer {

@@ -13,8 +13,9 @@
 // The app reaches these through the page's title and an attribute, see
 // publish() below.
 // Room options as in Mattermost Mobile (app/products/calls/connection/
-// livekit/connection.ts). Nothing here writes to the console, and the
-// state holds only states, times and counts: no names, ids or tokens.
+// livekit/connection.ts). Nothing here writes to the console. The events
+// hold only states, times and counts; people() gives the app the user ids
+// in the room, which the app turns into names and never puts in a report.
 (function () {
     "use strict";
 
@@ -29,7 +30,7 @@
         }
     }
     var state = {
-        phase: LK ? "ready" : "failed", // ready, connecting, connected, reconnecting, left, dropped, failed
+        phase: LK ? "ready" : "failed", // ready, connecting, connected, reconnecting, left, ended, removed, dropped, failed
         error: LK ? "" : "livekit-client did not load",
         supported: supported(),
         connectMs: -1,     // from join() until the room is connected
@@ -92,9 +93,14 @@
             state.reconnects += 1;
             note("reconnected");
         });
+        // As Mattermost Mobile: the room deleted is the call ended for
+        // everyone, removed is the host taking the user out.
         room.on(E.Disconnected, function (reason) {
-            if (state.phase !== "left")
-                state.phase = "dropped"; // not by leave()
+            var R = LK.DisconnectReason || {};
+            if (state.phase !== "left") { // not by leave()
+                state.phase = reason === R.ROOM_DELETED ? "ended"
+                            : reason === R.PARTICIPANT_REMOVED ? "removed" : "dropped";
+            }
             note("disconnected, reason " + reason);
         });
         room.on(E.ParticipantConnected, function () {
@@ -200,9 +206,31 @@
     // in the data-fjordtalk attribute: {"n": count, "name": "join",
     // "args": [...]}. The attribute is removed at once, as join's carries
     // the token.
+    // Everyone in the room, the user first: the Mattermost user id (the
+    // LiveKit identity is "<user id>___<session id>"), muted, speaking.
+    function people() {
+        if (!room)
+            return [];
+        var list = [];
+        function add(participant, self) {
+            list.push({
+                user: String(participant.identity || "").split("___")[0],
+                self: self,
+                muted: !participant.isMicrophoneEnabled,
+                speaking: !!participant.isSpeaking
+            });
+        }
+        add(room.localParticipant, true);
+        room.remoteParticipants.forEach(function (participant) {
+            add(participant, false);
+        });
+        return list;
+    }
+
     function publish() {
         var copy = JSON.parse(JSON.stringify(state));
         copy.events = state.events.slice(-40);
+        copy.people = people();
         var title = "fjordtalk " + JSON.stringify(copy);
         if (document.title !== title)
             document.title = title;

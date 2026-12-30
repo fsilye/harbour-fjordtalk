@@ -16,6 +16,10 @@
 // next page. Without pages, or when not logged in, the cover shows the
 // app's name and server.
 //
+// During a call (calls.current, 0.49, mockup K5) the cover shows only the
+// call: how long it has lasted, the chat, who speaks, whether the user is
+// muted, with Mute and Leave as cover actions.
+//
 // Tapping the cover itself only brings the app to the front, where the user
 // left it. Never navigate because the app became active: that looks the same
 // as coming back from another app, such as the camera.
@@ -53,6 +57,9 @@ CoverBackground {
     readonly property string page: pages.length > 0 ? pages[pageIndex % pages.length] : ""
     // The unread messages as of the last finished reload (the model empties
     // while it reloads).
+    readonly property var call: calls.current
+    readonly property bool callShown: call.active === true
+
     property int unreadMessages
     property int unreadChats
 
@@ -114,7 +121,7 @@ CoverBackground {
         anchors.topMargin: Theme.paddingLarge
         anchors.horizontalCenter: parent.horizontalCenter
         spacing: Theme.paddingSmall
-        visible: cover.pages.length > 1
+        visible: !cover.callShown && cover.pages.length > 1
 
         Repeater {
             model: cover.pages.length
@@ -134,7 +141,7 @@ CoverBackground {
         width: parent.width - 2 * Theme.paddingLarge
         anchors.centerIn: parent
         spacing: Theme.paddingMedium
-        visible: cover.page === ""
+        visible: !cover.callShown && cover.page === ""
 
         Label {
             width: parent.width
@@ -158,7 +165,7 @@ CoverBackground {
         width: parent.width - 2 * Theme.paddingLarge
         anchors.centerIn: parent
         anchors.verticalCenterOffset: -Theme.paddingLarge
-        visible: cover.page === "unreads"
+        visible: !cover.callShown && cover.page === "unreads"
 
         Label {
             width: parent.width
@@ -189,29 +196,93 @@ CoverBackground {
     }
 
     CoverMention {
-        visible: cover.page === "mention"
+        visible: !cover.callShown && cover.page === "mention"
         title: qsTr("Mentions you")
         emptyText: qsTr("No mentions")
         mention: latestMention
     }
 
     CoverMention {
-        visible: cover.page === "everyone"
+        visible: !cover.callShown && cover.page === "everyone"
         title: latestAllMention.found ? latestAllMention.match : "@all · @here · @channel"
         emptyText: qsTr("No @all, @here or @channel")
         mention: latestAllMention
     }
 
     CoverMention {
-        visible: cover.page === "keywords"
+        visible: !cover.callShown && cover.page === "keywords"
         title: latestKeywordMention.found ? qsTr("Keyword: %1").arg(latestKeywordMention.match)
                                           : qsTr("Keywords")
         emptyText: qsTr("No keyword mentions")
         mention: latestKeywordMention
     }
 
+    // The call (mockup K5).
+    Column {
+        width: parent.width - 2 * Theme.paddingLarge
+        anchors.centerIn: parent
+        spacing: Theme.paddingSmall
+        visible: cover.callShown
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: {
+                var s = cover.call.seconds || 0
+                var m = Math.floor(s / 60)
+                var r = s % 60
+                return cover.call.inCall ? m + ":" + (r < 10 ? "0" : "") + r : "…"
+            }
+            color: "#5fd38a"
+            font.pixelSize: Theme.fontSizeHuge
+        }
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: cover.call.channelName || ""
+            truncationMode: TruncationMode.Fade
+            color: Theme.highlightColor
+        }
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: cover.call.speakingText || ""
+            truncationMode: TruncationMode.Fade
+            color: Theme.secondaryColor
+            font.pixelSize: Theme.fontSizeExtraSmall
+            visible: text.length > 0
+        }
+
+        Label {
+            width: parent.width
+            horizontalAlignment: Text.AlignHCenter
+            text: qsTr("You are muted")
+            truncationMode: TruncationMode.Fade
+            color: Theme.secondaryHighlightColor
+            font.pixelSize: Theme.fontSizeExtraSmall
+            visible: cover.call.muted === true && cover.call.inCall === true
+        }
+    }
+
     CoverActionList {
-        enabled: cover.pages.length === 1
+        enabled: cover.callShown
+
+        CoverAction {
+            iconSource: cover.call.muted ? "image://theme/icon-cover-unmute"
+                                         : "image://theme/icon-cover-mute"
+            onTriggered: calls.setMuted(!cover.call.muted)
+        }
+
+        CoverAction {
+            iconSource: "image://theme/icon-cover-hangup"
+            onTriggered: calls.leave()
+        }
+    }
+
+    CoverActionList {
+        enabled: !cover.callShown && cover.pages.length === 1
 
         CoverAction {
             iconSource: "image://theme/icon-cover-message"
@@ -220,7 +291,7 @@ CoverBackground {
     }
 
     CoverActionList {
-        enabled: cover.pages.length > 1
+        enabled: !cover.callShown && cover.pages.length > 1
 
         CoverAction {
             iconSource: "image://theme/icon-cover-message"

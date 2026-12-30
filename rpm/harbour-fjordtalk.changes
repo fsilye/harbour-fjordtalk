@@ -1,3 +1,14 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.49-1
+- Audio calls on servers with Mattermost Calls 2.x: start or join a call
+  from a chat (the phone button at the top, Join in the banner, or the
+  pull-down menu). The call page shows who is in it, who speaks and who is
+  muted, how long it has lasted, and Mute and Leave; held to the ear, the
+  screen goes black and takes no taps. The call goes on on other pages,
+  with a green line on top that leads back, and on the cover, with Mute and
+  Leave. The phone stays awake during a call. The microphone starts off.
+  The call page's pull-down menu has the test report. Replaces the Calls
+  test page of 0.48. New permission: Sensors (proximity).
+
 * Wed Dec 30 2026 Frank Paul Silye 0.48.3-1
 - Security fixes, after the Mattermost Mobile and Desktop advisories of
   2026: an SSO answer (mmauth://) is only taken while a login FjordTalk

@@ -221,6 +221,10 @@ void CallsWatcher::restart()
 
 void CallsWatcher::clear()
 {
+    // A logout or another server: out of the call too.
+    if (!m_current.isEmpty())
+        emit leaveRequested();
+    m_askedNames.clear();
     ++m_generation;
     m_refresh.stop();
     const bool had = !m_pluginId.isEmpty();
@@ -254,6 +258,62 @@ void CallsWatcher::refreshChannel(const QString &channelId)
                [this, channelId, generation](const ApiResponse &response) {
                    onChannel(response, channelId, generation);
                });
+}
+
+QVariantMap CallsWatcher::current() const
+{
+    return m_current;
+}
+
+void CallsWatcher::setCurrent(const QVariantMap &current)
+{
+    if (current == m_current)
+        return;
+    m_current = current;
+    emit currentChanged();
+}
+
+void CallsWatcher::join(const QString &channelId, const QString &channelName,
+                        const QString &channelType)
+{
+    emit joinRequested(channelId, channelName, channelType);
+}
+
+void CallsWatcher::leave()
+{
+    emit leaveRequested();
+}
+
+void CallsWatcher::setMuted(bool muted)
+{
+    emit muteRequested(muted);
+}
+
+void CallsWatcher::startAudio()
+{
+    emit startAudioRequested();
+}
+
+void CallsWatcher::showCall()
+{
+    emit showRequested();
+}
+
+void CallsWatcher::makeReport(bool save)
+{
+    emit reportRequested(save);
+}
+
+QVariantMap CallsWatcher::person(const QString &userId)
+{
+    QString name = m_users->username(userId);
+    if (name.isEmpty() && !m_askedNames.contains(userId)) {
+        m_askedNames.insert(userId);
+        learnNames({userId});
+    }
+    return {{QStringLiteral("name"), name},
+            {QStringLiteral("avatarUrl"), m_users->avatarUrl(userId)},
+            {QStringLiteral("own"), userId == m_userId}};
 }
 
 void CallsWatcher::setPageFolder(const QString &folder)

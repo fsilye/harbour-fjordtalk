@@ -1,6 +1,6 @@
 # Plan: Mattermost Calls i FjordTalk
 
-Skrevet 29.12.2026, etter FjordTalk 0.44. 0.47 (samtaler synlige, uten lyd) er bygget etter mockup K1 og K4, og 0.48 (testsiden for stoppunktet, se CALLS-TEST-0.48.md); resten er ikke bygget ennå.
+Skrevet 29.12.2026, etter FjordTalk 0.44. 0.47 (samtaler synlige, uten lyd) er bygget etter mockup K1 og K4, og 0.48 (testsiden for stoppunktet, se CALLS-TEST-0.48.md). Stoppunktet viste 30.12.2026 at vei A virker (god lyd, tilkoblet på 1,5 s); 0.49 (lydsamtaler, K1, K2, K4, K5) er bygget samme dag, uten høyttaler/øre-valg (se usikkert 3). Resten er ikke bygget ennå.
 0.45 ble ikonraden under tekstfeltet (mockup B) og 0.46 statusprikker på brukerbildene, så Calls begynner på 0.47.
 
 ## 1. Hva Mattermost Calls er nå
@@ -93,6 +93,9 @@ Hvert trinn er en versjon. Rettelser blir 0.x.y.
    0.48). Testtelefonen har Sailfish OS 5.3.0.28 med Gecko ESR 153, så
    moderne JavaScript og WebRTC er på plass der. Eldre Sailfish-versjoner kan
    ha en eldre Gecko; calls/call.html legger derfor inn `Object.hasOwn` når den
-   mangler.
+   mangler. Stoppunktet 30.12.2026 viste at det virker (Calls 2.0.18).
 3. Lyd til øret eller høyttaleren fra Gecko. FjordMeet hadde samme spørsmål.
+   Gecko velger ikke dette selv, og FjordTalk kan ikke styre det uten å gå
+   utenom nettvisningen; derfor har 0.49 ikke Høyttaler-knappen fra K2 ennå.
+   Først må vi se hvor lyden faktisk kommer på telefonen.
 4. Om lyden fortsetter når FjordTalk er i bakgrunnen og skjermen er slukket.
