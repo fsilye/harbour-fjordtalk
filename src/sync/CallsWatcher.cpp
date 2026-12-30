@@ -419,6 +419,60 @@ void CallsWatcher::makeReport(bool save)
     emit reportRequested(save);
 }
 
+void CallsWatcher::raiseHand(bool up)
+{
+    emit raiseHandRequested(up);
+}
+
+void CallsWatcher::sendReaction(const QString &name, const QString &unified,
+                                const QString &literal)
+{
+    emit reactionRequested(name, unified, literal);
+}
+
+QVariantMap CallsWatcher::callInfo(const QString &channelId) const
+{
+    const auto it = m_calls.constFind(channelId);
+    if (it == m_calls.constEnd())
+        return QVariantMap();
+    return {{QStringLiteral("callId"), it->id},
+            {QStringLiteral("hostId"), it->hostId},
+            {QStringLiteral("recording"), it->recording},
+            {QStringLiteral("transcribing"), it->transcribing},
+            {QStringLiteral("captioning"), it->captioning}};
+}
+
+// The routes of Mattermost Mobile's client/rest.ts.
+void CallsWatcher::hostAction(const QString &channelId, const QString &action,
+                              const QString &sessionId, const QString &userId)
+{
+    const auto it = m_calls.constFind(channelId);
+    if (it == m_calls.constEnd() || it->id.isEmpty())
+        return;
+    const QString host = QStringLiteral("/calls/") + it->id + QStringLiteral("/host/");
+    QString path;
+    QJsonObject body;
+    if (action == QLatin1String("end")) {
+        path = QStringLiteral("/calls/") + channelId + QStringLiteral("/end");
+    } else if (action == QLatin1String("mute-others")) {
+        path = host + action;
+    } else if (action == QLatin1String("make")) {
+        path = host + action;
+        body.insert(QStringLiteral("new_host_id"), userId);
+    } else if (action == QLatin1String("mute") || action == QLatin1String("lower-hand")
+               || action == QLatin1String("remove")) {
+        path = host + action;
+        body.insert(QStringLiteral("session_id"), sessionId);
+    } else {
+        return;
+    }
+    m_api->post(route(path), body, [this](const ApiResponse &response) {
+        if (!response.ok())
+            emit hostActionFailed(response.error.message.isEmpty()
+                                  ? tr("The server did not do it.") : response.error.message);
+    });
+}
+
 QVariantMap CallsWatcher::person(const QString &userId)
 {
     QString name = m_users->username(userId);
@@ -542,7 +596,7 @@ void CallsWatcher::onChannels(const ApiResponse &response, int generation)
         const QJsonObject call = channel.value(QStringLiteral("call")).toObject();
         if (call.isEmpty())
             continue;
-        const Call found = callFromJson(call);
+        const Call found = keepKnown(stringAt(channel, "channel_id"), callFromJson(call));
         calls.insert(stringAt(channel, "channel_id"), found);
         everyone += found.sessions.values();
     }
@@ -577,10 +631,25 @@ void CallsWatcher::onChannel(const ApiResponse &response, const QString &channel
             touch();
         return;
     }
-    const Call found = callFromJson(call);
+    const Call found = keepKnown(channelId, callFromJson(call));
     m_calls.insert(channelId, found);
     learnNames(found.sessions.values());
     touch();
+}
+
+// What only the WebSocket tells (recordings, captions) stays when the
+// server's list of calls comes again.
+CallsWatcher::Call CallsWatcher::keepKnown(const QString &channelId, Call call) const
+{
+    const auto it = m_calls.constFind(channelId);
+    if (it == m_calls.constEnd() || it->id != call.id)
+        return call;
+    call.recording = it->recording;
+    call.transcribing = it->transcribing;
+    call.captioning = it->captioning;
+    if (call.hostId.isEmpty())
+        call.hostId = it->hostId;
+    return call;
 }
 
 void CallsWatcher::onEvent(const QString &event, const QJsonObject &data,
@@ -607,6 +676,7 @@ void CallsWatcher::onEvent(const QString &event, const QJsonObject &data,
         call.startAt = data.value(QStringLiteral("start_at")).toDouble();
         call.threadId = stringAt(data, "thread_id");
         call.ownerId = stringAt(data, "owner_id");
+        call.hostId = stringAt(data, "host_id");
         if (!channelId.isEmpty()) {
             m_calls.insert(channelId, call);
             touch();
@@ -644,6 +714,38 @@ void CallsWatcher::onEvent(const QString &event, const QJsonObject &data,
             touch();
     } else if (name == QLatin1String("call_state")) {
         refreshChannel(channelId);
+    } else if (name == QLatin1String("call_host_changed")) {
+        auto it = m_calls.find(channelId);
+        if (it != m_calls.end()) {
+            it->hostId = stringAt(data, "hostID");
+            touch();
+        }
+    } else if (name == QLatin1String("call_job_state")) {
+        // A recording, transcription or live captions started or stopped:
+        // going on while start_at is later than end_at.
+        auto it = m_calls.find(channelId);
+        const QJsonObject job = data.value(QStringLiteral("jobState")).toObject();
+        if (it != m_calls.end() && !job.isEmpty()) {
+            const bool on = job.value(QStringLiteral("start_at")).toDouble()
+                            > job.value(QStringLiteral("end_at")).toDouble();
+            const QString type = stringAt(job, "type");
+            if (type == QLatin1String("recording"))
+                it->recording = on;
+            else if (type == QLatin1String("transcribing"))
+                it->transcribing = on;
+            else if (type == QLatin1String("captioning"))
+                it->captioning = on;
+            touch();
+        }
+    } else if (name == QLatin1String("caption")) {
+        emit captionReceived(channelId.isEmpty() ? stringAt(data, "channel_id") : channelId,
+                             stringAt(data, "user_id"), stringAt(data, "text"));
+    } else if (name == QLatin1String("host_mute")) {
+        emit hostMuted(stringAt(data, "channel_id"), stringAt(data, "session_id"));
+    } else if (name == QLatin1String("host_lower_hand")) {
+        emit hostLoweredHand(stringAt(data, "channel_id"), stringAt(data, "session_id"));
+    } else if (name == QLatin1String("host_removed")) {
+        emit hostRemoved(stringAt(data, "channel_id"), stringAt(data, "session_id"));
     }
 }
 
@@ -656,6 +758,7 @@ CallsWatcher::Call CallsWatcher::callFromJson(const QJsonObject &json)
     call.startAt = json.value(QStringLiteral("start_at")).toDouble();
     call.threadId = stringAt(json, "thread_id");
     call.ownerId = stringAt(json, "owner_id");
+    call.hostId = stringAt(json, "host_id");
     const QJsonObject dismissed = json.value(QStringLiteral("dismissed_notification")).toObject();
     for (auto it = dismissed.constBegin(); it != dismissed.constEnd(); ++it) {
         if (it.value().toBool())

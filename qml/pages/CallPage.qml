@@ -16,6 +16,13 @@
 //
 // The pull-down menu has the test report of the 0.48 stop point, for the
 // longer test (docs/CALLS-TEST-0.48.md).
+//
+// In the call (0.51, as Mattermost Mobile): Hand up and React (six quick
+// emoji) below, raised hands and reactions on the tiles, a red line while
+// the call is recorded or transcribed, and live captions at the bottom.
+// The host taps a person for Mute, Lower hand, Make host and Remove, and
+// has Mute everyone else and End the call for everyone in the pull-down
+// menu.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import QtSensors 5.0
@@ -29,6 +36,46 @@ Page {
     readonly property var call: calls.current
     readonly property bool hasCall: call.channelId !== undefined
     readonly property var people: call.people || []
+    // The person the host tapped: their session id.
+    property string chosenSession
+    readonly property var chosen: {
+        for (var i = 0; i < people.length; i++) {
+            if (people[i].session === chosenSession)
+                return people[i]
+        }
+        return null
+    }
+    property bool picking // the reaction row is open
+
+    // The quick reactions: name, unified code points, the emoji.
+    readonly property var quickReactions: [
+        ["+1", "1f44d", "\ud83d\udc4d"],
+        ["heart", "2764-fe0f", "\u2764\ufe0f"],
+        ["joy", "1f602", "\ud83d\ude02"],
+        ["clap", "1f44f", "\ud83d\udc4f"],
+        ["tada", "1f389", "\ud83c\udf89"],
+        ["open_mouth", "1f62e", "\ud83d\ude2e"]
+    ]
+
+    function reactionOf(userId) {
+        var list = call.reactions || []
+        for (var i = list.length - 1; i >= 0; i--) {
+            if (list[i].user === userId)
+                return list[i].literal
+        }
+        return ""
+    }
+
+    function jobsText() {
+        var parts = []
+        if (call.recording)
+            parts.push(qsTr("Recording"))
+        if (call.transcribing)
+            parts.push(qsTr("Transcribing"))
+        if (call.captioning)
+            parts.push(qsTr("Live captions"))
+        return parts.join(" · ")
+    }
     // The last reading said "near" (set in ProximitySensor's handler, and
     // forgotten whenever the sensor stops or starts again: a stopped sensor
     // keeps its last reading, and the black cover stayed after the call in
@@ -64,9 +111,21 @@ Page {
 
     SilicaFlickable {
         anchors.fill: parent
-        contentHeight: column.height + buttons.height + 2 * Theme.paddingLarge
+        contentHeight: column.height + buttons.height + picker.height + 4 * Theme.paddingLarge
 
         PullDownMenu {
+            MenuItem {
+                text: qsTr("End the call for everyone")
+                visible: page.call.isHost === true && page.call.inCall === true
+                onClicked: remorse.execute(qsTr("Ending the call"), function() {
+                    calls.hostAction(page.call.channelId, "end", "", "")
+                })
+            }
+            MenuItem {
+                text: qsTr("Mute everyone else")
+                visible: page.call.isHost === true && page.call.inCall === true
+                onClicked: calls.hostAction(page.call.channelId, "mute-others", "", "")
+            }
             MenuItem {
                 text: qsTr("Copy the test report")
                 visible: page.hasCall
@@ -88,6 +147,26 @@ Page {
             PageHeader {
                 title: page.call.channelName || ""
                 description: page.phaseText()
+            }
+
+            // Recording, transcription, live captions.
+            Row {
+                x: Theme.horizontalPageMargin
+                spacing: Theme.paddingMedium
+                visible: page.call.inCall === true && page.jobsText().length > 0
+
+                Rectangle {
+                    width: Theme.paddingMedium
+                    height: width
+                    radius: width / 2
+                    color: "#d24b4e"
+                    anchors.verticalCenter: parent.verticalCenter
+                }
+                Label {
+                    text: page.jobsText()
+                    color: Theme.highlightColor
+                    font.pixelSize: Theme.fontSizeSmall
+                }
             }
 
             Label {
@@ -131,13 +210,110 @@ Page {
                 Repeater {
                     model: page.people
 
-                    CallPerson {
+                    BackgroundItem {
                         width: (flow.width - (flow.perRow - 1) * flow.spacing) / flow.perRow
-                        name: modelData.name
-                        avatarUrl: modelData.avatarUrl
-                        speaking: modelData.speaking
-                        muted: modelData.muted
-                        pictureSize: Math.min(Theme.itemSizeHuge, width - 2 * Theme.paddingMedium)
+                        height: person.height + Theme.paddingSmall
+                        enabled: page.call.isHost === true && !modelData.self
+                        highlighted: down || page.chosenSession === modelData.session
+                        onClicked: page.chosenSession = page.chosenSession === modelData.session
+                                                        ? "" : modelData.session
+
+                        CallPerson {
+                            id: person
+
+                            width: parent.width
+                            name: modelData.name
+                            avatarUrl: modelData.avatarUrl
+                            speaking: modelData.speaking
+                            muted: modelData.muted
+                            hand: modelData.hand
+                            host: modelData.host
+                            hostText: qsTr("Host")
+                            reaction: page.reactionOf(modelData.user)
+                            pictureSize: Math.min(Theme.itemSizeHuge, width - 2 * Theme.paddingMedium)
+                        }
+                    }
+                }
+            }
+
+            // The host's actions on the tapped person.
+            Column {
+                width: parent.width
+                spacing: Theme.paddingSmall
+                visible: page.chosen !== null && page.call.isHost === true
+
+                SectionHeader {
+                    text: page.chosen ? page.chosen.name : ""
+                }
+                Flow {
+                    x: Theme.horizontalPageMargin
+                    width: parent.width - 2 * x
+                    spacing: Theme.paddingMedium
+
+                    Button {
+                        text: qsTr("Mute")
+                        visible: page.chosen !== null && !page.chosen.muted
+                        onClicked: calls.hostAction(page.call.channelId, "mute", page.chosenSession, "")
+                    }
+                    Button {
+                        text: qsTr("Lower hand")
+                        visible: page.chosen !== null && page.chosen.hand
+                        onClicked: calls.hostAction(page.call.channelId, "lower-hand", page.chosenSession, "")
+                    }
+                    Button {
+                        text: qsTr("Make host")
+                        onClicked: {
+                            calls.hostAction(page.call.channelId, "make", "", page.chosen.user)
+                            page.chosenSession = ""
+                        }
+                    }
+                    Button {
+                        text: qsTr("Remove")
+                        onClicked: {
+                            var session = page.chosenSession
+                            remorse.execute(qsTr("Removing from the call"), function() {
+                                calls.hostAction(page.call.channelId, "remove", session, "")
+                            })
+                            page.chosenSession = ""
+                        }
+                    }
+                }
+            }
+
+            // Reactions of the last 10 seconds.
+            Flow {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                spacing: Theme.paddingMedium
+                visible: (page.call.reactions || []).length > 0
+
+                Repeater {
+                    model: page.call.reactions || []
+
+                    Label {
+                        text: modelData.literal + " " + modelData.name
+                        font.pixelSize: Theme.fontSizeExtraSmall
+                        color: Theme.secondaryHighlightColor
+                    }
+                }
+            }
+
+            // Live captions.
+            Column {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                spacing: Theme.paddingSmall
+                visible: (page.call.captions || []).length > 0
+
+                Repeater {
+                    model: page.call.captions || []
+
+                    Label {
+                        width: parent.width
+                        wrapMode: Text.Wrap
+                        text: modelData.name + ": " + modelData.text
+                        font.pixelSize: Theme.fontSizeSmall
+                        color: Theme.primaryColor
                     }
                 }
             }
@@ -167,7 +343,7 @@ Page {
                 top: column.bottom
                 topMargin: Theme.paddingLarge * 2
             }
-            spacing: Theme.paddingLarge * 2
+            spacing: Theme.paddingLarge
             visible: page.call.active === true
 
             Column {
@@ -185,6 +361,68 @@ Page {
                 Label {
                     anchors.horizontalCenter: parent.horizontalCenter
                     text: page.call.muted ? qsTr("Unmute") : qsTr("Mute")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                }
+            }
+
+            Column {
+                spacing: Theme.paddingSmall
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Theme.itemSizeLarge
+                    height: width
+                    radius: width / 2
+                    color: page.call.handUp ? "#ffbc1f" : Theme.rgba(Theme.highlightBackgroundColor, 0.3)
+                    opacity: page.call.inCall === true ? 1 : 0.4
+
+                    Label {
+                        anchors.centerIn: parent
+                        text: "\u270B"
+                        font.pixelSize: Theme.fontSizeLarge
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: page.call.inCall === true
+                        onClicked: calls.raiseHand(!page.call.handUp)
+                    }
+                }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: page.call.handUp ? qsTr("Lower hand") : qsTr("Hand up")
+                    font.pixelSize: Theme.fontSizeExtraSmall
+                    color: Theme.secondaryColor
+                }
+            }
+
+            Column {
+                spacing: Theme.paddingSmall
+
+                Rectangle {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Theme.itemSizeLarge
+                    height: width
+                    radius: width / 2
+                    color: page.picking ? Theme.rgba(Theme.highlightColor, 0.5) : Theme.rgba(Theme.highlightBackgroundColor, 0.3)
+                    opacity: page.call.inCall === true ? 1 : 0.4
+
+                    Label {
+                        anchors.centerIn: parent
+                        text: "\ud83d\ude42"
+                        font.pixelSize: Theme.fontSizeLarge
+                    }
+
+                    MouseArea {
+                        anchors.fill: parent
+                        enabled: page.call.inCall === true
+                        onClicked: page.picking = !page.picking
+                    }
+                }
+                Label {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: qsTr("React")
                     font.pixelSize: Theme.fontSizeExtraSmall
                     color: Theme.secondaryColor
                 }
@@ -225,6 +463,39 @@ Page {
             }
         }
 
+        // The quick reactions.
+        Row {
+            id: picker
+
+            anchors {
+                horizontalCenter: parent.horizontalCenter
+                top: buttons.bottom
+                topMargin: Theme.paddingLarge
+            }
+            spacing: Theme.paddingMedium
+            visible: page.picking && page.call.inCall === true
+            height: visible ? implicitHeight : 0
+
+            Repeater {
+                model: page.quickReactions
+
+                BackgroundItem {
+                    width: Theme.itemSizeMedium
+                    height: width
+                    onClicked: {
+                        calls.sendReaction(modelData[0], modelData[1], modelData[2])
+                        page.picking = false
+                    }
+
+                    Label {
+                        anchors.centerIn: parent
+                        text: modelData[2]
+                        font.pixelSize: Theme.fontSizeExtraLarge
+                    }
+                }
+            }
+        }
+
         Button {
             anchors {
                 horizontalCenter: parent.horizontalCenter
@@ -235,6 +506,10 @@ Page {
             visible: page.call.active !== true
             onClicked: pageStack.pop()
         }
+    }
+
+    RemorsePopup {
+        id: remorse
     }
 
     // At the ear: black, no taps.

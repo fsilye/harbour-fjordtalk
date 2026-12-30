@@ -32,6 +32,10 @@ Item {
     property bool wanted
     property string url
     property string token
+    property string sessionId // the user's own, from livekit-token
+    property var captions: [] // [{ n, user, text, at }], the last 5 s (live captions)
+    property int captionCount
+    property bool wasRecording
     property string sessionError
     property var pageState: ({})
     property bool joinSent
@@ -77,6 +81,9 @@ Item {
         started = !(calls.revision >= 0 && calls.inCall(id))
         url = ""
         token = ""
+        sessionId = ""
+        captions = []
+        wasRecording = false
         sessionError = ""
         pageState = {}
         joinSent = false
@@ -197,21 +204,71 @@ Item {
         return qsTr("%1 and %2 are speaking").arg(names[0]).arg(names[1])
     }
 
+    function nameOf(userId, self) {
+        if (self)
+            return qsTr("You")
+        var person = calls.revision >= 0 ? calls.person(userId) : {}
+        return person.name || "…"
+    }
+
+    // As Mattermost Mobile: a caption shows for 5 seconds, one per person.
+    function addCaption(userId, text) {
+        var now = Date.now()
+        var list = []
+        for (var i = 0; i < captions.length; i++) {
+            if (captions[i].user !== userId && now - captions[i].at < 5000)
+                list.push(captions[i])
+        }
+        captionCount += 1
+        list.push({ n: captionCount, user: userId, text: String(text).slice(0, 500), at: now })
+        captions = list
+        captionTimer.restart()
+        publish()
+    }
+
     // calls.current, for the pages, the bar and the cover.
     function publish() {
         if (!wanted && endText.length === 0 && sessionError.length === 0) {
             calls.current = {}
             return
         }
+        var info = calls.revision >= 0 ? calls.callInfo(channelId) : {}
+        var hostId = pageState.hostId || info.hostId || ""
+        var myUser = ""
         var people = []
         var list = pageState.people || []
         for (var i = 0; i < list.length; i++) {
             var person = calls.revision >= 0 ? calls.person(list[i].user) : {}
-            people.push({ user: list[i].user, self: list[i].self, muted: list[i].muted,
-                          speaking: list[i].speaking,
-                          name: list[i].self ? qsTr("You") : (person.name || "…"),
+            if (list[i].self)
+                myUser = list[i].user
+            people.push({ user: list[i].user, session: list[i].session, self: list[i].self,
+                          muted: list[i].muted, speaking: list[i].speaking,
+                          hand: list[i].hand > 0, handAt: list[i].hand, order: i,
+                          host: list[i].user === hostId,
+                          name: nameOf(list[i].user, list[i].self),
                           avatarUrl: String(person.avatarUrl || "") })
         }
+        // Raised hands first, the earliest first, as Mattermost does.
+        people.sort(function(a, b) {
+            if (a.handAt > 0 || b.handAt > 0)
+                return (a.handAt || Infinity) - (b.handAt || Infinity)
+            return a.order - b.order
+        })
+        var reactions = []
+        var given = pageState.reactions || []
+        for (var r = 0; r < given.length; r++) {
+            reactions.push({ n: given[r].n, literal: given[r].literal, user: given[r].user,
+                             name: nameOf(given[r].user, given[r].user === myUser) })
+        }
+        // As Mobile, everyone is told when a recording starts.
+        var recording = pageState.recording === true || info.recording === true
+        if (recording && !wasRecording)
+            notice = qsTr("This call is being recorded.")
+        wasRecording = recording
+        var lines = []
+        for (var c = 0; c < captions.length; c++)
+            lines.push({ n: captions[c].n, text: captions[c].text,
+                         name: nameOf(captions[c].user, captions[c].user === myUser) })
         calls.current = {
             channelId: channelId,
             channelName: channelName,
@@ -226,7 +283,15 @@ Item {
             problem: sessionError || pageState.microphoneError || "",
             endText: endText,
             canPlayAudio: pageState.canPlayAudio !== false,
-            notice: notice
+            notice: notice,
+            handUp: pageState.handUp === true,
+            hostId: hostId,
+            isHost: myUser.length > 0 && myUser === hostId,
+            recording: recording,
+            transcribing: info.transcribing === true,
+            captioning: pageState.captions === true || info.captioning === true,
+            reactions: reactions,
+            captions: lines
         }
     }
 
@@ -289,6 +354,36 @@ Item {
         onJoinRequested: engine.join(channelId, channelName, channelType)
         onLeaveRequested: engine.leave()
         onMuteRequested: engine.command("setMuted", [muted])
+        onRaiseHandRequested: engine.command("raiseHand", [up])
+        onReactionRequested: engine.command("sendReaction", [name, unified, literal])
+        onHostActionFailed: {
+            engine.notice = errorText
+            engine.publish()
+        }
+        onHostMuted: {
+            if (channelId === engine.channelId && sessionId === engine.sessionId && engine.inCall) {
+                engine.command("setMuted", [true])
+                engine.notice = qsTr("The host muted you.")
+                engine.publish()
+            }
+        }
+        onHostLoweredHand: {
+            if (channelId === engine.channelId && sessionId === engine.sessionId && engine.inCall) {
+                engine.command("raiseHand", [false])
+                engine.notice = qsTr("The host lowered your hand.")
+                engine.publish()
+            }
+        }
+        onHostRemoved: {
+            if (channelId === engine.channelId && sessionId === engine.sessionId && engine.wanted) {
+                engine.command("leave")
+                engine.finish(qsTr("The host removed you from the call."))
+            }
+        }
+        onCaptionReceived: {
+            if (channelId === engine.channelId && engine.inCall)
+                engine.addCaption(userId, text)
+        }
         onStartAudioRequested: engine.command("startAudio")
         onReportRequested: {
             var text = engine.report()
@@ -307,6 +402,7 @@ Item {
                 return
             engine.url = url
             engine.token = token
+            engine.sessionId = sessionId
             engine.noteApp("session from the server")
             engine.tryJoin()
         }
@@ -332,6 +428,27 @@ Item {
 
     CallMeter {
         id: meter
+    }
+
+    // Old captions go.
+    Timer {
+        id: captionTimer
+
+        interval: 1000
+        repeat: true
+        running: engine.captions.length > 0
+        onTriggered: {
+            var now = Date.now()
+            var list = []
+            for (var i = 0; i < engine.captions.length; i++) {
+                if (now - engine.captions[i].at < 5000)
+                    list.push(engine.captions[i])
+            }
+            if (list.length !== engine.captions.length) {
+                engine.captions = list
+                engine.publish()
+            }
+        }
     }
 
     SoundEffect {

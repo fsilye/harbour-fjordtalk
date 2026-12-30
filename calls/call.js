@@ -41,8 +41,69 @@
         speaking: 0,       // people speaking now, the user too
         canPlayAudio: true,
         reconnects: 0,
+        handUp: false,     // the user's own hand
+        hostId: "",        // from the room's metadata
+        recording: false,
+        captions: false,
+        reactions: [],     // [{ n, user, literal, at }], the last 10 s
         events: []         // [ms since join(), text]
     };
+    var reactionCount = 0;
+    var lastReaction = {}; // identity -> ms, for the rate limit
+
+    // As Mattermost Mobile (app/constants/calls.ts).
+    var REACTION_TIMEOUT = 10000;
+    var REACTION_LIMIT = 20;
+    var REACTION_MIN_INTERVAL = 200;
+
+    function userOf(identity) {
+        var parts = String(identity || "").split("___");
+        return parts.length === 2 ? { user: parts[0], session: parts[1] }
+                                  : { user: "", session: String(identity || "") };
+    }
+
+    // { host_id, recording, live_captions }; the last two may be objects
+    // with start_at and end_at, or plain values.
+    function readMetadata(text) {
+        var data;
+        try {
+            data = JSON.parse(text || "{}") || {};
+        } catch (e) {
+            return;
+        }
+        function on(value) {
+            if (value && typeof value === "object")
+                return (value.start_at || 0) > (value.end_at || 0);
+            return !!value;
+        }
+        if (typeof data.host_id === "string")
+            state.hostId = data.host_id;
+        state.recording = on(data.recording);
+        state.captions = on(data.live_captions);
+    }
+
+    function addReaction(identity, emoji) {
+        reactionCount += 1;
+        state.reactions.push({
+            n: reactionCount,
+            user: userOf(identity).user,
+            literal: emoji.literal || emoji.unified.split("-").map(function (hex) {
+                return String.fromCodePoint(parseInt(hex, 16));
+            }).join(""),
+            at: Date.now()
+        });
+        if (state.reactions.length > REACTION_LIMIT)
+            state.reactions.shift();
+    }
+
+    // As Mobile's isEmojiData().
+    function validEmoji(emoji) {
+        return emoji && typeof emoji.name === "string" && emoji.name.length > 0
+            && emoji.name.length <= 128 && typeof emoji.unified === "string"
+            && /^[0-9A-Fa-f]{1,6}(-[0-9A-Fa-f]{1,6})*$/.test(emoji.unified)
+            && (emoji.literal === undefined
+                || (typeof emoji.literal === "string" && emoji.literal.length <= 32));
+    }
 
     function now() {
         return startedAt > 0 ? Date.now() - startedAt : 0;
@@ -79,6 +140,7 @@
     function listen() {
         var E = LK.RoomEvent;
         room.on(E.Connected, function () {
+            readMetadata(room.metadata);
             state.phase = "connected";
             state.connectMs = now();
             countOthers();
@@ -110,6 +172,28 @@
         room.on(E.ParticipantDisconnected, function () {
             countOthers();
             note("someone left (" + state.others + " others)");
+        });
+        room.on(E.RoomMetadataChanged, function (metadata) {
+            var wasRecording = state.recording;
+            readMetadata(metadata);
+            if (state.recording !== wasRecording)
+                note(state.recording ? "recording started" : "recording stopped");
+        });
+        room.on(E.DataReceived, function (payload, participant, kind, topic) {
+            if (topic !== "reaction" || !participant)
+                return;
+            var now = Date.now();
+            if (now - (lastReaction[participant.identity] || 0) < REACTION_MIN_INTERVAL)
+                return;
+            lastReaction[participant.identity] = now;
+            var data;
+            try {
+                data = JSON.parse(new TextDecoder().decode(payload));
+            } catch (e) {
+                return;
+            }
+            if (data && typeof data === "object" && validEmoji(data.emojiData))
+                addReaction(participant.identity, data.emojiData);
         });
         room.on(E.ActiveSpeakersChanged, function (speakers) {
             state.speaking = speakers.length;
@@ -182,6 +266,28 @@
         setMuted: function (muted) {
             setMicrophone(!muted);
         },
+        // As Mobile: the hand's attribute holds when it went up, or nothing.
+        raiseHand: function (up) {
+            if (!room)
+                return;
+            state.handUp = !!up;
+            room.localParticipant.setAttributes({ raised_hand: up ? String(Date.now()) : "" })
+                .catch(function () {});
+            note(up ? "hand raised" : "hand lowered");
+        },
+        sendReaction: function (name, unified, literal) {
+            if (!room)
+                return;
+            var emoji = { name: name, unified: unified, literal: literal };
+            if (!validEmoji(emoji))
+                return;
+            var data = new TextEncoder().encode(JSON.stringify({ emojiData: emoji,
+                                                                 timestamp: Date.now() }));
+            room.localParticipant.publishData(data, { reliable: true, topic: "reaction" })
+                .catch(function () {});
+            // publishData does not come back to the sender.
+            addReaction(room.localParticipant.identity, emoji);
+        },
         startAudio: function () {
             if (room)
                 room.startAudio().then(function () {
@@ -213,11 +319,15 @@
             return [];
         var list = [];
         function add(participant, self) {
+            var who = userOf(participant.identity);
+            var attributes = participant.attributes || {};
             list.push({
-                user: String(participant.identity || "").split("___")[0],
+                user: who.user,
+                session: who.session,
                 self: self,
                 muted: !participant.isMicrophoneEnabled,
-                speaking: !!participant.isSpeaking
+                speaking: !!participant.isSpeaking,
+                hand: Number(attributes.raised_hand || "") || 0
             });
         }
         add(room.localParticipant, true);
@@ -231,6 +341,11 @@
         var copy = JSON.parse(JSON.stringify(state));
         copy.events = state.events.slice(-40);
         copy.people = people();
+        var now = Date.now();
+        state.reactions = state.reactions.filter(function (reaction) {
+            return now - reaction.at < REACTION_TIMEOUT;
+        });
+        copy.reactions = state.reactions.slice();
         var title = "fjordtalk " + JSON.stringify(copy);
         if (document.title !== title)
             document.title = title;

@@ -1,3 +1,13 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.51-1
+- In the call, as Mattermost Mobile: Hand up, and React with six quick
+  emoji; raised hands (first in the list) and reactions show on the
+  people. A red line says when the call is recorded, transcribed or has
+  live captions, everyone is told when a recording starts, and live
+  captions show at the bottom. The host is marked; as host, tap a person
+  for Mute, Lower hand, Make host and Remove, and pull down for Mute
+  everyone else and End the call for everyone. When the host mutes the
+  user, lowers their hand or removes them, FjordTalk follows.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.50.1-1
 - Calls: the black cover at the ear stayed after the phone left the ear,
   so the call could not be left. The proximity sensor now stays on with

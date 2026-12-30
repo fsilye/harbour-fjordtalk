@@ -2935,6 +2935,10 @@
         <source>The server's answer was not understood.</source>
         <translation>Svaret fra serveren ble ikke forstått.</translation>
     </message>
+    <message>
+        <source>The server did not do it.</source>
+        <translation>Serveren gjorde det ikke.</translation>
+    </message>
 </context>
 <context>
     <name>CallBanner</name>
@@ -2993,6 +2997,18 @@
         <source>The sound of the call could not be started.</source>
         <translation>Lyden i samtalen kunne ikke startes.</translation>
     </message>
+    <message>
+        <source>The host muted you.</source>
+        <translation>Verten dempet deg.</translation>
+    </message>
+    <message>
+        <source>The host lowered your hand.</source>
+        <translation>Verten senket hånden din.</translation>
+    </message>
+    <message>
+        <source>This call is being recorded.</source>
+        <translation>Denne samtalen tas opp.</translation>
+    </message>
 </context>
 <context>
     <name>CallPage</name>
@@ -3039,6 +3055,58 @@
     <message>
         <source>Hold a finger here to show the call</source>
         <translation>Hold en finger her for å vise samtalen</translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation>Opptak</translation>
+    </message>
+    <message>
+        <source>Transcribing</source>
+        <translation>Transkriberes</translation>
+    </message>
+    <message>
+        <source>Live captions</source>
+        <translation>Live-teksting</translation>
+    </message>
+    <message>
+        <source>End the call for everyone</source>
+        <translation>Avslutt samtalen for alle</translation>
+    </message>
+    <message>
+        <source>Ending the call</source>
+        <translation>Avslutter samtalen</translation>
+    </message>
+    <message>
+        <source>Mute everyone else</source>
+        <translation>Demp alle andre</translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation>Vert</translation>
+    </message>
+    <message>
+        <source>Lower hand</source>
+        <translation>Senk hånden</translation>
+    </message>
+    <message>
+        <source>Make host</source>
+        <translation>Gjør til vert</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>Removing from the call</source>
+        <translation>Fjerner fra samtalen</translation>
+    </message>
+    <message>
+        <source>Hand up</source>
+        <translation>Hånd opp</translation>
+    </message>
+    <message>
+        <source>React</source>
+        <translation>Reager</translation>
     </message>
 </context>
 <context>

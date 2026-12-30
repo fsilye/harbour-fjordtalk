@@ -115,6 +115,19 @@ public:
     Q_INVOKABLE void showCall();
     // The test report of the call (as 0.48's): saved in Documents, or copied.
     Q_INVOKABLE void makeReport(bool save);
+    // In the call (0.51), for CallEngine: a raised hand (LiveKit attribute
+    // "raised_hand") and a reaction (LiveKit data, topic "reaction").
+    Q_INVOKABLE void raiseHand(bool up);
+    Q_INVOKABLE void sendReaction(const QString &name, const QString &unified,
+                                  const QString &literal);
+    // What the server says about the chat's call: { callId, hostId,
+    // recording, transcribing, captioning }. Empty without a call.
+    Q_INVOKABLE QVariantMap callInfo(const QString &channelId) const;
+    // A host's action on the chat's call (Mattermost Mobile's host
+    // controls): "mute", "lower-hand", "remove" (sessionId), "make"
+    // (userId), "mute-others", "end". hostActionFailed() on an error.
+    Q_INVOKABLE void hostAction(const QString &channelId, const QString &action,
+                                const QString &sessionId, const QString &userId);
     // Someone in a call: { name, avatarUrl, own }; the name is fetched if
     // it is not known yet (changed() follows).
     Q_INVOKABLE QVariantMap person(const QString &userId);
@@ -154,6 +167,15 @@ signals:
     void startAudioRequested();
     void showRequested();
     void reportRequested(bool save);
+    void raiseHandRequested(bool up);
+    void reactionRequested(const QString &name, const QString &unified, const QString &literal);
+    void hostActionFailed(const QString &errorText);
+    // From the WebSocket, for CallEngine: a host muted, lowered the hand
+    // of, or removed a session; a live caption.
+    void hostMuted(const QString &channelId, const QString &sessionId);
+    void hostLoweredHand(const QString &channelId, const QString &sessionId);
+    void hostRemoved(const QString &channelId, const QString &sessionId);
+    void captionReceived(const QString &channelId, const QString &userId, const QString &text);
 
 private:
     struct Call
@@ -162,6 +184,10 @@ private:
         double startAt = 0;
         QString threadId;
         QString ownerId;
+        QString hostId;
+        bool recording = false;
+        bool transcribing = false;
+        bool captioning = false;
         QSet<QString> dismissed; // users who declined its ringing
         QHash<QString, QString> sessions; // session id -> user id
     };
@@ -176,6 +202,7 @@ private:
                            const QString &callId, int generation);
     void endIncoming();
     static Call callFromJson(const QJsonObject &json);
+    Call keepKnown(const QString &channelId, Call call) const;
     QStringList usersIn(const Call &call) const;
     void learnNames(const QStringList &userIds);
     void touch();

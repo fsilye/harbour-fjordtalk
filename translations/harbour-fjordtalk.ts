@@ -2935,6 +2935,10 @@
         <source>The server's answer was not understood.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The server did not do it.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CallBanner</name>
@@ -2993,6 +2997,18 @@
         <source>The sound of the call could not be started.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The host muted you.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The host lowered your hand.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This call is being recorded.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CallPage</name>
@@ -3038,6 +3054,58 @@
     </message>
     <message>
         <source>Hold a finger here to show the call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recording</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Transcribing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Live captions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>End the call for everyone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ending the call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mute everyone else</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lower hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make host</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removing from the call</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hand up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>React</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
