@@ -3036,6 +3036,10 @@
         <source>Close</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Hold a finger here to show the call</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CallNotification</name>

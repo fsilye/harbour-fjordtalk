@@ -97,5 +97,7 @@ Hvert trinn er en versjon. Rettelser blir 0.x.y.
 3. Lyd til øret eller høyttaleren fra Gecko. FjordMeet hadde samme spørsmål.
    Gecko velger ikke dette selv, og FjordTalk kan ikke styre det uten å gå
    utenom nettvisningen; derfor har 0.49 ikke Høyttaler-knappen fra K2 ennå.
-   Først må vi se hvor lyden faktisk kommer på telefonen.
+   Første ekte samtale (30.12.2026, 13 min med en Mattermost-ansatt, 0.50):
+   lyden kom på øret, ikke i høyttaleren, og kvaliteten var svært god. En
+   Høyttaler-knapp må altså kunne flytte lyden *til* høyttaleren.
 4. Om lyden fortsetter når FjordTalk er i bakgrunnen og skjermen er slukket.

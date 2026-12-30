@@ -105,6 +105,12 @@ Item {
 
     function finish(text) {
         endText = text
+        // While calls are being tested, a call of a minute or more leaves
+        // its report (no names, ids or tokens) in Documents by itself.
+        if (meter.running && meter.seconds >= 60) {
+            var path = meter.save(report())
+            notice = path.length > 0 ? qsTr("Saved: %1").arg(path) : ""
+        }
         meter.running = false
         unloadTimer.restart()
         publish()

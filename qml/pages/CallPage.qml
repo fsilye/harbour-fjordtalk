@@ -10,7 +10,9 @@
 //
 // Held to the ear, the proximity sensor covers the page in black and takes
 // no taps, so the cheek does not mute or leave the call; the screen stays
-// on meanwhile, as the phone app's does not go off either.
+// on meanwhile, as the phone app's does not go off either. Holding a finger
+// on the black cover for a moment lifts it for 15 seconds, in case the
+// sensor does not say when the phone leaves the ear.
 //
 // The pull-down menu has the test report of the 0.48 stop point, for the
 // longer test (docs/CALLS-TEST-0.48.md).
@@ -27,8 +29,13 @@ Page {
     readonly property var call: calls.current
     readonly property bool hasCall: call.channelId !== undefined
     readonly property var people: call.people || []
-    readonly property bool near: proximity.active && proximity.reading
-                                 && proximity.reading.near === true
+    // The last reading said "near" (set in ProximitySensor's handler, and
+    // forgotten whenever the sensor stops or starts again: a stopped sensor
+    // keeps its last reading, and the black cover stayed after the call in
+    // 0.50). Holding a finger on the black cover lifts it for a while.
+    property bool sensorNear
+    property bool woken
+    readonly property bool near: proximity.active && sensorNear && !woken
     // No notifications for the chat of the call while this page is shown.
     readonly property string shownChannelId: call.channelId || ""
 
@@ -234,8 +241,19 @@ Page {
     ProximitySensor {
         id: proximity
 
+        // On also while the screen is off, so it never keeps an old "near".
+        alwaysOn: true
         active: page.status === PageStatus.Active && page.call.inCall === true
                 && Qt.application.active
+        onActiveChanged: page.sensorNear = false
+        onReadingChanged: page.sensorNear = reading !== null && reading.near === true
+    }
+
+    Timer {
+        id: wakeTimer
+
+        interval: 15 * 1000
+        onTriggered: page.woken = false
     }
 
     DisplayBlanking {
@@ -248,8 +266,22 @@ Page {
         visible: page.near
         z: 100
 
+        Label {
+            anchors.centerIn: parent
+            width: parent.width - 2 * Theme.horizontalPageMargin
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.Wrap
+            text: qsTr("Hold a finger here to show the call")
+            font.pixelSize: Theme.fontSizeExtraSmall
+            color: Theme.rgba(Theme.secondaryColor, 0.35)
+        }
+
         MouseArea {
             anchors.fill: parent
+            onPressAndHold: {
+                page.woken = true
+                wakeTimer.restart()
+            }
         }
     }
 }

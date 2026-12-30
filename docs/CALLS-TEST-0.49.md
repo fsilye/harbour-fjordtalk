@@ -3,6 +3,13 @@
 
 # Test av 0.49: lydsamtaler
 
+**Resultat 30.12.2026 (0.50):** 13 minutter med en Mattermost-ansatt. Svært
+god lyd, på øret. Skjermen ble svart ved øret, men ble ikke lys igjen da
+telefonen ble tatt bort, så samtalen kunne ikke legges på fra telefonen og
+rapporten gikk tapt. Rettet i 0.50.1: sensoren holdes på også med skjermen
+av, en finger holdt på det svarte viser samtalen i 15 sekunder, og en
+samtale på minst ett minutt lagrer rapporten i Dokumenter av seg selv.
+
 Det meste kan testes alene, med telefonen og en datamaskin med Mattermost.
 Hold dem i hvert sitt rom, eller bruk hodetelefoner på datamaskinen, ellers
 blir det ekko fordi de hører hverandre.

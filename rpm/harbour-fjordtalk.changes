@@ -1,3 +1,10 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.50.1-1
+- Calls: the black cover at the ear stayed after the phone left the ear,
+  so the call could not be left. The proximity sensor now stays on with
+  the screen off, an old "near" is forgotten when it starts again, and
+  holding a finger on the black cover shows the call for 15 seconds. A
+  call of a minute or more saves its test report in Documents by itself.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.50-1
 - Ringing, on servers where Mattermost Calls rings: a call someone starts
   in a direct or group message rings for 30 seconds (Sailfish OS's VoIP

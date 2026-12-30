@@ -3036,6 +3036,10 @@
         <source>Close</source>
         <translation>Lukk</translation>
     </message>
+    <message>
+        <source>Hold a finger here to show the call</source>
+        <translation>Hold en finger her for å vise samtalen</translation>
+    </message>
 </context>
 <context>
     <name>CallNotification</name>
