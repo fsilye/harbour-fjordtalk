@@ -30,6 +30,8 @@ public:
     // user is in the web browser.
     PkceChallenge ssoChallenge() const;
     QString ssoServer() const;
+    // When the SSO login started (ms since 1970); 0 without one.
+    qint64 ssoStartedAt() const;
     void saveSsoChallenge(const PkceChallenge &challenge, const QString &server);
     void forgetSsoChallenge();
 };

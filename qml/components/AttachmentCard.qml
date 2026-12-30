@@ -50,7 +50,8 @@ Item {
 
     function titleText() {
         var title = (attachment.title || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
-        var link = attachment.titleLink || ""
+        var link = (attachment.titleLink || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
         return link.length > 0 ? "<a href=\"" + link + "\">" + title + "</a>" : title
     }
 

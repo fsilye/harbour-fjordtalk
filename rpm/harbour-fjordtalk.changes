@@ -1,3 +1,13 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.48.3-1
+- Security fixes, after the Mattermost Mobile and Desktop advisories of
+  2026: an SSO answer (mmauth://) is only taken while a login FjordTalk
+  started is going on, for 30 minutes and once, so another app cannot log
+  FjordTalk in to a different account. Links from commands and message
+  attachments open only for http, https and mailto, attachment pictures
+  and dialog icons load only from http(s) addresses not on the phone, and
+  an attachment's title link can no longer change the text around it.
+  The file with the login tokens can be read only by the user.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.48.2-1
 - Calls test: the web view answered, but always with nothing, so the app
   never saw that the sound page was ready. The page now gives its state

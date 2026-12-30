@@ -6,6 +6,7 @@
 // Inc., Apache-2.0): not after /leave, which goes back to the chat list.
 
 #include "CommandRunner.h"
+#include "core/SafeLink.h"
 #include "core/SlashCommand.h"
 #include "network/ApiClient.h"
 
@@ -121,7 +122,7 @@ void CommandRunner::goTo(const QString &location, const QJsonObject &args, int r
         openDirect(match.captured(2), args, request);
         return;
     }
-    if (path.isEmpty())
+    if (path.isEmpty() && SafeLink::canOpen(location))
         emit linkFound(location);
     finish(args, request);
 }

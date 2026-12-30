@@ -3,6 +3,7 @@
 
 #include "Integrations.h"
 #include "core/Markdown.h"
+#include "core/SafeLink.h"
 #include "network/ApiClient.h"
 
 #include <QJsonArray>
@@ -140,7 +141,8 @@ void Integrations::openDialog(const QJsonObject &request)
                 {QStringLiteral("introduction"),
                  Markdown::toStyledText(textOf(dialog, "introduction_text"))},
                 {QStringLiteral("submitLabel"), textOf(dialog, "submit_label")},
-                {QStringLiteral("iconUrl"), textOf(dialog, "icon_url")},
+                {QStringLiteral("iconUrl"), SafeLink::isWebAddress(textOf(dialog, "icon_url"))
+                                                ? textOf(dialog, "icon_url") : QString()},
                 {QStringLiteral("elements"), elements}};
     emit dialogOpened();
 }

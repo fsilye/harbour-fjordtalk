@@ -6,6 +6,7 @@
 #include "models/AccountsModel.h"
 #include "network/ApiClient.h"
 
+#include <QDateTime>
 #include <QStringList>
 #include <QUuid>
 
@@ -19,6 +20,8 @@ const QString CurrentUserPath = QStringLiteral("/api/v4/users/me");
 const QString LogoutPath = QStringLiteral("/api/v4/users/logout");
 
 const int HttpUnauthorized = 401;
+// How long an SSO login in the web browser may take.
+const qint64 SsoAnswerMs = 30 * 60 * 1000;
 
 QString stringValue(const QJsonObject &object, const char *key)
 {
@@ -270,6 +273,17 @@ void Session::completeSso(const QString &url)
 {
     if (!isSsoCallback(url) || m_busy)
         return;
+    // Only the answer to an SSO login FjordTalk started, within 30 minutes:
+    // any app can open an mmauth:// address, and one with a token in it
+    // would otherwise log FjordTalk in to someone else's account.
+    const qint64 started = m_store.ssoStartedAt();
+    const qint64 age = QDateTime::currentMSecsSinceEpoch() - started;
+    if (pendingChallenge().verifier.isEmpty() || started <= 0 || age < 0
+        || age > SsoAnswerMs) {
+        m_pkce = PkceChallenge();
+        m_store.forgetSsoChallenge();
+        return;
+    }
     const SsoCallback callback = Sso::parseCallback(QUrl(url));
     const QString ssoServer = m_store.ssoServer();
     if (!ssoServer.isEmpty()) // the server the SSO login was started for
@@ -280,8 +294,13 @@ void Session::completeSso(const QString &url)
         fail(tr("Login failed: the reply came from a different server."));
     else if (!callback.loginCode.isEmpty())
         exchangeLoginCode(callback.loginCode);
-    else if (!callback.token.isEmpty())
+    else if (!callback.token.isEmpty()) {
+        // Servers without login codes: the token comes in the address. It
+        // is used once, like a login code.
+        m_pkce = PkceChallenge();
+        m_store.forgetSsoChallenge();
         verifyLogin(callback.token);
+    }
     else
         fail(tr("Your login attempt failed. Please try again."));
 }

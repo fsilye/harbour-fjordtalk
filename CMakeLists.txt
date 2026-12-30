@@ -38,6 +38,7 @@ add_executable(harbour-fjordtalk
     src/core/MarkdownDocument.cpp
     src/core/CallPageWriter.cpp
     src/core/PdfPageWriter.cpp
+    src/core/SafeLink.cpp
     src/core/Mentions.cpp
     src/core/Pkce.cpp
     src/core/RandomBytes.cpp

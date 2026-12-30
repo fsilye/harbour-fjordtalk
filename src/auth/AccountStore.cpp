@@ -3,7 +3,9 @@
 
 #include "AccountStore.h"
 
+#include <QDateTime>
 #include <QDir>
+#include <QFile>
 #include <QSettings>
 #include <QStandardPaths>
 
@@ -14,6 +16,7 @@ const QString ActiveKey = QStringLiteral("active/account");
 const QString SsoStateKey = QStringLiteral("sso/state");
 const QString SsoVerifierKey = QStringLiteral("sso/verifier");
 const QString SsoServerKey = QStringLiteral("sso/server");
+const QString SsoStartedKey = QStringLiteral("sso/started");
 
 QString text(const QSettings &settings, const char *key)
 {
@@ -50,7 +53,17 @@ QString AccountStore::settingsPath()
 {
     const QString folder = QStandardPaths::writableLocation(QStandardPaths::AppConfigLocation);
     QDir().mkpath(folder);
-    return folder + QStringLiteral("/settings.conf");
+    // The file holds the login tokens: only the user may read it, as
+    // Mattermost Mobile keeps them encrypted (MMSA-2026-00795). The file is
+    // made before QSettings writes it, which keeps its permissions.
+    const QString path = folder + QStringLiteral("/settings.conf");
+    const QFile::Permissions own = QFile::ReadOwner | QFile::WriteOwner;
+    QFile file(path);
+    if (!file.exists() && file.open(QIODevice::WriteOnly))
+        file.close();
+    if (file.permissions() != own)
+        file.setPermissions(own);
+    return path;
 }
 
 QList<Account> AccountStore::accounts() const
@@ -108,6 +121,12 @@ void AccountStore::saveSsoChallenge(const PkceChallenge &challenge, const QStrin
     settings.setValue(SsoStateKey, challenge.state);
     settings.setValue(SsoVerifierKey, challenge.verifier);
     settings.setValue(SsoServerKey, server);
+    settings.setValue(SsoStartedKey, QDateTime::currentMSecsSinceEpoch());
+}
+
+qint64 AccountStore::ssoStartedAt() const
+{
+    return QSettings(settingsPath(), QSettings::IniFormat).value(SsoStartedKey).toLongLong();
 }
 
 void AccountStore::forgetSsoChallenge()
@@ -116,4 +135,5 @@ void AccountStore::forgetSsoChallenge()
     settings.remove(SsoStateKey);
     settings.remove(SsoVerifierKey);
     settings.remove(SsoServerKey);
+    settings.remove(SsoStartedKey);
 }

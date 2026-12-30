@@ -3,6 +3,7 @@
 
 #include "MessageAttachment.h"
 #include "Markdown.h"
+#include "SafeLink.h"
 
 #include <QJsonArray>
 #include <QJsonValue>
@@ -108,10 +109,12 @@ MessageAttachment MessageAttachment::fromJson(const QJsonObject &object)
     attachment.pretext = Markdown::toStyledText(valueOf(object, "pretext"));
     attachment.authorName = valueOf(object, "author_name");
     attachment.title = valueOf(object, "title");
-    attachment.titleLink = valueOf(object, "title_link");
+    const QString titleLink = valueOf(object, "title_link");
+    attachment.titleLink = SafeLink::canOpen(titleLink) ? titleLink : QString();
     attachment.text = Markdown::toStyledText(valueOf(object, "text"));
     attachment.footer = valueOf(object, "footer");
-    attachment.imageUrl = valueOf(object, "image_url");
+    const QString imageUrl = valueOf(object, "image_url");
+    attachment.imageUrl = SafeLink::isWebAddress(imageUrl) ? imageUrl : QString();
     for (const QJsonValue &value : object.value(QStringLiteral("fields")).toArray())
         attachment.fields.append(fieldOf(value.toObject()));
     for (const QJsonValue &value : object.value(QStringLiteral("actions")).toArray())
