@@ -1,3 +1,11 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.51.2-1
+- SSO login inside the app came to an end without coming back: the
+  web view of Sailfish OS 5.3 does not say when the server hands over
+  the mmauth:// answer. FjordTalk now also finds the answer in the last
+  page and in the web view's error page for an unknown address, starts
+  the login only once, and has a "Use the web browser instead" button
+  that continues the login in the Sailfish OS web browser.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.51.1-1
 - SSO login works again: since 0.48.3 FjordTalk could quietly ignore the
   server's answer, so the login never came back to the app. An answer

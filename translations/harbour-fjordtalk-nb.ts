@@ -81,6 +81,13 @@
     </message>
 </context>
 <context>
+    <name>SsoPage</name>
+    <message>
+        <source>Use the web browser instead</source>
+        <translation>Bruk nettleseren i stedet</translation>
+    </message>
+</context>
+<context>
     <name>BrowserLoginPage</name>
     <message>
         <source>Log in with %1</source>
