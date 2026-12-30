@@ -543,6 +543,7 @@ int main(int argc, char *argv[])
     Integrations integrations(&api);
     UserStatuses statuses(&api);
     CallsWatcher calls(&api, &users);
+    calls.setPageFolder(SailfishApp::pathTo(QStringLiteral("calls")).toLocalFile());
     CommandRunner commandRunner(&api);
     AppLock appLock;
     EmojiCache emojiCache;

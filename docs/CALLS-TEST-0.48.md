@@ -7,9 +7,16 @@ Denne testen avgjør om vei A holder (docs/CALLS-PLAN.md): lyden går gjennom
 livekit-client i en skjult nettvisning, og resten er Silica. Holder den ikke,
 ser vi på vei C (lyd i C++).
 
+**Første forsøk (0.48, 30. desember 2026):** Serveren startet samtalen
+(Calls 2.0.18, LiveKit), men lydsiden svarte aldri appen, og tilstanden ble
+stående på «loading». I 0.48.1 lager FjordTalk lydsiden som én fil i cachen
+med livekit-client inni, slik PDF-visningen gjør. Linjen «Sound page» i
+rapporten viser om siden ble lastet, hvor ofte den svarte, og eventuelle
+skriptfeil. Test med 0.48.1.
+
 ## Det du trenger
 
-- FjordTalk 0.48 på telefonen.
+- FjordTalk 0.48.1 på telefonen.
 - En Mattermost-server med Calls 2.x. Testmenyen vises bare da.
 - En annen person, eller deg selv, på en datamaskin med Mattermost, i den
   samme direktemeldingen. Gratisutgaven har bare én-til-én-samtaler, opptil

@@ -2918,6 +2918,10 @@
         <translation>Starter lyden</translation>
     </message>
     <message>
+        <source>The sound page did not start</source>
+        <translation>Lydsiden startet ikke</translation>
+    </message>
+    <message>
         <source>Connecting</source>
         <translation>Kobler til</translation>
     </message>

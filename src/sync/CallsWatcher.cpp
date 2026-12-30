@@ -4,9 +4,12 @@
 #include "CallsWatcher.h"
 #include "network/ApiClient.h"
 #include "network/UserDirectory.h"
+#include "core/CallPageWriter.h"
 
 #include <QGuiApplication>
 #include <QDateTime>
+#include <QDir>
+#include <QStandardPaths>
 #include <QJsonArray>
 #include <QLocale>
 #include <QSet>
@@ -251,6 +254,26 @@ void CallsWatcher::refreshChannel(const QString &channelId)
                [this, channelId, generation](const ApiResponse &response) {
                    onChannel(response, channelId, generation);
                });
+}
+
+void CallsWatcher::setPageFolder(const QString &folder)
+{
+    m_pageFolder = folder;
+}
+
+QUrl CallsWatcher::pageUrl()
+{
+    const QString folder = QStandardPaths::writableLocation(QStandardPaths::CacheLocation)
+        + QStringLiteral("/calls");
+    // Only the newest page is kept; a new name, as the WebView may
+    // remember the last one.
+    QDir(folder).removeRecursively();
+    if (m_pageFolder.isEmpty() || !QDir().mkpath(folder))
+        return QUrl();
+    const QString page = folder + QStringLiteral("/call-%1.html").arg(++m_pages);
+    if (!CallPageWriter(m_pageFolder).write(page))
+        return QUrl();
+    return QUrl::fromLocalFile(page);
 }
 
 void CallsWatcher::requestSession(const QString &channelId)

@@ -32,9 +32,18 @@ WebViewPage {
     property var callState: ({})
     property var appEvents: [] // [seconds since start, text]
     property real openedAt: Date.now()
+    // How the web page itself is doing, for when call.js never answers:
+    // the page's file ("cache" or "installed"), how often the WebView
+    // answered, and what the page said before call.js ran.
+    property string pageFile
+    property int answers
+    property int asked
+    property var probe: null // { probe: readyState, lk: typeof LivekitClient, errors: [] }
+    property string probeText
 
     readonly property string phase: sessionError.length > 0 ? "failed"
-                                    : callState.phase || (url.length > 0 ? "loading" : "session")
+                                    : callState.phase || (probe ? "noscript"
+                                                          : url.length > 0 ? "loading" : "session")
     readonly property bool inCall: phase === "connected" || phase === "reconnecting"
     readonly property bool microphoneOn: callState.microphone === "on"
                                          || callState.microphone === "starting"
@@ -44,6 +53,7 @@ WebViewPage {
         case "session": return qsTr("Asking the server")
         case "loading": return qsTr("Starting the sound")
         case "ready": return qsTr("Starting the sound")
+        case "noscript": return qsTr("The sound page did not start")
         case "connecting": return qsTr("Connecting")
         case "connected": return qsTr("In the call")
         case "reconnecting": return qsTr("Connecting again")
@@ -78,22 +88,54 @@ WebViewPage {
         appEvents = list
     }
 
+    function noteProbe(value) {
+        var errors = value.errors || []
+        var text = "page " + value.probe + ", livekit-client " + value.lk
+                + (errors.length > 0 ? ", errors: " + errors.join("; ") : "")
+        if (text !== probeText) {
+            probeText = text
+            noteApp(text)
+        }
+    }
+
     function poll() {
-        web.runJavaScript("window.fjordtalk ? fjordtalk.state() : ''", function(result) {
+        asked += 1
+        if (asked === 10 && answers === 0)
+            noteApp("the web view has not answered")
+        var script = "window.fjordtalk ? fjordtalk.state() : JSON.stringify({ probe: document.readyState, "
+                + "lk: typeof window.LivekitClient, errors: window.fjordtalkErrors || [] })"
+        var answer = function(result) {
+            page.answers += 1
             if (!result)
                 return
+            var value
             try {
-                page.callState = JSON.parse(result)
+                value = JSON.parse(result)
             } catch (e) {
                 return
             }
+            if (value.probe !== undefined) {
+                page.probe = value
+                page.noteProbe(value)
+                return
+            }
+            page.callState = value
             if (!page.joinSent && page.url.length > 0 && page.callState.phase === "ready") {
                 page.joinSent = true
                 meter.running = true
                 web.runJavaScript("fjordtalk.join(" + JSON.stringify(page.url) + ", "
                                   + JSON.stringify(page.token) + ")")
             }
-        })
+        }
+        var failed = function(error) {
+            if (page.asked <= 1 || page.asked % 30 === 0)
+                page.noteApp("script call failed: " + String(error).slice(0, 120))
+        }
+        try {
+            web.runJavaScript(script, answer, failed)
+        } catch (e) {
+            web.runJavaScript(script, answer)
+        }
     }
 
     function setMuted(muted) {
@@ -127,6 +169,8 @@ WebViewPage {
             "Calls " + calls.version + " (" + calls.transport + ")",
             "Date: " + Qt.formatDateTime(new Date(page.openedAt), "yyyy-MM-dd hh:mm"),
             "",
+            "Sound page: " + page.pageFile + ", answers " + page.answers + " of " + page.asked
+                + (page.probeText ? ", " + page.probeText : ""),
             "State: " + page.phase + (s.error ? " (" + s.error + ")" : "")
                 + (page.sessionError ? " (" + page.sessionError + ")" : ""),
             "Browser supported by livekit-client: " + (s.supported ? "yes" : "no"),
@@ -159,7 +203,13 @@ WebViewPage {
     }
 
     allowedOrientations: Orientation.All
-    Component.onCompleted: calls.requestSession(channelId)
+    Component.onCompleted: {
+        var made = calls.pageUrl().toString()
+        pageFile = made.length > 0 ? "cache" : "installed"
+        web.url = made.length > 0 ? made : Qt.resolvedUrl("../../calls/call.html")
+        noteApp("sound page from " + pageFile)
+        calls.requestSession(channelId)
+    }
     // Nothing is opened from this page: going away is leaving it.
     onStatusChanged: {
         if (status === PageStatus.Deactivating)
@@ -393,9 +443,9 @@ WebViewPage {
         id: web
 
         anchors.bottom: parent.bottom
-        width: 1
-        height: 1
-        url: Qt.resolvedUrl("../../calls/call.html")
+        width: Theme.paddingMedium
+        height: width
+        onLoadingChanged: page.noteApp(loading ? "page loading" : "page loaded")
         popupProvider: PopupProvider {
             webrtcPermissionPopup: devicesRequest
         }

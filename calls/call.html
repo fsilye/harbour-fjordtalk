@@ -8,6 +8,14 @@
 <meta charset="utf-8">
 <title>FjordTalk call</title>
 <script>
+// Script errors before call.js is running, for the test page's report
+// (only the message and the line, nothing from the call).
+window.fjordtalkErrors = [];
+window.addEventListener("error", function (event) {
+    if (window.fjordtalkErrors.length < 5)
+        window.fjordtalkErrors.push(String(event.message || "error").slice(0, 120)
+                                    + " (line " + event.lineno + ")");
+});
 // livekit-client 2.22 uses Object.hasOwn (Firefox 92), which an older
 // Gecko lacks.
 if (!Object.hasOwn) {

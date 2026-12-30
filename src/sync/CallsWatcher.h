@@ -10,6 +10,7 @@
 #include <QStringList>
 #include <QVariantMap>
 #include <QTimer>
+#include <QUrl>
 
 class ApiClient;
 class UserDirectory;
@@ -52,6 +53,8 @@ public:
     QString transport() const;
     int revision() const;
     void setUserId(const QString &userId);
+    // Where calls/call.html and its scripts are installed.
+    void setPageFolder(const QString &folder);
 
     // A call is going on in the chat.
     Q_INVOKABLE bool inCall(const QString &channelId) const;
@@ -78,6 +81,9 @@ public:
     // token for it; sessionReady() or sessionFailed() follows. The token is
     // only handed on, never logged.
     Q_INVOKABLE void requestSession(const QString &channelId);
+    // The page for a call's sound, made anew in the cache with its scripts
+    // inside (CallPageWriter); empty when it could not be written.
+    Q_INVOKABLE QUrl pageUrl();
     // Asks the server about one chat's call now.
     Q_INVOKABLE void refreshChannel(const QString &channelId);
 
@@ -122,6 +128,8 @@ private:
     QString m_userId;
     QString m_pluginId; // empty: the server has no Calls
     QString m_version;
+    QString m_pageFolder;
+    int m_pages = 0;
     QHash<QString, Call> m_calls; // by channel id
     QTimer m_refresh;
     int m_revision = 0;

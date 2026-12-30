@@ -1,3 +1,10 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.48.1-1
+- Calls test: the sound page never answered on the phone (state stayed
+  "loading"). The page is now made as one file in the cache with
+  livekit-client inside it, as the PDF viewer does, and the report tells
+  whether the web view loaded the page, how often it answered, and any
+  script errors before the call started.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.48-1
 - Calls stop point: "Calls test (sound only)" in a chat's push-up menu, on
   servers with Calls 2.x. It joins the chat's call with sound only, through
