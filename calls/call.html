@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<!-- Copyright (c) 2026 Frank Paul Silye -->
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- FjordTalk's own page for the sound of a Mattermost call: it has no
+     looks, the app shows everything (CallTestPage). See call.js. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>FjordTalk call</title>
+<script>
+// livekit-client 2.22 uses Object.hasOwn (Firefox 92), which an older
+// Gecko lacks.
+if (!Object.hasOwn) {
+    Object.hasOwn = function (object, key) {
+        return Object.prototype.hasOwnProperty.call(object, key);
+    };
+}
+</script>
+<script src="livekit-client.umd.js"></script>
+<script src="call.js"></script>
+</head>
+<body></body>
+</html>

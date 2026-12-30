@@ -1,3 +1,13 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.48-1
+- Calls stop point: "Calls test (sound only)" in a chat's push-up menu, on
+  servers with Calls 2.x. It joins the chat's call with sound only, through
+  livekit-client 2.22.3 in a web view, with the microphone off at first,
+  and shows how the call goes: time to connect and to the first sound,
+  others in the call, reconnects. It measures FjordTalk's and the phone's
+  CPU, memory and battery, notes when FjordTalk goes to the background, and
+  saves a report (no names or tokens) in Documents. New permissions:
+  Microphone and Audio.
+
 * Tue Dec 29 2026 Frank Paul Silye 0.47-1
 - Mattermost Calls, first step (no sound yet): when the server has the
   Calls plugin, a chat with a call going on has a green "Call going on"

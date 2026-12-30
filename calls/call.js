@@ -1,0 +1,187 @@
+// Copyright (c) 2026 Frank Paul Silye
+// SPDX-License-Identifier: Apache-2.0
+
+// The sound of a Mattermost Calls 2.x call (LiveKit), for the stop point
+// of docs/CALLS-PLAN.md (0.48). The app gets the room's address and token
+// from the server (CallsWatcher.requestSession) and calls, through
+// runJavaScript:
+//   fjordtalk.join(url, token) - connects, with the microphone off;
+//   fjordtalk.setMuted(muted)  - the microphone off or on;
+//   fjordtalk.startAudio()     - when Gecko held back the sound;
+//   fjordtalk.leave();
+//   fjordtalk.state()          - JSON, read about every second.
+// Room options as in Mattermost Mobile (app/products/calls/connection/
+// livekit/connection.ts). Nothing here writes to the console, and the
+// state holds only states, times and counts: no names, ids or tokens.
+(function () {
+    "use strict";
+
+    var LK = window.LivekitClient;
+    var room = null;
+    var startedAt = 0;
+    var state = {
+        phase: LK ? "ready" : "failed", // ready, connecting, connected, reconnecting, left, dropped, failed
+        error: LK ? "" : "livekit-client did not load",
+        supported: LK ? LK.isBrowserSupported() : false,
+        connectMs: -1,     // from join() until the room is connected
+        firstAudioMs: -1,  // from join() until someone's sound plays
+        microphone: "off", // off, starting, on, failed
+        microphoneError: "",
+        others: 0,         // other people in the room
+        speaking: 0,       // people speaking now, the user too
+        canPlayAudio: true,
+        reconnects: 0,
+        events: []         // [ms since join(), text]
+    };
+
+    function now() {
+        return startedAt > 0 ? Date.now() - startedAt : 0;
+    }
+
+    // Without addresses or tokens, which an error message may carry.
+    function clean(text) {
+        return String(text || "").replace(/(access_token|token)=[^&\s]*/g, "$1=…")
+                                 .replace(/wss?:\/\/\S+/g, "(address)")
+                                 .slice(0, 160);
+    }
+
+    function note(text) {
+        state.events.push([now(), clean(text)]);
+        if (state.events.length > 300)
+            state.events.shift();
+    }
+
+    function countOthers() {
+        state.others = room ? room.remoteParticipants.size : 0;
+    }
+
+    function playTrack(track) {
+        var element = track.attach();
+        element.addEventListener("playing", function () {
+            if (state.firstAudioMs < 0) {
+                state.firstAudioMs = now();
+                note("first sound plays");
+            }
+        });
+        document.body.appendChild(element);
+    }
+
+    function listen() {
+        var E = LK.RoomEvent;
+        room.on(E.Connected, function () {
+            state.phase = "connected";
+            state.connectMs = now();
+            countOthers();
+            note("connected");
+        });
+        room.on(E.Reconnecting, function () {
+            state.phase = "reconnecting";
+            note("reconnecting");
+        });
+        room.on(E.Reconnected, function () {
+            state.phase = "connected";
+            state.reconnects += 1;
+            note("reconnected");
+        });
+        room.on(E.Disconnected, function (reason) {
+            if (state.phase !== "left")
+                state.phase = "dropped"; // not by leave()
+            note("disconnected, reason " + reason);
+        });
+        room.on(E.ParticipantConnected, function () {
+            countOthers();
+            note("someone joined (" + state.others + " others)");
+        });
+        room.on(E.ParticipantDisconnected, function () {
+            countOthers();
+            note("someone left (" + state.others + " others)");
+        });
+        room.on(E.ActiveSpeakersChanged, function (speakers) {
+            state.speaking = speakers.length;
+        });
+        room.on(E.TrackSubscribed, function (track) {
+            if (track.kind === "audio") {
+                note("sound received");
+                playTrack(track);
+            }
+        });
+        room.on(E.TrackUnsubscribed, function (track) {
+            track.detach().forEach(function (element) {
+                element.remove();
+            });
+        });
+        room.on(E.AudioPlaybackStatusChanged, function () {
+            state.canPlayAudio = room.canPlaybackAudio;
+            note(room.canPlaybackAudio ? "sound may play" : "sound held back by Gecko");
+        });
+        room.on(E.MediaDevicesError, function (error) {
+            state.microphone = "failed";
+            state.microphoneError = clean(error && error.message);
+            note("microphone error: " + state.microphoneError);
+        });
+    }
+
+    function setMicrophone(on) {
+        if (!room)
+            return;
+        state.microphone = on ? "starting" : "off";
+        room.localParticipant.setMicrophoneEnabled(on).then(function () {
+            state.microphone = on ? "on" : "off";
+            note(on ? "microphone on" : "microphone off");
+        }, function (error) {
+            state.microphone = "failed";
+            state.microphoneError = clean(error && error.message);
+            note("microphone failed: " + state.microphoneError);
+        });
+    }
+
+    window.fjordtalk = {
+        join: function (url, token) {
+            if (!LK || room)
+                return;
+            startedAt = Date.now();
+            state.phase = "connecting";
+            note(state.supported ? "browser supported" : "livekit says: browser not supported");
+            LK.setLogLevel("silent");
+            room = new LK.Room({
+                audioCaptureDefaults: {
+                    autoGainControl: true,
+                    echoCancellation: true,
+                    noiseSuppression: true
+                },
+                publishDefaults: {
+                    dtx: true,
+                    red: true,
+                    audioPreset: LK.AudioPresets.speech
+                },
+                adaptiveStream: false,
+                dynacast: false
+            });
+            listen();
+            room.connect(url, token).catch(function (error) {
+                state.phase = "failed";
+                state.error = clean(error && error.message);
+                note("connect failed: " + state.error);
+            });
+        },
+        setMuted: function (muted) {
+            setMicrophone(!muted);
+        },
+        startAudio: function () {
+            if (room)
+                room.startAudio().then(function () {
+                    state.canPlayAudio = room.canPlaybackAudio;
+                });
+        },
+        leave: function () {
+            if (!room)
+                return;
+            state.phase = "left";
+            note("left");
+            room.disconnect();
+        },
+        state: function () {
+            return JSON.stringify(state);
+        }
+    };
+})();

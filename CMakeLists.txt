@@ -118,6 +118,7 @@ add_executable(harbour-fjordtalk
     src/sync/ServerStatuses.cpp
     src/sync/Summaries.cpp
     src/sync/CallsWatcher.cpp
+    src/platform/CallMeter.cpp
     src/sync/TypingWatcher.cpp
     src/sync/UserStatuses.cpp
 )
@@ -148,6 +149,7 @@ install(TARGETS harbour-fjordtalk RUNTIME DESTINATION bin)
 install(DIRECTORY qml DESTINATION share/harbour-fjordtalk)
 install(DIRECTORY emoji DESTINATION share/harbour-fjordtalk)
 install(DIRECTORY pdf DESTINATION share/harbour-fjordtalk)
+install(DIRECTORY calls DESTINATION share/harbour-fjordtalk)
 install(FILES ${QmFiles} DESTINATION share/harbour-fjordtalk/translations)
 install(FILES LICENSE NOTICE DESTINATION share/harbour-fjordtalk)
 install(FILES harbour-fjordtalk.desktop DESTINATION share/applications)

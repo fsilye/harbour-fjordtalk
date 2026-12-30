@@ -89,6 +89,8 @@ Page {
     property string threadId
     property var chat: null
     readonly property bool inThread: threadId.length > 0
+    // A Calls 2.x server: the Calls test page can join this chat's call.
+    readonly property bool callTestable: !inThread && calls.available && calls.transport === "livekit"
     // A direct message's other user, for their status under the name. Read
     // again when the chat list has loaded: a chat opened from a
     // notification may come first.
@@ -1181,7 +1183,7 @@ Page {
         PushUpMenu {
             busy: page.uploads.uploading
             visible: page.rewritten || (page.summarizable && !page.inThread)
-                     || (skills.available && agentsModel.count > 0)
+                     || (skills.available && agentsModel.count > 0) || page.callTestable
 
             MenuItem {
                 text: qsTr("Run a skill")
@@ -1205,6 +1207,15 @@ Page {
                 text: qsTr("Summarize")
                 visible: page.summarizable && !page.inThread
                 onClicked: page.askForSummary()
+            }
+
+            // The Calls stop point (0.48, docs/CALLS-PLAN.md): sound only.
+            MenuItem {
+                text: qsTr("Calls test (sound only)")
+                visible: page.callTestable
+                onClicked: pageStack.push(Qt.resolvedUrl("CallTestPage.qml"),
+                                          { channelId: page.channelId,
+                                            channelName: page.channelName })
             }
         }
     }

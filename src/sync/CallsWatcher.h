@@ -73,6 +73,11 @@ public:
                                  const QString &author) const;
     // The "call going on" banner's line: "kari and ola · 12:40".
     Q_INVOKABLE QString bannerText(const QString &channelId) const;
+    // Starts or joins the chat's call on a Calls 2.x server: POST
+    // /plugins/{id}/livekit-token gives the LiveKit room's address and a
+    // token for it; sessionReady() or sessionFailed() follows. The token is
+    // only handed on, never logged.
+    Q_INVOKABLE void requestSession(const QString &channelId);
     // Asks the server about one chat's call now.
     Q_INVOKABLE void refreshChannel(const QString &channelId);
 
@@ -88,6 +93,9 @@ public slots:
 signals:
     void availableChanged();
     void changed();
+    void sessionReady(const QString &channelId, const QString &url, const QString &token,
+                      const QString &sessionId);
+    void sessionFailed(const QString &channelId, const QString &errorText);
 
 private:
     struct Call
@@ -101,6 +109,7 @@ private:
     void onPlugins(const ApiResponse &response, int generation);
     void onChannels(const ApiResponse &response, int generation);
     void onChannel(const ApiResponse &response, const QString &channelId, int generation);
+    void onSession(const ApiResponse &response, const QString &channelId, int generation);
     static Call callFromJson(const QJsonObject &json);
     QStringList usersIn(const Call &call) const;
     void learnNames(const QStringList &userIds);

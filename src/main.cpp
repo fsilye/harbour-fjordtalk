@@ -68,6 +68,7 @@
 #include "sync/TypingWatcher.h"
 #include "sync/UserStatuses.h"
 #include "sync/CallsWatcher.h"
+#include "platform/CallMeter.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -570,6 +571,7 @@ int main(int argc, char *argv[])
 
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
+    qmlRegisterType<CallMeter>("FjordTalk", 1, 0, "CallMeter");
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->engine()->setNetworkAccessManagerFactory(&networkFactory);
     exposeToQml(view->rootContext(), backend);

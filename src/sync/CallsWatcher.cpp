@@ -253,6 +253,48 @@ void CallsWatcher::refreshChannel(const QString &channelId)
                });
 }
 
+void CallsWatcher::requestSession(const QString &channelId)
+{
+    if (m_pluginId.isEmpty() || transport() != QLatin1String("livekit")) {
+        emit sessionFailed(channelId, tr("The server has no Calls 2.x."));
+        return;
+    }
+    const int generation = m_generation;
+    m_api->post(route(QStringLiteral("/livekit-token")),
+                QJsonObject{{QStringLiteral("channel_id"), channelId}},
+                [this, channelId, generation](const ApiResponse &response) {
+                    onSession(response, channelId, generation);
+                });
+}
+
+// As Mattermost Mobile checks it: a session id, a token, and a wss:// (or
+// https://) address; ws:// only when the server itself is plain http.
+void CallsWatcher::onSession(const ApiResponse &response, const QString &channelId,
+                             int generation)
+{
+    if (generation != m_generation)
+        return;
+    if (!response.ok()) {
+        const QString message = response.error.message;
+        emit sessionFailed(channelId, message.isEmpty() ? tr("The server did not start the call.")
+                                                        : message);
+        return;
+    }
+    const QJsonObject session = response.json.object();
+    const QString url = stringAt(session, "url");
+    const QString token = stringAt(session, "token");
+    const QString sessionId = stringAt(session, "session_id");
+    const QString scheme = url.section(QLatin1Char(':'), 0, 0).toLower();
+    const bool plainServer = m_api->server().scheme() == QLatin1String("http");
+    const bool secure = scheme == QLatin1String("wss") || scheme == QLatin1String("https");
+    const bool plain = scheme == QLatin1String("ws") || scheme == QLatin1String("http");
+    if (token.isEmpty() || sessionId.isEmpty() || !(secure || (plain && plainServer))) {
+        emit sessionFailed(channelId, tr("The server's answer was not understood."));
+        return;
+    }
+    emit sessionReady(channelId, url, token, sessionId);
+}
+
 void CallsWatcher::onPlugins(const ApiResponse &response, int generation)
 {
     if (generation != m_generation || !response.ok())

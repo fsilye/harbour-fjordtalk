@@ -564,6 +564,10 @@
         <source>Offline</source>
         <translation>Frakoblet</translation>
     </message>
+    <message>
+        <source>Calls test (sound only)</source>
+        <translation>Calls-test (bare lyd)</translation>
+    </message>
 </context>
 <context>
     <name>CoverPage</name>
@@ -2883,12 +2887,227 @@
         <source>%1 h %2 min</source>
         <translation>%1 t %2 min</translation>
     </message>
+    <message>
+        <source>The server has no Calls 2.x.</source>
+        <translation>Serveren har ikke Calls 2.x.</translation>
+    </message>
+    <message>
+        <source>The server did not start the call.</source>
+        <translation>Serveren startet ikke samtalen.</translation>
+    </message>
+    <message>
+        <source>The server's answer was not understood.</source>
+        <translation>Svaret fra serveren ble ikke forstått.</translation>
+    </message>
 </context>
 <context>
     <name>CallBanner</name>
     <message>
         <source>Call going on</source>
         <translation>Samtale pågår</translation>
+    </message>
+</context>
+<context>
+    <name>CallTestPage</name>
+    <message>
+        <source>Asking the server</source>
+        <translation>Spør serveren</translation>
+    </message>
+    <message>
+        <source>Starting the sound</source>
+        <translation>Starter lyden</translation>
+    </message>
+    <message>
+        <source>Connecting</source>
+        <translation>Kobler til</translation>
+    </message>
+    <message>
+        <source>In the call</source>
+        <translation>I samtalen</translation>
+    </message>
+    <message>
+        <source>Connecting again</source>
+        <translation>Kobler til igjen</translation>
+    </message>
+    <message>
+        <source>Left the call</source>
+        <translation>Forlot samtalen</translation>
+    </message>
+    <message>
+        <source>The connection was lost</source>
+        <translation>Forbindelsen ble brutt</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Mislyktes</translation>
+    </message>
+    <message>
+        <source>Save the report in Documents</source>
+        <translation>Lagre rapporten i Dokumenter</translation>
+    </message>
+    <message>
+        <source>Saved: %1</source>
+        <translation>Lagret: %1</translation>
+    </message>
+    <message>
+        <source>The report could not be saved.</source>
+        <translation>Rapporten kunne ikke lagres.</translation>
+    </message>
+    <message>
+        <source>Copy the report</source>
+        <translation>Kopier rapporten</translation>
+    </message>
+    <message>
+        <source>Calls test</source>
+        <translation>Calls-test</translation>
+    </message>
+    <message>
+        <source>Joins this chat's call with sound only, to test the sound and measure CPU and battery. Talk with someone on a computer for 10 minutes, try the loudspeaker and turn the screen off for a while. Then save the report from the pull-down menu.</source>
+        <translation>Blir med i samtalen i denne chatten, med bare lyd, for å teste lyden og måle CPU og batteri. Snakk med noen på en datamaskin i 10 minutter, prøv høyttaleren og slå av skjermen en stund. Lagre så rapporten fra nedtrekksmenyen.</translation>
+    </message>
+    <message>
+        <source>The call</source>
+        <translation>Samtalen</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Tilstand</translation>
+    </message>
+    <message>
+        <source>Problem</source>
+        <translation>Problem</translation>
+    </message>
+    <message>
+        <source>Connected after</source>
+        <translation>Tilkoblet etter</translation>
+    </message>
+    <message>
+        <source>First sound after</source>
+        <translation>Første lyd etter</translation>
+    </message>
+    <message>
+        <source>Others in the call</source>
+        <translation>Andre i samtalen</translation>
+    </message>
+    <message>
+        <source>Speaking now</source>
+        <translation>Snakker nå</translation>
+    </message>
+    <message>
+        <source>Reconnects</source>
+        <translation>Gjenoppkoblinger</translation>
+    </message>
+    <message>
+        <source>Microphone off</source>
+        <translation>Mikrofon av</translation>
+    </message>
+    <message>
+        <source>Microphone on</source>
+        <translation>Mikrofon på</translation>
+    </message>
+    <message>
+        <source>Start the sound</source>
+        <translation>Start lyden</translation>
+    </message>
+    <message>
+        <source>Leave</source>
+        <translation>Forlat</translation>
+    </message>
+    <message>
+        <source>Measurements</source>
+        <translation>Målinger</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Tid</translation>
+    </message>
+    <message>
+        <source>FjordTalk's CPU</source>
+        <translation>FjordTalks CPU</translation>
+    </message>
+    <message>
+        <source>average %1</source>
+        <translation>snitt %1</translation>
+    </message>
+    <message>
+        <source>Phone's CPU</source>
+        <translation>Telefonens CPU</translation>
+    </message>
+    <message>
+        <source>Memory</source>
+        <translation>Minne</translation>
+    </message>
+    <message>
+        <source>peak %1 MB</source>
+        <translation>topp %1 MB</translation>
+    </message>
+    <message>
+        <source>Battery</source>
+        <translation>Batteri</translation>
+    </message>
+    <message>
+        <source>What you heard</source>
+        <translation>Hva du hørte</translation>
+    </message>
+    <message>
+        <source>Sound came from</source>
+        <translation>Lyden kom fra</translation>
+    </message>
+    <message>
+        <source>Not noted</source>
+        <translation>Ikke notert</translation>
+    </message>
+    <message>
+        <source>Loudspeaker</source>
+        <translation>Høyttaler</translation>
+    </message>
+    <message>
+        <source>Earpiece</source>
+        <translation>Øret</translation>
+    </message>
+    <message>
+        <source>Headset</source>
+        <translation>Headset</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>Ingen lyd</translation>
+    </message>
+    <message>
+        <source>Echo for the others</source>
+        <translation>Ekko hos de andre</translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation>Ingen</translation>
+    </message>
+    <message>
+        <source>A little</source>
+        <translation>Litt</translation>
+    </message>
+    <message>
+        <source>A lot</source>
+        <translation>Mye</translation>
+    </message>
+    <message>
+        <source>Sound quality</source>
+        <translation>Lydkvalitet</translation>
+    </message>
+    <message>
+        <source>Good</source>
+        <translation>God</translation>
+    </message>
+    <message>
+        <source>Fair</source>
+        <translation>Grei</translation>
+    </message>
+    <message>
+        <source>Poor</source>
+        <translation>Dårlig</translation>
+    </message>
+    <message>
+        <source>Events</source>
+        <translation>Hendelser</translation>
     </message>
 </context>
 </TS>
