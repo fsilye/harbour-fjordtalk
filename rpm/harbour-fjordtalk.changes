@@ -1,3 +1,10 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.51.3-1
+- SSO answers, notification taps and call buttons could go to a
+  FjordTalk that hung while closing: it kept the app's D-Bus name without
+  anything behind it. FjordTalk now gives the name up as soon as it
+  quits, takes it over from an earlier FjordTalk that lets it, and logs
+  whether it got it ("dbus:" line).
+
 * Wed Dec 30 2026 Frank Paul Silye 0.51.2-1
 - SSO login inside the app came to an end without coming back: the
   web view of Sailfish OS 5.3 does not say when the server hands over

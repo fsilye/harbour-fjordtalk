@@ -3,7 +3,9 @@
 
 #include "UrlHandler.h"
 
+#include <QCoreApplication>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 
 namespace {
 
@@ -18,11 +20,33 @@ UrlHandler::UrlHandler(QObject *parent)
 {
 }
 
+// The name is claimed so that a later FjordTalk may take it over
+// (AllowReplacement), and this one takes it from an earlier one that lets it
+// (ReplaceExistingService). It is given up as soon as the app quits: on the
+// phone a FjordTalk that hung while closing kept the name without its object
+// ("No such object path '/'"), and every SSO answer and notification tap
+// went to it.
 bool UrlHandler::registerOnSessionBus()
 {
     QDBusConnection bus = QDBusConnection::sessionBus();
-    return bus.registerObject(ObjectPath, this, QDBusConnection::ExportScriptableSlots)
-           && bus.registerService(ServiceName);
+    const bool object = bus.registerObject(ObjectPath, this,
+                                           QDBusConnection::ExportScriptableSlots);
+    bool name = false;
+    if (QDBusConnectionInterface *busInterface = bus.interface()) {
+        const QDBusReply<QDBusConnectionInterface::RegisterServiceReply> reply =
+            busInterface->registerService(ServiceName,
+                                          QDBusConnectionInterface::ReplaceExistingService,
+                                          QDBusConnectionInterface::AllowReplacement);
+        name = reply.isValid() && reply.value() == QDBusConnectionInterface::ServiceRegistered;
+    }
+    qWarning("dbus: object %s, name %s", object ? "registered" : "NOT registered",
+             name ? "ours" : "NOT ours (another FjordTalk has it?)");
+    connect(qApp, &QCoreApplication::aboutToQuit, this, [] {
+        QDBusConnection quitting = QDBusConnection::sessionBus();
+        quitting.unregisterService(ServiceName);
+        quitting.unregisterObject(ObjectPath);
+    });
+    return object && name;
 }
 
 void UrlHandler::openUrl(const QStringList &urls)

@@ -24,7 +24,8 @@ class UrlHandler : public QObject
 public:
     explicit UrlHandler(QObject *parent = nullptr);
 
-    // Claims the D-Bus name and object path; false if that failed.
+    // Claims the D-Bus name and object path (logs "dbus: ..."); false if
+    // that failed. Gives the name up when the app quits.
     bool registerOnSessionBus();
 
 public slots:
