@@ -261,6 +261,7 @@ QString Session::ssoLoginUrl(const QString &provider)
         return QString();
     m_pkce = Pkce::create();
     m_store.saveSsoChallenge(m_pkce, serverUrl());
+    qWarning("sso: login started");
     return Sso::loginUrl(m_loginApi->server(), provider, m_pkce).toString(QUrl::FullyEncoded);
 }
 
@@ -271,20 +272,18 @@ bool Session::isSsoCallback(const QString &url) const
 
 void Session::completeSso(const QString &url)
 {
-    if (!isSsoCallback(url) || m_busy)
+    if (!isSsoCallback(url))
         return;
-    // Only the answer to an SSO login FjordTalk started, within 30 minutes:
-    // any app can open an mmauth:// address, and one with a token in it
-    // would otherwise log FjordTalk in to someone else's account.
-    const qint64 started = m_store.ssoStartedAt();
-    const qint64 age = QDateTime::currentMSecsSinceEpoch() - started;
-    if (pendingChallenge().verifier.isEmpty() || started <= 0 || age < 0
-        || age > SsoAnswerMs) {
-        m_pkce = PkceChallenge();
-        m_store.forgetSsoChallenge();
+    if (m_busy) {
+        qWarning("sso: an answer came while busy, not used");
         return;
     }
     const SsoCallback callback = Sso::parseCallback(QUrl(url));
+    // Only what kind of answer came, never the address: it holds the code.
+    qWarning("sso: answer with %s, login going on %d",
+             !callback.loginCode.isEmpty() ? "a login code"
+                                           : (!callback.token.isEmpty() ? "a token" : "nothing"),
+             pendingChallenge().verifier.isEmpty() ? 0 : 1);
     const QString ssoServer = m_store.ssoServer();
     if (!ssoServer.isEmpty()) // the server the SSO login was started for
         m_loginApi->setServer(ServerUrl::normalize(ssoServer));
@@ -295,10 +294,23 @@ void Session::completeSso(const QString &url)
     else if (!callback.loginCode.isEmpty())
         exchangeLoginCode(callback.loginCode);
     else if (!callback.token.isEmpty()) {
-        // Servers without login codes: the token comes in the address. It
-        // is used once, like a login code.
+        // Servers without login codes: the token comes in the address. Any
+        // app can open an mmauth:// address, and one with a token would log
+        // FjordTalk in to someone else's account: only while an SSO login
+        // FjordTalk started is going on (at most 30 minutes), and once. A
+        // login code needs no such check: it is only of use with this
+        // login's PKCE verifier.
+        const qint64 started = m_store.ssoStartedAt();
+        const qint64 age = QDateTime::currentMSecsSinceEpoch() - started;
+        const bool pending = !pendingChallenge().verifier.isEmpty();
         m_pkce = PkceChallenge();
         m_store.forgetSsoChallenge();
+        if (!pending || started <= 0 || age < 0 || age > SsoAnswerMs) {
+            qWarning("sso: a token answer came without a login going on (pending %d, age %lld s)",
+                     pending ? 1 : 0, static_cast<long long>(started > 0 ? age / 1000 : -1));
+            fail(tr("Your login attempt failed. Please try again."));
+            return;
+        }
         verifyLogin(callback.token);
     }
     else
@@ -323,8 +335,10 @@ void Session::exchangeLoginCode(const QString &loginCode)
                          const QString token = stringValue(response.json.object(), "token");
                          if (response.ok() && !token.isEmpty())
                              verifyLogin(token);
-                         else
+                         else {
+                             qWarning("sso: the server did not take the login code (HTTP %d)", response.status);
                              fail(response.error.message);
+                         }
                      });
 }
 
@@ -338,6 +352,7 @@ void Session::verifyLogin(const QString &token)
             finishLogin(token, response.json.object());
             return;
         }
+        qWarning("sso: the server did not take the token (HTTP %d)", response.status);
         m_loginApi->setToken(QString());
         fail(response.error.message);
     });

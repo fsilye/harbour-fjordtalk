@@ -1,3 +1,11 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.51.1-1
+- SSO login works again: since 0.48.3 FjordTalk could quietly ignore the
+  server's answer, so the login never came back to the app. An answer
+  with a login code is always taken (only this login's PKCE challenge can
+  use it); an answer with only a token is still taken only while a login
+  FjordTalk started is going on, and otherwise says so. The log tells
+  what kind of answer came ("sso:" lines; never the address or a code).
+
 * Wed Dec 30 2026 Frank Paul Silye 0.51-1
 - In the call, as Mattermost Mobile: Hand up, and React with six quick
   emoji; raised hands (first in the list) and reactions show on the
