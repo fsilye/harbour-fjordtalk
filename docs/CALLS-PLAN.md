@@ -90,6 +90,9 @@ Hvert trinn er en versjon. Rettelser blir 0.x.y.
 1. Hvilken Calls-versjon og utgave dine servere har. Med gratisutgaven blir
    det bare én-til-én, opptil 40 minutter.
 2. Om livekit-client kjører i Gecko-versjonen til Sailfish 5.x (stoppunkt
-   0.48).
+   0.48). Testtelefonen har Sailfish OS 5.3.0.28 med Gecko ESR 153, så
+   moderne JavaScript og WebRTC er på plass der. Eldre Sailfish-versjoner kan
+   ha en eldre Gecko; calls/call.html legger derfor inn `Object.hasOwn` når den
+   mangler.
 3. Lyd til øret eller høyttaleren fra Gecko. FjordMeet hadde samme spørsmål.
 4. Om lyden fortsetter når FjordTalk er i bakgrunnen og skjermen er slukket.
