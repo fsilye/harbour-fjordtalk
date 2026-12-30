@@ -1660,6 +1660,14 @@
         <source>Joining the call · tap to go back</source>
         <translation>Blir med i samtalen · trykk for å gå tilbake</translation>
     </message>
+    <message>
+        <source>is calling %1</source>
+        <translation>ringer %1</translation>
+    </message>
+    <message>
+        <source>is calling you</source>
+        <translation>ringer deg</translation>
+    </message>
 </context>
 <context>
     <name>AutoAway</name>
@@ -3027,6 +3035,48 @@
     <message>
         <source>Close</source>
         <translation>Lukk</translation>
+    </message>
+</context>
+<context>
+    <name>CallNotification</name>
+    <message>
+        <source>Show</source>
+        <translation>Vis</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Avvis</translation>
+    </message>
+    <message>
+        <source>Answer</source>
+        <translation>Svar</translation>
+    </message>
+</context>
+<context>
+    <name>IncomingCallPage</name>
+    <message>
+        <source>Call in FjordTalk</source>
+        <translation>Samtale i FjordTalk</translation>
+    </message>
+    <message>
+        <source>is calling %1 · %2</source>
+        <translation>ringer %1 · %2</translation>
+    </message>
+    <message>
+        <source>is calling you · %1</source>
+        <translation>ringer deg · %1</translation>
+    </message>
+    <message>
+        <source>Decline</source>
+        <translation>Avvis</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Melding</translation>
+    </message>
+    <message>
+        <source>Answer</source>
+        <translation>Svar</translation>
     </message>
 </context>
 </TS>

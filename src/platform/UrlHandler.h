@@ -9,7 +9,9 @@
 
 // Receives what the system hands to FjordTalk: the mmauth://callback address
 // the web browser opens at the end of an SSO login, and a tapped notification
-// (openMessage(), see SystemNotifications), also when the app was closed.
+// (openMessage(), see SystemNotifications), also when the app was closed,
+// and the Answer and Decline buttons of a ringing call's notification
+// (answerCall(), declineCall(), showCall()).
 //
 // harbour-fjordtalk.desktop declares MimeType=x-scheme-handler/mmauth and
 // X-Maemo-Service/-Object-Path/-Method, so Sailfish OS calls openUrl() over
@@ -30,9 +32,15 @@ public slots:
     Q_SCRIPTABLE void openMessage(const QString &accountId, const QString &channelId,
                                   const QString &name, const QString &type,
                                   const QString &postId, const QString &postAt);
+    Q_SCRIPTABLE void answerCall(const QString &channelId);
+    Q_SCRIPTABLE void declineCall(const QString &channelId);
+    Q_SCRIPTABLE void showCall(const QString &channelId);
 
 signals:
     void urlReceived(const QString &url);
+    void answerCallRequested(const QString &channelId);
+    void declineCallRequested(const QString &channelId);
+    void showCallRequested(const QString &channelId);
     void messageRequested(const QString &accountId, const QString &channelId, const QString &name,
                           const QString &type, const QString &postId, const QString &postAt);
 };

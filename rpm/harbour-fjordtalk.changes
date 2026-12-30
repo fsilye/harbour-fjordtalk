@@ -1,3 +1,13 @@
+* Wed Dec 30 2026 Frank Paul Silye 0.50-1
+- Ringing, on servers where Mattermost Calls rings: a call someone starts
+  in a direct or group message rings for 30 seconds (Sailfish OS's VoIP
+  ringtone; not with Do Not Disturb or Out of office) and shows who calls
+  with Decline, Message and Answer, or, with FjordTalk in the background, a
+  notification with Answer and Decline. Decline stops the ringing on the
+  user's other devices too; answering or declining elsewhere stops it here.
+  Starting a call in a direct message plays a ring-back tone until the
+  other one joins, for 30 seconds at most.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.49-1
 - Audio calls on servers with Mattermost Calls 2.x: start or join a call
   from a chat (the phone button at the top, Join in the banner, or the

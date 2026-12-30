@@ -225,6 +225,9 @@ void CallsWatcher::clear()
     if (!m_current.isEmpty())
         emit leaveRequested();
     m_askedNames.clear();
+    endIncoming();
+    m_rung.clear();
+    m_ringing = false;
     ++m_generation;
     m_refresh.stop();
     const bool had = !m_pluginId.isEmpty();
@@ -271,6 +274,118 @@ void CallsWatcher::setCurrent(const QVariantMap &current)
         return;
     m_current = current;
     emit currentChanged();
+}
+
+bool CallsWatcher::ringing() const
+{
+    return m_ringing;
+}
+
+QVariantMap CallsWatcher::incoming() const
+{
+    return m_incoming;
+}
+
+void CallsWatcher::answerIncoming()
+{
+    if (m_incoming.isEmpty())
+        return;
+    const QVariantMap call = m_incoming;
+    endIncoming();
+    emit joinRequested(call.value(QStringLiteral("channelId")).toString(),
+                       call.value(QStringLiteral("channelName")).toString(),
+                       call.value(QStringLiteral("channelType")).toString());
+    emit showRequested();
+}
+
+void CallsWatcher::declineIncoming()
+{
+    if (m_incoming.isEmpty())
+        return;
+    const QString channelId = m_incoming.value(QStringLiteral("channelId")).toString();
+    endIncoming();
+    m_api->post(route(QStringLiteral("/calls/") + channelId + QStringLiteral("/dismiss-notification")),
+                QJsonObject(), [](const ApiResponse &) {});
+}
+
+void CallsWatcher::answerCall(const QString &channelId)
+{
+    if (m_incoming.value(QStringLiteral("channelId")).toString() == channelId)
+        answerIncoming();
+}
+
+void CallsWatcher::declineCall(const QString &channelId)
+{
+    if (m_incoming.value(QStringLiteral("channelId")).toString() == channelId)
+        declineIncoming();
+}
+
+// As Mattermost Mobile's processIncomingCalls(): only when the server rings,
+// not for the user's own call, one declined, one the user is in already, or
+// while the user is in a call; each call rings once.
+void CallsWatcher::considerIncoming(const QString &channelId)
+{
+    if (!m_ringing || m_userId.isEmpty() || !m_incoming.isEmpty()
+        || m_current.value(QStringLiteral("active")).toBool())
+        return;
+    const auto it = m_calls.constFind(channelId);
+    if (it == m_calls.constEnd())
+        return;
+    const Call &call = *it;
+    if (call.id.isEmpty() || m_rung.contains(call.id) || call.ownerId.isEmpty()
+        || call.ownerId == m_userId || call.dismissed.contains(m_userId)
+        || call.sessions.values().contains(m_userId))
+        return;
+    m_rung.insert(call.id);
+    const int generation = m_generation;
+    const QString callId = call.id;
+    m_api->get(QStringLiteral("/api/v4/channels/") + channelId,
+               [this, channelId, callId, generation](const ApiResponse &response) {
+                   onIncomingChannel(response, channelId, callId, generation);
+               });
+}
+
+// Only direct and group messages ring.
+void CallsWatcher::onIncomingChannel(const ApiResponse &response, const QString &channelId,
+                                     const QString &callId, int generation)
+{
+    if (generation != m_generation || !response.ok())
+        return;
+    const QJsonObject channel = response.json.object();
+    const QString type = stringAt(channel, "type");
+    const auto it = m_calls.constFind(channelId);
+    if ((type != QLatin1String("D") && type != QLatin1String("G")) || it == m_calls.constEnd()
+        || it->id != callId || !m_incoming.isEmpty()
+        || m_current.value(QStringLiteral("active")).toBool())
+        return;
+    const QString callerId = it->ownerId;
+    const QString groupName = stringAt(channel, "display_name");
+    m_users->resolve(QStringList(callerId),
+                     [this, channelId, callId, callerId, type, groupName, generation]() {
+        const auto call = m_calls.constFind(channelId);
+        if (generation != m_generation || call == m_calls.constEnd() || call->id != callId
+            || !m_incoming.isEmpty())
+            return;
+        const QString caller = m_users->username(callerId);
+        m_incoming = {{QStringLiteral("channelId"), channelId},
+                      {QStringLiteral("callId"), callId},
+                      {QStringLiteral("callerId"), callerId},
+                      {QStringLiteral("callerName"), caller},
+                      {QStringLiteral("avatarUrl"), m_users->avatarUrl(callerId)},
+                      {QStringLiteral("channelName"),
+                       type == QLatin1String("G") && !groupName.isEmpty() ? groupName : caller},
+                      {QStringLiteral("channelType"), type},
+                      {QStringLiteral("server"), m_api->server().host()}};
+        emit incomingChanged();
+    });
+}
+
+void CallsWatcher::endIncoming()
+{
+    if (m_incoming.isEmpty())
+        return;
+    m_incoming.clear();
+    emit incomingChanged();
 }
 
 void CallsWatcher::join(const QString &channelId, const QString &channelName,
@@ -397,9 +512,23 @@ void CallsWatcher::onPlugins(const ApiResponse &response, int generation)
     if (m_pluginId.isEmpty())
         return;
     emit availableChanged();
+    m_api->get(route(QStringLiteral("/config")), [this, generation](const ApiResponse &reply) {
+        onConfig(reply, generation);
+    });
     refresh();
     if (inFront())
         m_refresh.start();
+}
+
+void CallsWatcher::onConfig(const ApiResponse &response, int generation)
+{
+    if (generation != m_generation || !response.ok())
+        return;
+    const bool ringing = response.json.object().value(QStringLiteral("EnableRinging")).toBool();
+    if (ringing != m_ringing) {
+        m_ringing = ringing;
+        emit availableChanged();
+    }
 }
 
 void CallsWatcher::onChannels(const ApiResponse &response, int generation)
@@ -420,6 +549,21 @@ void CallsWatcher::onChannels(const ApiResponse &response, int generation)
     m_calls = calls;
     learnNames(everyone);
     touch();
+    // A ringing call that ended, or one the user joined elsewhere.
+    const QString ringingIn = m_incoming.value(QStringLiteral("channelId")).toString();
+    if (!ringingIn.isEmpty()) {
+        const auto it = m_calls.constFind(ringingIn);
+        if (it == m_calls.constEnd()
+            || it->id != m_incoming.value(QStringLiteral("callId")).toString()
+            || it->sessions.values().contains(m_userId))
+            endIncoming();
+    }
+    // A call that started a moment ago, missed as an event.
+    const double now = QDateTime::currentMSecsSinceEpoch();
+    for (auto it = m_calls.constBegin(); it != m_calls.constEnd(); ++it) {
+        if (now - it->startAt < RingSeconds * 1000)
+            considerIncoming(it.key());
+    }
 }
 
 void CallsWatcher::onChannel(const ApiResponse &response, const QString &channelId,
@@ -462,13 +606,22 @@ void CallsWatcher::onEvent(const QString &event, const QJsonObject &data,
         call.id = stringAt(data, "id");
         call.startAt = data.value(QStringLiteral("start_at")).toDouble();
         call.threadId = stringAt(data, "thread_id");
+        call.ownerId = stringAt(data, "owner_id");
         if (!channelId.isEmpty()) {
             m_calls.insert(channelId, call);
             touch();
+            considerIncoming(channelId);
         }
     } else if (name == QLatin1String("call_end")) {
+        if (m_incoming.value(QStringLiteral("channelId")).toString() == channelId)
+            endIncoming();
         if (m_calls.remove(channelId) > 0)
             touch();
+    } else if (name == QLatin1String("user_dismissed_notification")) {
+        // The user declined it on another device.
+        if (stringAt(data, "userID") == m_userId
+            && stringAt(data, "callID") == m_incoming.value(QStringLiteral("callId")).toString())
+            endIncoming();
     } else if (name == QLatin1String("user_joined")) {
         if (data.value(QStringLiteral("is_sip_participant")).toBool())
             return;
@@ -479,6 +632,10 @@ void CallsWatcher::onEvent(const QString &event, const QJsonObject &data,
         }
         const QString userId = stringAt(data, "user_id");
         it->sessions.insert(stringAt(data, "session_id"), userId);
+        // Answered on another device.
+        if (userId == m_userId
+            && m_incoming.value(QStringLiteral("channelId")).toString() == channelId)
+            endIncoming();
         learnNames(QStringList(userId));
         touch();
     } else if (name == QLatin1String("user_left")) {
@@ -498,6 +655,12 @@ CallsWatcher::Call CallsWatcher::callFromJson(const QJsonObject &json)
     call.id = stringAt(json, "id");
     call.startAt = json.value(QStringLiteral("start_at")).toDouble();
     call.threadId = stringAt(json, "thread_id");
+    call.ownerId = stringAt(json, "owner_id");
+    const QJsonObject dismissed = json.value(QStringLiteral("dismissed_notification")).toObject();
+    for (auto it = dismissed.constBegin(); it != dismissed.constEnd(); ++it) {
+        if (it.value().toBool())
+            call.dismissed.insert(it.key());
+    }
     const QJsonValue sessions = json.value(QStringLiteral("sessions"));
     QJsonArray list = sessions.toArray();
     if (sessions.isObject()) {

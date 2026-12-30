@@ -37,3 +37,18 @@ void UrlHandler::openMessage(const QString &accountId, const QString &channelId,
 {
     emit messageRequested(accountId, channelId, name, type, postId, postAt);
 }
+
+void UrlHandler::answerCall(const QString &channelId)
+{
+    emit answerCallRequested(channelId);
+}
+
+void UrlHandler::declineCall(const QString &channelId)
+{
+    emit declineCallRequested(channelId);
+}
+
+void UrlHandler::showCall(const QString &channelId)
+{
+    emit showCallRequested(channelId);
+}

@@ -25,6 +25,11 @@
 // A Mattermost call (0.49) runs in CallEngine, here in the window, so it
 // goes on whatever page is shown; CallBar, the green line on top, leads
 // back to CallPage from any other page (mockup K4).
+//
+// A call that rings (calls.incoming, 0.50) plays the ringtone (Ringer, for
+// 30 seconds as Mattermost Mobile, not with Do Not Disturb or Out of
+// office) and shows IncomingCallPage when FjordTalk is in front, or a
+// notification with Answer and Decline (CallNotification) when it is not.
 import QtQuick 2.0
 import Sailfish.Silica 1.0
 import Nemo.KeepAlive 1.2
@@ -32,6 +37,7 @@ import "pages"
 import "cover"
 import "components"
 import "call"
+import FjordTalk 1.0
 
 ApplicationWindow {
     id: app
@@ -178,6 +184,48 @@ ApplicationWindow {
     }
 
     initialPage: Component { LoginPage {} }
+    // Something rings, or stopped ringing.
+    function followIncoming() {
+        var call = calls.incoming
+        if (call.channelId === undefined) {
+            ringer.stop()
+            ringTimer.stop()
+            callNotification.close()
+            var top = pageStack.currentPage
+            if (top && top.objectName === "incomingCallPage" && !pageStack.busy)
+                pageStack.pop()
+            return
+        }
+        if (myProfile.status !== "dnd" && myProfile.status !== "ooo") {
+            ringer.start()
+            ringTimer.restart()
+        }
+        if (Qt.application.active)
+            showIncoming()
+        else
+            callNotification.show(call.channelId, call.callerName,
+                                  call.channelType === "G"
+                                  ? qsTr("is calling %1").arg(call.channelName)
+                                  : qsTr("is calling you"))
+    }
+
+    function showIncoming() {
+        if (calls.incoming.channelId === undefined)
+            return
+        var top = pageStack.currentPage
+        if (top && top.objectName === "incomingCallPage")
+            return
+        if (pageStack.busy) {
+            incomingTimer.restart()
+            return
+        }
+        callNotification.close()
+        var page = pageStack.push(Qt.resolvedUrl("pages/IncomingCallPage.qml"))
+        page.messageRequested.connect(function(channelId, name, type) {
+            app.openChat(accounts.activeId, channelId, name, type)
+        })
+    }
+
     function showCall() {
         if (pageStack.currentPage && pageStack.currentPage.objectName === "callPage")
             return
@@ -211,7 +259,49 @@ ApplicationWindow {
 
     Connections {
         target: calls
+        // After an answer, followIncoming() has taken IncomingCallPage away.
         onShowRequested: app.showCall()
+        onIncomingChanged: app.followIncoming()
+    }
+
+    Ringer {
+        id: ringer
+    }
+
+    // As Mattermost Mobile: 30 seconds of ringing; the call stays shown.
+    Timer {
+        id: ringTimer
+
+        interval: 30 * 1000
+        onTriggered: ringer.stop()
+    }
+
+    Timer {
+        id: incomingTimer
+
+        interval: 300
+        onTriggered: app.showIncoming()
+    }
+
+    CallNotification {
+        id: callNotification
+
+        service: "io.github.fsilye.harbour-fjordtalk" // UrlHandler
+        path: "/"
+        iface: "io.github.fsilye.fjordtalk"
+        showMethod: "showCall"
+        answerMethod: "answerCall"
+        declineMethod: "declineCall"
+    }
+
+    // Tapping the notification.
+    Connections {
+        target: urlHandler
+        onShowCallRequested: {
+            app.activate()
+            app.showIncoming()
+        }
+        onAnswerCallRequested: app.activate()
     }
 
     Timer {
@@ -342,6 +432,8 @@ ApplicationWindow {
         target: Qt.application
         onActiveChanged: {
             appLock.setActive(Qt.application.active)
+            if (Qt.application.active)
+                app.showIncoming()
             if (Qt.application.active)
                 notifications.check()
         }

@@ -49,9 +49,19 @@ class CallsWatcher : public QObject
     //   speakingText, problem, endText, canPlayAudio, notice }.
     // Empty without a call. Only CallEngine writes it.
     Q_PROPERTY(QVariantMap current READ current WRITE setCurrent NOTIFY currentChanged)
+    // The server rings for calls in direct and group messages (the Calls
+    // plugin's EnableRinging, GET /plugins/{id}/config).
+    Q_PROPERTY(bool ringing READ ringing NOTIFY availableChanged)
+    // A call someone else started in a direct or group message that rings
+    // for the user now (0.50, mockup K3), as Mattermost Mobile decides it:
+    // { channelId, callId, callerId, callerName, avatarUrl, channelName,
+    //   channelType ("D" or "G"), server }. Empty when nothing rings.
+    Q_PROPERTY(QVariantMap incoming READ incoming NOTIFY incomingChanged)
 
 public:
     static constexpr int RefreshSeconds = 60;
+    // As Mattermost Mobile's RING_LENGTH.
+    static constexpr int RingSeconds = 30;
 
     CallsWatcher(ApiClient *api, UserDirectory *users, QObject *parent = nullptr);
 
@@ -61,6 +71,8 @@ public:
     int revision() const;
     void setUserId(const QString &userId);
     QVariantMap current() const;
+    bool ringing() const;
+    QVariantMap incoming() const;
     void setCurrent(const QVariantMap &current);
     // Where calls/call.html and its scripts are installed.
     void setPageFolder(const QString &folder);
@@ -106,6 +118,11 @@ public:
     // Someone in a call: { name, avatarUrl, own }; the name is fetched if
     // it is not known yet (changed() follows).
     Q_INVOKABLE QVariantMap person(const QString &userId);
+    // The incoming call: answered (joins it and shows the call page), or
+    // declined (POST /plugins/{id}/calls/{channel}/dismiss-notification, so
+    // the user's other devices stop ringing too).
+    Q_INVOKABLE void answerIncoming();
+    Q_INVOKABLE void declineIncoming();
     // Asks the server about one chat's call now.
     Q_INVOKABLE void refreshChannel(const QString &channelId);
 
@@ -117,6 +134,10 @@ public slots:
     void refresh();
     // An event from the WebSocket; those of other plugins are ignored.
     void onEvent(const QString &event, const QJsonObject &data, const QJsonObject &broadcast);
+    // From a notification's buttons (UrlHandler): only for the call that
+    // rings now.
+    void answerCall(const QString &channelId);
+    void declineCall(const QString &channelId);
 
 signals:
     void availableChanged();
@@ -125,6 +146,7 @@ signals:
                       const QString &sessionId);
     void sessionFailed(const QString &channelId, const QString &errorText);
     void currentChanged();
+    void incomingChanged();
     void joinRequested(const QString &channelId, const QString &channelName,
                        const QString &channelType);
     void leaveRequested();
@@ -139,6 +161,8 @@ private:
         QString id;
         double startAt = 0;
         QString threadId;
+        QString ownerId;
+        QSet<QString> dismissed; // users who declined its ringing
         QHash<QString, QString> sessions; // session id -> user id
     };
 
@@ -146,6 +170,11 @@ private:
     void onChannels(const ApiResponse &response, int generation);
     void onChannel(const ApiResponse &response, const QString &channelId, int generation);
     void onSession(const ApiResponse &response, const QString &channelId, int generation);
+    void onConfig(const ApiResponse &response, int generation);
+    void considerIncoming(const QString &channelId);
+    void onIncomingChannel(const ApiResponse &response, const QString &channelId,
+                           const QString &callId, int generation);
+    void endIncoming();
     static Call callFromJson(const QJsonObject &json);
     QStringList usersIn(const Call &call) const;
     void learnNames(const QStringList &userIds);
@@ -161,6 +190,9 @@ private:
     QString m_pageFolder;
     QVariantMap m_current;
     QSet<QString> m_askedNames;
+    bool m_ringing = false;
+    QVariantMap m_incoming;
+    QSet<QString> m_rung; // calls that rang already, by call id
     int m_pages = 0;
     QHash<QString, Call> m_calls; // by channel id
     QTimer m_refresh;

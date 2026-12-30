@@ -56,3 +56,4 @@ CallCard 1.0 CallCard.qml
 CallBanner 1.0 CallBanner.qml
 CallPerson 1.0 CallPerson.qml
 CallBar 1.0 CallBar.qml
+CallNotification 1.0 CallNotification.qml

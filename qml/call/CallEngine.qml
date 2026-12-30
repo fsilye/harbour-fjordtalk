@@ -18,6 +18,7 @@ import Sailfish.Silica 1.0
 import Sailfish.WebView 1.0
 import Sailfish.WebView.Popups 1.0
 import Nemo.KeepAlive 1.2
+import QtMultimedia 5.0
 import FjordTalk 1.0
 
 Item {
@@ -42,6 +43,13 @@ Item {
     property string endText
     property string notice
     property var appEvents: [] // [seconds since joining, text], for the report
+    // The user started the call (there was none in the chat): in a direct
+    // message, the ring-back tone plays until the other one joins, for 30
+    // seconds at most, when the server rings (0.50, as Mattermost Mobile).
+    property bool started
+    readonly property bool ringingBack: started && channelType === "D" && calls.ringing
+                                        && inCall && seconds < 30
+                                        && (pageState.people || []).length <= 1
 
     readonly property var web: webLoader.item
     readonly property string phase: sessionError.length > 0 ? "failed"
@@ -66,6 +74,7 @@ Item {
         channelId = id
         channelName = name
         channelType = type
+        started = !(calls.revision >= 0 && calls.inCall(id))
         url = ""
         token = ""
         sessionError = ""
@@ -317,6 +326,20 @@ Item {
 
     CallMeter {
         id: meter
+    }
+
+    SoundEffect {
+        id: ringBack
+
+        source: Qt.resolvedUrl("../../sounds/ringback.wav")
+        loops: SoundEffect.Infinite
+    }
+
+    onRingingBackChanged: {
+        if (ringingBack)
+            ringBack.play()
+        else
+            ringBack.stop()
     }
 
     // The phone stays awake during a call, also with the screen off.

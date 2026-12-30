@@ -69,6 +69,7 @@
 #include "sync/UserStatuses.h"
 #include "sync/CallsWatcher.h"
 #include "platform/CallMeter.h"
+#include "platform/Ringer.h"
 
 #include <QGuiApplication>
 #include <QQmlContext>
@@ -373,6 +374,10 @@ void connectBackend(const Backend &backend)
                      [backend]() { resetForUser(backend); });
     QObject::connect(backend.urls, &UrlHandler::urlReceived, backend.session,
                      &Session::completeSso);
+    QObject::connect(backend.urls, &UrlHandler::answerCallRequested, backend.calls,
+                     &CallsWatcher::answerCall);
+    QObject::connect(backend.urls, &UrlHandler::declineCallRequested, backend.calls,
+                     &CallsWatcher::declineCall);
     QObject::connect(backend.urls, &UrlHandler::messageRequested, backend.notifications,
                      &Notifications::open);
     forgetCoverOnLogout(backend);
@@ -573,6 +578,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<CompletionWord>("FjordTalk", 1, 0, "CompletionWord");
     qmlRegisterType<RichTextHelper>("FjordTalk", 1, 0, "RichTextHelper");
     qmlRegisterType<CallMeter>("FjordTalk", 1, 0, "CallMeter");
+    qmlRegisterType<Ringer>("FjordTalk", 1, 0, "Ringer");
     QScopedPointer<QQuickView> view(SailfishApp::createView());
     view->engine()->setNetworkAccessManagerFactory(&networkFactory);
     exposeToQml(view->rootContext(), backend);
