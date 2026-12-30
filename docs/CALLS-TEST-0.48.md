@@ -22,7 +22,7 @@ gjennom sidetittelen og tar imot kommandoer gjennom et attributt. Test med
 **Tredje forsøk (0.48.2):** Samtale med seg selv (telefon og laptop i samme
 rom), 1 min 8 s. Tilkoblet etter 1,5 s. Gecko holdt lyden tilbake til
 **Start lyden** ble trykket (21 s); deretter gikk lyd begge veier, og
-mikrofonen ble tillatt uten dialog. CPU: FjordTalk 18 % av én kjerne i
+mikrofonen ble tillatt uten dialog. Lyden var bra. CPU: FjordTalk 18 % av én kjerne i
 snitt, telefonen 14 %; minne ca. 550 MB. Ekko, men det kommer av at de to
 enhetene hørte hverandre i samme rom, og sier ikke noe om ekkodempingen.
 Samtalen brøt da laptopen gikk ut (LiveKit: rommet slettet), trolig fordi
