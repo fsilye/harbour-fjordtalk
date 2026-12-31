@@ -166,6 +166,7 @@ Page {
 
         anchors.fill: parent
         model: channelsModel
+        currentIndex: -1 // a current row takes the focus from the search field
 
         // The header is made once and kept when the model resets, so the
         // keyboard stays while the list filters.

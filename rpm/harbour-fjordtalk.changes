@@ -1,3 +1,7 @@
+* Thu Dec 31 2026 Naecken 0.52.2-1
+- The keyboard no longer closes while you search in the chat list. It did
+  so at each letter once a new chat had come into the list.
+
 * Wed Dec 30 2026 Frank Paul Silye 0.52.1-1
 - The phone button at the top right of a chat was too close to the back
   gesture: Call (or Join, or Show) is now in the tool row below the text
